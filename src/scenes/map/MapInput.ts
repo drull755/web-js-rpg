@@ -1,15 +1,17 @@
 /**
- * Жесты на карте (spec 10.1, 10.2): тап / ЛКМ, перетаскивание одним пальцем, щипок, колесо.
+ * Жесты на карте (spec 10.1, 10.2): тап / ЛКМ, долгий тап / ПКМ, перетаскивание одним пальцем, щипок, колесо.
  * Отличает тап от перетаскивания по порогу сдвига. Касания, начатые в зоне HUD (низ экрана),
  * не обрабатываются. Клавиатура (WASD/стрелки) — опрос через `heldDirection()`.
  */
 import Phaser from 'phaser';
 import { getDpr } from '../../platform/display';
-import { DRAG_THRESHOLD, HUD_HEIGHT_RATIO, PINCH_STEP } from './constants';
+import { DRAG_THRESHOLD, HUD_HEIGHT_RATIO, LONG_PRESS_MS, PINCH_STEP } from './constants';
 
 export interface MapInputHandlers {
   /** Тап в точке экрана (координаты canvas). */
   onTap(screenX: number, screenY: number): void;
+  /** Долгий тап (удержание без сдвига) или ПКМ в точке экрана. Тапа после него не будет. */
+  onLongPress(screenX: number, screenY: number): void;
   /** Начало перетаскивания камеры. */
   onDragStart(): void;
   /** Сдвиг камеры на (dx, dy) пикселей canvas. */
@@ -23,6 +25,10 @@ interface Touch {
   startY: number;
   lastX: number;
   lastY: number;
+  /** Таймер долгого тапа. */
+  timer?: Phaser.Time.TimerEvent;
+  /** Долгий тап уже сработал — отпускание не считается тапом. */
+  long?: boolean;
 }
 
 const KEY_DIRS: Record<string, readonly [number, number]> = {
@@ -63,6 +69,7 @@ export class MapInput {
     input.on(Phaser.Input.Events.POINTER_UP, this.onUp, this);
     input.on(Phaser.Input.Events.POINTER_UP_OUTSIDE, this.onUp, this);
     input.on(Phaser.Input.Events.POINTER_WHEEL, this.onWheel, this);
+    input.mouse?.disableContextMenu(); // ПКМ — осмотр
 
     const kb = input.keyboard;
     if (kb) {
@@ -103,13 +110,26 @@ export class MapInput {
 
   private onDown(p: Phaser.Input.Pointer): void {
     if (p.y >= this.hudTop()) return; // зона HUD — не наша
-    if (p.button !== 0 && !p.wasTouch) return; // ПКМ/СКМ пока не используются
-    this.touches.set(p.id, { startX: p.x, startY: p.y, lastX: p.x, lastY: p.y });
+    if (!p.wasTouch && p.button === 2) {
+      this.handlers.onLongPress(p.x, p.y);
+      return;
+    }
+    if (p.button !== 0 && !p.wasTouch) return; // СКМ не используется
+    const t: Touch = { startX: p.x, startY: p.y, lastX: p.x, lastY: p.y };
+    this.touches.set(p.id, t);
     if (this.touches.size >= 2) {
       this.multi = true;
       this.dragging = false;
       this.pinchBase = this.pinchDistance();
+      this.cancelLongPress();
+      return;
     }
+    t.timer = this.scene.time.delayedCall(LONG_PRESS_MS, () => {
+      t.timer = undefined;
+      if (this.dragging || this.multi || this.touches.get(p.id) !== t) return;
+      t.long = true;
+      this.handlers.onLongPress(t.startX, t.startY);
+    });
   }
 
   private onMove(p: Phaser.Input.Pointer): void {
@@ -139,7 +159,9 @@ export class MapInput {
     if (!this.dragging) {
       const moved = Math.hypot(p.x - t.startX, p.y - t.startY) / getDpr();
       if (moved < DRAG_THRESHOLD) return;
+      if (t.long) return; // после осмотра палец не двигает камеру до отпускания
       this.dragging = true;
+      this.cancelLongPress();
       this.handlers.onDragStart();
       this.handlers.onDrag(p.x - t.startX, p.y - t.startY); // догоняем порог, чтобы карта не «прыгала»
       return;
@@ -151,7 +173,8 @@ export class MapInput {
     const t = this.touches.get(p.id);
     if (!t) return;
     this.touches.delete(p.id);
-    if (!this.dragging && !this.multi) this.handlers.onTap(t.startX, t.startY);
+    t.timer?.remove();
+    if (!this.dragging && !this.multi && !t.long) this.handlers.onTap(t.startX, t.startY);
     if (this.touches.size === 0) {
       this.dragging = false;
       this.multi = false;
@@ -168,6 +191,13 @@ export class MapInput {
     this.handlers.onZoomStep(dy < 0 ? 1 : -1);
   }
 
+  private cancelLongPress(): void {
+    for (const t of this.touches.values()) {
+      t.timer?.remove();
+      t.timer = undefined;
+    }
+  }
+
   private pinchDistance(): number {
     const [a, b] = [...this.touches.values()];
     return a && b ? Math.hypot(a.lastX - b.lastX, a.lastY - b.lastY) : 0;
@@ -181,6 +211,7 @@ export class MapInput {
     input.off(Phaser.Input.Events.POINTER_UP_OUTSIDE, this.onUp, this);
     input.off(Phaser.Input.Events.POINTER_WHEEL, this.onWheel, this);
     input.keyboard?.off(Phaser.Input.Keyboard.Events.ANY_KEY_DOWN, this.onKeyDown, this);
+    this.cancelLongPress();
     this.touches.clear();
   }
 }

@@ -1,6 +1,11 @@
 import Phaser from 'phaser';
 import { t, type StringKey } from '../core/i18n';
+import { getItemDef } from '../model/content';
+import { derivedStats } from '../model/character';
+import { activeWeapon, countItem, isOverloaded, switchWeapon } from '../model/inventory';
+import { getPlayer, hasPlayer, notifyPlayerChanged, playerEvents } from '../model/session';
 import { cssSize, fitCamera, getSafeArea } from '../platform/display';
+import { clip, tf } from '../ui/format';
 import { hudState, log, recentLog, uiEvents, type Meter, type PdaTab } from '../ui/events';
 import { makeMetalTexture, type Rect } from '../ui/metal';
 import { MetalButton } from '../ui/MetalButton';
@@ -45,6 +50,8 @@ export class UIScene extends Phaser.Scene {
   private weaponName!: Phaser.GameObjects.Text;
   private weaponAmmo!: Phaser.GameObjects.Text;
   private weaponZone!: Phaser.GameObjects.Zone;
+  private overload!: Phaser.GameObjects.Container;
+  private overloadTween?: Phaser.Tweens.Tween;
   private buttons: MetalButton[] = [];
   private expanded?: Phaser.GameObjects.Container;
   private fps?: Phaser.GameObjects.Text;
@@ -79,7 +86,18 @@ export class UIScene extends Phaser.Scene {
     this.weaponName = makeTermText(this, 0, 0, '', { fontSize: `${FONT_SIZE.body}px`, fontStyle: 'bold' }).setOrigin(0.5);
     this.weaponAmmo = makeTermText(this, 0, 0, '', { fontSize: `${FONT_SIZE.small}px` }).setOrigin(0.5, 1);
     this.weaponZone = this.add.zone(0, 0, 1, 1).setOrigin(0).setInteractive({ useHandCursor: true });
-    this.weaponZone.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => log(t('hud.log.weaponStub')));
+    this.weaponZone.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.swapWeapon());
+
+    // предупреждение о перегрузе: красная плашка над панелью, мигает
+    const warnText = makeText(this, 0, 0, t('hud.overload'), {
+      fontSize: `${FONT_SIZE.body}px`,
+      fontStyle: 'bold',
+      color: METAL.paint.css,
+    }).setOrigin(0.5);
+    const warnBg = this.add
+      .rectangle(0, 0, warnText.width + 20, warnText.height + 8, METAL.warning.num, 0.9)
+      .setStrokeStyle(2, METAL.darkest.num);
+    this.overload = this.add.container(0, 0, [warnBg, warnText]).setDepth(30).setVisible(false);
 
     this.logZone = this.add.zone(0, 0, 1, 1).setOrigin(0).setInteractive({ useHandCursor: true });
     this.logZone.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.toggleExpandedLog());
@@ -99,6 +117,7 @@ export class UIScene extends Phaser.Scene {
       uiEvents.on('ap', () => this.renderBars()),
       uiEvents.on('weapon', () => this.renderWeapon()),
       uiEvents.on('openPda', (tab) => this.openPda(tab)),
+      playerEvents.on('changed', () => this.syncPlayer()),
       theme.events.on('changed', () => this.applyTheme()),
     ];
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => offs.forEach((off) => off()));
@@ -108,6 +127,7 @@ export class UIScene extends Phaser.Scene {
       log(t('hud.log.hint'));
     }
 
+    this.syncPlayer();
     this.layout();
     this.scale.on(Phaser.Scale.Events.RESIZE, this.layout, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () =>
@@ -192,6 +212,7 @@ export class UIScene extends Phaser.Scene {
     this.weaponName.setPosition(wr.x + wr.w / 2, wr.y + wr.h / 2 + 1);
     this.weaponAmmo.setPosition(wr.x + wr.w / 2, wr.y + wr.h - 3);
 
+    this.overload.setPosition(this.barsRect.x + this.barsRect.w / 2, panelY - 18);
     this.fps?.setPosition(safe.left + 8, safe.top + 8);
     this.closeExpandedLog();
     this.renderLog();
@@ -268,9 +289,51 @@ export class UIScene extends Phaser.Scene {
 
   private renderWeapon(): void {
     const w = hudState.weapon;
-    this.weaponName.setText(w?.name ?? t('hud.fists'));
+    const chars = charsFit(this.weaponRect.w - 6, FONT_SIZE.body);
+    this.weaponName.setText(clip(w?.name ?? t('hud.fists'), chars));
     this.weaponAmmo.setText(w?.ammo ?? t('hud.noAmmo'));
-    this.weaponTitle.setColor(theme.phosphor.dim.css);
+    const slot = hasPlayer() ? getPlayer().inventory.activeWeapon : undefined;
+    this.weaponTitle
+      .setText(slot ? `${t(slot === 'weapon1' ? 'inv.slotShort.weapon1' : 'inv.slotShort.weapon2')} ${t('hud.swap')}` : t('hud.weapon'))
+      .setColor(theme.phosphor.dim.css);
+  }
+
+  /**
+   * Состояние игрока → индикаторы HUD. Шлём через uiEvents, чтобы hudState оставался единым
+   * источником для пересоздаваемого HUD (бой в будущем тоже пишет туда ОД).
+   */
+  private syncPlayer(): void {
+    if (!hasPlayer()) return;
+    const { character, inventory } = getPlayer();
+    uiEvents.emit('hp', { current: character.hp, max: derivedStats(character).maxHp });
+    const st = activeWeapon(inventory);
+    if (!st) uiEvents.emit('weapon', null);
+    else {
+      const def = getItemDef(st.defId);
+      const ammo =
+        def.kind === 'weapon' && def.magazine > 0 && def.ammo ? `${st.loaded ?? 0}/${countItem(inventory, def.ammo)}` : undefined;
+      uiEvents.emit('weapon', { name: def.name, ammo });
+    }
+    this.setOverloaded(isOverloaded(character, inventory));
+  }
+
+  private setOverloaded(on: boolean): void {
+    if (on === this.overload.visible) return;
+    this.overload.setVisible(on);
+    this.overloadTween?.remove();
+    this.overloadTween = undefined;
+    this.overload.setAlpha(1);
+    if (on) this.overloadTween = this.tweens.add({ targets: this.overload, alpha: 0.35, duration: 600, yoyo: true, repeat: -1 });
+  }
+
+  /** Тап по слоту оружия: смена weapon1 ↔ weapon2. */
+  private swapWeapon(): void {
+    if (!hasPlayer()) return;
+    const inv = getPlayer().inventory;
+    switchWeapon(inv);
+    const st = activeWeapon(inv);
+    log(tf('hud.log.swap', { item: st ? getItemDef(st.defId).name : t('hud.fists') }));
+    notifyPlayerChanged();
   }
 
   /** Тап по логу разворачивает его над панелью; повторный тап — сворачивает. */

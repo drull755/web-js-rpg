@@ -1,12 +1,28 @@
 import Phaser from 'phaser';
 import { pushBackHandler } from '../platform/back';
 import { cssSize, fitCamera, getDpr } from '../platform/display';
-import { findPathToNearest } from '../rules/pathfinding';
+import { newCharacter } from '../model/character';
+import { findItemDef } from '../model/content';
+import { openContainer } from '../model/loot';
+import { hasPlayer, playerEvents, setPlayer, startingKit } from '../model/session';
+import type { ContainerState } from '../model/types';
+import { findPath, findPathToNearest } from '../rules/pathfinding';
+import { log } from '../ui/events';
 import { generateLocationAsync } from '../worldgen';
-import { type MapData, type Point, Prop, TILE_SIZE, idx, isWalkable } from '../worldgen/types';
-import { DEFAULT_ZOOM_INDEX, HUD_HEIGHT_RATIO, MOVE_SPEED, NEW_GAME_MAP_SIZE, ZOOM_LEVELS } from './map/constants';
+import { containerCells, findCars, indexContainers, isEmptied, locationContainers } from '../worldgen/containers';
+import { type MapData, type Point, Ground, Prop, TILE_SIZE, idx, inBounds, isWalkable } from '../worldgen/types';
+import { ContainerMarks } from './map/ContainerMarks';
+import {
+  DEFAULT_DANGER,
+  DEFAULT_ZOOM_INDEX,
+  HUD_HEIGHT_RATIO,
+  MOVE_SPEED,
+  NEW_GAME_MAP_SIZE,
+  ZOOM_LEVELS,
+} from './map/constants';
 import { FogOfWar } from './map/FogOfWar';
 import { MapInput } from './map/MapInput';
+import { GROUND_DESCRIPTIONS, MAP_STRINGS, PROP_DESCRIPTIONS, fmt } from './map/strings';
 import {
   CAR_H_KEYS,
   CAR_V_KEY,
@@ -26,7 +42,12 @@ import {
 export interface LocalMapData {
   /** Сид карты; если не задан — случайный (новая игра). */
   seed?: number;
+  /** Уровень опасности 0..10 (плотность объектов, лут). */
+  danger?: number;
 }
+
+/** Ключ сцены окна контейнера (сессия экранов); если её нет — найденное пишется в лог. */
+const CONTAINER_SCENE = 'Container';
 
 interface Step {
   from: Point;
@@ -35,7 +56,7 @@ interface Step {
   duration: number;
 }
 
-const DEPTH = { ground: 0, props: 1, cars: 1.5, player: 2, fog: 3, marker: 4 } as const;
+const DEPTH = { ground: 0, props: 1, cars: 1.5, marks: 1.8, player: 2, fog: 3, marker: 4 } as const;
 
 /** Камера после перетаскивания возвращается к игроку плавно, затем держит его жёстко. */
 const REFOLLOW_LERP = 0.15;
@@ -61,6 +82,13 @@ export class LocalMapScene extends Phaser.Scene {
   private zoomIndex: number = DEFAULT_ZOOM_INDEX;
   private following = true;
   private seed = 0;
+  private danger = DEFAULT_DANGER;
+  /** Контейнеры локации; состояние (открыт, что осталось) живёт здесь до конца сессии (сохранения — M5). */
+  private containers: ContainerState[] = [];
+  private containerAt = new Map<number, ContainerState>();
+  private marks?: ContainerMarks;
+  /** Контейнер, к которому идём: по прибытии открываем. */
+  private pendingOpen?: ContainerState;
 
   constructor() {
     super('LocalMap');
@@ -69,6 +97,11 @@ export class LocalMapScene extends Phaser.Scene {
   init(data: LocalMapData): void {
     // Сид новой игры — единственное место, где нужна «настоящая» случайность; дальше всё от сида.
     this.seed = data.seed ?? crypto.getRandomValues(new Uint32Array(1))[0]!;
+    this.danger = data.danger ?? DEFAULT_DANGER;
+    this.containers = [];
+    this.containerAt = new Map();
+    this.marks = undefined;
+    this.pendingOpen = undefined;
     this.map = undefined;
     this.fog = undefined;
     this.step = undefined;
@@ -83,6 +116,7 @@ export class LocalMapScene extends Phaser.Scene {
   }
 
   create(): void {
+    ensurePlayer();
     this.scene.launch('UI');
 
     // Пока нет меню паузы — «Назад» возвращает в главное меню.
@@ -102,7 +136,7 @@ export class LocalMapScene extends Phaser.Scene {
 
     const size = NEW_GAME_MAP_SIZE;
     const seed = this.seed;
-    generateLocationAsync({ kind: 'wasteland', seed, width: size, height: size })
+    generateLocationAsync({ kind: 'wasteland', seed, width: size, height: size, danger: this.danger })
       .then((map) => {
         // Сцену могли закрыть («Назад») или перезапустить, пока карта генерировалась.
         if (!this.sys.isActive() || this.seed !== seed || this.map) return;
@@ -155,10 +189,17 @@ export class LocalMapScene extends Phaser.Scene {
     this.tweens.add({ targets: this.marker, alpha: 0.35, duration: 500, yoyo: true, repeat: -1 });
 
     this.fog = new FogOfWar(map, fogLayer);
-    this.fog.update(this.cell);
+    this.containers = locationContainers(map, this.danger);
+    this.containerAt = indexContainers(map, this.containers);
+    this.marks = new ContainerMarks(this, map, this.containers, DEPTH.marks);
+    this.updateFov(this.cell);
+    // Окно контейнера забирает предметы и сообщает об этом — обновляем пометки «пусто».
+    const offPlayer = playerEvents.on('changed', () => this.refreshMarks());
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, offPlayer);
 
     this.mapInput = new MapInput(this, {
       onTap: (sx, sy) => this.onTap(sx, sy),
+      onLongPress: (sx, sy) => this.onLongPress(sx, sy),
       onDragStart: () => this.stopFollow(),
       onDrag: (dx, dy) => {
         const cam = this.cameras.main;
@@ -177,20 +218,13 @@ export class LocalMapScene extends Phaser.Scene {
    * горизонтальную машину на две клетки, одиночная — вертикальную. Выбор модели — по хешу клетки.
    */
   private placeCars(map: MapData): void {
-    const used = new Uint8Array(map.width * map.height);
-    for (let y = 0; y < map.height; y++) {
-      for (let x = 0; x < map.width; x++) {
-        const i = idx(map, x, y);
-        if (used[i] || map.props[i] !== Prop.CarWreck) continue;
-        used[i] = 1;
-        const cy = (y + 0.5) * TILE_SIZE;
-        if (x + 1 < map.width && map.props[i + 1] === Prop.CarWreck && !used[i + 1]) {
-          used[i + 1] = 1;
-          const key = CAR_H_KEYS[variantAt(map.seed, x, y) % CAR_H_KEYS.length]!;
-          this.add.image((x + 1) * TILE_SIZE, cy, key).setDepth(DEPTH.cars);
-        } else {
-          this.add.image((x + 0.5) * TILE_SIZE, cy, CAR_V_KEY).setDepth(DEPTH.cars);
-        }
+    for (const { x, y, horizontal } of findCars(map)) {
+      const cy = (y + 0.5) * TILE_SIZE;
+      if (horizontal) {
+        const key = CAR_H_KEYS[variantAt(map.seed, x, y) % CAR_H_KEYS.length]!;
+        this.add.image((x + 1) * TILE_SIZE, cy, key).setDepth(DEPTH.cars);
+      } else {
+        this.add.image((x + 0.5) * TILE_SIZE, cy, CAR_V_KEY).setDepth(DEPTH.cars);
       }
     }
   }
@@ -220,9 +254,11 @@ export class LocalMapScene extends Phaser.Scene {
   /** Начинает следующий шаг: по пути или по удерживаемой клавише. Возвращает false, если стоим. */
   private beginNextStep(): boolean {
     const map = this.map!;
+    if (this.overlayOpen()) return false;
     const key = this.mapInput.heldDirection();
     if (key) {
       this.clearPath();
+      this.pendingOpen = undefined;
       const { dx, dy } = key;
       const to = { x: this.cell.x + dx, y: this.cell.y + dy };
       const diagonalOk = dx === 0 || dy === 0 || (isWalkable(map, to.x, this.cell.y) && isWalkable(map, this.cell.x, to.y));
@@ -240,7 +276,9 @@ export class LocalMapScene extends Phaser.Scene {
     if (!isWalkable(map, next.x, next.y)) {
       // Карта могла измениться (двери, NPC — позже): перестраиваем путь к той же цели.
       this.path = [];
-      if (this.target) this.goTo(this.target);
+      const pending = this.pendingOpen;
+      if (pending) this.approach(pending);
+      else if (this.target) this.goTo(this.target);
       return false;
     }
     return this.startStep(next);
@@ -255,8 +293,9 @@ export class LocalMapScene extends Phaser.Scene {
       duration: (1000 / MOVE_SPEED) * (diagonal ? Math.SQRT2 : 1),
     };
     if (!this.following) this.resumeFollow();
+    if (to.x !== this.cell.x) this.player.setFlipX(to.x < this.cell.x);
     // Поле зрения считаем сразу для клетки назначения: туман открывается по ходу шага, без запаздывания.
-    this.fog?.update(to);
+    this.updateFov(to);
     return true;
   }
 
@@ -265,22 +304,175 @@ export class LocalMapScene extends Phaser.Scene {
     this.step = undefined;
     this.cell = step.to;
     this.placePlayer(step.to.x, step.to.y);
-    if (this.path.length === 0) this.clearPath();
+    if (this.path.length === 0) {
+      this.clearPath();
+      const pending = this.pendingOpen;
+      this.pendingOpen = undefined;
+      if (pending && this.isNear(pending, this.cell)) this.openAt(pending);
+    }
   }
 
-  private onTap(screenX: number, screenY: number): void {
+  private updateFov(origin: Point): void {
+    if (!this.fog) return;
+    this.fog.update(origin);
+    this.marks?.redraw(this.fog);
+  }
+
+  private refreshMarks(): void {
+    if (this.fog) this.marks?.redraw(this.fog);
+  }
+
+  /** Поверх карты открыто окно (контейнер) — карта не реагирует на ввод и не двигает игрока. */
+  private overlayOpen(): boolean {
+    return this.scene.isActive(CONTAINER_SCENE);
+  }
+
+  /** Клетка карты под точкой экрана или null. */
+  private cellAt(screenX: number, screenY: number): Point | null {
     const map = this.map;
-    if (!map) return;
+    if (!map) return null;
     const world = this.cameras.main.getWorldPoint(screenX, screenY);
     const x = Math.floor(world.x / TILE_SIZE);
     const y = Math.floor(world.y / TILE_SIZE);
-    if (x < 0 || y < 0 || x >= map.width || y >= map.height) return;
-    this.goTo({ x, y });
+    return inBounds(map, x, y) ? { x, y } : null;
+  }
+
+  private onTap(screenX: number, screenY: number): void {
+    if (this.overlayOpen()) return;
+    const at = this.cellAt(screenX, screenY);
+    if (!at) return;
+    const map = this.map!;
+    const container = this.containerAt.get(idx(map, at.x, at.y));
+    // Контейнер, который игрок видит или видел, — подойти и открыть; неисследованный — просто идти.
+    if (container && this.fog?.explored[idx(map, at.x, at.y)]) {
+      this.approach(container);
+      return;
+    }
+    this.goTo(at);
+  }
+
+  /** Долгий тап / ПКМ: осмотр клетки — описание в лог. */
+  private onLongPress(screenX: number, screenY: number): void {
+    if (this.overlayOpen()) return;
+    const at = this.cellAt(screenX, screenY);
+    if (!at) return;
+    log(this.describe(at));
+    if (!this.target) {
+      this.marker.setPosition((at.x + 0.5) * TILE_SIZE, (at.y + 0.5) * TILE_SIZE).setTint(0xffd060).setVisible(true);
+      this.time.delayedCall(400, () => {
+        if (!this.target) this.marker.setVisible(false);
+      });
+    }
+  }
+
+  private describe(at: Point): string {
+    const map = this.map!;
+    const i = idx(map, at.x, at.y);
+    if (!this.fog?.explored[i]) return MAP_STRINGS.unexplored;
+    const prop = map.props[i] as Prop;
+    if (prop === Prop.None) return GROUND_DESCRIPTIONS[map.ground[i] as Ground];
+    let text: string = PROP_DESCRIPTIONS[prop];
+    const c = this.containerAt.get(i);
+    if (c && isEmptied(c)) text += ' ' + MAP_STRINGS.emptied;
+    else if (c?.locked) text += ' ' + MAP_STRINGS.lockedHint;
+    return text;
+  }
+
+  /** Игрок в клетке `p` может дотянуться до контейнера: стоит на нём или рядом (8 направлений). */
+  private isNear(c: ContainerState, p: Point): boolean {
+    return containerCells(this.map!, c).some((q) => Math.abs(q.x - p.x) <= 1 && Math.abs(q.y - p.y) <= 1);
+  }
+
+  /** Идти к ближайшей проходимой клетке рядом с контейнером и открыть его по прибытии. */
+  private approach(c: ContainerState): void {
+    const map = this.map!;
+    const from = this.step ? this.step.to : this.cell;
+    if (!this.step && this.isNear(c, from)) {
+      this.clearPath();
+      this.pendingOpen = undefined;
+      this.openAt(c);
+      return;
+    }
+    let best: { path: Point[]; goal: Point } | undefined;
+    if (this.isNear(c, from)) best = { path: [], goal: from };
+    const cells = containerCells(map, c);
+    const seen = new Set<number>();
+    for (const q of cells) {
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          const x = q.x + dx;
+          const y = q.y + dy;
+          if (!isWalkable(map, x, y) || seen.has(idx(map, x, y))) continue;
+          seen.add(idx(map, x, y));
+          if (best && best.path.length === 0) continue;
+          const path = x === from.x && y === from.y ? [] : findPath(map, from, { x, y });
+          if (path && (!best || path.length < best.path.length)) best = { path, goal: { x, y } };
+        }
+      }
+    }
+    if (!best) {
+      this.clearPath();
+      this.pendingOpen = undefined;
+      this.flashMarker(cells[0]!);
+      log(MAP_STRINGS.noPath);
+      return;
+    }
+    this.path = best.path;
+    this.target = best.goal;
+    this.pendingOpen = c;
+    if (best.path.length > 0) {
+      this.marker.setPosition((c.x + cells.length / 2) * TILE_SIZE, (c.y + 0.5) * TILE_SIZE).setTint(0xffc850).setVisible(true);
+    }
+  }
+
+  /** Повернуться к контейнеру и открыть: окно контейнера или, если его ещё нет, запись в лог. */
+  private openAt(c: ContainerState): void {
+    const map = this.map!;
+    const cells = containerCells(map, c);
+    const cx = c.x + (cells.length - 1) / 2;
+    if (cx !== this.cell.x) this.player.setFlipX(cx < this.cell.x);
+    this.marker.setVisible(false);
+
+    if (c.locked) {
+      log(MAP_STRINGS.locked);
+      return;
+    }
+    if (this.scene.manager.getScene(CONTAINER_SCENE)) {
+      this.scene.launch(CONTAINER_SCENE, { container: c, locationSeed: map.seed, danger: this.danger });
+      const win = this.scene.get(CONTAINER_SCENE);
+      const done = (): void => {
+        win.events.off(Phaser.Scenes.Events.SHUTDOWN, done);
+        win.events.off(Phaser.Scenes.Events.SLEEP, done);
+        if (this.sys.isActive()) this.refreshMarks();
+      };
+      win.events.once(Phaser.Scenes.Events.SHUTDOWN, done);
+      win.events.once(Phaser.Scenes.Events.SLEEP, done);
+      return;
+    }
+    log(this.searchToLog(c));
+    this.refreshMarks();
+  }
+
+  /** Запасной вариант без окна контейнера: генерируем лут и перечисляем найденное. */
+  private searchToLog(c: ContainerState): string {
+    try {
+      openContainer(c, this.map!.seed, this.danger);
+    } catch (e) {
+      console.warn('Не удалось сгенерировать лут', c.lootTable, e);
+      return fmt(MAP_STRINGS.searchFailed, { name: c.name });
+    }
+    const parts = (c.items ?? []).map((s) => {
+      const name = findItemDef(s.defId)?.name ?? s.defId;
+      return s.count > 1 ? `${name} ×${s.count}` : name;
+    });
+    if (c.money) parts.push(fmt(MAP_STRINGS.money, { n: c.money }));
+    return parts.length ? fmt(MAP_STRINGS.found, { name: c.name, list: parts.join(', ') }) : fmt(MAP_STRINGS.foundEmpty, { name: c.name });
   }
 
   /** Строит путь к клетке (или к ближайшей достижимой рядом) от клетки, где персонаж окажется после шага. */
   private goTo(goal: Point): void {
     const map = this.map!;
+    this.pendingOpen = undefined;
     const from = this.step ? this.step.to : this.cell;
     if (from.x === goal.x && from.y === goal.y) {
       this.clearPath();
@@ -356,6 +548,20 @@ export class LocalMapScene extends Phaser.Scene {
   private toMenu(): void {
     this.scene.stop('UI');
     this.scene.start('MainMenu');
+  }
+}
+
+/**
+ * Если персонаж не создан (карта запущена в dev мимо экрана создания) — игрок по умолчанию,
+ * чтобы окна инвентаря и контейнера было с чем работать.
+ */
+function ensurePlayer(): void {
+  if (hasPlayer()) return;
+  try {
+    const character = newCharacter('Странник');
+    setPlayer({ character, inventory: startingKit(character) });
+  } catch (e) {
+    console.warn('Не удалось создать игрока по умолчанию', e);
   }
 }
 

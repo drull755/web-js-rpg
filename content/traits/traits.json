@@ -1,0 +1,42 @@
+[
+  {
+    "id": "heavy_hand", "name": "Тяжёлая рука",
+    "description": "Бьёшь от души, но без изящества. +15 к ближнему бою, −5 % к шансу крита.",
+    "modifiers": [{ "target": "melee", "add": 15 }, { "target": "critChance", "add": -5 }]
+  },
+  {
+    "id": "jumpy", "name": "Нервный",
+    "description": "Дёргаешься от каждого шороха. +2 к инициативе, −10 к лёгкому оружию.",
+    "modifiers": [{ "target": "initiative", "add": 2 }, { "target": "lightGuns", "add": -10 }]
+  },
+  {
+    "id": "pack_mule", "name": "Вьючный",
+    "description": "Таскаешь, сколько дадут, но неповоротлив. +25 кг к переносимому весу, −1 ОД.",
+    "modifiers": [{ "target": "carryWeight", "add": 25 }, { "target": "ap", "add": -1 }]
+  },
+  {
+    "id": "bookworm", "name": "Книжный червь",
+    "description": "Довоенные книги заменили тебе двор. +1 Интеллект, −1 Сила.",
+    "modifiers": [{ "target": "int", "add": 1 }, { "target": "str", "add": -1 }]
+  },
+  {
+    "id": "wasteland_born", "name": "Дитя пустоши",
+    "description": "Вырос среди песка и ржавчины. +15 к выживанию, −10 к красноречию.",
+    "modifiers": [{ "target": "survival", "add": 15 }, { "target": "speech", "add": -10 }]
+  },
+  {
+    "id": "glass_cannon", "name": "Стеклянная пушка",
+    "description": "Видишь слабые места, но и сам хрупок. +5 % к шансу крита, −8 к здоровью.",
+    "modifiers": [{ "target": "critChance", "add": 5 }, { "target": "maxHp", "add": -8 }]
+  },
+  {
+    "id": "tinkerer", "name": "Самоделкин",
+    "description": "Руки помнят каждый винтик. +10 к самодельному оружию и ремонту, −10 к торговле.",
+    "modifiers": [{ "target": "improvised", "add": 10 }, { "target": "repair", "add": 10 }, { "target": "barter", "add": -10 }]
+  },
+  {
+    "id": "silver_tongue", "name": "Подвешенный язык",
+    "description": "Заговоришь любого, только не проси тянуть тяжёлое. +1 Харизма, −1 Выносливость.",
+    "modifiers": [{ "target": "cha", "add": 1 }, { "target": "end", "add": -1 }]
+  }
+]

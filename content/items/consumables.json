@@ -1,0 +1,33 @@
+[
+  {
+    "id": "stim", "kind": "consumable", "name": "Стимулятор", "rarity": "uncommon", "stackable": true,
+    "description": "Шприц с мутной жёлтой смесью. Затягивает раны и привыкание.",
+    "weight": 0.1, "value": 50, "apCost": 2, "effects": [{ "heal": 25 }]
+  },
+  {
+    "id": "bandage", "kind": "consumable", "name": "Бинт", "rarity": "common", "stackable": true,
+    "description": "Застиранная тряпка, свёрнутая рулоном. Почти стерильная.",
+    "weight": 0.1, "value": 10, "apCost": 3, "effects": [{ "heal": 8 }]
+  },
+  {
+    "id": "antirad", "kind": "consumable", "name": "Антирад", "rarity": "uncommon", "stackable": true,
+    "description": "Горькие таблетки в фольге. Выводят то, что светится внутри.",
+    "weight": 0.1, "value": 60, "apCost": 2, "effects": [{ "radiation": -50 }]
+  },
+  {
+    "id": "canned_food", "kind": "consumable", "name": "Консервы", "rarity": "common", "stackable": true,
+    "description": "Банка без этикетки. Сюрприз внутри съедобен. Скорее всего.",
+    "weight": 0.4, "value": 8, "apCost": 3, "effects": [{ "heal": 5, "radiation": 2 }]
+  },
+  {
+    "id": "water", "kind": "consumable", "name": "Вода", "rarity": "common", "stackable": true,
+    "description": "Пластиковая бутылка воды. Прокипячена, честное слово.",
+    "weight": 0.5, "value": 6, "apCost": 2, "effects": [{ "heal": 3 }]
+  },
+  {
+    "id": "serum", "kind": "consumable", "name": "«Сыворотка»", "rarity": "rare", "stackable": true,
+    "description": "Ампула из чьей-то лаборатории. Мир становится чётче, пальцы — твёрже.",
+    "weight": 0.1, "value": 120, "apCost": 2,
+    "effects": [{ "modifiers": [{ "target": "per", "add": 2 }, { "target": "agi", "add": 1 }], "durationTurns": 30 }]
+  }
+]

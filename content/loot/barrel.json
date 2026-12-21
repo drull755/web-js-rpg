@@ -1,0 +1,10 @@
+{
+  "id": "barrel", "rolls": { "min": 0, "max": 2 },
+  "entries": [
+    { "item": "table:common_junk", "weight": 50 },
+    { "item": "water", "weight": 15 },
+    { "item": "molotov", "weight": 10 },
+    { "item": "table:ammo_any", "weight": 10 },
+    { "item": "antirad", "weight": 5, "minDanger": 3 }
+  ]
+}

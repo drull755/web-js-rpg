@@ -1,0 +1,69 @@
+[
+  {
+    "id": "knife", "kind": "weapon", "name": "Нож", "rarity": "common", "stackable": false,
+    "description": "Кухонный нож, переживший кухню. Заточен об бордюр.",
+    "weight": 0.5, "value": 15, "skill": "melee", "damage": { "min": 2, "max": 6 }, "damageType": "normal",
+    "apCost": 3, "range": 1, "accuracy": 5, "magazine": 0, "strRequired": 1, "twoHanded": false, "maxCondition": 100
+  },
+  {
+    "id": "crowbar", "kind": "weapon", "name": "Монтировка", "rarity": "common", "stackable": false,
+    "description": "Открывает двери, ящики и черепа. Универсальный ключ пустоши.",
+    "weight": 2.5, "value": 30, "skill": "melee", "damage": { "min": 4, "max": 9 }, "damageType": "normal",
+    "apCost": 3, "range": 1, "accuracy": 0, "magazine": 0, "strRequired": 4, "twoHanded": false, "maxCondition": 150
+  },
+  {
+    "id": "nail_bat", "kind": "weapon", "name": "Бита с гвоздями", "rarity": "common", "stackable": false,
+    "description": "Деревянная бита, утыканная ржавыми гвоздями. Столбняк в подарок.",
+    "weight": 2, "value": 35, "skill": "melee", "damage": { "min": 5, "max": 11 }, "damageType": "normal",
+    "apCost": 4, "range": 1, "accuracy": -5, "magazine": 0, "strRequired": 5, "twoHanded": true, "maxCondition": 80
+  },
+  {
+    "id": "zip_gun", "kind": "weapon", "name": "Самопал", "rarity": "common", "stackable": false,
+    "description": "Трубка, пружина и вера в лучшее. Стреляет обрезками. Иногда.",
+    "weight": 1.5, "value": 25, "skill": "improvised", "damage": { "min": 4, "max": 10 }, "damageType": "normal",
+    "apCost": 4, "range": 6, "accuracy": -10, "magazine": 1, "ammo": "ammo_scrap", "strRequired": 3, "twoHanded": false, "maxCondition": 50
+  },
+  {
+    "id": "pistol", "kind": "weapon", "name": "Пистолет «Сторож»", "rarity": "uncommon", "stackable": false,
+    "description": "Довоенный служебный пистолет. Надёжный, если его чистить.",
+    "weight": 1.2, "value": 120, "skill": "lightGuns", "damage": { "min": 6, "max": 12 }, "damageType": "normal",
+    "apCost": 4, "range": 12, "accuracy": 5, "magazine": 8, "ammo": "ammo_9mm", "strRequired": 3, "twoHanded": false, "maxCondition": 120
+  },
+  {
+    "id": "sawed_off", "kind": "weapon", "name": "Обрез", "rarity": "uncommon", "stackable": false,
+    "description": "Двустволка, укороченная ножовкой. В упор — аргумент.",
+    "weight": 2.5, "value": 140, "skill": "lightGuns", "damage": { "min": 12, "max": 24 }, "damageType": "normal",
+    "apCost": 5, "range": 4, "accuracy": -5, "magazine": 2, "ammo": "ammo_shell", "strRequired": 4, "twoHanded": false, "maxCondition": 100
+  },
+  {
+    "id": "hunting_rifle", "kind": "weapon", "name": "Охотничья винтовка", "rarity": "uncommon", "stackable": false,
+    "description": "Затвор ходит туго, но пуля летит туда, куда смотришь.",
+    "weight": 4, "value": 220, "skill": "lightGuns", "damage": { "min": 14, "max": 24 }, "damageType": "normal",
+    "apCost": 5, "range": 22, "accuracy": 15, "magazine": 5, "ammo": "ammo_rifle", "strRequired": 5, "twoHanded": true, "maxCondition": 140
+  },
+  {
+    "id": "smg", "kind": "weapon", "name": "ПП «Шмель»", "rarity": "rare", "stackable": false,
+    "description": "Пистолет-пулемёт из армейского склада. Жрёт патроны, как саранча.",
+    "weight": 3, "value": 380, "skill": "lightGuns", "damage": { "min": 5, "max": 11 }, "damageType": "normal",
+    "apCost": 4, "range": 10, "accuracy": 0, "magazine": 24, "ammo": "ammo_9mm",
+    "burst": { "shots": 5, "apCost": 6 }, "strRequired": 4, "twoHanded": true, "maxCondition": 110
+  },
+  {
+    "id": "nailgun", "kind": "weapon", "name": "Гвоздемёт", "rarity": "uncommon", "stackable": false,
+    "description": "Строительный инструмент с выпиленным предохранителем.",
+    "weight": 3, "value": 160, "skill": "improvised", "damage": { "min": 5, "max": 9 }, "damageType": "normal",
+    "apCost": 3, "range": 7, "accuracy": 0, "magazine": 20, "ammo": "ammo_nails", "strRequired": 4, "twoHanded": false, "maxCondition": 90
+  },
+  {
+    "id": "molotov", "kind": "weapon", "name": "Коктейль-бомба", "rarity": "common", "stackable": true,
+    "description": "Бутылка, тряпка, остатки топлива. Бросить и отойти.",
+    "weight": 0.5, "value": 20, "skill": "explosives", "damage": { "min": 8, "max": 16 }, "damageType": "fire",
+    "apCost": 4, "range": 6, "accuracy": 0, "magazine": 0, "strRequired": 2, "twoHanded": false, "maxCondition": 1
+  },
+  {
+    "id": "grenade", "kind": "weapon", "name": "Банка-граната", "rarity": "rare", "stackable": true,
+    "description": "Консервная банка, набитая порохом и гайками. Фитиль короткий.",
+    "weight": 0.6, "value": 60, "skill": "explosives", "damage": { "min": 15, "max": 30 }, "damageType": "explosive",
+    "apCost": 4, "range": 7, "accuracy": 0, "magazine": 0, "strRequired": 3, "twoHanded": false, "maxCondition": 1
+  }
+]

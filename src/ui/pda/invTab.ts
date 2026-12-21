@@ -1,0 +1,342 @@
+/**
+ * Вкладка КПК «ИНВ» (spec 7): сверху фильтры, вес и жетоны; слева список предметов,
+ * справа карточка выбранного (характеристики, описание, действия) или, если ничего
+ * не выбрано, слоты экипировки.
+ */
+import { t } from '../../core/i18n';
+import { derivedStats } from '../../model/character';
+import { getItemDef } from '../../model/content';
+import {
+  canDrop,
+  canEquip,
+  countItem,
+  equip,
+  equippedItem,
+  findStack,
+  removeItem,
+  slotOf,
+  totalWeight,
+  unequip,
+  useConsumable,
+} from '../../model/inventory';
+import { getPlayer, hasPlayer, notifyPlayerChanged } from '../../model/session';
+import { EQUIP_SLOTS, type DamageType, type EquipSlot, type ItemDef, type ItemStack } from '../../model/types';
+import { log } from '../events';
+import {
+  KIND_FILTERS,
+  damageName,
+  formatWeight,
+  kindFilterName,
+  kindGlyph,
+  matchesFilter,
+  rarityName,
+  slotName,
+  slotShort,
+  tf,
+  type KindFilter,
+} from '../format';
+import { TermButton, TermList } from '../termkit';
+import { charsFit, wrapText } from '../textwrap';
+import { FONT_SIZE, METAL, MIN_TOUCH, theme } from '../theme';
+import { termText, type TabCtx } from './tab';
+
+const LINE = 18;
+
+/** Состояние вкладки между перерисовками. */
+export const invState: { filter: KindFilter; selected?: string; confirmDrop: boolean } = {
+  filter: 'all',
+  selected: undefined,
+  confirmDrop: false,
+};
+
+export function buildInvTab(ctx: TabCtx): void {
+  const { r, scene } = ctx;
+  const p = theme.phosphor;
+  if (!hasPlayer()) {
+    termText(ctx, r.x, r.y, t('stat.noPlayer'));
+    return;
+  }
+  const { character, inventory } = getPlayer();
+  if (invState.selected && !findStack(inventory, invState.selected)) {
+    invState.selected = undefined;
+    invState.confirmDrop = false;
+  }
+
+  // фильтры
+  const fw = Math.max(MIN_TOUCH, Math.min(64, Math.floor((r.w * 0.55) / KIND_FILTERS.length) - 4));
+  KIND_FILTERS.forEach((f, i) => {
+    ctx
+      .own(
+        new TermButton(scene, r.x + i * (fw + 4), r.y, fw, MIN_TOUCH - 6, kindFilterName(f), () => {
+          invState.filter = f;
+          ctx.redraw();
+        }),
+      )
+      .setSelected(invState.filter === f);
+  });
+  // вес и жетоны
+  const w = totalWeight(inventory);
+  const max = derivedStats(character).carryWeight;
+  const over = w > max;
+  termText(ctx, r.x + r.w, r.y + 2, tf('inv.weight', { w: formatWeight(w), max }) + (over ? `  ${t('inv.overloaded')}` : ''), {
+    color: over ? METAL.warning.css : p.bright.css,
+  }).setOrigin(1, 0);
+  termText(ctx, r.x + r.w, r.y + 2 + LINE, tf('inv.money', { n: inventory.money })).setOrigin(1, 0);
+
+  // список
+  const top = r.y + MIN_TOUCH + 2;
+  const bodyH = r.y + r.h - top;
+  const listW = Math.floor(r.w * 0.46);
+  const shown = inventory.items.filter((s) => matchesFilter(getItemDef(s.defId).kind, invState.filter));
+  const list = ctx.own(
+    new TermList(scene, r.x, top, listW, bodyH, MIN_TOUCH - 4, (i) => {
+      const st = shown[i];
+      if (!st) return;
+      invState.selected = invState.selected === st.uid ? undefined : st.uid;
+      invState.confirmDrop = false;
+      ctx.redraw();
+    }),
+  );
+  list.setRows(
+    shown.length === 0
+      ? [{ text: t('cont.empty'), dim: true }]
+      : shown.map((s) => {
+          const def = getItemDef(s.defId);
+          const slot = slotOf(inventory, s.uid);
+          return {
+            text: `${kindGlyph(def.kind)} ${def.name}`,
+            right: `${slot ? `[${slotShort(slot)}]` : ''}${s.count > 1 ? ` ×${s.count}` : ''}`.trim(),
+            bright: !!slot,
+          };
+        }),
+  );
+  list.setSelected(shown.findIndex((s) => s.uid === invState.selected));
+
+  const card = { x: r.x + listW + 14, y: top, w: r.w - listW - 14, h: bodyH };
+  ctx.own(scene.add.rectangle(card.x - 7, top, 1, bodyH, p.dark.num).setOrigin(0.5, 0));
+  const stack = invState.selected ? findStack(inventory, invState.selected) : undefined;
+  if (stack) buildCard(ctx, card, stack);
+  else buildEquipment(ctx, card);
+}
+
+function buildEquipment(ctx: TabCtx, r: { x: number; y: number; w: number; h: number }): void {
+  const p = theme.phosphor;
+  const { inventory } = getPlayer();
+  termText(ctx, r.x, r.y, t('inv.equipment'), { color: p.dim.css });
+  const chars = charsFit(r.w, FONT_SIZE.body);
+  const labelW = Math.max(...EQUIP_SLOTS.map((s) => slotName(s).length)) + 1;
+  const lines = EQUIP_SLOTS.map((s) => {
+    const st = equippedItem(inventory, s);
+    const name = st ? getItemDef(st.defId).name + (st.count > 1 ? ` ×${st.count}` : '') : t('inv.slotEmpty');
+    const active = s === inventory.activeWeapon && st ? ` ${t('inv.active')}` : '';
+    return `${slotName(s).padEnd(labelW)}${name}${active}`.slice(0, chars);
+  });
+  const rowH = Math.min(26, Math.floor((r.h - LINE * 2 - 8) / EQUIP_SLOTS.length));
+  lines.forEach((line, i) => {
+    const s = EQUIP_SLOTS[i] as EquipSlot;
+    termText(ctx, r.x, r.y + LINE + 6 + i * rowH, line, {
+      color: inventory.equipped[s] ? p.bright.css : p.dim.css,
+    });
+  });
+  termText(ctx, r.x, r.y + r.h - LINE, t('inv.hint'), { color: p.dim.css });
+}
+
+/** Строки характеристик предмета для карточки. */
+function statLines(def: ItemDef, st: ItemStack): string[] {
+  const out: string[] = [];
+  const inv = getPlayer().inventory;
+  switch (def.kind) {
+    case 'weapon':
+      out.push(
+        `${tf('inv.stat.damage', { min: def.damage.min, max: def.damage.max, ap: def.apCost, range: def.range })} ${damageName(def.damageType)}`,
+      );
+      out.push(
+        tf('inv.stat.weapon2', {
+          acc: def.accuracy > 0 ? `+${def.accuracy}` : def.accuracy,
+          str: def.strRequired,
+          twoHanded: def.twoHanded ? t('inv.stat.twoHanded') : '',
+        }),
+      );
+      if (def.magazine > 0) {
+        const ammo = def.ammo ? `${getItemDef(def.ammo).name}: ${countItem(inv, def.ammo)}` : '';
+        out.push(tf('inv.stat.magazine', { loaded: st.loaded ?? 0, mag: def.magazine, ammo }));
+      }
+      out.push(tf('inv.stat.condition', { c: st.condition ?? def.maxCondition, max: def.maxCondition }));
+      break;
+    case 'armor': {
+      out.push(tf('inv.stat.armor', { th: def.threshold, stealth: def.stealthPenalty }));
+      const res = Object.entries(def.resist)
+        .filter(([, v]) => v)
+        .map(([k, v]) => `${damageName(k as DamageType)} ${Math.round((v ?? 0) * 100)}%`);
+      if (res.length) out.push(tf('inv.stat.resist', { list: res.join(' ') }));
+      out.push(tf('inv.stat.condition', { c: st.condition ?? def.maxCondition, max: def.maxCondition }));
+      break;
+    }
+    case 'consumable': {
+      const heal = def.effects.reduce((s, e) => s + (e.heal ?? 0), 0);
+      const parts: string[] = [];
+      if (heal) parts.push(tf('inv.stat.heal', { n: heal }));
+      parts.push(tf('inv.stat.ap', { n: def.apCost }));
+      out.push(parts.join('  '));
+      break;
+    }
+    default:
+      break;
+  }
+  out.push(
+    `${tf('inv.stat.common', { w: formatWeight(def.weight), v: def.value, count: st.count })}  ${rarityName(def.rarity)}`.replace(
+      /\s+×1\s/,
+      '  ',
+    ),
+  );
+  return out;
+}
+
+interface CardAction {
+  label: string;
+  /** Короткая подпись, если полная не влезает в кнопку. */
+  short?: string;
+  run: () => void;
+  enabled?: boolean;
+}
+
+function buildCard(ctx: TabCtx, r: { x: number; y: number; w: number; h: number }, st: ItemStack): void {
+  const { scene } = ctx;
+  const p = theme.phosphor;
+  const { character, inventory } = getPlayer();
+  const def = getItemDef(st.defId);
+  const chars = charsFit(r.w - 4, FONT_SIZE.body);
+  const slot = slotOf(inventory, st.uid);
+
+  // заголовок и закрытие карточки
+  const closeW = MIN_TOUCH;
+  termText(ctx, r.x, r.y + 2, def.name.slice(0, charsFit(r.w - closeW - 8, FONT_SIZE.body)), {
+    color: p.bright.css,
+    fontStyle: 'bold',
+  });
+  ctx.own(
+    new TermButton(scene, r.x + r.w - closeW, r.y, closeW, 28, '×', () => {
+      invState.selected = undefined;
+      invState.confirmDrop = false;
+      ctx.redraw();
+    }),
+  );
+  let y = r.y + LINE + 4;
+  const kindLine = `${t(`inv.kind.${def.kind}`)}${slot ? `  ${tf('inv.equippedIn', { slot: slotName(slot) })}` : ''}`;
+  termText(ctx, r.x, y, kindLine, { color: slot ? p.bright.css : p.dim.css });
+  y += LINE;
+
+  // действия
+  const actions: CardAction[] = [];
+  let reason: string | null = null;
+  const doEquip = (s: EquipSlot) => {
+    equip(inventory, st.uid, s);
+    log(tf('inv.log.equip', { item: def.name }));
+    notifyPlayerChanged();
+  };
+  const slotAction = (s: EquipSlot, label: string): CardAction => {
+    const why = canEquip(character, inventory, st.uid, s);
+    if (why && !reason) reason = why;
+    return { label, run: () => doEquip(s), enabled: why === null };
+  };
+
+  if (invState.confirmDrop) {
+    actions.push(
+      { label: t('inv.btn.dropOne'), run: () => drop(1) },
+      { label: tf('inv.btn.dropAll', { n: st.count }), run: () => drop(st.count) },
+      {
+        label: t('inv.btn.cancel'),
+        run: () => {
+          invState.confirmDrop = false;
+          ctx.redraw();
+        },
+      },
+    );
+  } else {
+    if (slot) {
+      actions.push({
+        label: t('inv.btn.unequip'),
+        run: () => {
+          unequip(inventory, slot);
+          log(tf('inv.log.unequip', { item: def.name }));
+          notifyPlayerChanged();
+        },
+      });
+    } else if (def.kind === 'weapon' && def.skill === 'explosives') {
+      actions.push(slotAction('weapon1', t('inv.btn.slot1')));
+      for (const b of ['belt1', 'belt2', 'belt3'] as const) actions.push(slotAction(b, t(`inv.btn.${b}`)));
+    } else if (def.kind === 'weapon') {
+      actions.push(slotAction('weapon1', t('inv.btn.slot1')), slotAction('weapon2', t('inv.btn.slot2')));
+    } else if (def.kind === 'armor') {
+      actions.push(slotAction(def.slot, t('inv.btn.equip')));
+    }
+    if (def.kind === 'consumable') {
+      actions.unshift({
+        label: t('inv.btn.use'),
+        short: t('inv.btn.useShort'),
+        run: () => {
+          useConsumable(character, inventory, st.uid).forEach((line) => log(line));
+          notifyPlayerChanged();
+        },
+      });
+      if (!slot) for (const b of ['belt1', 'belt2', 'belt3'] as const) actions.push(slotAction(b, t(`inv.btn.${b}`)));
+    }
+    const dropWhy = canDrop(inventory, st.uid);
+    actions.push({
+      label: t('inv.btn.drop'),
+      short: t('inv.btn.dropShort'),
+      enabled: dropWhy === null,
+      run: () => {
+        if (st.count > 1) {
+          invState.confirmDrop = true;
+          ctx.redraw();
+        } else drop(1);
+      },
+    });
+    if (dropWhy && def.kind === 'quest') reason = dropWhy;
+  }
+
+  function drop(n: number): void {
+    const name = def.name + (n > 1 ? ` ×${n}` : '');
+    if (removeItem(inventory, st.uid, n)) {
+      log(tf('inv.log.drop', { item: name }));
+      invState.confirmDrop = false;
+      notifyPlayerChanged();
+    }
+  }
+
+  const btnH = MIN_TOUCH;
+  const btnY = r.y + r.h - btnH;
+  const reasonY = btnY - LINE - 4;
+  const textBottom = reason && !invState.confirmDrop ? reasonY : btnY - 4;
+  // характеристики и описание — сколько влезет до причины отказа
+  const stats = statLines(def, st).flatMap((s) => wrapText(s, chars));
+  const text = def.kind === 'note' && 'text' in def && def.text ? def.text : def.description;
+  const room = Math.max(0, Math.floor((textBottom - y) / LINE));
+  const statShown = stats.slice(0, room);
+  termText(ctx, r.x, y, statShown.join('\n'));
+  y += statShown.length * LINE + 2;
+  const descRoom = Math.max(0, Math.floor((textBottom - y) / LINE));
+  if (invState.confirmDrop) {
+    termText(ctx, r.x, y, t('inv.dropConfirm'), { color: p.bright.css });
+  } else if (descRoom > 0) {
+    const desc = wrapText(text, chars);
+    const shown = desc.slice(0, descRoom);
+    if (desc.length > descRoom && shown.length) shown[shown.length - 1] = `${(shown[shown.length - 1] ?? '').slice(0, chars - 1)}…`;
+    termText(ctx, r.x, y, shown.join('\n'), { color: p.dim.css });
+  }
+  if (reason && !invState.confirmDrop) {
+    termText(ctx, r.x, reasonY, `> ${reason}`.slice(0, chars), { color: METAL.warning.css });
+  }
+
+  const n = actions.length;
+  const gap = 4;
+  const bw = Math.floor((r.w - gap * (n - 1)) / n);
+  const fits = (label: string) => charsFit(bw - 6, FONT_SIZE.body) >= label.length;
+  actions.forEach((a, i) => {
+    const label = fits(a.label) || !a.short ? a.label : a.short;
+    ctx
+      .own(new TermButton(scene, r.x + i * (bw + gap), btnY, bw, btnH, label, a.run))
+      .setEnabled(a.enabled ?? true);
+  });
+}

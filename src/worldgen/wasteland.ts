@@ -5,6 +5,7 @@
  */
 import { createNoise2D, type NoiseFunction2D } from 'simplex-noise';
 import { Rng } from '../core/rng';
+import { findCars } from './containers';
 import { checkConnectivity, poissonDisk, repairConnectivity } from './grid';
 import { Ground, isWalkable, Prop, type GenerateParams, type MapData, type Point } from './types';
 
@@ -181,6 +182,28 @@ function attempt(params: GenerateParams, seed: number): MapData {
     props[y * w + x] = p;
     return true;
   };
+  const isCar = (x: number, y: number): boolean => x >= 0 && x < w && props[y * w + x] === Prop.CarWreck;
+  /**
+   * Остов машины (спрайты крупнее клетки, см. scenes/map/tileset.ts): горизонтальная машина —
+   * пара соседних клеток, вертикальная — одна клетка, но спрайт выше клетки, поэтому клетки
+   * над и под ней должны быть свободны (они резервируются). Соседние машины не слипаются в ряд.
+   */
+  const putCar = (x: number, y: number, ok: (x: number, y: number) => boolean, preferH: boolean): boolean => {
+    if (!ok(x, y) || isCar(x - 1, y)) return false;
+    const hFits = ok(x + 1, y) && !isCar(x + 2, y);
+    const vFits = !isCar(x + 1, y) && y > 0 && y < h - 1 &&
+      props[(y - 1) * w + x] === Prop.None && props[(y + 1) * w + x] === Prop.None;
+    if (hFits && (preferH || !vFits)) {
+      props[y * w + x] = Prop.CarWreck;
+      props[y * w + x + 1] = Prop.CarWreck;
+      return true;
+    }
+    if (!vFits) return false;
+    props[y * w + x] = Prop.CarWreck;
+    reserved[(y - 1) * w + x] = 1;
+    reserved[(y + 1) * w + x] = 1;
+    return true;
+  };
   const area = (w * h) / (64 * 64);
 
   // 4a. Руины: прямоугольные остовы бетонных стен с проломами.
@@ -241,8 +264,7 @@ function attempt(params: GenerateParams, seed: number): MapData {
       blob(rng, c, rng.int(2, 6), (x, y) => put(x, y, rng.chance(0.45) ? Prop.DeadTree : Prop.Bush));
     } else if (roll < 0.2 + danger * 0.02) {
       // Остов машины, рядом бочки или мусор.
-      put(c.x, c.y, Prop.CarWreck);
-      if (rng.chance(0.5)) put(c.x + 1, c.y, Prop.CarWreck);
+      putCar(c.x, c.y, canPlace, rng.chance(0.75));
       blob(rng, c, rng.int(1, 3), (x, y) => put(x, y, rng.chance(0.5) ? Prop.Barrel : Prop.Debris));
     } else if (roll < 0.45) {
       // Бочки (часть — у токсичных луж, «протекли»).
@@ -271,6 +293,8 @@ function attempt(params: GenerateParams, seed: number): MapData {
     props[i] = rng.chance(0.35 + danger * 0.03) ? Prop.Bones : Prop.Debris;
   }
   // 4d. Брошенные машины на асфальте дороги (дорога шириной 3 — одна машина её не перекрывает).
+  const onRoad = (x: number, y: number): boolean =>
+    x > 0 && y > 0 && x < w - 1 && y < h - 1 && ground[y * w + x] === Ground.Asphalt && props[y * w + x] === Prop.None;
   const wreckTries = 40 * (1 + (danger >> 2));
   let wrecks = rng.int(0, 1 + (danger >> 2));
   for (let k = 0; k < wreckTries && wrecks > 0; k++) {
@@ -279,8 +303,7 @@ function attempt(params: GenerateParams, seed: number): MapData {
     const i = y * w + x;
     if (ground[i] !== Ground.Asphalt || props[i] !== Prop.None) continue;
     if (dist2({ x, y }, entrance) < 36 || exits.some((p) => dist2({ x, y }, p) < 36)) continue;
-    props[i] = Prop.CarWreck;
-    wrecks--;
+    if (putCar(x, y, onRoad, rng.chance(0.5))) wrecks--;
   }
 
   const map: MapData = { width: w, height: h, seed, kind: 'wasteland', ground, props, entrance, exits };
@@ -289,8 +312,25 @@ function attempt(params: GenerateParams, seed: number): MapData {
   props[entrance.y * w + entrance.x] = Prop.None;
   for (const p of exits) props[p.y * w + p.x] = Prop.None;
   repairConnectivity(map, 12, Prop.Rock);
+  normalizeCars(map);
   if (!isWalkable(map, entrance.x, entrance.y)) ground[entrance.y * w + entrance.x] = Ground.Dirt;
   return map;
+}
+
+/**
+ * Починка связности пробивает проходы и может срезать половину машины. Оставшиеся одиночные
+ * клетки, которым не хватает места для вертикальной машины, убираются (это только добавляет
+ * проходимости, связность не портит).
+ */
+export function normalizeCars(map: MapData): void {
+  const { width: w, height: h, props } = map;
+  const isCar = (x: number, y: number): boolean =>
+    x >= 0 && y >= 0 && x < w && y < h && props[y * w + x] === Prop.CarWreck;
+  for (const car of findCars(map)) {
+    if (car.horizontal) continue;
+    const { x, y } = car;
+    if (y === 0 || y === h - 1 || isCar(x - 1, y) || isCar(x, y - 1) || isCar(x, y + 1)) props[y * w + x] = Prop.None;
+  }
 }
 
 /** Точка на стороне `side`, `inset` клеток от края. `slot`/`slots` делят сторону на части. */

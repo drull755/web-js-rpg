@@ -1,0 +1,12 @@
+{
+  "id": "remains", "rolls": { "min": 1, "max": 2 }, "chance": 0.85, "money": { "min": 0, "max": 25 },
+  "entries": [
+    { "item": "table:ammo_any", "weight": 25 },
+    { "item": "table:weapons_any", "weight": 18 },
+    { "item": "table:meds", "weight": 18 },
+    { "item": "canned_food", "weight": 10 },
+    { "item": "note_raider", "weight": 5 },
+    { "item": "table:armor_any", "weight": 8 },
+    { "item": "table:common_junk", "weight": 16 }
+  ]
+}

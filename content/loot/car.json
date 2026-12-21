@@ -1,0 +1,12 @@
+{
+  "id": "car", "rolls": { "min": 1, "max": 2 }, "chance": 0.9, "money": { "min": 2, "max": 30 },
+  "entries": [
+    { "item": "table:common_junk", "weight": 30 },
+    { "item": "duct_tape", "weight": 15 },
+    { "item": "battery", "weight": 12 },
+    { "item": "table:meds", "weight": 15 },
+    { "item": "table:ammo_any", "weight": 15 },
+    { "item": "pistol", "weight": 3, "minDanger": 3 },
+    { "item": "lockpicks", "weight": 4 }
+  ]
+}

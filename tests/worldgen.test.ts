@@ -6,6 +6,7 @@ import {
   generateLocationAsync,
 } from '../src/worldgen/index';
 import { fallbackWasteland, MIN_REACHABLE } from '../src/worldgen/wasteland';
+import { findCars } from '../src/worldgen/containers';
 import { poissonDisk } from '../src/worldgen/grid';
 import { Rng } from '../src/core/rng';
 import { Ground, isWalkable, Prop, PROP_PROPS, type GenerateParams, type MapData } from '../src/worldgen/types';
@@ -143,6 +144,35 @@ describe('wasteland: состав карты', () => {
       return c;
     };
     expect(count(10)).toBeGreaterThan(count(0) * 1.2);
+  });
+});
+
+describe('wasteland: машины', () => {
+  it('остовы — горизонтальные пары или вертикальные одиночные с местом сверху и снизу', () => {
+    let horizontal = 0;
+    let vertical = 0;
+    for (let s = 0; s < 300; s++) {
+      const map = generateLocation(params(s * 7919, 64, s % 11));
+      const { width: w, height: h, props } = map;
+      const isCar = (x: number, y: number): boolean =>
+        x >= 0 && y >= 0 && x < w && y < h && props[y * w + x] === Prop.CarWreck;
+      for (const car of findCars(map)) {
+        const { x, y } = car;
+        if (car.horizontal) {
+          horizontal++;
+          // Не слипается с соседями в ряд из трёх и более клеток.
+          expect(isCar(x - 1, y) || isCar(x + 2, y)).toBe(false);
+        } else {
+          vertical++;
+          expect(y > 0 && y < h - 1).toBe(true);
+          expect(isCar(x - 1, y) || isCar(x + 1, y) || isCar(x, y - 1) || isCar(x, y + 1)).toBe(false);
+        }
+      }
+    }
+    expect(horizontal).toBeGreaterThan(50);
+    expect(vertical).toBeGreaterThan(5);
+    // Основной вид — пары: для них в тайлсете больше моделей.
+    expect(horizontal).toBeGreaterThan(vertical);
   });
 });
 

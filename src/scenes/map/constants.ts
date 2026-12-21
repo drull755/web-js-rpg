@@ -18,3 +18,9 @@ export const PINCH_STEP = 1.3;
 
 /** Размер карты новой игры (M1). */
 export const NEW_GAME_MAP_SIZE = 64;
+
+/** Удержание пальца без сдвига дольше этого (мс) — долгий тап: осмотр (spec 10.1). */
+export const LONG_PRESS_MS = 450;
+
+/** Уровень опасности локации по умолчанию (пока нет глобальной карты). */
+export const DEFAULT_DANGER = 3;

@@ -1,0 +1,16 @@
+{
+  "id": "weapons_any", "rolls": { "min": 1, "max": 1 },
+  "entries": [
+    { "item": "knife", "weight": 25 },
+    { "item": "crowbar", "weight": 20 },
+    { "item": "nail_bat", "weight": 15 },
+    { "item": "zip_gun", "weight": 20 },
+    { "item": "molotov", "weight": 15, "count": { "min": 1, "max": 2 } },
+    { "item": "pistol", "weight": 8, "minDanger": 2 },
+    { "item": "nailgun", "weight": 6, "minDanger": 3 },
+    { "item": "sawed_off", "weight": 5, "minDanger": 4 },
+    { "item": "hunting_rifle", "weight": 4, "minDanger": 5 },
+    { "item": "grenade", "weight": 4, "count": { "min": 1, "max": 2 }, "minDanger": 5 },
+    { "item": "smg", "weight": 2, "minDanger": 7 }
+  ]
+}

@@ -1,11 +1,15 @@
 import Phaser from 'phaser';
 import { t, type StringKey } from '../core/i18n';
+import { playerEvents } from '../model/session';
 import { pushBackHandler } from '../platform/back';
 import { cssSize, fitCamera, getSafeArea } from '../platform/display';
 import { CrtOverlay, glowShadow } from '../ui/crt';
 import { recentLog, uiEvents, type PdaTab } from '../ui/events';
 import { makeMetalTexture, type Rect } from '../ui/metal';
 import { MetalButton } from '../ui/MetalButton';
+import { buildInvTab } from '../ui/pda/invTab';
+import { buildStatTab } from '../ui/pda/statTab';
+import type { TabCtx } from '../ui/pda/tab';
 import { TermMenu, Typewriter, type TermMenuItem } from '../ui/terminal';
 import { charsFit, wrapText } from '../ui/textwrap';
 import { FONT_SIZE, METAL, MIN_TOUCH, theme } from '../ui/theme';
@@ -30,7 +34,7 @@ const UNDERLAY = ['LocalMap', 'UI'] as const;
 export class PdaScene extends Phaser.Scene {
   private tab: PdaTab = 'stat';
   private paused: string[] = [];
-  private content: Phaser.GameObjects.GameObject[] = [];
+  private content: { destroy(): void }[] = [];
   private tabObjects: { bg: Phaser.GameObjects.Rectangle; text: Phaser.GameObjects.Text; id: PdaTab }[] = [];
   private menu?: TermMenu;
   private typer?: Typewriter;
@@ -60,12 +64,17 @@ export class PdaScene extends Phaser.Scene {
 
     const removeBack = pushBackHandler(() => (this.confirmToMenu ? this.showTab('sys') : this.close()));
     const offTheme = theme.events.on('changed', () => this.rebuild());
+    // данные игрока поменялись (надели, использовали, вложили очко) — перерисовать вкладку без печати
+    const offPlayer = playerEvents.on('changed', () => {
+      if (this.tab === 'stat' || this.tab === 'inv') this.scheduleRedraw();
+    });
     this.events.on('tab', this.showTab, this);
     this.scale.on(Phaser.Scale.Events.RESIZE, this.rebuild, this);
     this.bindKeys();
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       removeBack();
       offTheme();
+      offPlayer();
       this.events.off('tab', this.showTab, this);
       this.scale.off(Phaser.Scale.Events.RESIZE, this.rebuild, this);
       this.clearContent();
@@ -217,18 +226,11 @@ export class PdaScene extends Phaser.Scene {
     const chars = charsFit(r.w, FONT_SIZE.body);
 
     switch (tab) {
-      case 'stat': {
-        line(r.y, t('pda.stat.name'), p.bright.css);
-        const colW = Math.floor(r.w / 2);
-        add(makeTermText(this, r.x, r.y + 30, t('pda.stat.attrs'), { lineSpacing: 2 }).setOrigin(0, 0));
-        add(makeTermText(this, r.x + Math.max(colW, 200), r.y + 30, t('pda.stat.derived'), { lineSpacing: 2 }).setOrigin(0, 0));
-        line(r.y + r.h - 20, t('pda.stat.stub'), p.dim.css);
+      case 'stat':
+        buildStatTab(this.tabCtx());
         break;
-      }
       case 'inv':
-        line(r.y, t('pda.inv.weight'), p.bright.css);
-        line(r.y + 30, t('pda.inv.empty'));
-        line(r.y + r.h - 20, t('pda.inv.stub'), p.dim.css);
+        buildInvTab(this.tabCtx());
         break;
       case 'journal': {
         line(r.y, t('pda.journal.empty'));
@@ -256,6 +258,34 @@ export class PdaScene extends Phaser.Scene {
     this.typer = new Typewriter(this, 600, () => this.menu?.setInputEnabled(true));
     texts.forEach((txt) => this.typer?.add(txt));
     this.typer.start();
+  }
+
+  /** Контекст для вкладок из src/ui/pda: всё созданное ими удаляется при смене вкладки. */
+  private tabCtx(): TabCtx {
+    return {
+      scene: this,
+      r: this.contentRect,
+      own: (o) => {
+        this.content.push(o);
+        return o;
+      },
+      redraw: () => this.scheduleRedraw(),
+    };
+  }
+
+  private redrawQueued = false;
+
+  /**
+   * Перерисовка вкладки после обработчика ввода: кнопка, по которой тапнули, сама будет уничтожена,
+   * поэтому не трогаем объекты посреди рассылки событий Phaser. Несколько изменений — одна перерисовка.
+   */
+  private scheduleRedraw(): void {
+    if (this.redrawQueued) return;
+    this.redrawQueued = true;
+    queueMicrotask(() => {
+      this.redrawQueued = false;
+      if (this.sys.isActive() && (this.tab === 'stat' || this.tab === 'inv')) this.showTab(this.tab, true);
+    });
   }
 
   private buildSys(r: Rect, texts: Phaser.GameObjects.Text[]): void {

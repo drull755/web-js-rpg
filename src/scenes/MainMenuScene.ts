@@ -75,7 +75,7 @@ export class MainMenuScene extends Phaser.Scene {
     switch (this.screenId) {
       case 'main':
         return [
-          { label: t('term.newGame'), action: () => this.scene.start('LocalMap') },
+          { label: t('term.newGame'), action: () => this.scene.start('CharacterCreation') },
           { label: t('term.continue'), disabled: true, note: t('term.noData') },
           { label: t('term.settings'), action: () => this.go('settings') },
           { label: t('term.exit'), action: () => this.go('exit') },
