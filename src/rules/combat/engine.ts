@@ -12,7 +12,7 @@ import { t as tr, tRecord } from '../../core/i18n';
 import { hashSeed, Rng } from '../../core/rng';
 import { derivedStats, skillValue } from '../../model/character';
 import { getItemDef, isConsumable, isWeapon } from '../../model/content';
-import { activeWeapon, findStack, removeItem, slotOf, switchWeapon } from '../../model/inventory';
+import { activeWeapon, findStack, loadMagazine, removeItem, slotOf, switchWeapon } from '../../model/inventory';
 import { rollLoot } from '../../model/loot';
 import { perkHealMult, perkStatusResist } from '../../model/perks';
 import type { ContainerState, ItemStack } from '../../model/types';
@@ -446,14 +446,7 @@ function doReload(c: Combatant): CombatEvent[] {
   const w = activeWeapon(c.inventory) as ItemStack;
   const def = getItemDef(w.defId);
   if (!isWeapon(def) || !def.ammo) return err(tr('combat.err.nothingToReload'));
-  let need = def.magazine - (w.loaded ?? 0);
-  for (const s of c.inventory.items.filter((it) => it.defId === def.ammo)) {
-    if (need <= 0) break;
-    const n = Math.min(need, s.count);
-    removeItem(c.inventory, s.uid, n);
-    need -= n;
-    w.loaded = (w.loaded ?? 0) + n;
-  }
+  loadMagazine(c.inventory, w);
   const events: CombatEvent[] = [{ type: 'reload', who: c.id, log: tr('combat.log.reload', { name: c.name, weapon: def.name, n: w.loaded ?? 0, max: def.magazine }) }];
   spendAp(c, AP_RELOAD, events);
   return events;

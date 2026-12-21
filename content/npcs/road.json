@@ -1,13 +1,13 @@
 [
   {
     "id": "road_trader", "name": "Мирон", "title": "бродячий торговец",
-    "sprite": "npc-road-trader", "faction": "rust", "combatAs": "scavenger",
+    "sprite": "npc-road-trader", "faction": "rust", "essential": true, "combatAs": "scavenger",
     "trader": { "lootTable": "shop_road", "money": 150 },
     "lines": ["Дорога длинная, товар короткий. Бери, пока есть.", "Я тут не задержусь — пыль на горизонте мне не нравится."]
   },
   {
     "id": "rust_gunsmith", "name": "Скоба", "title": "оружейник Ржавых",
-    "sprite": "npc-trader", "faction": "rust", "combatAs": "raider_gunner",
+    "sprite": "npc-trader", "faction": "rust", "essential": true, "combatAs": "raider_gunner",
     "trader": { "lootTable": "shop_rust", "money": 400 },
     "lines": ["Стволы, патроны, броня. Всё чистое, почти не краденое.", "На рынке не стреляют. За рынком — сколько угодно."]
   }

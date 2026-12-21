@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { t, type StringKey } from '../core/i18n';
 import { getItemDef } from '../model/content';
 import { derivedStats } from '../model/character';
-import { activeWeapon, countItem, isOverloaded, switchWeapon } from '../model/inventory';
+import { activeWeapon, countItem, isOverloaded, reloadOutOfCombat, switchWeapon } from '../model/inventory';
 import type { DeathData } from './DeathScene';
 import { getPlayer, hasPlayer, notifyPlayerChanged, playerEvents } from '../model/session';
 import { installHudFlash } from '../fx/hud';
@@ -107,7 +107,22 @@ export class UIScene extends Phaser.Scene {
     this.weaponName = makeTermText(this, 0, 0, '', { fontSize: `${FONT_SIZE.body}px`, fontStyle: 'bold' }).setOrigin(0.5);
     this.weaponAmmo = makeTermText(this, 0, 0, '', { fontSize: `${FONT_SIZE.small}px` }).setOrigin(0.5, 1);
     this.weaponZone = this.add.zone(0, 0, 1, 1).setOrigin(0).setInteractive({ useHandCursor: true });
-    this.weaponZone.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.swapWeapon());
+    // тап — сменить оружие; долгое нажатие вне боя — перезарядить
+    let holdTimer: Phaser.Time.TimerEvent | undefined;
+    let held = false;
+    this.weaponZone.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
+      held = false;
+      holdTimer?.remove();
+      holdTimer = this.time.delayedCall(450, () => {
+        held = true;
+        this.reloadOutside();
+      });
+    });
+    this.weaponZone.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OUT, () => holdTimer?.remove());
+    this.weaponZone.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => {
+      holdTimer?.remove();
+      if (!held) this.swapWeapon();
+    });
 
     // предупреждение о перегрузе: красная плашка над панелью, мигает
     const warnText = makeText(this, 0, 0, t('hud.overload'), {
@@ -224,7 +239,7 @@ export class UIScene extends Phaser.Scene {
     // бой: пробел — конец хода, R — перезарядка, 1–3 — пояс
     const inTurn = () => isPlayerTurn(combatUi) && !this.aim.visible;
     kb.on('keydown-SPACE', () => inTurn() && combatEvents.emit('endTurn', undefined));
-    kb.on('keydown-R', () => inTurn() && combatEvents.emit('reload', undefined));
+    kb.on('keydown-R', () => (combatUi.active ? inTurn() && combatEvents.emit('reload', undefined) : this.reloadOutside()));
     (['ONE', 'TWO', 'THREE'] as const).forEach((k, i) => kb.on(`keydown-${k}`, () => inTurn() && combatEvents.emit('useBelt', i)));
   }
 
@@ -418,6 +433,17 @@ export class UIScene extends Phaser.Scene {
   }
 
   /** Тап по слоту оружия: смена weapon1 ↔ weapon2. */
+  /** Перезарядка вне боя: бесплатно, патроны из инвентаря. В бою — обычная, за ОД. */
+  private reloadOutside(): void {
+    if (combatUi.active) {
+      if (isPlayerTurn(combatUi)) combatEvents.emit('reload', undefined);
+      return;
+    }
+    if (!hasPlayer()) return;
+    log(reloadOutOfCombat(getPlayer().inventory));
+    notifyPlayerChanged();
+  }
+
   private swapWeapon(): void {
     if (combatUi.active) {
       // в бою смена стоит ОД — решает карта

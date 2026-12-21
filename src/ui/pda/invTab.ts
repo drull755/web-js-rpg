@@ -13,6 +13,8 @@ import {
   equip,
   equippedItem,
   findStack,
+  reloadBlocker,
+  reloadOutOfCombat,
   removeItem,
   slotOf,
   totalWeight,
@@ -22,6 +24,7 @@ import {
 import { getPlayer, hasPlayer, notifyPlayerChanged } from '../../model/session';
 import { EQUIP_SLOTS, type DamageType, type EquipSlot, type ItemDef, type ItemStack } from '../../model/types';
 import { log } from '../events';
+import { combatUi } from '../combat/state';
 import {
   KIND_FILTERS,
   damageName,
@@ -253,6 +256,17 @@ function buildCard(ctx: TabCtx, r: { x: number; y: number; w: number; h: number 
       },
     );
   } else {
+    if (slot && def.kind === 'weapon' && def.magazine > 0 && def.ammo && !combatUi.active) {
+      const why = reloadBlocker(inventory, st);
+      actions.push({
+        label: t('inv.btn.reload'),
+        enabled: why === null,
+        run: () => {
+          log(reloadOutOfCombat(inventory, st));
+          notifyPlayerChanged();
+        },
+      });
+    }
     if (slot) {
       actions.push({
         label: t('inv.btn.unequip'),

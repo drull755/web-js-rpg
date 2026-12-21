@@ -22,18 +22,18 @@
   },
   {
     "id": "guard_bogdan", "name": "Богдан", "title": "стражник",
-    "sprite": "npc-guard", "faction": "settlers", "dialogue": "guard_bogdan", "combatAs": "raider_gunner",
+    "sprite": "npc-guard", "faction": "settlers", "dialogue": "guard_bogdan", "essential": true, "combatAs": "raider_gunner",
     "lines": ["Оружие держи при себе, у нас тут мирно.", "За ворота после темноты — только по делу."]
   },
   {
     "id": "medic_lena", "name": "Лена", "title": "медик",
-    "sprite": "npc-medic", "faction": "settlers", "dialogue": "medic_lena", "combatAs": "scavenger",
+    "sprite": "npc-medic", "faction": "settlers", "dialogue": "medic_lena", "essential": true, "combatAs": "scavenger",
     "trader": { "lootTable": "shop_lena", "money": 180 },
     "lines": ["Бинты стирать и снова в дело. Других нет.", "Покажи рану. Хм. Жить будешь, если не будешь глупить."]
   },
   {
     "id": "farmer_gleb", "name": "Глеб", "title": "фермер",
-    "sprite": "npc-farmer", "faction": "settlers", "dialogue": "farmer_gleb", "combatAs": "scavenger",
+    "sprite": "npc-farmer", "faction": "settlers", "dialogue": "farmer_gleb", "essential": true, "combatAs": "scavenger",
     "lines": ["Кактус не мясо, но живот не урчит.", "Крысы опять подрыли грядки у забора."]
   },
   {
@@ -43,7 +43,7 @@
   },
   {
     "id": "barkeep_zoya", "name": "Зоя", "title": "хозяйка забегаловки",
-    "sprite": "npc-barkeep", "faction": "settlers", "dialogue": "barkeep_zoya", "combatAs": "scavenger",
+    "sprite": "npc-barkeep", "faction": "settlers", "dialogue": "barkeep_zoya", "essential": true, "combatAs": "scavenger",
     "lines": ["Похлёбка сегодня из того, что Глеб не доел. Будешь?", "Работа? Глянь доску у входа, там всегда что-нибудь висит."]
   },
   {

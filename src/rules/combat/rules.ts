@@ -7,7 +7,7 @@ import { t as tr } from '../../core/i18n';
 import type { Rng } from '../../core/rng';
 import { derivedStats, effectiveAttributes, skillValue } from '../../model/character';
 import { getItemDef, isArmor, isWeapon } from '../../model/content';
-import { activeWeapon, findStack, overloadState, slotOf } from '../../model/inventory';
+import { activeWeapon, findStack, overloadState, reloadBlocker, slotOf } from '../../model/inventory';
 import { perkAttackBonus, perkDodge, perkResist, perkThreshold, type PerkAttackBonus } from '../../model/perks';
 import type { DamageType, SkillId, WeaponDef } from '../../model/types';
 import type { Point } from '../../worldgen/types';
@@ -486,12 +486,6 @@ export function affordablePath(state: CombatState, who: CombatantId, path: reado
 
 /** Можно ли перезарядить активное оружие: есть магазин, он не полон и патроны в рюкзаке. */
 export function canReload(c: Combatant): string | null {
-  const w = activeWeapon(c.inventory);
-  if (!w) return tr('combat.err.nothingToReload');
-  const def = getItemDef(w.defId);
-  if (!isWeapon(def) || def.magazine <= 0 || !def.ammo) return tr('combat.err.nothingToReload');
-  if ((w.loaded ?? 0) >= def.magazine) return tr('combat.err.magFull');
-  const ammo = def.ammo;
-  if (!c.inventory.items.some((s) => s.defId === ammo && s.count > 0)) return tr('combat.err.noAmmo');
-  return null;
+  const why = reloadBlocker(c.inventory, activeWeapon(c.inventory));
+  return why ? tr(why) : null;
 }

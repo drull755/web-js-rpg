@@ -204,8 +204,8 @@ export class TermMenu {
   }
 
   /** Раскладывает строки начиная с (x, y) — y центра первой строки. */
-  layout(x: number, y: number, width: number, rowH = MIN_TOUCH): void {
-    const h = Math.max(MIN_TOUCH, rowH);
+  layout(x: number, y: number, width: number, rowH = MIN_TOUCH, minH: number = MIN_TOUCH): void {
+    const h = Math.max(minH, rowH);
     this.rows.forEach((r, i) => {
       const cy = y + i * h;
       r.bg.setPosition(x, cy).setSize(width, Math.min(h - 8, this.fontPx + 10));

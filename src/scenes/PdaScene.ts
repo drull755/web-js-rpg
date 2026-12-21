@@ -1,8 +1,10 @@
 import Phaser from 'phaser';
 import { nextLocale, setLocale, t, type StringKey } from '../core/i18n';
 import { combatUi } from '../ui/combat/state';
-import { clearGame, getGame, hasGame } from '../model/game';
-import { playerEvents } from '../model/session';
+import { advanceTime, clearGame, getGame, hasGame } from '../model/game';
+import { hoursToHeal, restBlocked, sleepHeal } from '../rules/rest';
+import { log } from '../ui/events';
+import { getPlayer, hasPlayer, notifyPlayerChanged, playerEvents } from '../model/session';
 import { pushBackHandler } from '../platform/back';
 import { cssSize, fitCamera, getSafeArea } from '../platform/display';
 import { CrtOverlay, glowShadow } from '../ui/crt';
@@ -51,6 +53,7 @@ export class PdaScene extends Phaser.Scene {
   private confirmToMenu = false;
   /** СИСТ → НАСТРОЙКИ (люминофор, ЭЛТ). */
   private sysSettings = false;
+  private sysSleep = false;
   /** СИСТ → сохранить / загрузить / экспорт / импорт. */
   private readonly saveMenu = new SaveMenu(
     {
@@ -73,6 +76,7 @@ export class PdaScene extends Phaser.Scene {
     this.tab = data.tab ?? 'stat';
     this.confirmToMenu = false;
     this.sysSettings = false;
+    this.sysSleep = false;
     this.saveMenu.reset();
   }
 
@@ -88,8 +92,8 @@ export class PdaScene extends Phaser.Scene {
 
     const removeBack = pushBackHandler(() => {
       if (this.tab === 'sys' && this.saveMenu.active) this.saveMenu.back();
-      else if (this.confirmToMenu || this.sysSettings) {
-        this.confirmToMenu = this.sysSettings = false;
+      else if (this.confirmToMenu || this.sysSettings || this.sysSleep) {
+        this.confirmToMenu = this.sysSettings = this.sysSleep = false;
         this.showTab('sys', true);
       } else this.close();
     });
@@ -244,7 +248,7 @@ export class PdaScene extends Phaser.Scene {
 
   private showTab(tab: PdaTab, instant = false): void {
     if (tab !== 'sys' || this.tab !== 'sys') {
-      this.confirmToMenu = this.sysSettings = false;
+      this.confirmToMenu = this.sysSettings = this.sysSleep = false;
       this.saveMenu.reset();
     }
     this.tab = tab;
@@ -352,6 +356,16 @@ export class PdaScene extends Phaser.Scene {
         },
         switchLanguage: combatUi.active ? undefined : () => this.switchLanguage(),
       });
+    } else if (this.sysSleep) {
+      const { text, items: sleepItems } = this.sleepScreen();
+      const chars = charsFit(r.w, FONT_SIZE.body);
+      const lines = wrapText(text, chars);
+      const q = makeTermText(this, r.x, r.y, lines.join('\n'), { color: p.bright.css, lineSpacing: 2 }).setOrigin(0, 0);
+      glowShadow(q, p.main.css);
+      this.content.push(q);
+      texts.push(q);
+      items = sleepItems;
+      top = r.y + lines.length * 18 + 10;
     } else if (this.confirmToMenu) {
       const chars = charsFit(r.w, FONT_SIZE.body);
       const q = makeTermText(this, r.x, r.y, wrapText(t('pda.sys.toMenuConfirm'), chars).join('\n'), {
@@ -368,6 +382,13 @@ export class PdaScene extends Phaser.Scene {
     } else {
       // «Вернуться в игру» — крестик, «Назад» и Esc: на телефоне в экран влезает пять строк
       items = [
+        {
+          label: t('pda.sys.sleep'),
+          action: () => {
+            this.sysSleep = true;
+            this.showTab('sys', true);
+          },
+        },
         { label: t('save.save'), action: () => this.saveMenu.open('save') },
         { label: t('save.load'), action: () => this.saveMenu.open('load') },
         { label: t('save.files'), action: () => this.saveMenu.open('files') },
@@ -390,9 +411,39 @@ export class PdaScene extends Phaser.Scene {
     }
     this.menu = new TermMenu(this, items, font);
     if (this.confirmToMenu) top = r.y + 50;
-    const rowH = Phaser.Math.Clamp(Math.floor((r.h - (top - r.y)) / items.length), MIN_TOUCH, 56);
-    this.menu.layout(r.x - 6, top + rowH / 2, (font === FONT_SIZE.large ? Math.min(r.w, 520) : r.w) + 6, rowH);
+    // шесть строк системного меню должны влезать в 375 px по высоте: строка не ниже 40 px
+    const rowH = Phaser.Math.Clamp(Math.floor((r.h - (top - r.y)) / items.length), Math.min(MIN_TOUCH, 40), 56);
+    this.menu.layout(r.x - 6, top + rowH / 2, (font === FONT_SIZE.large ? Math.min(r.w, 520) : r.w) + 6, rowH, 40);
     texts.push(...this.menu.texts);
+  }
+
+  /** Экран сна: сколько ОЗ не хватает, варианты «до восстановления» и «1 час». */
+  private sleepScreen(): { text: string; items: TermMenuItem[] } {
+    const back: TermMenuItem = {
+      label: t('term.back'),
+      action: () => {
+        this.sysSleep = false;
+        this.showTab('sys', true);
+      },
+    };
+    if (!hasGame() || !hasPlayer()) return { text: t('pda.sleep.enemies'), items: [back] };
+    const blocked = combatUi.active ? 'pda.sleep.enemies' : restBlocked();
+    if (blocked) return { text: t(blocked), items: [back] };
+    const c = getPlayer().character;
+    const full = hoursToHeal(c);
+    const items: TermMenuItem[] = [];
+    if (full > 0) items.push({ label: t('pda.sleep.untilHealed', { h: full }), action: () => this.sleep(full) });
+    items.push({ label: t('pda.sleep.hour'), action: () => this.sleep(1) }, back);
+    return { text: full > 0 ? t('pda.sleep.prompt', { h: full }) : t('pda.sleep.healthy'), items };
+  }
+
+  private sleep(hours: number): void {
+    const c = getPlayer().character;
+    const healed = sleepHeal(c, hours);
+    advanceTime(hours * 60);
+    notifyPlayerChanged();
+    log(t('pda.sleep.log', { h: hours, hp: healed }));
+    this.close();
   }
 
   /** Заглушка карты: координатная сетка и «шум» вместо сигнала. */

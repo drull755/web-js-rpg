@@ -8,7 +8,7 @@
     "id": "trader_jay", "name": "Джей", "title": "торговка",
     "sprite": "npc-trader", "faction": "rust", "dialogue": "trader_jay",
     "trader": { "lootTable": "shop_jay", "money": 220 },
-    "combatAs": "scavenger",
+    "essential": true, "combatAs": "scavenger",
     "lines": ["Жетоны вперёд, вопросы потом.", "Есть что продать — показывай."]
   },
   {

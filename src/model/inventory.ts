@@ -197,6 +197,45 @@ export function activeWeapon(inv: Inventory): ItemStack | undefined {
   return equippedItem(inv, inv.activeWeapon);
 }
 
+export type ReloadBlocker = 'combat.err.nothingToReload' | 'combat.err.magFull' | 'combat.err.noAmmo';
+
+/** Почему оружие `w` нельзя дозарядить из инвентаря (ключ строки), или null. */
+export function reloadBlocker(inv: Inventory, w: ItemStack | undefined): ReloadBlocker | null {
+  if (!w) return 'combat.err.nothingToReload';
+  const def = getItemDef(w.defId);
+  if (!isWeapon(def) || def.magazine <= 0 || !def.ammo) return 'combat.err.nothingToReload';
+  if ((w.loaded ?? 0) >= def.magazine) return 'combat.err.magFull';
+  const ammo = def.ammo;
+  if (!inv.items.some((s) => s.defId === ammo && s.count > 0)) return 'combat.err.noAmmo';
+  return null;
+}
+
+/** Дозарядить магазин оружия `w` патронами из инвентаря. Возвращает число заряженных патронов. */
+export function loadMagazine(inv: Inventory, w: ItemStack): number {
+  const def = getItemDef(w.defId);
+  if (!isWeapon(def) || !def.ammo) return 0;
+  let need = def.magazine - (w.loaded ?? 0);
+  let moved = 0;
+  for (const s of inv.items.filter((it) => it.defId === def.ammo)) {
+    if (need <= 0) break;
+    const n = Math.min(need, s.count);
+    removeItem(inv, s.uid, n);
+    need -= n;
+    moved += n;
+    w.loaded = (w.loaded ?? 0) + n;
+  }
+  return moved;
+}
+
+/** Перезарядка вне боя (без ОД): строка для лога. */
+export function reloadOutOfCombat(inv: Inventory, w: ItemStack | undefined = activeWeapon(inv)): string {
+  const why = reloadBlocker(inv, w);
+  if (why || !w) return tr(why ?? 'combat.err.nothingToReload');
+  loadMagazine(inv, w);
+  const def = getItemDef(w.defId);
+  return tr('inv.log.reload', { weapon: def.name, n: w.loaded ?? 0, max: isWeapon(def) ? def.magazine : 0 });
+}
+
 export function switchWeapon(inv: Inventory): void {
   inv.activeWeapon = inv.activeWeapon === 'weapon1' ? 'weapon2' : 'weapon1';
 }
