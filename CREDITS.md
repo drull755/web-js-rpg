@@ -6,10 +6,13 @@
 
 | Ассет | Где | Автор | Лицензия |
 |---|---|---|---|
-| Тайлсет локальной карты 16×16 (земля, объекты, туман), спрайт игрока, маркер цели | `src/scenes/map/tileset.ts` (рисуется программно на canvas при запуске) | проект «Пыльный пояс» | как у проекта |
+| Post-apocalyptic 16x16 tileset [update1]: персонаж игрока, камни, бочка, кактус, ящик, покрышка, остовы машин | `public/assets/tiles/cobralad-apocalypse.png` (оригинал `apocalypse.png`, без изменений); кадры вырезаются и приглушаются тинтом при отрисовке в `src/scenes/map/tileset.ts` | CobraLad, https://opengameart.org/content/post-apocalyptic-16x16-tileset-update1 | [CC-BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| Generic "Fallout" — Roguelike — Sprites + Highway Tiles: тайлы асфальта (4 варианта) | `public/assets/tiles/tritachyon-road-tiles.png` (оригинал `Road Tiles.png`, без изменений) | Tri-Tachyon (Alexander Naumov), https://opengameart.org/content/generic-fallout-roguelike-sprites-highway-tiles | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Земля (кроме асфальта), сухое дерево, бетонная стена, кости, туман войны, маркер цели | `src/scenes/map/tileset.ts` (рисуется программно на canvas при запуске) | проект «Пыльный пояс» | как у проекта |
 
-Это временная графика. Сторонних ассетов пока нет. Готовый пиксель-арт, когда он появится,
-кладётся в `public/assets/tiles/`, а его источник и лицензия записываются в эту таблицу.
+Атрибуция по просьбе авторов: «Art by CobraLad» и «Art by Tri-Tachyon - https://soundcloud.com/tri-tachyon/albums».
+Листы лежат без изменений. Если из спрайтов CobraLad делаются производные файлы, они распространяются
+под CC-BY-SA 3.0. На код игры это требование не распространяется.
 
 ## UI
 

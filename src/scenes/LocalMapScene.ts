@@ -3,11 +3,13 @@ import { pushBackHandler } from '../platform/back';
 import { cssSize, fitCamera, getDpr } from '../platform/display';
 import { findPathToNearest } from '../rules/pathfinding';
 import { generateLocationAsync } from '../worldgen';
-import { type MapData, type Point, TILE_SIZE, idx, isWalkable } from '../worldgen/types';
+import { type MapData, type Point, Prop, TILE_SIZE, idx, isWalkable } from '../worldgen/types';
 import { DEFAULT_ZOOM_INDEX, HUD_HEIGHT_RATIO, MOVE_SPEED, NEW_GAME_MAP_SIZE, ZOOM_LEVELS } from './map/constants';
 import { FogOfWar } from './map/FogOfWar';
 import { MapInput } from './map/MapInput';
 import {
+  CAR_H_KEYS,
+  CAR_V_KEY,
   GROUND_VARIANTS,
   MARKER_KEY,
   PLAYER_KEY,
@@ -15,7 +17,9 @@ import {
   TILE_MARGIN,
   TILE_SPACING,
   ensureMapTextures,
+  hasCarSprites,
   groundFrame,
+  preloadMapAssets,
   propFrame,
 } from './map/tileset';
 
@@ -31,7 +35,7 @@ interface Step {
   duration: number;
 }
 
-const DEPTH = { ground: 0, props: 1, player: 2, fog: 3, marker: 4 } as const;
+const DEPTH = { ground: 0, props: 1, cars: 1.5, player: 2, fog: 3, marker: 4 } as const;
 
 /** Камера после перетаскивания возвращается к игроку плавно, затем держит его жёстко. */
 const REFOLLOW_LERP = 0.15;
@@ -72,6 +76,10 @@ export class LocalMapScene extends Phaser.Scene {
     this.target = undefined;
     this.zoomIndex = DEFAULT_ZOOM_INDEX;
     this.following = true;
+  }
+
+  preload(): void {
+    preloadMapAssets(this);
   }
 
   create(): void {
@@ -119,6 +127,7 @@ export class LocalMapScene extends Phaser.Scene {
     const props = tilemap.createBlankLayer('props', tiles)!.setDepth(DEPTH.props);
     const fogLayer = tilemap.createBlankLayer('fog', tiles)!.setDepth(DEPTH.fog);
 
+    const carSprites = hasCarSprites(this);
     const groundRows: number[][] = [];
     const propRows: number[][] = [];
     for (let y = 0; y < map.height; y++) {
@@ -127,7 +136,8 @@ export class LocalMapScene extends Phaser.Scene {
       for (let x = 0; x < map.width; x++) {
         const i = idx(map, x, y);
         gRow.push(groundFrame(map.ground[i]!, variantAt(map.seed, x, y)));
-        pRow.push(propFrame(map.props[i]!));
+        const prop = map.props[i]! as Prop;
+        pRow.push(carSprites && prop === Prop.CarWreck ? -1 : propFrame(prop));
       }
       groundRows.push(gRow);
       propRows.push(pRow);
@@ -135,6 +145,8 @@ export class LocalMapScene extends Phaser.Scene {
     ground.putTilesAt(groundRows, 0, 0, false);
     props.putTilesAt(propRows, 0, 0, false);
     for (const layer of [ground, props, fogLayer]) layer.setCullPadding(2, 2);
+
+    if (carSprites) this.placeCars(map);
 
     this.cell = { ...map.entrance };
     this.player = this.add.image(0, 0, PLAYER_KEY).setDepth(DEPTH.player);
@@ -158,6 +170,29 @@ export class LocalMapScene extends Phaser.Scene {
 
     this.layout();
     this.cameras.main.startFollow(this.player, true, 1, 1);
+  }
+
+  /**
+   * Остовы машин — спрайты крупнее клетки: пара соседних по горизонтали клеток CarWreck даёт
+   * горизонтальную машину на две клетки, одиночная — вертикальную. Выбор модели — по хешу клетки.
+   */
+  private placeCars(map: MapData): void {
+    const used = new Uint8Array(map.width * map.height);
+    for (let y = 0; y < map.height; y++) {
+      for (let x = 0; x < map.width; x++) {
+        const i = idx(map, x, y);
+        if (used[i] || map.props[i] !== Prop.CarWreck) continue;
+        used[i] = 1;
+        const cy = (y + 0.5) * TILE_SIZE;
+        if (x + 1 < map.width && map.props[i + 1] === Prop.CarWreck && !used[i + 1]) {
+          used[i + 1] = 1;
+          const key = CAR_H_KEYS[variantAt(map.seed, x, y) % CAR_H_KEYS.length]!;
+          this.add.image((x + 1) * TILE_SIZE, cy, key).setDepth(DEPTH.cars);
+        } else {
+          this.add.image((x + 0.5) * TILE_SIZE, cy, CAR_V_KEY).setDepth(DEPTH.cars);
+        }
+      }
+    }
   }
 
   override update(_time: number, delta: number): void {

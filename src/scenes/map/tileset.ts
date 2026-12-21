@@ -1,7 +1,16 @@
 /**
- * Временный процедурный тайлсет 16×16 (canvas → текстура Phaser), пока нет готового пиксель-арта.
- * Приглушённая палитра (spec 12): охра, ржавчина, выцветший зелёный. Рисуется детерминированно
- * из фиксированного сида, так что картинка одна и та же при каждом запуске.
+ * Тайлсет локальной карты 16×16: атлас собирается на canvas при запуске из двух источников.
+ *
+ * - Готовый пиксель-арт (лицензии — в CREDITS.md):
+ *   - CobraLad, «Post-apocalyptic 16x16 tileset» (CC-BY-SA 3.0): игрок, камни, бочка, кактус, ящик,
+ *     покрышка, остовы машин;
+ *   - Tri-Tachyon, «Road Tiles» (CC-BY 4.0): асфальт.
+ *   Кадры вырезаются из листов и приглушаются тинтом на canvas при сборке атласа; файлы листов не меняются.
+ * - Процедурная графика для того, чего в наборах нет: земля, кроме асфальта, сухое дерево,
+ *   бетонная стена, кости, туман. Приглушённая палитра (spec 12), тёмный контур в стиле CobraLad;
+ *   рисуется детерминированно из фиксированного сида.
+ *
+ * Если лист не загрузился, соответствующие кадры рисуются процедурно — карта не ломается.
  *
  * Атлас: тайлы в сетке с отступом 1 px и промежутком 2 px; края каждого тайла продублированы
  * в отступ (extrude), чтобы при дробном зуме (DPR 1.5, 2.75…) между тайлами не было швов.
@@ -13,6 +22,58 @@ import { Ground, Prop, TILE_SIZE } from '../../worldgen/types';
 export const TILESET_KEY = 'map-tiles';
 export const PLAYER_KEY = 'map-player';
 export const MARKER_KEY = 'map-marker';
+
+const COBRALAD_KEY = 'src-cobralad';
+const ROADS_KEY = 'src-tritachyon-roads';
+
+/** Ставит в очередь загрузки листы пиксель-арта. Вызывать из preload() сцены. */
+export function preloadMapAssets(scene: Phaser.Scene): void {
+  if (!scene.textures.exists(COBRALAD_KEY)) scene.load.image(COBRALAD_KEY, 'assets/tiles/cobralad-apocalypse.png');
+  if (!scene.textures.exists(ROADS_KEY)) scene.load.image(ROADS_KEY, 'assets/tiles/tritachyon-road-tiles.png');
+}
+
+interface Crop {
+  sheet: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+const cell = (sheet: string, x: number, y: number): Crop => ({ sheet, x, y, w: TILE_SIZE, h: TILE_SIZE });
+
+/** Кадры объектов 16×16 из листа CobraLad (координаты в пикселях листа). */
+const PROP_CROPS: Partial<Record<Prop, Crop>> = {
+  [Prop.Rock]: cell(COBRALAD_KEY, 240, 288),
+  [Prop.BigRock]: cell(COBRALAD_KEY, 16, 64),
+  [Prop.Barrel]: cell(COBRALAD_KEY, 0, 48),
+  [Prop.Bush]: cell(COBRALAD_KEY, 32, 48), // кактус
+  [Prop.Crate]: cell(COBRALAD_KEY, 48, 112),
+  [Prop.Debris]: cell(COBRALAD_KEY, 48, 96), // покрышка
+};
+
+/** Асфальт: 4 варианта из листа дорог Tri-Tachyon (чистый, мелкий мусор, трещина, выбоина). */
+const ASPHALT_CROPS: Crop[] = [
+  cell(ROADS_KEY, 0, 384),
+  cell(ROADS_KEY, 32, 32),
+  cell(ROADS_KEY, 0, 96),
+  cell(ROADS_KEY, 32, 160),
+];
+
+const PLAYER_CROP = cell(COBRALAD_KEY, 32, 16);
+
+/**
+ * Остовы машин крупнее клетки, поэтому рисуются отдельными спрайтами поверх слоя объектов:
+ * две соседние по горизонтали клетки CarWreck — одна горизонтальная машина (32×~22),
+ * одиночная клетка — вертикальная (19×28). Спрайт центрируется на своих клетках.
+ */
+export const CAR_H_KEYS = ['map-car-h0', 'map-car-h1', 'map-car-h2'] as const;
+export const CAR_V_KEY = 'map-car-v';
+const CAR_H_CROPS: Crop[] = [
+  { sheet: COBRALAD_KEY, x: 0, y: 195, w: 32, h: 24 },
+  { sheet: COBRALAD_KEY, x: 48, y: 197, w: 32, h: 21 },
+  { sheet: COBRALAD_KEY, x: 112, y: 196, w: 32, h: 21 },
+];
+const CAR_V_CROP: Crop = { sheet: COBRALAD_KEY, x: 87, y: 194, w: 19, h: 28 };
 
 export const TILE_MARGIN = 1;
 export const TILE_SPACING = 2;
@@ -304,11 +365,79 @@ function blitExtruded(atlas: Ctx, tile: HTMLCanvasElement, x: number, y: number)
   atlas.drawImage(tile, S - 1, S - 1, 1, 1, x + S, y + S, 1, 1);
 }
 
-/** Создаёт текстуры тайлсета, игрока и маркера цели (один раз на игру). */
+/** Тёмная обводка непрозрачных пикселей — процедурные объекты в одном стиле с листом CobraLad. */
+function outline(ctx: Ctx, color = '#2c2226'): void {
+  const img = ctx.getImageData(0, 0, S, S);
+  const a = (x: number, y: number) => (x < 0 || y < 0 || x >= S || y >= S ? 0 : img.data[(y * S + x) * 4 + 3]!);
+  const edge: [number, number][] = [];
+  for (let y = 0; y < S; y++) {
+    for (let x = 0; x < S; x++) {
+      if (a(x, y) === 0 && (a(x - 1, y) || a(x + 1, y) || a(x, y - 1) || a(x, y + 1))) edge.push([x, y]);
+    }
+  }
+  for (const [x, y] of edge) px(ctx, x, y, color);
+}
+
+/** Исходное изображение листа, если он загрузился. */
+function sheetImage(scene: Phaser.Scene, key: string): CanvasImageSource | null {
+  if (!scene.textures.exists(key)) return null;
+  return scene.textures.get(key).getSourceImage() as CanvasImageSource;
+}
+
+/**
+ * Приглушение палитры листа при отрисовке (spec 12: охра, ржавчина, выцветший зелёный).
+ * saturation — доля исходной насыщенности, brightness — множитель яркости,
+ * warm — подмешивание охристого тона (0…1). Файлы листов не меняются.
+ */
+interface Tint {
+  saturation: number;
+  brightness: number;
+  warm: number;
+}
+const WARM = [176, 144, 90] as const; // охра, как песок процедурной земли
+const SHEET_TINT: Record<string, Tint> = {
+  [COBRALAD_KEY]: { saturation: 0.55, brightness: 0.92, warm: 0.12 },
+  [ROADS_KEY]: { saturation: 0.8, brightness: 0.72, warm: 0.08 },
+};
+
+function applyTint(ctx: Ctx, w: number, h: number, t: Tint): void {
+  const img = ctx.getImageData(0, 0, w, h);
+  const d = img.data;
+  for (let i = 0; i < d.length; i += 4) {
+    if (d[i + 3] === 0) continue;
+    const r = d[i]!;
+    const g = d[i + 1]!;
+    const b = d[i + 2]!;
+    const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+    const ch = [r, g, b].map((v, k) => {
+      const desat = lum + (v - lum) * t.saturation;
+      const warm = desat * (1 - t.warm) + (WARM[k]! * lum) / 160 * t.warm;
+      return Math.max(0, Math.min(255, Math.round(warm * t.brightness)));
+    });
+    d[i] = ch[0]!;
+    d[i + 1] = ch[1]!;
+    d[i + 2] = ch[2]!;
+  }
+  ctx.putImageData(img, 0, 0);
+}
+
+function drawCrop(ctx: Ctx, img: CanvasImageSource, c: Crop): void {
+  ctx.drawImage(img, c.x, c.y, c.w, c.h, 0, 0, c.w, c.h);
+  const tint = SHEET_TINT[c.sheet];
+  if (tint) applyTint(ctx, c.w, c.h, tint);
+}
+
+/** Есть ли спрайты машин (лист CobraLad загрузился). Иначе CarWreck рисуется тайлом. */
+export function hasCarSprites(scene: Phaser.Scene): boolean {
+  return scene.textures.exists(CAR_V_KEY);
+}
+
+/** Создаёт текстуры тайлсета, игрока, машин и маркера цели (один раз на игру). */
 export function ensureMapTextures(scene: Phaser.Scene): void {
   const textures = scene.textures;
   if (textures.exists(TILESET_KEY)) return;
 
+  const sheet = (key: string) => sheetImage(scene, key);
   const pitch = S + TILE_SPACING;
   const rows = Math.ceil(FRAME_COUNT / COLUMNS);
   const [atlas, actx] = makeCanvas(TILE_MARGIN * 2 + COLUMNS * pitch - TILE_SPACING, TILE_MARGIN * 2 + rows * pitch - TILE_SPACING);
@@ -322,18 +451,44 @@ export function ensureMapTextures(scene: Phaser.Scene): void {
     const row = Math.floor(frame / COLUMNS);
     blitExtruded(actx, tile, TILE_MARGIN + col * pitch, TILE_MARGIN + row * pitch);
   };
+  /** Кадр из листа, если он есть, иначе процедурный. */
+  const putFrom = (frame: number, crop: Crop | undefined, fallback: (ctx: Ctx) => void) => {
+    const img = crop && sheet(crop.sheet);
+    put(frame, img && crop ? (ctx) => drawCrop(ctx, img, crop) : fallback);
+  };
 
   for (let g = 0 as Ground; g < GROUND_COUNT; g++) {
-    for (let v = 0; v < GROUND_VARIANTS; v++) put(groundFrame(g, v), (ctx) => drawGround(ctx, g, rng));
+    for (let v = 0; v < GROUND_VARIANTS; v++) {
+      const crop = g === Ground.Asphalt ? ASPHALT_CROPS[v] : undefined;
+      putFrom(groundFrame(g, v), crop, (ctx) => drawGround(ctx, g, rng));
+    }
   }
-  for (let p = 1 as Prop; p < PROP_COUNT; p++) put(propFrame(p), (ctx) => drawProp(ctx, p, rng));
+  for (let p = 1 as Prop; p < PROP_COUNT; p++) {
+    putFrom(propFrame(p), PROP_CROPS[p], (ctx) => {
+      drawProp(ctx, p, rng);
+      if (p !== Prop.ConcreteWall) outline(ctx); // стена — сплошной тайл, ей контур не нужен
+    });
+  }
   put(FOG_BLACK, (ctx) => fill(ctx, '#000000'));
   put(FOG_DIM, (ctx) => fill(ctx, 'rgba(0,0,0,0.55)'));
   textures.addCanvas(TILESET_KEY, atlas);
 
   const [player, pctx] = makeCanvas(S, S);
-  drawPlayer(pctx);
+  const cob = sheet(COBRALAD_KEY);
+  if (cob) drawCrop(pctx, cob, PLAYER_CROP);
+  else drawPlayer(pctx);
   textures.addCanvas(PLAYER_KEY, player);
+
+  if (cob) {
+    CAR_H_CROPS.forEach((crop, i) => {
+      const [car, cctx] = makeCanvas(crop.w, crop.h);
+      drawCrop(cctx, cob, crop);
+      textures.addCanvas(CAR_H_KEYS[i]!, car);
+    });
+    const [car, cctx] = makeCanvas(CAR_V_CROP.w, CAR_V_CROP.h);
+    drawCrop(cctx, cob, CAR_V_CROP);
+    textures.addCanvas(CAR_V_KEY, car);
+  }
 
   const [marker, mctx] = makeCanvas(S, S);
   drawMarker(mctx);
