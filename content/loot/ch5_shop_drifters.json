@@ -1,0 +1,72 @@
+{
+  "id": "ch5_shop_drifters",
+  "comment": "Глава 5: торговец «drifters» (§6 библии, колонка «Где»).",
+  "rolls": {
+    "min": 4,
+    "max": 8
+  },
+  "money": {
+    "min": 74,
+    "max": 221
+  },
+  "entries": [
+    {
+      "item": "ch5_drifter_arbalest",
+      "weight": 4,
+      "minDanger": 1
+    },
+    {
+      "item": "ch5_sandblast",
+      "weight": 6,
+      "count": {
+        "min": 1,
+        "max": 3
+      }
+    },
+    {
+      "item": "ch5_drifter_scale",
+      "weight": 4,
+      "minDanger": 1
+    },
+    {
+      "item": "ch5_cactus_water",
+      "weight": 6,
+      "count": {
+        "min": 1,
+        "max": 3
+      }
+    },
+    {
+      "item": "ch5_sailcloth",
+      "weight": 6,
+      "count": {
+        "min": 1,
+        "max": 3
+      }
+    },
+    {
+      "item": "ammo_bolt",
+      "weight": 5,
+      "count": {
+        "min": 6,
+        "max": 20
+      }
+    },
+    {
+      "item": "bandage",
+      "weight": 4,
+      "count": {
+        "min": 1,
+        "max": 4
+      }
+    },
+    {
+      "item": "stim",
+      "weight": 3,
+      "count": {
+        "min": 1,
+        "max": 2
+      }
+    }
+  ]
+}

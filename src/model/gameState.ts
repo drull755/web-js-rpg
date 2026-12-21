@@ -43,6 +43,8 @@ export interface LocationDef {
   visited: boolean;
   /** Сюжетная или квестовая локация: не перезаписывается случайными встречами. */
   story?: boolean;
+  /** Пресет генератора (локации глав, src/worldgen/presets.ts). */
+  preset?: import('../worldgen/presets').LocationPreset;
   /** Квестовые POI, которые генератор обязан разместить (spec 4.3 «квестовые крючки»). */
   pois?: QuestPoi[];
 }

@@ -13,7 +13,8 @@ import { pushBackHandler } from '../platform/back';
 import { fitCamera } from '../platform/display';
 import { glowShadow, type CrtOverlay } from '../ui/crt';
 import { log, uiEvents } from '../ui/events';
-import { kindGlyph, slotShort, tf } from '../ui/format';
+import { slotShort, tf } from '../ui/format';
+import { itemRow } from '../ui/itemIcon';
 import { buildModalCase } from '../ui/frame';
 import { TermButton, TermList, type ListRow } from '../ui/termkit';
 import { FONT_SIZE, METAL, MIN_TOUCH, theme } from '../ui/theme';
@@ -173,7 +174,7 @@ export class TradeScene extends Phaser.Scene {
         const picked = this.buy.get(st.uid);
         const on = picked !== undefined;
         return {
-          text: `${on ? '+' : kindGlyph(def.kind)} ${rowLabel(st, picked)}`,
+          ...itemRow(this, def, rowLabel(st, picked), on ? '+' : undefined),
           right: String(buyPrice(def, st, ctx) * (picked ?? st.count)),
           bright: on,
         };
@@ -191,7 +192,7 @@ export class TradeScene extends Phaser.Scene {
           const slot = slotOf(inv, st.uid);
           const ok = sellable(def);
           return {
-            text: `${on ? '−' : kindGlyph(def.kind)} ${rowLabel(st, picked)}${slot ? ` [${slotShort(slot)}]` : ''}`,
+            ...itemRow(this, def, `${rowLabel(st, picked)}${slot ? ` [${slotShort(slot)}]` : ''}`, on ? '−' : undefined),
             right: ok ? String(sellPrice(def, st, ctx) * (picked ?? st.count)) : t('trade.noSell'),
             bright: on,
             dim: !ok,

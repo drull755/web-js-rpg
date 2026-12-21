@@ -1,0 +1,87 @@
+{
+  "id": "ch7_crate",
+  "comment": "Глава 7: ящики, шкафчики и бочки зоны. Предметы с пометкой «лут» из §6 библии.",
+  "rolls": {
+    "min": 1,
+    "max": 3
+  },
+  "money": {
+    "min": 0,
+    "max": 90
+  },
+  "entries": [
+    {
+      "item": "ch7_service_rifle",
+      "weight": 2,
+      "minDanger": 1
+    },
+    {
+      "item": "ch7_frag_grenade",
+      "weight": 5,
+      "count": {
+        "min": 1,
+        "max": 3
+      }
+    },
+    {
+      "item": "ammo_rocket",
+      "weight": 6,
+      "count": {
+        "min": 6,
+        "max": 20
+      }
+    },
+    {
+      "item": "ch7_mil_antirad",
+      "weight": 5,
+      "count": {
+        "min": 1,
+        "max": 3
+      }
+    },
+    {
+      "item": "ch7_field_ration",
+      "weight": 8,
+      "count": {
+        "min": 1,
+        "max": 3
+      }
+    },
+    {
+      "item": "ch7_servo",
+      "weight": 5,
+      "count": {
+        "min": 1,
+        "max": 3
+      }
+    },
+    {
+      "item": "ch7_nabat_chip",
+      "weight": 5,
+      "count": {
+        "min": 1,
+        "max": 3
+      }
+    },
+    {
+      "item": "ch7_brass",
+      "weight": 8,
+      "count": {
+        "min": 1,
+        "max": 3
+      }
+    },
+    {
+      "item": "ammo_762",
+      "weight": 6,
+      "count": {
+        "min": 6,
+        "max": 20
+      }
+    },
+    {
+      "item": "table:ammo_any",
+      "weight": 3
+    }
+  ]
+}

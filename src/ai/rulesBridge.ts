@@ -12,6 +12,7 @@ import type { EquipSlot, ItemStack, WeaponDef } from '../model/types';
 import type { Point } from '../worldgen/types';
 import type { BodyPart, CombatMap, CombatState, Combatant, StatusId } from '../rules/combat/types';
 import { chebyshev, lineOfFire as engineLineOfFire } from '../rules/los';
+import { abilityHitModifier, freeSteps } from '../rules/combat/abilities';
 import {
   AP_AIMED_EXTRA, AP_BACKPACK_EXTRA, AP_CROUCH, AP_RELOAD, AP_SWITCH, CRIT_TABLE, PRONE_MELEE_BONUS, PRONE_RANGED_DODGE,
   type AttackProfile, type HitParams,
@@ -41,6 +42,11 @@ export function hasStatus(c: Combatant, id: StatusId): boolean {
 /** ОД за шаг (покалеченная нога — 2). */
 export function stepCost(c: Combatant): number {
   return engineStepCost(c);
+}
+
+/** Бесплатные шаги этого хода (рывок, §5.10 dash). */
+export function freeStepsOf(c: Combatant): number {
+  return freeSteps(c);
 }
 
 /** Встать перед движением, если лежит. */
@@ -151,7 +157,7 @@ export function hitParams(
     range: m.range,
     cover: m.melee ? 0 : lof.cover,
     dodge: dodgeOf(t, m.melee, opts.dodgeBonus ?? t.dodgeBonus),
-    modifier: attackerModifier(state, a, opts.burst === true),
+    modifier: attackerModifier(state, a, opts.burst === true) + abilityHitModifier(state, a, t, { distance, damageType: m.damageType, from, targetPos }),
   };
 }
 
@@ -165,7 +171,7 @@ export function meleeParams(state: CombatState, a: Combatant, m: AttackMode, t: 
     range: m.range,
     cover: 0,
     dodge: dodgeOf(t, true, opts.dodgeBonus ?? t.dodgeBonus),
-    modifier: attackerModifier(state, a, false),
+    modifier: attackerModifier(state, a, false) + abilityHitModifier(state, a, t, { distance: 1, damageType: m.damageType }),
   };
 }
 

@@ -20,6 +20,8 @@ export type QuestStatusName = 'none' | 'active' | 'completed' | 'failed';
 export interface StoryBridge {
   skill(id: string): number;
   attr(id: string): number;
+  /** Пол героя: 'm' | 'f'. */
+  gender(): 'm' | 'f';
   itemCount(id: string): number;
   giveItem(id: string, n: number): void;
   /** Забирает до n штук, возвращает сколько забрали. */
@@ -62,6 +64,9 @@ export const gameBridge: StoryBridge = {
   attr(id) {
     if (!hasGame() || !isAttr(id)) return 0;
     return effectiveAttributes(getPlayer().character)[id];
+  },
+  gender() {
+    return hasGame() && getPlayer().character.gender === 'f' ? 'f' : 'm';
   },
   itemCount(id) {
     return hasGame() ? countItem(getPlayer().inventory, id) : 0;

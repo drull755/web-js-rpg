@@ -80,6 +80,11 @@ export class WorldFx {
     this.draw();
   }
 
+  /** Graphics эффектов (маска области карты, M8: карта двигается и масштабируется). */
+  get graphics(): Phaser.GameObjects.Graphics {
+    return this.gfx;
+  }
+
   /** Рисовать поверх перерисованной карты (Graphics карты создан позже — поднимаем наверх). */
   bringToTop(): void {
     this.scene.children.bringToTop(this.gfx);

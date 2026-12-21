@@ -23,7 +23,7 @@ VAR bogdan_inspected = false
     -> offer
 + {quest_status("side_bogdan_night") == "active" && not bogdan_tracks_found} [Что с воротами?]
     «Налётчики ходят с северной тропы, по трое. Хотя засов по утрам отодвинут изнутри. Изнутри, понимаешь?»
-    «Либо встреть их на тропе, либо найди, кто им открывает. Что быстрее — решай сам».
+    «Либо встреть их на тропе, либо найди, кто им открывает. Что быстрее — решай {g("сам", "сама")}».
     -> hub
 + {quest_status("side_bogdan_night") == "active" && not bogdan_tracks_found && not bogdan_inspected} [Осмотреть засов и землю у ворот. #check: per 6]
     ~ bogdan_inspected = true
@@ -37,7 +37,7 @@ VAR bogdan_inspected = false
         Пыль, окурки, пара гильз. Ничего, что говорило бы больше, чем «здесь кто-то был».
         -> hub
     }
-+ {quest_status("side_bogdan_night") == "active" && bogdan_tracks_found && not bogdan_verdict_given} [Я нашёл, кто открывает ворота.]
++ {quest_status("side_bogdan_night") == "active" && bogdan_tracks_found && not bogdan_verdict_given} [Я {g("нашёл", "нашла")}, кто открывает ворота.]
     -> verdict
 + {quest_status("side_bogdan_night") == "completed"} [Как ворота?]
     -> aftermath
@@ -72,8 +72,8 @@ VAR bogdan_inspected = false
 + [Пусть отработает. Он нам ещё пригодится.]
     ~ bogdan_spared = true
     ~ bogdan_verdict_given = true
-    «Ты уверен? Ладно. Но я его глаз с вышки не спущу».
-    «А ему передай, что ты за него поручился. Пусть знает, что должен».
+    «Ты {g("уверен", "уверена")}? Ладно. Но я его глаз с вышки не спущу».
+    «А ему передай, что ты за него {g("поручился", "поручилась")}. Пусть знает, что должен».
     -> END
 + [Дай подумать.]
     -> hub

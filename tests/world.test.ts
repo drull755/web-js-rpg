@@ -28,7 +28,8 @@ import {
   removeEncounter,
   travelStep,
 } from '../src/world';
-import { reachableFrom } from '../src/world/generate';
+import { CH1_RECT, reachableFrom } from '../src/world/generate';
+import { inRect, zoneAtCell, zoneOfStoryLocation } from '../src/world/zones';
 
 const SEEDS = [1, 2, 3, 42, 777, 12345, 99999, 2077, 31337, 0x7ffffff];
 
@@ -50,9 +51,12 @@ describe('generateWorld', () => {
       expect(w.height).toBe(WORLD_H);
       expect(w.cells).toHaveLength(WORLD_W * WORLD_H);
 
-      const locs = Object.values(w.locations);
-      expect(locs.length).toBeGreaterThanOrEqual(12);
-      expect(locs.length).toBeLessThanOrEqual(18);
+      // стартовая зона (как прежний мир): старт, хаб, 4 сюжетные акта 1 и 11–17 процедурных
+      const locs = Object.values(w.locations).filter((l) => !zoneOfStoryLocation(l.id) && inRect(CH1_RECT, l.wx, l.wy));
+      expect(locs.length).toBeGreaterThanOrEqual(17);
+      expect(locs.length).toBeLessThanOrEqual(23);
+      const all = Object.values(w.locations);
+      expect(new Set(all.map((l) => l.name)).size).toBe(all.length);
       const kinds = new Set(locs.map((l) => l.kind));
       for (const k of ['wasteland', 'ruins', 'bunker', 'cave', 'camp']) expect(kinds).toContain(k);
       expect(new Set(locs.map((l) => l.name)).size).toBe(locs.length);
@@ -96,7 +100,7 @@ describe('generateWorld', () => {
         const x = i % w.width;
         const y = (i - x) / w.width;
         if (x < 6 && y > w.height - 6) (near += c.danger), nn++;
-        if (x > w.width - 6 && y < 5) (far += c.danger), nf++;
+        if (zoneAtCell(x, y)?.chapter === 10) (far += c.danger), nf++;
       });
     }
     expect(far / nf).toBeGreaterThan(near / nn + 4);

@@ -13,7 +13,8 @@ import { fitCamera } from '../platform/display';
 import { glowShadow, type CrtOverlay } from '../ui/crt';
 import { log, uiEvents } from '../ui/events';
 import { notifyQuests } from '../npcs/questLink';
-import { formatWeight, kindGlyph, slotShort, tf } from '../ui/format';
+import { formatWeight, slotShort, tf } from '../ui/format';
+import { itemRow } from '../ui/itemIcon';
 import { buildModalCase } from '../ui/frame';
 import { TermButton, TermList, type ListRow } from '../ui/termkit';
 import { FONT_SIZE, METAL, MIN_TOUCH, theme } from '../ui/theme';
@@ -144,7 +145,10 @@ export class ContainerScene extends Phaser.Scene {
       leftHead.setText(t('cont.contents'));
       const rows: ListRow[] = [];
       if (money > 0) rows.push({ text: `◘ ${t('pda.inv.moneyLabel')}`, right: String(money), bright: true });
-      for (const st of items) rows.push({ text: `${kindGlyph(getItemDef(st.defId).kind)} ${getItemDef(st.defId).name}`, right: st.count > 1 ? `×${st.count}` : '' });
+      for (const st of items) {
+        const def = getItemDef(st.defId);
+        rows.push({ ...itemRow(this, def, def.name), right: st.count > 1 ? `×${st.count}` : '' });
+      }
       if (rows.length === 0) rows.push({ text: t('cont.empty'), dim: true });
       left.setRows(rows);
       takeAll.setEnabled(items.length > 0 || money > 0);
@@ -159,8 +163,9 @@ export class ContainerScene extends Phaser.Scene {
       right.setRows(
         inventory.items.map((st) => {
           const slot = slotOf(inventory, st.uid);
+          const def = getItemDef(st.defId);
           return {
-            text: `${kindGlyph(getItemDef(st.defId).kind)} ${getItemDef(st.defId).name}${slot ? ` [${slotShort(slot)}]` : ''}`,
+            ...itemRow(this, def, `${def.name}${slot ? ` [${slotShort(slot)}]` : ''}`),
             right: st.count > 1 ? `×${st.count}` : '',
             bright: !!slot,
           };

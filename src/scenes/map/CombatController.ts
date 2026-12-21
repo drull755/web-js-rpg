@@ -23,6 +23,12 @@ import { dustPreset } from '../../fx/particles';
 import type { MapEnemies, MapEnemy } from './Enemies';
 import * as api from './combatApi';
 import { notifyQuests } from '../../npcs/questLink';
+import { canStun } from '../../rules/combat/engine';
+import { MERCY_FLAG, nonLethalDef } from '../../rules/combat/abilities';
+import { sideOf } from '../../rules/combat/types';
+import { getFlag, setFlag } from '../../model/game';
+import { AbilityOverlay } from './AbilityOverlay';
+import { ALLY_JOIN_RADIUS } from './Allies';
 
 /** Что контроллеру нужно от сцены карты. */
 export interface CombatHost {
@@ -81,6 +87,8 @@ export class CombatController {
   /** Текущее действие — взрывчатка: атака проигрывается броском и взрывом. */
   private explosive = false;
   private dead = false;
+  /** Клетки возможностей (§5.10): отмеченные удары, зоны, мины. */
+  private readonly overlay: AbilityOverlay;
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -89,6 +97,7 @@ export class CombatController {
     this.cmap = api.combatMap(host.map);
     this.rng = new Rng(hashSeed(host.map.seed, 'combat'));
     this.fx = new CombatFx(scene, (id) => this.sprite(id));
+    this.overlay = new AbilityOverlay(scene);
     this.pathGfx = scene.add.graphics().setDepth(PATH_DEPTH);
     this.pathText = scene.add
       .text(0, 0, '', {
@@ -106,7 +115,7 @@ export class CombatController {
 
     const on = <K extends Parameters<typeof combatEvents.on>[0]>(k: K, fn: Parameters<typeof combatEvents.on<K>>[1]) =>
       this.offs.push(combatEvents.on(k, fn));
-    on('attack', (p) => this.playerAttack(p.aimed, p.burst));
+    on('attack', (p) => this.playerAttack(p.aimed, p.burst, p.stun));
     on('endTurn', () => this.playerAction({ type: 'endTurn' }));
     on('reload', () => this.playerAction({ type: 'reload' }));
     on('switchWeapon', () => this.playerAction({ type: 'switchWeapon' }));
@@ -186,7 +195,11 @@ export class CombatController {
     const groups = new Set(initiators.map((e) => e.groupId));
     const joined = this.host.enemies
       .alive()
-      .filter((e) => groups.has(e.groupId) || initiators.includes(e) || api.canSee(e.c, me.pos, this.cmap));
+      .filter((e) =>
+        e.c.faction === 'player_ally'
+          ? Math.max(Math.abs(e.c.pos.x - me.pos.x), Math.abs(e.c.pos.y - me.pos.y)) <= ALLY_JOIN_RADIUS
+          : groups.has(e.groupId) || initiators.includes(e) || api.canSee(e.c, me.pos, this.cmap),
+      );
     for (const e of joined) {
       // При внезапной атаке враги узнают об игроке только после внезапного хода (это решает движок).
       if (!surprise) e.c.aware = true;
@@ -212,16 +225,29 @@ export class CombatController {
     this.clearPreview();
     this.selectTarget(undefined);
     this.fx.statuses.clear();
+    this.overlay.clear();
     const outcome = s.outcome ?? 'victory';
     const rewards = api.rewards(s, this.host.map.seed, this.host.danger);
     // Трупы — контейнеры.
+    let stunned = 0;
     for (const c of Object.values(s.combatants)) {
+      delete c.hidden;
       if (c.id === api.PLAYER_ID || c.alive) continue;
       const e = this.host.enemies.byId(c.id);
       if (e) this.host.addCorpse(e, rewards.corpses[c.id]);
+      // Союзники, ложные копии и призванные — не «убийства» для квестов.
+      if (sideOf(c.faction) === 'player' || c.ab?.decoyOf || c.ab?.summonedBy) continue;
+      // Оглушённый (nonLethal): счётчик милосердия (§4.2 mercy_score) и, если задан, флаг главы.
+      if (c.downed) {
+        stunned++;
+        const extra = nonLethalDef(c)?.flag;
+        for (const f of extra ? [MERCY_FLAG, extra] : [MERCY_FLAG]) setFlag(f, Number(getFlag(f) ?? 0) + 1);
+        continue;
+      }
       // Квесты (M4): убит враг; NPC, превращённый во врага, — с его npcId (groupId `npc:<id>`).
       notifyQuests({ type: 'kill', enemyDefId: c.enemyDefId ?? '', npcId: e?.groupId.startsWith('npc:') ? e.groupId.slice(4) : undefined });
     }
+    if (stunned > 0) log(tr('combat.log.mercy', { n: stunned }));
     // Состояние игрока обратно в модель.
     const p = s.combatants[api.PLAYER_ID];
     if (import.meta.env.DEV && p) CombatController.debug?.afterFinish?.(p);
@@ -340,8 +366,10 @@ export class CombatController {
     if (!this.active || this.inputLocked) return;
     const s = this.state!;
     const enemy = Object.values(s.combatants).find(
-      (c) => c.alive && c.id !== api.PLAYER_ID && c.pos.x === cell.x && c.pos.y === cell.y,
+      (c) => c.alive && c.id !== api.PLAYER_ID && c.pos.x === cell.x && c.pos.y === cell.y && !c.hidden && !c.ab?.burrowed,
     );
+    // Союзник (allyUnit) — не цель и не клетка для пути.
+    if (enemy && sideOf(enemy.faction) === 'player') return;
     if (enemy && this.host.isVisible(enemy.pos)) {
       this.clearPreview();
       if (this.target === enemy.id) void this.playerAttack();
@@ -396,7 +424,7 @@ export class CombatController {
   private selectTarget(id: CombatantId | undefined): void {
     const s = this.state;
     const t = id && s ? s.combatants[id] : undefined;
-    if (!s || !t || !t.alive || !this.host.isVisible(t.pos)) {
+    if (!s || !t || !t.alive || !this.host.isVisible(t.pos) || t.hidden || sideOf(t.faction) === 'player') {
       if (this.target !== undefined) combatEvents.emit('targetSelected', null);
       this.target = undefined;
       this.highlightTarget();
@@ -405,20 +433,26 @@ export class CombatController {
     this.target = t.id;
     this.highlightTarget();
     const creature = t.ai === 'beast' || (t.naturalAttack && !t.inventory.equipped.weapon1) ? 'beast' : 'human';
-    combatEvents.emit('targetSelected', { targetId: t.id, name: t.name, hp: t.hp, maxHp: t.maxHp, preview: api.preview(s, this.cmap, api.PLAYER_ID, t.id), creature });
+    const me = this.player;
+    combatEvents.emit('targetSelected', {
+      targetId: t.id, name: t.name, hp: t.hp, maxHp: t.maxHp, preview: api.preview(s, this.cmap, api.PLAYER_ID, t.id), creature,
+      canStun: !!me && canStun(me, t),
+    });
   }
 
   private highlightTarget(): void {
     for (const e of this.host.enemies.list) {
       if (!e.c.alive) continue;
       if (e.c.id === this.target) e.sprite.setTint(0xffb0a0);
+      // Союзный отряд — с зеленцой, чтобы не путать с врагами (свой оттенок вида — в текстуре).
+      else if (e.c.faction === 'player_ally') e.sprite.setTint(0xc0ffc0);
       else e.sprite.clearTint();
     }
   }
 
-  private async playerAttack(aimed?: BodyPart, burst?: boolean): Promise<void> {
+  private async playerAttack(aimed?: BodyPart, burst?: boolean, stun?: boolean): Promise<void> {
     if (!this.target) return;
-    await this.playerAction({ type: 'attack', target: this.target, aimed, burst });
+    await this.playerAction({ type: 'attack', target: this.target, aimed, burst, stun });
   }
 
   private async useBelt(slot: number): Promise<void> {
@@ -499,6 +533,14 @@ export class CombatController {
     );
     for (const e of this.host.enemies.alive()) {
       if (s.combatants[e.c.id]) continue;
+      if (e.c.faction === 'player_ally') {
+        if (Math.max(Math.abs(e.c.pos.x - p.pos.x), Math.abs(e.c.pos.y - p.pos.y)) > ALLY_JOIN_RADIUS) continue;
+        e.c.aware = true;
+        e.c.dodgeBonus = 0;
+        s.combatants[e.c.id] = e.c;
+        s.order.push(e.c.id);
+        continue;
+      }
       const sees = api.canSee(e.c, p.pos, this.cmap);
       if (!sees) continue;
       if (!fighting.has(e.groupId) && !api.checkAwareness(e.c, p, this.cmap, this.rng)) continue;
@@ -667,6 +709,9 @@ export class CombatController {
         this.emitOrder();
         break;
       }
+      case 'ability':
+        await this.playAbility(ev);
+        break;
       case 'weaponSwitched':
       case 'reload':
       case 'itemUsed':
@@ -680,6 +725,65 @@ export class CombatController {
       case 'turnEnd':
       case 'combatEnd':
       case 'error':
+        break;
+    }
+  }
+
+  // ── Боевые возможности (§5.10) ─────────────────────────────────
+
+  /** Синхронизировать карту с состоянием: новые участники, кадр/оттенок, видимость, клетки. */
+  private syncAbilities(): void {
+    const s = this.state;
+    if (!s) return;
+    for (const c of Object.values(s.combatants)) {
+      if (c.id === api.PLAYER_ID) continue;
+      let e = this.host.enemies.byId(c.id);
+      if (!e) {
+        e = this.host.enemies.addCombatant(c, c.ab?.summonedBy ? `summon:${c.ab.summonedBy}` : c.ab?.decoyOf ? `decoy:${c.ab.decoyOf}` : `spawn:${c.id}`);
+      }
+      this.host.enemies.restyle(e);
+      this.host.enemies.snap(e);
+    }
+    this.host.updateFov(this.host.playerCell());
+    this.highlightTarget();
+    this.overlay.draw(s, this.player, (p) => this.host.isVisible(p));
+  }
+
+  private async playAbility(ev: Extract<CombatEvent, { type: 'ability' }>): Promise<void> {
+    this.syncAbilities();
+    const at = this.posOf(ev.who);
+    switch (ev.kind) {
+      case 'phase': {
+        const spr = this.sprite(ev.who);
+        if (at && this.seen(ev.who)) {
+          this.panTo(at);
+          if (spr) {
+            spr.setTintFill(0xffffff);
+            await this.fx.wait(140);
+            spr.clearTint();
+          }
+          await this.fx.status(at, tr('combat.ab.phaseFx'), false);
+        }
+        this.emitOrder();
+        break;
+      }
+      case 'summon':
+      case 'build':
+      case 'decoys':
+      case 'emerge':
+      case 'reveal':
+        if (at && this.seen(ev.who)) await this.fx.wait(220);
+        this.emitOrder();
+        break;
+      case 'telegraph':
+      case 'burrow':
+        if (at && this.seen(ev.who)) await this.fx.wait(320);
+        break;
+      case 'vanish':
+        this.sprite(ev.who)?.setVisible(false);
+        this.emitOrder();
+        break;
+      default:
         break;
     }
   }
@@ -714,6 +818,7 @@ export class CombatController {
   destroy(): void {
     for (const off of this.offs) off();
     this.offs.length = 0;
+    this.overlay.destroy();
   }
 }
 

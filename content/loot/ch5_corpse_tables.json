@@ -1,0 +1,274 @@
+[
+  {
+    "id": "ch5_corpse_stormrunner",
+    "rolls": {
+      "min": 0,
+      "max": 2
+    },
+    "entries": [
+      {
+        "item": "table:ammo_any",
+        "weight": 30
+      },
+      {
+        "item": "table:meds",
+        "weight": 20
+      },
+      {
+        "item": "table:common_junk",
+        "weight": 20
+      },
+      {
+        "item": "canned_food",
+        "weight": 10
+      },
+      {
+        "item": "ch5_gust",
+        "weight": 15
+      },
+      {
+        "item": "ch5_sailcloth",
+        "weight": 15
+      }
+    ],
+    "money": {
+      "min": 0,
+      "max": 20
+    },
+    "chance": 0.7
+  },
+  {
+    "id": "ch5_corpse_sail_gunner",
+    "rolls": {
+      "min": 0,
+      "max": 2
+    },
+    "entries": [
+      {
+        "item": "table:ammo_any",
+        "weight": 30
+      },
+      {
+        "item": "table:meds",
+        "weight": 20
+      },
+      {
+        "item": "table:common_junk",
+        "weight": 20
+      },
+      {
+        "item": "canned_food",
+        "weight": 10
+      },
+      {
+        "item": "ch5_drifter_arbalest",
+        "weight": 15
+      },
+      {
+        "item": "ammo_bolt",
+        "weight": 15
+      },
+      {
+        "item": "ch5_sailcloth",
+        "weight": 15
+      }
+    ],
+    "money": {
+      "min": 0,
+      "max": 20
+    },
+    "chance": 0.7
+  },
+  {
+    "id": "ch5_corpse_dust_wolf",
+    "rolls": {
+      "min": 0,
+      "max": 2
+    },
+    "entries": [
+      {
+        "item": "table:common_junk",
+        "weight": 20
+      },
+      {
+        "item": "antirad",
+        "weight": 15
+      }
+    ],
+    "chance": 0.7
+  },
+  {
+    "id": "ch5_corpse_glass_scorpion",
+    "rolls": {
+      "min": 0,
+      "max": 2
+    },
+    "entries": [
+      {
+        "item": "table:common_junk",
+        "weight": 20
+      },
+      {
+        "item": "antirad",
+        "weight": 15
+      },
+      {
+        "item": "ch5_fulgurite",
+        "weight": 15
+      }
+    ],
+    "chance": 0.7
+  },
+  {
+    "id": "ch5_corpse_weather_drone",
+    "rolls": {
+      "min": 0,
+      "max": 2
+    },
+    "entries": [
+      {
+        "item": "scrap_metal",
+        "weight": 25,
+        "count": {
+          "min": 1,
+          "max": 3
+        }
+      },
+      {
+        "item": "wires",
+        "weight": 20,
+        "count": {
+          "min": 1,
+          "max": 3
+        }
+      },
+      {
+        "item": "gears",
+        "weight": 15,
+        "count": {
+          "min": 1,
+          "max": 2
+        }
+      },
+      {
+        "item": "battery",
+        "weight": 10
+      },
+      {
+        "item": "ch5_storm_capacitor",
+        "weight": 15
+      }
+    ],
+    "chance": 0.7
+  },
+  {
+    "id": "ch5_corpse_sandbot",
+    "rolls": {
+      "min": 0,
+      "max": 2
+    },
+    "entries": [
+      {
+        "item": "scrap_metal",
+        "weight": 25,
+        "count": {
+          "min": 1,
+          "max": 3
+        }
+      },
+      {
+        "item": "wires",
+        "weight": 20,
+        "count": {
+          "min": 1,
+          "max": 3
+        }
+      },
+      {
+        "item": "gears",
+        "weight": 15,
+        "count": {
+          "min": 1,
+          "max": 2
+        }
+      },
+      {
+        "item": "battery",
+        "weight": 10
+      },
+      {
+        "item": "ch5_beacon_codes",
+        "weight": 15
+      },
+      {
+        "item": "ch5_storm_capacitor",
+        "weight": 15
+      }
+    ],
+    "chance": 0.7
+  },
+  {
+    "id": "ch5_corpse_storm_caller",
+    "rolls": {
+      "min": 0,
+      "max": 2
+    },
+    "entries": [
+      {
+        "item": "table:ammo_any",
+        "weight": 30
+      },
+      {
+        "item": "table:meds",
+        "weight": 20
+      },
+      {
+        "item": "table:common_junk",
+        "weight": 20
+      },
+      {
+        "item": "canned_food",
+        "weight": 10
+      },
+      {
+        "item": "ch5_wind_charm",
+        "weight": 15
+      },
+      {
+        "item": "ch5_cactus_water",
+        "weight": 15
+      }
+    ],
+    "money": {
+      "min": 0,
+      "max": 20
+    },
+    "chance": 0.7
+  },
+  {
+    "id": "ch5_corpse_boss_maw",
+    "rolls": {
+      "min": 1,
+      "max": 3
+    },
+    "entries": [
+      {
+        "item": "table:common_junk",
+        "weight": 20
+      },
+      {
+        "item": "antirad",
+        "weight": 15
+      },
+      {
+        "item": "ch5_maw_tooth",
+        "weight": 100
+      },
+      {
+        "item": "ch5_buran_rifle",
+        "weight": 100
+      }
+    ],
+    "chance": 1.0
+  }
+]

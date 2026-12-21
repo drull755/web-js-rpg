@@ -1,0 +1,362 @@
+[
+  {
+    "id": "ch10_corpse_praetorian",
+    "rolls": {
+      "min": 0,
+      "max": 2
+    },
+    "entries": [
+      {
+        "item": "scrap_metal",
+        "weight": 25,
+        "count": {
+          "min": 1,
+          "max": 3
+        }
+      },
+      {
+        "item": "wires",
+        "weight": 20,
+        "count": {
+          "min": 1,
+          "max": 3
+        }
+      },
+      {
+        "item": "gears",
+        "weight": 15,
+        "count": {
+          "min": 1,
+          "max": 2
+        }
+      },
+      {
+        "item": "battery",
+        "weight": 10
+      },
+      {
+        "item": "ch10_praetorian_maul",
+        "weight": 15
+      },
+      {
+        "item": "ch10_praetorian_shell",
+        "weight": 15
+      },
+      {
+        "item": "ch10_praetorian_servo",
+        "weight": 15
+      }
+    ],
+    "chance": 0.7
+  },
+  {
+    "id": "ch10_corpse_swarm",
+    "rolls": {
+      "min": 0,
+      "max": 2
+    },
+    "entries": [
+      {
+        "item": "scrap_metal",
+        "weight": 25,
+        "count": {
+          "min": 1,
+          "max": 3
+        }
+      },
+      {
+        "item": "wires",
+        "weight": 20,
+        "count": {
+          "min": 1,
+          "max": 3
+        }
+      },
+      {
+        "item": "gears",
+        "weight": 15,
+        "count": {
+          "min": 1,
+          "max": 2
+        }
+      },
+      {
+        "item": "battery",
+        "weight": 10
+      },
+      {
+        "item": "ch10_swarm_mote",
+        "weight": 15
+      }
+    ],
+    "chance": 0.7
+  },
+  {
+    "id": "ch10_corpse_core_turret",
+    "rolls": {
+      "min": 0,
+      "max": 2
+    },
+    "entries": [
+      {
+        "item": "scrap_metal",
+        "weight": 25,
+        "count": {
+          "min": 1,
+          "max": 3
+        }
+      },
+      {
+        "item": "wires",
+        "weight": 20,
+        "count": {
+          "min": 1,
+          "max": 3
+        }
+      },
+      {
+        "item": "gears",
+        "weight": 15,
+        "count": {
+          "min": 1,
+          "max": 2
+        }
+      },
+      {
+        "item": "battery",
+        "weight": 10
+      },
+      {
+        "item": "ch10_core_pistol",
+        "weight": 15
+      },
+      {
+        "item": "ammo_heavy_cell",
+        "weight": 15
+      }
+    ],
+    "chance": 0.7
+  },
+  {
+    "id": "ch10_corpse_assembler",
+    "rolls": {
+      "min": 0,
+      "max": 2
+    },
+    "entries": [
+      {
+        "item": "scrap_metal",
+        "weight": 25,
+        "count": {
+          "min": 1,
+          "max": 3
+        }
+      },
+      {
+        "item": "wires",
+        "weight": 20,
+        "count": {
+          "min": 1,
+          "max": 3
+        }
+      },
+      {
+        "item": "gears",
+        "weight": 15,
+        "count": {
+          "min": 1,
+          "max": 2
+        }
+      },
+      {
+        "item": "battery",
+        "weight": 10
+      },
+      {
+        "item": "ch10_swarm_caster",
+        "weight": 15
+      },
+      {
+        "item": "ch10_praetorian_servo",
+        "weight": 15
+      }
+    ],
+    "chance": 0.7
+  },
+  {
+    "id": "ch10_corpse_voice_warden",
+    "rolls": {
+      "min": 0,
+      "max": 2
+    },
+    "entries": [
+      {
+        "item": "scrap_metal",
+        "weight": 25,
+        "count": {
+          "min": 1,
+          "max": 3
+        }
+      },
+      {
+        "item": "wires",
+        "weight": 20,
+        "count": {
+          "min": 1,
+          "max": 3
+        }
+      },
+      {
+        "item": "gears",
+        "weight": 15,
+        "count": {
+          "min": 1,
+          "max": 2
+        }
+      },
+      {
+        "item": "battery",
+        "weight": 10
+      },
+      {
+        "item": "ch10_operator_circlet",
+        "weight": 15
+      },
+      {
+        "item": "ammo_heavy_cell",
+        "weight": 15
+      }
+    ],
+    "chance": 0.7
+  },
+  {
+    "id": "ch10_corpse_hollow",
+    "rolls": {
+      "min": 0,
+      "max": 2
+    },
+    "entries": [
+      {
+        "item": "table:ammo_any",
+        "weight": 30
+      },
+      {
+        "item": "table:meds",
+        "weight": 20
+      },
+      {
+        "item": "table:common_junk",
+        "weight": 20
+      },
+      {
+        "item": "canned_food",
+        "weight": 10
+      },
+      {
+        "item": "ch10_farewell_letters",
+        "weight": 15
+      }
+    ],
+    "money": {
+      "min": 0,
+      "max": 30
+    },
+    "chance": 0.7
+  },
+  {
+    "id": "ch10_corpse_thermite_spider",
+    "rolls": {
+      "min": 0,
+      "max": 2
+    },
+    "entries": [
+      {
+        "item": "scrap_metal",
+        "weight": 25,
+        "count": {
+          "min": 1,
+          "max": 3
+        }
+      },
+      {
+        "item": "wires",
+        "weight": 20,
+        "count": {
+          "min": 1,
+          "max": 3
+        }
+      },
+      {
+        "item": "gears",
+        "weight": 15,
+        "count": {
+          "min": 1,
+          "max": 2
+        }
+      },
+      {
+        "item": "battery",
+        "weight": 10
+      },
+      {
+        "item": "ch10_thermite_lance",
+        "weight": 15
+      },
+      {
+        "item": "ch10_coolant",
+        "weight": 15
+      }
+    ],
+    "chance": 0.7
+  },
+  {
+    "id": "ch10_corpse_boss_nabat",
+    "rolls": {
+      "min": 1,
+      "max": 3
+    },
+    "entries": [
+      {
+        "item": "scrap_metal",
+        "weight": 25,
+        "count": {
+          "min": 1,
+          "max": 3
+        }
+      },
+      {
+        "item": "wires",
+        "weight": 20,
+        "count": {
+          "min": 1,
+          "max": 3
+        }
+      },
+      {
+        "item": "gears",
+        "weight": 15,
+        "count": {
+          "min": 1,
+          "max": 2
+        }
+      },
+      {
+        "item": "battery",
+        "weight": 10
+      },
+      {
+        "item": "ch10_core_shard",
+        "weight": 100
+      },
+      {
+        "item": "ch10_nabat_helm",
+        "weight": 100
+      },
+      {
+        "item": "ch10_pylon_heart",
+        "weight": 100
+      }
+    ],
+    "chance": 1.0
+  }
+]

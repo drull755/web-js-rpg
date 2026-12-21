@@ -30,6 +30,8 @@ export interface CombatTargetInfo {
   preview: AttackPreview;
   /** Силуэт для прицельного выстрела: звери (естественная атака / профиль beast) — 'beast'. */
   creature?: 'human' | 'beast';
+  /** Можно «Оглушить» (§5.10 nonLethal): цель не убивается, а падает без сознания. */
+  canStun?: boolean;
 }
 
 export type CombatOutcome = 'victory' | 'fled' | 'defeat';
@@ -53,7 +55,7 @@ export type CombatEvents = {
 
   // ---- UI → карта ----
   /** Атаковать выбранную цель. */
-  attack: { aimed?: BodyPart; burst?: boolean };
+  attack: { aimed?: BodyPart; burst?: boolean; stun?: boolean };
   endTurn: void;
   reload: void;
   switchWeapon: void;

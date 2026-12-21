@@ -1,5 +1,5 @@
 [
-  {"id": "antenna_coil", "kind": "quest", "name": "Катушка Вика", "rarity": "unique", "stackable": false, "description": "Медная катушка, намотанная вручную за три вечера. Обёрнута тряпкой. Вик просил не терять.", "weight": 0, "value": 0},
-  {"id": "bunker_keycard", "kind": "quest", "name": "Ключ-карта «Родника»", "rarity": "unique", "stackable": false, "description": "Пластиковая сервисная карта с вытертой надписью «РОДНИК» и каплей воды в круге.", "weight": 0, "value": 0},
-  {"id": "maintenance_log", "kind": "quest", "name": "Журнал обслуживания ретранслятора", "rarity": "unique", "stackable": false, "description": "Разбухший журнал в клеёнке. Каждый сезон одна и та же запись: «Замена элементов питания ретранслятора. М.»", "weight": 0, "value": 0}
+  {"id": "antenna_coil", "kind": "quest", "icon": "coil-copper-khaki", "name": "Катушка Вика", "rarity": "unique", "stackable": false, "description": "Медная катушка, намотанная вручную за три вечера. Обёрнута тряпкой. Вик просил не терять.", "weight": 0, "value": 0},
+  {"id": "bunker_keycard", "kind": "quest", "icon": "keycard-white-blue-gun-blue-water", "name": "Ключ-карта «Родника»", "rarity": "unique", "stackable": false, "description": "Пластиковая сервисная карта с вытертой надписью «РОДНИК» и каплей воды в круге.", "weight": 0, "value": 0},
+  {"id": "maintenance_log", "kind": "quest", "icon": "logbook-olive-wood-gun-water", "name": "Журнал обслуживания ретранслятора", "rarity": "unique", "stackable": false, "description": "Разбухший журнал в клеёнке. Каждый сезон одна и та же запись: «Замена элементов питания ретранслятора. М.»", "weight": 0, "value": 0}
 ]

@@ -20,6 +20,7 @@ import {
   type Attributes,
   type Character,
   type DerivedStats,
+  type Gender,
   type Inventory,
   type Modifier,
   type SkillId,
@@ -50,9 +51,10 @@ export type LevelEvents = {
 };
 export const levelEvents = new EventBus<LevelEvents>();
 
-export function newCharacter(name: string): Character {
+export function newCharacter(name: string, gender: Gender = 'm'): Character {
   const c: Character = {
     name,
+    gender,
     level: 1,
     xp: 0,
     attributes: Object.fromEntries(ATTRIBUTES.map((a) => [a, ATTR_BASE])) as Attributes,

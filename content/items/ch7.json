@@ -1,0 +1,391 @@
+[
+  {
+    "id": "ch7_power_fist",
+    "kind": "weapon",
+    "icon": "fist-gun-gun",
+    "name": "Силовой кулак",
+    "rarity": "rare",
+    "stackable": false,
+    "description": "Гидравлическая перчатка из брони. Рукопожатие запоминается надолго.",
+    "weight": 7,
+    "value": 1600,
+    "skill": "melee",
+    "damage": {
+      "min": 16,
+      "max": 26
+    },
+    "damageType": "normal",
+    "apCost": 3,
+    "range": 1,
+    "accuracy": 0,
+    "magazine": 0,
+    "strRequired": 6,
+    "twoHanded": false,
+    "maxCondition": 130
+  },
+  {
+    "id": "ch7_broom_shotgun",
+    "kind": "weapon",
+    "icon": "shotgun-dark-olive-dark",
+    "name": "Автодробовик «Метла»",
+    "rarity": "rare",
+    "stackable": false,
+    "description": "Подметает коридоры с шумом и мусором. Магазин на двенадцать.",
+    "weight": 5,
+    "value": 1800,
+    "skill": "lightGuns",
+    "damage": {
+      "min": 16,
+      "max": 28
+    },
+    "damageType": "normal",
+    "apCost": 4,
+    "range": 5,
+    "accuracy": 5,
+    "magazine": 12,
+    "strRequired": 6,
+    "twoHanded": false,
+    "maxCondition": 120,
+    "ammo": "ammo_shell",
+    "burst": {
+      "shots": 3,
+      "apCost": 6
+    }
+  },
+  {
+    "id": "ch7_tube_launcher",
+    "kind": "weapon",
+    "icon": "launcher-olive-dark",
+    "name": "Гранатомёт «Тубус»",
+    "rarity": "rare",
+    "stackable": false,
+    "description": "Один заряд на выстрел. Каждый выстрел оставляет память.",
+    "weight": 9,
+    "value": 2200,
+    "skill": "heavyGuns",
+    "damage": {
+      "min": 32,
+      "max": 52
+    },
+    "damageType": "explosive",
+    "apCost": 6,
+    "range": 14,
+    "accuracy": -10,
+    "magazine": 1,
+    "strRequired": 6,
+    "twoHanded": true,
+    "maxCondition": 120,
+    "ammo": "ammo_rocket"
+  },
+  {
+    "id": "ch7_service_rifle",
+    "kind": "weapon",
+    "icon": "rifle-gun-olive",
+    "name": "Штатная винтовка",
+    "rarity": "rare",
+    "stackable": false,
+    "description": "Уставная винтовка шахтной охраны. Надёжна, как приказ.",
+    "weight": 4,
+    "value": 2000,
+    "skill": "lightGuns",
+    "damage": {
+      "min": 25,
+      "max": 39
+    },
+    "damageType": "normal",
+    "apCost": 5,
+    "range": 22,
+    "accuracy": 8,
+    "magazine": 20,
+    "strRequired": 5,
+    "twoHanded": true,
+    "maxCondition": 120,
+    "ammo": "ammo_762"
+  },
+  {
+    "id": "ch7_swift_dmr",
+    "kind": "weapon",
+    "icon": "sniper-dark-olive-dark",
+    "name": "Винтовка «Стриж»",
+    "rarity": "rare",
+    "stackable": false,
+    "description": "Полуавтоматическая, с оптикой. Каждый выстрел отдаётся в плечо чётко.",
+    "weight": 4.6,
+    "value": 2600,
+    "skill": "lightGuns",
+    "damage": {
+      "min": 26,
+      "max": 42
+    },
+    "damageType": "normal",
+    "apCost": 6,
+    "range": 28,
+    "accuracy": 15,
+    "magazine": 8,
+    "strRequired": 5,
+    "twoHanded": true,
+    "maxCondition": 120,
+    "ammo": "ammo_rifle"
+  },
+  {
+    "id": "ch7_frag_grenade",
+    "kind": "weapon",
+    "icon": "frag-olive-gun",
+    "name": "Осколочная граната",
+    "rarity": "uncommon",
+    "stackable": true,
+    "description": "Довоенная, штатная. Тянет к земле и головам.",
+    "weight": 0.5,
+    "value": 100,
+    "skill": "explosives",
+    "damage": {
+      "min": 28,
+      "max": 44
+    },
+    "damageType": "explosive",
+    "apCost": 4,
+    "range": 8,
+    "accuracy": 0,
+    "magazine": 0,
+    "strRequired": 4,
+    "twoHanded": false,
+    "maxCondition": 1
+  },
+  {
+    "id": "ch7_shaped_charge",
+    "kind": "weapon",
+    "icon": "charge-olive-gun",
+    "name": "Кумулятивный заряд",
+    "rarity": "uncommon",
+    "stackable": true,
+    "description": "Ставится, поджигается, проверяется издалека. Живым не пробовал никто.",
+    "weight": 0.5,
+    "value": 150,
+    "skill": "explosives",
+    "damage": {
+      "min": 60,
+      "max": 90
+    },
+    "damageType": "explosive",
+    "apCost": 4,
+    "range": 1,
+    "accuracy": 0,
+    "magazine": 0,
+    "strRequired": 4,
+    "twoHanded": false,
+    "maxCondition": 1
+  },
+  {
+    "id": "ammo_rocket",
+    "kind": "ammo",
+    "icon": "rocket-olive-olive-gun-orange",
+    "name": "Реактивная граната",
+    "rarity": "uncommon",
+    "stackable": true,
+    "description": "Один заряд. Тяжёлый и дорогой.",
+    "weight": 0.8,
+    "value": 40
+  },
+  {
+    "id": "ch7_combat_armor",
+    "kind": "armor",
+    "icon": "combat-olive-olive",
+    "slot": "body",
+    "name": "Армейский бронекомплект",
+    "rarity": "rare",
+    "stackable": false,
+    "description": "Керамические пластины, наколенники, всё по уставу.",
+    "weight": 14,
+    "value": 2400,
+    "threshold": 8,
+    "resist": {
+      "normal": 0.45,
+      "explosive": 0.3
+    },
+    "stealthPenalty": 15,
+    "maxCondition": 260
+  },
+  {
+    "id": "ch7_combat_helmet",
+    "kind": "armor",
+    "icon": "helmet-olive-wood-dark-red-red",
+    "slot": "head",
+    "name": "Армейский шлем",
+    "rarity": "rare",
+    "stackable": false,
+    "description": "Лёгкий композит с креплением под очки.",
+    "weight": 1.4,
+    "value": 800,
+    "threshold": 3,
+    "resist": {
+      "normal": 0.3
+    },
+    "stealthPenalty": 0,
+    "maxCondition": 100
+  },
+  {
+    "id": "ch7_hazmat_suit",
+    "kind": "armor",
+    "icon": "hazmat-yellow-rubber-gun-glass",
+    "slot": "body",
+    "name": "Костюм РХБЗ",
+    "rarity": "rare",
+    "stackable": false,
+    "description": "Герметичный костюм медблока. Дышится плохо, живётся долго.",
+    "weight": 8,
+    "value": 1500,
+    "threshold": 4,
+    "resist": {
+      "normal": 0.2,
+      "poison": 0.8
+    },
+    "stealthPenalty": 20,
+    "maxCondition": 180
+  },
+  {
+    "id": "ch7_mil_antirad",
+    "kind": "consumable",
+    "icon": "pills-olive-olive-gun-orange",
+    "name": "Армейский антирад",
+    "rarity": "uncommon",
+    "stackable": true,
+    "description": "Армейский шприц-тюбик. Выводит всё до чистого.",
+    "weight": 0.2,
+    "value": 120,
+    "apCost": 2,
+    "effects": [
+      {
+        "radiation": -100
+      }
+    ]
+  },
+  {
+    "id": "ch7_combat_stim",
+    "kind": "consumable",
+    "icon": "syringe-glass-olive-gun-orange",
+    "name": "Боевой стимулятор",
+    "rarity": "uncommon",
+    "stackable": true,
+    "description": "Укол в бедро. Боль потом, сначала дело.",
+    "weight": 0.2,
+    "value": 260,
+    "apCost": 2,
+    "effects": [
+      {
+        "heal": 40,
+        "modifiers": [
+          {
+            "target": "ap",
+            "add": 1
+          }
+        ],
+        "durationTurns": 1
+      }
+    ]
+  },
+  {
+    "id": "ch7_field_ration",
+    "kind": "consumable",
+    "icon": "ration-olive-wood-khaki-brown",
+    "name": "Армейский сухпаёк",
+    "rarity": "common",
+    "stackable": true,
+    "description": "Банка, галеты, плитка. Довоенный срок только добавляет вкуса.",
+    "weight": 0.2,
+    "value": 30,
+    "apCost": 3,
+    "effects": [
+      {
+        "heal": 15
+      }
+    ]
+  },
+  {
+    "id": "ch7_servo",
+    "kind": "junk",
+    "icon": "servo-gun-steel",
+    "name": "Сервопривод",
+    "rarity": "uncommon",
+    "stackable": true,
+    "description": "Рабочий привод из машины «Набата».",
+    "weight": 2,
+    "value": 70
+  },
+  {
+    "id": "ch7_nabat_chip",
+    "kind": "junk",
+    "icon": "chip-dark-wood-gun-red-orange",
+    "name": "Чип «Набата»",
+    "rarity": "uncommon",
+    "stackable": true,
+    "description": "Чёрный чип с оранжевой маркировкой. Подсказывает слабые места машин.",
+    "weight": 0.05,
+    "value": 90
+  },
+  {
+    "id": "ch7_brass",
+    "kind": "junk",
+    "icon": "brass-brass",
+    "name": "Латунь",
+    "rarity": "common",
+    "stackable": true,
+    "description": "Горсть гильз. Перекупщики берут.",
+    "weight": 0.1,
+    "value": 2
+  },
+  {
+    "id": "ch7_dog_tag",
+    "kind": "quest",
+    "icon": "dogtag-steel-wood-gun-black",
+    "name": "Солдатский жетон",
+    "rarity": "unique",
+    "stackable": true,
+    "description": "Жетон с номером и группой крови.",
+    "weight": 0,
+    "value": 0
+  },
+  {
+    "id": "ch7_mine_detector",
+    "kind": "quest",
+    "icon": "detector-olive-olive-gun-green",
+    "name": "Миноискатель",
+    "rarity": "unique",
+    "stackable": false,
+    "description": "Рабочий довоенный прибор. Мины видны всегда.",
+    "weight": 0,
+    "value": 0
+  },
+  {
+    "id": "ch7_order_one",
+    "kind": "quest",
+    "icon": "paper-khaki",
+    "name": "Приказ № 1",
+    "rarity": "unique",
+    "stackable": false,
+    "description": "Бланк с подписью. Он приказывал молчать.",
+    "weight": 0,
+    "value": 0
+  },
+  {
+    "id": "ch7_last_letter",
+    "kind": "quest",
+    "icon": "letters-khaki-wood-gun-brown",
+    "name": "Последнее письмо",
+    "rarity": "unique",
+    "stackable": false,
+    "description": "Письмо солдата, так и не отправленное.",
+    "weight": 0,
+    "value": 0
+  },
+  {
+    "id": "ch7_foundry_codes",
+    "kind": "quest",
+    "icon": "keycard-dark-red-gun-red-orange",
+    "name": "Коды литейной",
+    "rarity": "unique",
+    "stackable": false,
+    "description": "Список кодов для ворот литейной.",
+    "weight": 0,
+    "value": 0
+  }
+]

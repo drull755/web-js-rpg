@@ -1,0 +1,338 @@
+[
+  {
+    "id": "ch8_corpse_seeker",
+    "rolls": {
+      "min": 0,
+      "max": 2
+    },
+    "entries": [
+      {
+        "item": "scrap_metal",
+        "weight": 25,
+        "count": {
+          "min": 1,
+          "max": 3
+        }
+      },
+      {
+        "item": "wires",
+        "weight": 20,
+        "count": {
+          "min": 1,
+          "max": 3
+        }
+      },
+      {
+        "item": "gears",
+        "weight": 15,
+        "count": {
+          "min": 1,
+          "max": 2
+        }
+      },
+      {
+        "item": "battery",
+        "weight": 10
+      },
+      {
+        "item": "ch8_seeker_blade",
+        "weight": 15
+      },
+      {
+        "item": "ch8_seeker_optic",
+        "weight": 15
+      }
+    ],
+    "chance": 0.7
+  },
+  {
+    "id": "ch8_corpse_nabat_hound",
+    "rolls": {
+      "min": 0,
+      "max": 2
+    },
+    "entries": [
+      {
+        "item": "scrap_metal",
+        "weight": 25,
+        "count": {
+          "min": 1,
+          "max": 3
+        }
+      },
+      {
+        "item": "wires",
+        "weight": 20,
+        "count": {
+          "min": 1,
+          "max": 3
+        }
+      },
+      {
+        "item": "gears",
+        "weight": 15,
+        "count": {
+          "min": 1,
+          "max": 2
+        }
+      },
+      {
+        "item": "battery",
+        "weight": 10
+      },
+      {
+        "item": "ch7_servo",
+        "weight": 15
+      },
+      {
+        "item": "ch7_nabat_chip",
+        "weight": 15
+      }
+    ],
+    "chance": 0.7
+  },
+  {
+    "id": "ch8_corpse_siege_drone",
+    "rolls": {
+      "min": 0,
+      "max": 2
+    },
+    "entries": [
+      {
+        "item": "scrap_metal",
+        "weight": 25,
+        "count": {
+          "min": 1,
+          "max": 3
+        }
+      },
+      {
+        "item": "wires",
+        "weight": 20,
+        "count": {
+          "min": 1,
+          "max": 3
+        }
+      },
+      {
+        "item": "gears",
+        "weight": 15,
+        "count": {
+          "min": 1,
+          "max": 2
+        }
+      },
+      {
+        "item": "battery",
+        "weight": 10
+      },
+      {
+        "item": "ch8_pipe_bomb",
+        "weight": 15
+      },
+      {
+        "item": "ch7_servo",
+        "weight": 15
+      }
+    ],
+    "chance": 0.7
+  },
+  {
+    "id": "ch8_corpse_rodnik_sentinel",
+    "rolls": {
+      "min": 0,
+      "max": 2
+    },
+    "entries": [
+      {
+        "item": "scrap_metal",
+        "weight": 25,
+        "count": {
+          "min": 1,
+          "max": 3
+        }
+      },
+      {
+        "item": "wires",
+        "weight": 20,
+        "count": {
+          "min": 1,
+          "max": 3
+        }
+      },
+      {
+        "item": "gears",
+        "weight": 15,
+        "count": {
+          "min": 1,
+          "max": 2
+        }
+      },
+      {
+        "item": "battery",
+        "weight": 10
+      },
+      {
+        "item": "ch8_rodnik_carbine",
+        "weight": 15
+      },
+      {
+        "item": "ch8_rodnik_hood",
+        "weight": 15
+      },
+      {
+        "item": "ch8_capsule_battery",
+        "weight": 15
+      }
+    ],
+    "chance": 0.7
+  },
+  {
+    "id": "ch8_corpse_pipe_eel",
+    "rolls": {
+      "min": 0,
+      "max": 2
+    },
+    "entries": [
+      {
+        "item": "table:common_junk",
+        "weight": 20
+      },
+      {
+        "item": "antirad",
+        "weight": 15
+      },
+      {
+        "item": "ch8_pipe_segment",
+        "weight": 15
+      }
+    ],
+    "chance": 0.7
+  },
+  {
+    "id": "ch8_corpse_sleepwalker",
+    "rolls": {
+      "min": 0,
+      "max": 2
+    },
+    "entries": [
+      {
+        "item": "table:ammo_any",
+        "weight": 30
+      },
+      {
+        "item": "table:meds",
+        "weight": 20
+      },
+      {
+        "item": "table:common_junk",
+        "weight": 20
+      },
+      {
+        "item": "canned_food",
+        "weight": 10
+      },
+      {
+        "item": "ch8_capsule_battery",
+        "weight": 15
+      }
+    ],
+    "money": {
+      "min": 0,
+      "max": 26
+    },
+    "chance": 0.7
+  },
+  {
+    "id": "ch8_corpse_nabat_merc",
+    "rolls": {
+      "min": 0,
+      "max": 2
+    },
+    "entries": [
+      {
+        "item": "table:ammo_any",
+        "weight": 30
+      },
+      {
+        "item": "table:meds",
+        "weight": 20
+      },
+      {
+        "item": "table:common_junk",
+        "weight": 20
+      },
+      {
+        "item": "canned_food",
+        "weight": 10
+      },
+      {
+        "item": "ch8_militia_smg",
+        "weight": 15
+      },
+      {
+        "item": "ammo_10mm",
+        "weight": 15
+      },
+      {
+        "item": "ch8_militia_vest",
+        "weight": 15
+      }
+    ],
+    "money": {
+      "min": 0,
+      "max": 26
+    },
+    "chance": 0.7
+  },
+  {
+    "id": "ch8_corpse_boss_prime_seeker",
+    "rolls": {
+      "min": 1,
+      "max": 3
+    },
+    "entries": [
+      {
+        "item": "scrap_metal",
+        "weight": 25,
+        "count": {
+          "min": 1,
+          "max": 3
+        }
+      },
+      {
+        "item": "wires",
+        "weight": 20,
+        "count": {
+          "min": 1,
+          "max": 3
+        }
+      },
+      {
+        "item": "gears",
+        "weight": 15,
+        "count": {
+          "min": 1,
+          "max": 2
+        }
+      },
+      {
+        "item": "battery",
+        "weight": 10
+      },
+      {
+        "item": "ch8_seeker_mesh",
+        "weight": 100
+      },
+      {
+        "item": "ch8_seeker_blade",
+        "weight": 100
+      },
+      {
+        "item": "ch8_cradle_record",
+        "weight": 100
+      }
+    ],
+    "chance": 1.0
+  }
+]

@@ -118,6 +118,7 @@ export function checkCondition(c: Condition, q?: QuestState): boolean {
   }
   if (!hasGame()) return false;
   const g = getGame();
+  if ('gender' in c) return g.player.character.gender === c.gender;
   if ('flag' in c) return c.value === undefined ? flagTruthy(g.flags[c.flag]) : g.flags[c.flag] === c.value;
   if ('rep' in c) {
     const v = g.factions[c.rep] ?? 0;

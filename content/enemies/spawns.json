@@ -65,5 +65,1098 @@
       { "weight": 20, "enemies": [{ "id": "auto_turret", "count": { "min": 2, "max": 2 } }, { "id": "raider_knife", "count": { "min": 1, "max": 2 } }], "kinds": ["bunker"] },
       { "weight": 25, "enemies": [{ "id": "security_bot", "count": { "min": 2, "max": 2 } }, { "id": "auto_turret", "count": { "min": 0, "max": 1 } }], "kinds": ["bunker"] }
     ] }
+  ],
+  "zoneTablesComment": "Таблицы спавна по зонам глав 2–10 (§7.2 docs/story/chapters.md). Движок пока читает только tables; zoneTables ждёт поддержки зон: для локации в зоне zone_chN берётся таблица с zones ∋ zone_chN, группа по весу. requiresFlags — выражение над флагами (группа доступна, только если истинно), peacefulWhen/boostFlags — условия сюжета, locations — подсказка, где ставить группу. Боссов тут нет: их ставит сюжет.",
+  "zoneTables": [
+    {
+      "zones": [
+        "zone_ch2"
+      ],
+      "groups": [
+        {
+          "weight": 30,
+          "enemies": [
+            {
+              "id": "ch2_ash_walker",
+              "count": {
+                "min": 1,
+                "max": 2
+              }
+            }
+          ],
+          "locations": [
+            "Пепельный тракт",
+            "Поле мачт"
+          ]
+        },
+        {
+          "weight": 25,
+          "enemies": [
+            {
+              "id": "ch2_glow_hound",
+              "count": {
+                "min": 3,
+                "max": 4
+              }
+            }
+          ],
+          "locations": [
+            "тракт",
+            "коллектор"
+          ]
+        },
+        {
+          "weight": 15,
+          "enemies": [
+            {
+              "id": "ch2_mast_crawler",
+              "count": {
+                "min": 1,
+                "max": 2
+              }
+            }
+          ],
+          "locations": [
+            "Поле мачт"
+          ]
+        },
+        {
+          "weight": 15,
+          "enemies": [
+            {
+              "id": "ch2_chanter",
+              "count": {
+                "min": 1,
+                "max": 1
+              }
+            },
+            {
+              "id": "ch2_static_zealot",
+              "count": {
+                "min": 2,
+                "max": 3
+              }
+            }
+          ],
+          "locations": [
+            "Стан"
+          ],
+          "requiresFlags": "ch2_listeners_fate = hostile"
+        },
+        {
+          "weight": 10,
+          "enemies": [
+            {
+              "id": "ch2_static_zealot",
+              "count": {
+                "min": 2,
+                "max": 3
+              }
+            }
+          ],
+          "locations": [
+            "Пепельный тракт (отщепенцы)"
+          ],
+          "requiresFlags": "ch2_ash_road"
+        },
+        {
+          "weight": 15,
+          "enemies": [
+            {
+              "id": "ch2_broadcast_turret",
+              "count": {
+                "min": 1,
+                "max": 2
+              }
+            },
+            {
+              "id": "ch2_repair_drone",
+              "count": {
+                "min": 1,
+                "max": 1
+              }
+            }
+          ],
+          "locations": [
+            "Телецентр",
+            "Поле мачт"
+          ]
+        }
+      ]
+    },
+    {
+      "zones": [
+        "zone_ch3"
+      ],
+      "groups": [
+        {
+          "weight": 25,
+          "enemies": [
+            {
+              "id": "ch3_rust_enforcer",
+              "count": {
+                "min": 1,
+                "max": 2
+              }
+            },
+            {
+              "id": "ch3_hook_rifleman",
+              "count": {
+                "min": 1,
+                "max": 1
+              }
+            }
+          ],
+          "locations": [
+            "Крюк",
+            "Загоны",
+            "Плотина"
+          ],
+          "requiresFlags": "ch3_rust_hostile"
+        },
+        {
+          "weight": 20,
+          "enemies": [
+            {
+              "id": "ch3_hook_rifleman",
+              "count": {
+                "min": 1,
+                "max": 2
+              }
+            }
+          ],
+          "locations": [
+            "Ржавое море",
+            "Плотина"
+          ]
+        },
+        {
+          "weight": 20,
+          "enemies": [
+            {
+              "id": "ch3_catcher",
+              "count": {
+                "min": 1,
+                "max": 1
+              }
+            },
+            {
+              "id": "ch3_scrap_hound",
+              "count": {
+                "min": 1,
+                "max": 2
+              }
+            }
+          ],
+          "locations": [
+            "Загоны",
+            "Ржавое море"
+          ]
+        },
+        {
+          "weight": 20,
+          "enemies": [
+            {
+              "id": "ch3_scrap_hound",
+              "count": {
+                "min": 2,
+                "max": 4
+              }
+            }
+          ],
+          "locations": [
+            "Ржавое море"
+          ]
+        },
+        {
+          "weight": 15,
+          "enemies": [
+            {
+              "id": "ch3_loader_bot",
+              "count": {
+                "min": 1,
+                "max": 1
+              }
+            },
+            {
+              "id": "ch3_rust_wrench",
+              "count": {
+                "min": 1,
+                "max": 1
+              }
+            }
+          ],
+          "locations": [
+            "Плотина"
+          ]
+        },
+        {
+          "weight": 15,
+          "enemies": [
+            {
+              "id": "ch3_dune_crab",
+              "count": {
+                "min": 1,
+                "max": 2
+              }
+            }
+          ],
+          "locations": [
+            "Баржа в песке",
+            "Ржавое море"
+          ]
+        }
+      ]
+    },
+    {
+      "zones": [
+        "zone_ch4"
+      ],
+      "groups": [
+        {
+          "weight": 30,
+          "enemies": [
+            {
+              "id": "ch4_drowned",
+              "count": {
+                "min": 3,
+                "max": 4
+              }
+            }
+          ],
+          "locations": [
+            "Станция",
+            "Камыши"
+          ]
+        },
+        {
+          "weight": 25,
+          "enemies": [
+            {
+              "id": "ch4_bog_leech",
+              "count": {
+                "min": 3,
+                "max": 4
+              }
+            }
+          ],
+          "locations": [
+            "у воды"
+          ]
+        },
+        {
+          "weight": 15,
+          "enemies": [
+            {
+              "id": "ch4_mud_lurker",
+              "count": {
+                "min": 1,
+                "max": 1
+              }
+            }
+          ],
+          "locations": [
+            "Камышовый лабиринт"
+          ]
+        },
+        {
+          "weight": 15,
+          "enemies": [
+            {
+              "id": "ch4_midge_cloud",
+              "count": {
+                "min": 2,
+                "max": 3
+              }
+            }
+          ],
+          "locations": [
+            "Камыши",
+            "Шахты"
+          ]
+        },
+        {
+          "weight": 20,
+          "enemies": [
+            {
+              "id": "ch4_marsh_pirate",
+              "count": {
+                "min": 2,
+                "max": 3
+              }
+            }
+          ],
+          "locations": [
+            "Камыши",
+            "Переправа"
+          ]
+        },
+        {
+          "weight": 15,
+          "enemies": [
+            {
+              "id": "ch4_pump_drone",
+              "count": {
+                "min": 1,
+                "max": 2
+              }
+            }
+          ],
+          "locations": [
+            "Станция"
+          ]
+        },
+        {
+          "weight": 15,
+          "enemies": [
+            {
+              "id": "ch4_spore_shambler",
+              "count": {
+                "min": 1,
+                "max": 2
+              }
+            },
+            {
+              "id": "ch4_drowned",
+              "count": {
+                "min": 1,
+                "max": 2
+              }
+            }
+          ],
+          "locations": [
+            "Станция (нижние уровни)"
+          ]
+        }
+      ]
+    },
+    {
+      "zones": [
+        "zone_ch5"
+      ],
+      "groups": [
+        {
+          "weight": 25,
+          "enemies": [
+            {
+              "id": "ch5_stormrunner",
+              "count": {
+                "min": 2,
+                "max": 3
+              }
+            }
+          ],
+          "locations": [
+            "Дюны",
+            "Ветролом"
+          ]
+        },
+        {
+          "weight": 20,
+          "enemies": [
+            {
+              "id": "ch5_sail_gunner",
+              "count": {
+                "min": 1,
+                "max": 2
+              }
+            },
+            {
+              "id": "ch5_stormrunner",
+              "count": {
+                "min": 1,
+                "max": 1
+              }
+            }
+          ],
+          "locations": [
+            "Дюны"
+          ]
+        },
+        {
+          "weight": 25,
+          "enemies": [
+            {
+              "id": "ch5_dust_wolf",
+              "count": {
+                "min": 3,
+                "max": 4
+              }
+            }
+          ],
+          "locations": [
+            "Дюны",
+            "Линия маяков"
+          ]
+        },
+        {
+          "weight": 15,
+          "enemies": [
+            {
+              "id": "ch5_glass_scorpion",
+              "count": {
+                "min": 1,
+                "max": 2
+              }
+            }
+          ],
+          "locations": [
+            "Дюны"
+          ]
+        },
+        {
+          "weight": 15,
+          "enemies": [
+            {
+              "id": "ch5_weather_drone",
+              "count": {
+                "min": 1,
+                "max": 2
+              }
+            }
+          ],
+          "locations": [
+            "Линия маяков",
+            "станция"
+          ]
+        },
+        {
+          "weight": 10,
+          "enemies": [
+            {
+              "id": "ch5_sandbot",
+              "count": {
+                "min": 1,
+                "max": 1
+              }
+            }
+          ],
+          "locations": [
+            "Линия маяков"
+          ],
+          "peacefulWhen": "ch5_way = beacons"
+        },
+        {
+          "weight": 15,
+          "enemies": [
+            {
+              "id": "ch5_storm_caller",
+              "count": {
+                "min": 1,
+                "max": 1
+              }
+            },
+            {
+              "id": "ch5_stormrunner",
+              "count": {
+                "min": 2,
+                "max": 2
+              }
+            }
+          ],
+          "locations": [
+            "Дюны"
+          ]
+        }
+      ]
+    },
+    {
+      "zones": [
+        "zone_ch6"
+      ],
+      "groups": [
+        {
+          "weight": 20,
+          "enemies": [
+            {
+              "id": "ch6_acolyte",
+              "count": {
+                "min": 2,
+                "max": 3
+              }
+            }
+          ],
+          "locations": [
+            "Внешний квартал",
+            "Скрипторий"
+          ]
+        },
+        {
+          "weight": 15,
+          "enemies": [
+            {
+              "id": "ch6_letter_warden",
+              "count": {
+                "min": 1,
+                "max": 2
+              }
+            },
+            {
+              "id": "ch6_censor",
+              "count": {
+                "min": 1,
+                "max": 1
+              }
+            }
+          ],
+          "locations": [
+            "Скрипторий",
+            "Закрытый фонд"
+          ],
+          "requiresFlags": "ch6_order_hostile"
+        },
+        {
+          "weight": 20,
+          "enemies": [
+            {
+              "id": "ch6_book_mite",
+              "count": {
+                "min": 4,
+                "max": 4
+              }
+            }
+          ],
+          "locations": [
+            "Катакомбы",
+            "фонд"
+          ]
+        },
+        {
+          "weight": 15,
+          "enemies": [
+            {
+              "id": "ch6_stack_sentry",
+              "count": {
+                "min": 1,
+                "max": 2
+              }
+            }
+          ],
+          "locations": [
+            "Закрытый фонд"
+          ]
+        },
+        {
+          "weight": 15,
+          "enemies": [
+            {
+              "id": "ch6_ruin_stalker",
+              "count": {
+                "min": 1,
+                "max": 2
+              }
+            }
+          ],
+          "locations": [
+            "Внешний квартал"
+          ]
+        },
+        {
+          "weight": 20,
+          "enemies": [
+            {
+              "id": "ch6_nabat_scout",
+              "count": {
+                "min": 1,
+                "max": 2
+              }
+            }
+          ],
+          "locations": [
+            "везде в зоне"
+          ],
+          "boostFlags": "ch5_nabat_ping OR ch5_storm = stopped"
+        }
+      ]
+    },
+    {
+      "zones": [
+        "zone_ch7"
+      ],
+      "groups": [
+        {
+          "weight": 30,
+          "enemies": [
+            {
+              "id": "ch7_nabat_trooper",
+              "count": {
+                "min": 3,
+                "max": 3
+              }
+            }
+          ],
+          "locations": [
+            "везде"
+          ]
+        },
+        {
+          "weight": 20,
+          "enemies": [
+            {
+              "id": "ch7_sapper_spider",
+              "count": {
+                "min": 1,
+                "max": 2
+              }
+            },
+            {
+              "id": "ch7_nabat_trooper",
+              "count": {
+                "min": 1,
+                "max": 1
+              }
+            }
+          ],
+          "locations": [
+            "Минное поле",
+            "литейная"
+          ]
+        },
+        {
+          "weight": 15,
+          "enemies": [
+            {
+              "id": "ch7_gun_nest",
+              "count": {
+                "min": 1,
+                "max": 2
+              }
+            }
+          ],
+          "locations": [
+            "КПП",
+            "Шахта"
+          ]
+        },
+        {
+          "weight": 15,
+          "enemies": [
+            {
+              "id": "ch7_repair_spider",
+              "count": {
+                "min": 1,
+                "max": 1
+              }
+            },
+            {
+              "id": "ch7_nabat_trooper",
+              "count": {
+                "min": 2,
+                "max": 2
+              }
+            }
+          ],
+          "locations": [
+            "литейная"
+          ]
+        },
+        {
+          "weight": 20,
+          "enemies": [
+            {
+              "id": "ch7_glowing_grunt",
+              "count": {
+                "min": 2,
+                "max": 4
+              }
+            }
+          ],
+          "locations": [
+            "Казармы"
+          ]
+        },
+        {
+          "weight": 10,
+          "enemies": [
+            {
+              "id": "ch7_rat_king",
+              "count": {
+                "min": 1,
+                "max": 1
+              }
+            }
+          ],
+          "locations": [
+            "Казармы (подвал)"
+          ]
+        },
+        {
+          "weight": 10,
+          "enemies": [
+            {
+              "id": "ch7_letter_zealot",
+              "count": {
+                "min": 1,
+                "max": 2
+              }
+            }
+          ],
+          "locations": [
+            "Шахта «Юг»"
+          ],
+          "requiresFlags": "ch6_feofan_fate = fled"
+        }
+      ]
+    },
+    {
+      "zones": [
+        "zone_ch8"
+      ],
+      "groups": [
+        {
+          "weight": 25,
+          "enemies": [
+            {
+              "id": "ch8_seeker",
+              "count": {
+                "min": 1,
+                "max": 2
+              }
+            }
+          ],
+          "locations": [
+            "осада",
+            "Водовод"
+          ]
+        },
+        {
+          "weight": 25,
+          "enemies": [
+            {
+              "id": "ch8_nabat_hound",
+              "count": {
+                "min": 3,
+                "max": 4
+              }
+            }
+          ],
+          "locations": [
+            "осада",
+            "Стан охотников"
+          ]
+        },
+        {
+          "weight": 15,
+          "enemies": [
+            {
+              "id": "ch8_siege_drone",
+              "count": {
+                "min": 1,
+                "max": 2
+              }
+            }
+          ],
+          "locations": [
+            "осада",
+            "вышка"
+          ]
+        },
+        {
+          "weight": 15,
+          "enemies": [
+            {
+              "id": "ch8_rodnik_sentinel",
+              "count": {
+                "min": 1,
+                "max": 2
+              }
+            }
+          ],
+          "locations": [
+            "Глубины «Родника»"
+          ],
+          "requiresFlags": "ch8_voice_stance in {reject, nabat} OR ch7_nabat_pact"
+        },
+        {
+          "weight": 15,
+          "enemies": [
+            {
+              "id": "ch8_pipe_eel",
+              "count": {
+                "min": 1,
+                "max": 2
+              }
+            }
+          ],
+          "locations": [
+            "Водовод"
+          ]
+        },
+        {
+          "weight": 15,
+          "enemies": [
+            {
+              "id": "ch8_sleepwalker",
+              "count": {
+                "min": 3,
+                "max": 4
+              }
+            }
+          ],
+          "locations": [
+            "Глубины «Родника»"
+          ],
+          "requiresFlags": "ch8_voice_stance in {reject, nabat}"
+        },
+        {
+          "weight": 20,
+          "enemies": [
+            {
+              "id": "ch8_nabat_merc",
+              "count": {
+                "min": 2,
+                "max": 3
+              }
+            }
+          ],
+          "locations": [
+            "осада",
+            "Стан охотников"
+          ]
+        }
+      ]
+    },
+    {
+      "zones": [
+        "zone_ch9"
+      ],
+      "groups": [
+        {
+          "weight": 20,
+          "enemies": [
+            {
+              "id": "ch9_frost_crawler",
+              "count": {
+                "min": 2,
+                "max": 3
+              }
+            }
+          ],
+          "locations": [
+            "Ледяные пещеры"
+          ]
+        },
+        {
+          "weight": 15,
+          "enemies": [
+            {
+              "id": "ch9_ridge_brute",
+              "count": {
+                "min": 1,
+                "max": 2
+              }
+            }
+          ],
+          "locations": [
+            "Станция канатки",
+            "перевал"
+          ]
+        },
+        {
+          "weight": 15,
+          "enemies": [
+            {
+              "id": "ch9_strider",
+              "count": {
+                "min": 1,
+                "max": 1
+              }
+            },
+            {
+              "id": "ch9_spotter_drone",
+              "count": {
+                "min": 1,
+                "max": 1
+              }
+            }
+          ],
+          "locations": [
+            "Перевал"
+          ]
+        },
+        {
+          "weight": 20,
+          "enemies": [
+            {
+              "id": "ch9_alpine_trooper",
+              "count": {
+                "min": 2,
+                "max": 3
+              }
+            },
+            {
+              "id": "ch9_spotter_drone",
+              "count": {
+                "min": 1,
+                "max": 1
+              }
+            }
+          ],
+          "locations": [
+            "Перевал"
+          ]
+        },
+        {
+          "weight": 15,
+          "enemies": [
+            {
+              "id": "ch9_choir_guard",
+              "count": {
+                "min": 2,
+                "max": 3
+              }
+            }
+          ],
+          "locations": [
+            "Ворота Хоровой"
+          ],
+          "requiresFlags": "ch9_regent_trust < 1"
+        },
+        {
+          "weight": 10,
+          "enemies": [
+            {
+              "id": "ch9_echo",
+              "count": {
+                "min": 1,
+                "max": 1
+              }
+            },
+            {
+              "id": "ch9_choir_guard",
+              "count": {
+                "min": 1,
+                "max": 1
+              }
+            }
+          ],
+          "locations": [
+            "Ворота",
+            "Эхо в снегу"
+          ]
+        }
+      ]
+    },
+    {
+      "zones": [
+        "zone_ch10"
+      ],
+      "groups": [
+        {
+          "weight": 20,
+          "enemies": [
+            {
+              "id": "ch10_praetorian",
+              "count": {
+                "min": 1,
+                "max": 2
+              }
+            },
+            {
+              "id": "ch10_hollow",
+              "count": {
+                "min": 1,
+                "max": 2
+              }
+            }
+          ],
+          "locations": [
+            "Собор",
+            "Шахта"
+          ]
+        },
+        {
+          "weight": 20,
+          "enemies": [
+            {
+              "id": "ch10_swarm",
+              "count": {
+                "min": 3,
+                "max": 4
+              }
+            }
+          ],
+          "locations": [
+            "Собор",
+            "служебные шахты"
+          ]
+        },
+        {
+          "weight": 15,
+          "enemies": [
+            {
+              "id": "ch10_core_turret",
+              "count": {
+                "min": 2,
+                "max": 2
+              }
+            },
+            {
+              "id": "ch10_assembler",
+              "count": {
+                "min": 1,
+                "max": 1
+              }
+            }
+          ],
+          "locations": [
+            "Шахта"
+          ]
+        },
+        {
+          "weight": 20,
+          "enemies": [
+            {
+              "id": "ch10_hollow",
+              "count": {
+                "min": 3,
+                "max": 4
+              }
+            }
+          ],
+          "locations": [
+            "Собор"
+          ]
+        },
+        {
+          "weight": 15,
+          "enemies": [
+            {
+              "id": "ch10_thermite_spider",
+              "count": {
+                "min": 1,
+                "max": 2
+              }
+            },
+            {
+              "id": "ch10_praetorian",
+              "count": {
+                "min": 1,
+                "max": 1
+              }
+            }
+          ],
+          "locations": [
+            "Шахта"
+          ]
+        },
+        {
+          "weight": 10,
+          "enemies": [
+            {
+              "id": "ch10_voice_warden",
+              "count": {
+                "min": 1,
+                "max": 2
+              }
+            }
+          ],
+          "locations": [
+            "Зал хора"
+          ],
+          "requiresFlags": "ch8_voice_stance = nabat"
+        }
+      ]
+    }
   ]
 }

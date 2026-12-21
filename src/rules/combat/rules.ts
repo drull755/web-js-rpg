@@ -12,7 +12,8 @@ import { perkAttackBonus, perkDodge, perkResist, perkThreshold, type PerkAttackB
 import type { DamageType, SkillId, WeaponDef } from '../../model/types';
 import type { Point } from '../../worldgen/types';
 import { chebyshev, lineOfFire } from '../los';
-import { isImmobile } from './enemies';
+import { abilityHitModifier, freeSteps, untargetable, weatherSightPenalty } from './abilities';
+import { isImmobile, isMechanical } from './enemies';
 import {
   BODY_PARTS,
   type AttackPreview,
@@ -23,6 +24,7 @@ import {
   type CombatState,
   type StatusEffect,
   type StatusId,
+  sideOf,
 } from './types';
 
 // ── Константы (spec 6.3–6.5; то, чего нет в spec, — наш баланс) ─────
@@ -183,9 +185,9 @@ export function surpriseActive(state: CombatState, attacker: Combatant): boolean
   return state.surprise && state.round === 0 && attacker.faction === 'player';
 }
 
-/** Радиус зрения с учётом покалеченной головы. */
+/** Радиус зрения с учётом покалеченной головы и бури (§5.10 weather: storm, −3). */
 export function effectiveSight(c: Combatant): number {
-  return Math.max(1, c.sight - (hasStatus(c, 'crippledHead') ? CRIPPLED_HEAD_SIGHT : 0));
+  return Math.max(1, c.sight - (hasStatus(c, 'crippledHead') ? CRIPPLED_HEAD_SIGHT : 0) - weatherSightPenalty());
 }
 
 // ── Попадание (spec 6.4) ────────────────────────────────────────────
@@ -250,8 +252,8 @@ export function attackerModifier(state: CombatState, attacker: Combatant, burst:
  */
 export function attackPerks(
   attacker: Combatant,
-  profile: Pick<AttackProfile, 'skill' | 'melee'>,
-  opts: { aimed?: BodyPart; burst?: boolean; distance: number },
+  profile: Pick<AttackProfile, 'skill' | 'melee' | 'damageType'>,
+  opts: { aimed?: BodyPart; burst?: boolean; distance: number; machine?: boolean },
 ): PerkAttackBonus {
   return perkAttackBonus(attacker.character, {
     skill: profile.skill,
@@ -259,6 +261,8 @@ export function attackPerks(
     aimed: opts.aimed !== undefined,
     burst: opts.burst === true,
     distance: opts.distance,
+    machine: opts.machine,
+    damageType: profile.damageType,
   });
 }
 
@@ -399,7 +403,7 @@ export function previewAttack(
   const lof = lineOfFire(map, from, t.pos);
   const cover = profile.melee ? 0 : lof.cover;
   const burst = opts.burst === true;
-  const perks = attackPerks(a, profile, { aimed: opts.aimed, burst, distance });
+  const perks = attackPerks(a, profile, { aimed: opts.aimed, burst, distance, machine: isMechanical(t) });
   const apCost = attackApCost(profile, opts.aimed !== undefined, burst, perks.apCost);
   const shots = burst && profile.burst ? Math.min(profile.burst.shots, profile.loaded) : 1;
 
@@ -411,7 +415,8 @@ export function previewAttack(
     range: profile.range,
     cover,
     dodge: targetDodge(t, profile.melee),
-    modifier: attackerModifier(state, a, burst) + perks.hit,
+    // Боевые возможности (§5.10): ауры, метка, завеса, буря, засада, уклонение цели.
+    modifier: attackerModifier(state, a, burst) + perks.hit + abilityHitModifier(state, a, t, { distance, damageType: profile.damageType, from }),
   };
   const aimedChances = zeroChances();
   for (const p of BODY_PARTS) aimedChances[p] = hitChance({ ...params, part: p });
@@ -432,6 +437,9 @@ export function previewAttack(
   if (!a.alive) return deny(tr('combat.err.attackerDead'));
   if (!t.alive) return deny(tr('combat.err.targetDead'));
   if (a.id === t.id) return deny(tr('combat.err.self'));
+  if (sideOf(a.faction) === 'player' && sideOf(t.faction) === 'player') return deny(tr('combat.err.ally'));
+  const hidden = untargetable(a, t);
+  if (hidden) return deny(hidden);
   if (burst && !profile.burst) return deny(tr('combat.err.noBurst'));
   if (burst && opts.aimed) return deny(tr('combat.err.burstAim'));
   if (profile.melee && distance > profile.range) return deny(tr('combat.err.outOfReach'));
@@ -465,7 +473,9 @@ export function moveCost(state: CombatState, who: CombatantId, path: readonly Po
   const steps = pathSteps(c, path).length;
   if (steps === 0) return 0;
   if (!canMove(c)) return Infinity;
-  return steps * stepCost(c) + (hasStatus(c, 'prone') ? AP_CROUCH : 0);
+  // Рывок (§5.10 dash): первые шаги хода бесплатны.
+  const paid = Math.max(0, steps - freeSteps(c));
+  return paid * stepCost(c) + (hasStatus(c, 'prone') ? AP_CROUCH : 0);
 }
 
 export function canMove(c: Combatant): boolean {
@@ -480,7 +490,7 @@ export function affordablePath(state: CombatState, who: CombatantId, path: reado
   if (!c || !canMove(c)) return [];
   const steps = pathSteps(c, path);
   const budget = c.ap - (hasStatus(c, 'prone') ? AP_CROUCH : 0);
-  const n = Math.max(0, Math.min(steps.length, Math.floor(budget / stepCost(c))));
+  const n = Math.max(0, Math.min(steps.length, Math.floor(budget / stepCost(c)) + freeSteps(c)));
   return steps.slice(0, n);
 }
 

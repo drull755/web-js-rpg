@@ -85,5 +85,437 @@
   },
   "raider_brute": {
     "name": "Raider Brute"
+  },
+  "ch2_static_zealot": {
+    "name": "Static Zealot",
+    "naturalAttack": {
+      "name": "Shiv"
+    }
+  },
+  "ch2_chanter": {
+    "name": "Chanter",
+    "naturalAttack": {
+      "name": "Club"
+    }
+  },
+  "ch2_ash_walker": {
+    "name": "Ash Walker",
+    "naturalAttack": {
+      "name": "Fists"
+    }
+  },
+  "ch2_glow_hound": {
+    "name": "Glow Hound",
+    "naturalAttack": {
+      "name": "Bite"
+    }
+  },
+  "ch2_mast_crawler": {
+    "name": "Mast Crawler",
+    "naturalAttack": {
+      "name": "Sting"
+    }
+  },
+  "ch2_repair_drone": {
+    "name": "Fixer Drone",
+    "naturalAttack": {
+      "name": "Zapper"
+    }
+  },
+  "ch2_broadcast_turret": {
+    "name": "Broadcast Turret",
+    "naturalAttack": {
+      "name": "Emitter"
+    }
+  },
+  "ch2_boss_jammer": {
+    "name": "The Jammer",
+    "naturalAttack": {
+      "name": "Discharge"
+    }
+  },
+  "ch3_rust_enforcer": {
+    "name": "Rust Enforcer",
+    "naturalAttack": {
+      "name": "Sledgehammer"
+    }
+  },
+  "ch3_hook_rifleman": {
+    "name": "Hook Rifleman",
+    "naturalAttack": {
+      "name": "Rifle"
+    }
+  },
+  "ch3_catcher": {
+    "name": "Catcher",
+    "naturalAttack": {
+      "name": "Club"
+    }
+  },
+  "ch3_scrap_hound": {
+    "name": "Scrap Hound",
+    "naturalAttack": {
+      "name": "Bite"
+    }
+  },
+  "ch3_loader_bot": {
+    "name": "Loader Bot",
+    "naturalAttack": {
+      "name": "Bucket"
+    }
+  },
+  "ch3_dune_crab": {
+    "name": "Dune Crab",
+    "naturalAttack": {
+      "name": "Claw"
+    }
+  },
+  "ch3_rust_wrench": {
+    "name": "Rust Wrench",
+    "naturalAttack": {
+      "name": "Wrench"
+    }
+  },
+  "ch3_boss_crane": {
+    "name": "The Craneman",
+    "naturalAttack": {
+      "name": "Hook Fist"
+    }
+  },
+  "ch4_drowned": {
+    "name": "Drowned Sleeper",
+    "naturalAttack": {
+      "name": "Strike"
+    }
+  },
+  "ch4_bog_leech": {
+    "name": "Bog Leech",
+    "naturalAttack": {
+      "name": "Sucker"
+    }
+  },
+  "ch4_mud_lurker": {
+    "name": "Mud Lurker",
+    "naturalAttack": {
+      "name": "Jaws"
+    }
+  },
+  "ch4_midge_cloud": {
+    "name": "Midge Cloud",
+    "naturalAttack": {
+      "name": "Bites"
+    }
+  },
+  "ch4_pump_drone": {
+    "name": "Pump Drone",
+    "naturalAttack": {
+      "name": "Discharge"
+    }
+  },
+  "ch4_marsh_pirate": {
+    "name": "Marsh Pirate",
+    "naturalAttack": {
+      "name": "Sawed-Off"
+    }
+  },
+  "ch4_spore_shambler": {
+    "name": "Spore Shambler",
+    "naturalAttack": {
+      "name": "Strike"
+    }
+  },
+  "ch4_boss_brood": {
+    "name": "Backwater Brood",
+    "naturalAttack": {
+      "name": "Proboscis"
+    }
+  },
+  "ch5_stormrunner": {
+    "name": "Stormrunner",
+    "naturalAttack": {
+      "name": "Machete"
+    }
+  },
+  "ch5_sail_gunner": {
+    "name": "Sail Gunner",
+    "naturalAttack": {
+      "name": "Crossbow"
+    }
+  },
+  "ch5_dust_wolf": {
+    "name": "Dust Wolf",
+    "naturalAttack": {
+      "name": "Bite"
+    }
+  },
+  "ch5_glass_scorpion": {
+    "name": "Glass Scorpion",
+    "naturalAttack": {
+      "name": "Stinger"
+    }
+  },
+  "ch5_weather_drone": {
+    "name": "Weather Drone",
+    "naturalAttack": {
+      "name": "Discharge"
+    }
+  },
+  "ch5_sandbot": {
+    "name": "Sand Sentinel",
+    "naturalAttack": {
+      "name": "Manipulator"
+    }
+  },
+  "ch5_storm_caller": {
+    "name": "Storm Caller",
+    "naturalAttack": {
+      "name": "Staff"
+    }
+  },
+  "ch5_boss_maw": {
+    "name": "The Maw",
+    "naturalAttack": {
+      "name": "Bite"
+    }
+  },
+  "ch6_letter_warden": {
+    "name": "Letter Warden",
+    "naturalAttack": {
+      "name": "Carbine"
+    }
+  },
+  "ch6_acolyte": {
+    "name": "Acolyte",
+    "naturalAttack": {
+      "name": "10mm Pistol"
+    }
+  },
+  "ch6_censor": {
+    "name": "Censor",
+    "naturalAttack": {
+      "name": "Rod"
+    }
+  },
+  "ch6_book_mite": {
+    "name": "Book Mite",
+    "naturalAttack": {
+      "name": "Bite"
+    }
+  },
+  "ch6_stack_sentry": {
+    "name": "Stack Sentry",
+    "naturalAttack": {
+      "name": "Machine Gun"
+    }
+  },
+  "ch6_ruin_stalker": {
+    "name": "Ruin Stalker",
+    "naturalAttack": {
+      "name": "Claws"
+    }
+  },
+  "ch6_nabat_scout": {
+    "name": "Nabat Scout",
+    "naturalAttack": {
+      "name": "Discharge"
+    }
+  },
+  "ch6_boss_binder": {
+    "name": "The Binder",
+    "naturalAttack": {
+      "name": "Hammer"
+    }
+  },
+  "ch7_nabat_trooper": {
+    "name": "Nabat Trooper",
+    "naturalAttack": {
+      "name": "Assault Rifle"
+    }
+  },
+  "ch7_sapper_spider": {
+    "name": "Sapper Spider",
+    "naturalAttack": {
+      "name": "Mandibles"
+    }
+  },
+  "ch7_gun_nest": {
+    "name": "Gun Nest",
+    "naturalAttack": {
+      "name": "Burst"
+    }
+  },
+  "ch7_repair_spider": {
+    "name": "Mender Spider",
+    "naturalAttack": {
+      "name": "Manipulator"
+    }
+  },
+  "ch7_glowing_grunt": {
+    "name": "Glowing Grunt",
+    "naturalAttack": {
+      "name": "Rifle Butt"
+    }
+  },
+  "ch7_rat_king": {
+    "name": "Rat King",
+    "naturalAttack": {
+      "name": "Bite"
+    }
+  },
+  "ch7_letter_zealot": {
+    "name": "Letter Zealot",
+    "naturalAttack": {
+      "name": "Pistol"
+    }
+  },
+  "ch7_boss_hammer": {
+    "name": "The Hammer",
+    "naturalAttack": {
+      "name": "Rocket Salvo"
+    }
+  },
+  "ch8_seeker": {
+    "name": "Seeker",
+    "naturalAttack": {
+      "name": "Blade"
+    }
+  },
+  "ch8_nabat_hound": {
+    "name": "Nabat Hound",
+    "naturalAttack": {
+      "name": "Jaws"
+    }
+  },
+  "ch8_siege_drone": {
+    "name": "Siege Drone",
+    "naturalAttack": {
+      "name": "Mortar"
+    }
+  },
+  "ch8_rodnik_sentinel": {
+    "name": "Spring Sentinel",
+    "naturalAttack": {
+      "name": "Discharge"
+    }
+  },
+  "ch8_pipe_eel": {
+    "name": "Pipe Eel",
+    "naturalAttack": {
+      "name": "Bite"
+    }
+  },
+  "ch8_sleepwalker": {
+    "name": "Sleepwalker",
+    "naturalAttack": {
+      "name": "Fists"
+    }
+  },
+  "ch8_nabat_merc": {
+    "name": "Nabat Mercenary",
+    "naturalAttack": {
+      "name": "SMG"
+    }
+  },
+  "ch8_boss_prime_seeker": {
+    "name": "Prime Seeker",
+    "naturalAttack": {
+      "name": "Blade"
+    }
+  },
+  "ch9_frost_crawler": {
+    "name": "Frost Crawler",
+    "naturalAttack": {
+      "name": "Mandibles"
+    }
+  },
+  "ch9_ridge_brute": {
+    "name": "Ridge Brute",
+    "naturalAttack": {
+      "name": "Fists"
+    }
+  },
+  "ch9_strider": {
+    "name": "Strider",
+    "naturalAttack": {
+      "name": "Cannon"
+    }
+  },
+  "ch9_spotter_drone": {
+    "name": "Spotter Drone",
+    "naturalAttack": {
+      "name": "Designator"
+    }
+  },
+  "ch9_choir_guard": {
+    "name": "Choir Guard",
+    "naturalAttack": {
+      "name": "Discharge"
+    }
+  },
+  "ch9_echo": {
+    "name": "Echo",
+    "naturalAttack": {
+      "name": "Discharge"
+    }
+  },
+  "ch9_alpine_trooper": {
+    "name": "Alpine Trooper",
+    "naturalAttack": {
+      "name": "Rifle"
+    }
+  },
+  "ch9_boss_avalanche": {
+    "name": "Avalanche",
+    "naturalAttack": {
+      "name": "Stomp"
+    }
+  },
+  "ch10_praetorian": {
+    "name": "Praetorian",
+    "naturalAttack": {
+      "name": "Blade"
+    }
+  },
+  "ch10_swarm": {
+    "name": "Swarm",
+    "naturalAttack": {
+      "name": "Sparks"
+    }
+  },
+  "ch10_core_turret": {
+    "name": "Core Turret",
+    "naturalAttack": {
+      "name": "Emitter"
+    }
+  },
+  "ch10_assembler": {
+    "name": "Assembler",
+    "naturalAttack": {
+      "name": "Manipulator"
+    }
+  },
+  "ch10_voice_warden": {
+    "name": "Voice Warden",
+    "naturalAttack": {
+      "name": "Discharge"
+    }
+  },
+  "ch10_hollow": {
+    "name": "Hollow",
+    "naturalAttack": {
+      "name": "Fists"
+    }
+  },
+  "ch10_thermite_spider": {
+    "name": "Thermite Spider",
+    "naturalAttack": {
+      "name": "Thermite Spit"
+    }
+  },
+  "ch10_boss_nabat": {
+    "name": "Nabat",
+    "naturalAttack": {
+      "name": "Pylons"
+    }
   }
 }

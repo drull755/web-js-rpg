@@ -5,4 +5,6 @@ export * from './travel';
 export { encodeBits, decodeBits } from './bits';
 export { installWorldGenerator, startNewGame } from './newGame';
 export * from './story';
+export * from './zones';
+export * from './zoneState';
 export { addLocationPoi, removeLocationPoi } from './pois';

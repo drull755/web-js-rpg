@@ -1,0 +1,334 @@
+[
+  {
+    "id": "ch7_corpse_nabat_trooper",
+    "rolls": {
+      "min": 0,
+      "max": 2
+    },
+    "entries": [
+      {
+        "item": "scrap_metal",
+        "weight": 25,
+        "count": {
+          "min": 1,
+          "max": 3
+        }
+      },
+      {
+        "item": "wires",
+        "weight": 20,
+        "count": {
+          "min": 1,
+          "max": 3
+        }
+      },
+      {
+        "item": "gears",
+        "weight": 15,
+        "count": {
+          "min": 1,
+          "max": 2
+        }
+      },
+      {
+        "item": "battery",
+        "weight": 10
+      },
+      {
+        "item": "ch7_service_rifle",
+        "weight": 15
+      },
+      {
+        "item": "ch7_servo",
+        "weight": 15
+      },
+      {
+        "item": "ch7_nabat_chip",
+        "weight": 15
+      },
+      {
+        "item": "ch7_brass",
+        "weight": 15
+      }
+    ],
+    "chance": 0.7
+  },
+  {
+    "id": "ch7_corpse_sapper_spider",
+    "rolls": {
+      "min": 0,
+      "max": 2
+    },
+    "entries": [
+      {
+        "item": "scrap_metal",
+        "weight": 25,
+        "count": {
+          "min": 1,
+          "max": 3
+        }
+      },
+      {
+        "item": "wires",
+        "weight": 20,
+        "count": {
+          "min": 1,
+          "max": 3
+        }
+      },
+      {
+        "item": "gears",
+        "weight": 15,
+        "count": {
+          "min": 1,
+          "max": 2
+        }
+      },
+      {
+        "item": "battery",
+        "weight": 10
+      },
+      {
+        "item": "ch7_servo",
+        "weight": 15
+      },
+      {
+        "item": "ch7_nabat_chip",
+        "weight": 15
+      }
+    ],
+    "chance": 0.7
+  },
+  {
+    "id": "ch7_corpse_gun_nest",
+    "rolls": {
+      "min": 0,
+      "max": 2
+    },
+    "entries": [
+      {
+        "item": "scrap_metal",
+        "weight": 25,
+        "count": {
+          "min": 1,
+          "max": 3
+        }
+      },
+      {
+        "item": "wires",
+        "weight": 20,
+        "count": {
+          "min": 1,
+          "max": 3
+        }
+      },
+      {
+        "item": "gears",
+        "weight": 15,
+        "count": {
+          "min": 1,
+          "max": 2
+        }
+      },
+      {
+        "item": "battery",
+        "weight": 10
+      },
+      {
+        "item": "ch7_nabat_chip",
+        "weight": 15
+      },
+      {
+        "item": "ammo_rocket",
+        "weight": 15
+      }
+    ],
+    "chance": 0.7
+  },
+  {
+    "id": "ch7_corpse_repair_spider",
+    "rolls": {
+      "min": 0,
+      "max": 2
+    },
+    "entries": [
+      {
+        "item": "scrap_metal",
+        "weight": 25,
+        "count": {
+          "min": 1,
+          "max": 3
+        }
+      },
+      {
+        "item": "wires",
+        "weight": 20,
+        "count": {
+          "min": 1,
+          "max": 3
+        }
+      },
+      {
+        "item": "gears",
+        "weight": 15,
+        "count": {
+          "min": 1,
+          "max": 2
+        }
+      },
+      {
+        "item": "battery",
+        "weight": 10
+      },
+      {
+        "item": "ch7_servo",
+        "weight": 15
+      },
+      {
+        "item": "ch7_nabat_chip",
+        "weight": 15
+      }
+    ],
+    "chance": 0.7
+  },
+  {
+    "id": "ch7_corpse_glowing_grunt",
+    "rolls": {
+      "min": 0,
+      "max": 2
+    },
+    "entries": [
+      {
+        "item": "scrap_metal",
+        "weight": 40
+      },
+      {
+        "item": "antirad",
+        "weight": 30
+      },
+      {
+        "item": "ch7_dog_tag",
+        "weight": 15
+      },
+      {
+        "item": "ch7_combat_helmet",
+        "weight": 15
+      },
+      {
+        "item": "ch7_field_ration",
+        "weight": 15
+      }
+    ],
+    "chance": 0.7
+  },
+  {
+    "id": "ch7_corpse_rat_king",
+    "rolls": {
+      "min": 0,
+      "max": 2
+    },
+    "entries": [
+      {
+        "item": "table:common_junk",
+        "weight": 20
+      },
+      {
+        "item": "antirad",
+        "weight": 15
+      }
+    ],
+    "chance": 0.7
+  },
+  {
+    "id": "ch7_corpse_letter_zealot",
+    "rolls": {
+      "min": 0,
+      "max": 2
+    },
+    "entries": [
+      {
+        "item": "table:ammo_any",
+        "weight": 30
+      },
+      {
+        "item": "table:meds",
+        "weight": 20
+      },
+      {
+        "item": "table:common_junk",
+        "weight": 20
+      },
+      {
+        "item": "canned_food",
+        "weight": 10
+      },
+      {
+        "item": "ch3_dynamite",
+        "weight": 15
+      },
+      {
+        "item": "ch7_frag_grenade",
+        "weight": 15
+      },
+      {
+        "item": "ch7_combat_stim",
+        "weight": 15
+      }
+    ],
+    "money": {
+      "min": 0,
+      "max": 24
+    },
+    "chance": 0.7
+  },
+  {
+    "id": "ch7_corpse_boss_hammer",
+    "rolls": {
+      "min": 1,
+      "max": 3
+    },
+    "entries": [
+      {
+        "item": "scrap_metal",
+        "weight": 25,
+        "count": {
+          "min": 1,
+          "max": 3
+        }
+      },
+      {
+        "item": "wires",
+        "weight": 20,
+        "count": {
+          "min": 1,
+          "max": 3
+        }
+      },
+      {
+        "item": "gears",
+        "weight": 15,
+        "count": {
+          "min": 1,
+          "max": 2
+        }
+      },
+      {
+        "item": "battery",
+        "weight": 10
+      },
+      {
+        "item": "ch7_tube_launcher",
+        "weight": 100
+      },
+      {
+        "item": "ch7_foundry_codes",
+        "weight": 100
+      },
+      {
+        "item": "ch7_servo",
+        "weight": 100
+      }
+    ],
+    "chance": 1.0
+  }
+]

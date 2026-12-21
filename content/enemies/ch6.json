@@ -1,0 +1,407 @@
+[
+  {
+    "id": "ch6_letter_warden",
+    "name": "Страж Буквы",
+    "sprite": "enemy-raider-boss",
+    "tint": "#d8d8e0",
+    "level": 11,
+    "faction": "hostile",
+    "ai": "tactical",
+    "attributes": {
+      "str": 8,
+      "agi": 6,
+      "end": 8,
+      "per": 7
+    },
+    "skills": {
+      "lightGuns": 73
+    },
+    "maxHp": 60,
+    "naturalAttack": {
+      "name": "Карабин",
+      "damage": {
+        "min": 14,
+        "max": 22
+      },
+      "damageType": "normal",
+      "apCost": 4,
+      "range": 14
+    },
+    "armor": {
+      "threshold": 6,
+      "resist": {
+        "normal": 0.35,
+        "fire": 0.2
+      }
+    },
+    "equipment": [],
+    "lootTable": "ch6_corpse_letter_warden",
+    "xp": 385,
+    "sight": 11,
+    "hostileWhen": "ch6_order_hostile",
+    "secondaryAttack": {
+      "name": "Меч",
+      "name_en": "Sword",
+      "damage": {
+        "min": 12,
+        "max": 20
+      },
+      "damageType": "normal",
+      "apCost": 4,
+      "range": 1
+    },
+    "role": "танк-стрелок"
+  },
+  {
+    "id": "ch6_acolyte",
+    "name": "Послушник",
+    "sprite": "enemy-scavenger",
+    "tint": "#a0a0a8",
+    "level": 10,
+    "faction": "hostile",
+    "ai": "coward",
+    "attributes": {
+      "str": 6,
+      "agi": 6,
+      "end": 6,
+      "per": 7
+    },
+    "skills": {
+      "lightGuns": 70
+    },
+    "maxHp": 32,
+    "naturalAttack": {
+      "name": "Пистолет 10 мм",
+      "damage": {
+        "min": 10,
+        "max": 17
+      },
+      "damageType": "normal",
+      "apCost": 4,
+      "range": 10
+    },
+    "armor": {
+      "threshold": 2,
+      "resist": {}
+    },
+    "equipment": [],
+    "lootTable": "ch6_corpse_acolyte",
+    "xp": 300,
+    "sight": 11,
+    "callsHelp": "letter_warden",
+    "role": "рядовой стрелок"
+  },
+  {
+    "id": "ch6_censor",
+    "name": "Цензор",
+    "sprite": "enemy-raider-medic",
+    "tint": "#202028",
+    "level": 11,
+    "faction": "hostile",
+    "ai": "support",
+    "attributes": {
+      "str": 6,
+      "agi": 6,
+      "end": 6,
+      "per": 6
+    },
+    "skills": {
+      "melee": 73
+    },
+    "maxHp": 38,
+    "naturalAttack": {
+      "name": "Жезл",
+      "damage": {
+        "min": 6,
+        "max": 10
+      },
+      "damageType": "normal",
+      "apCost": 3,
+      "range": 1
+    },
+    "armor": {
+      "threshold": 3,
+      "resist": {}
+    },
+    "equipment": [],
+    "lootTable": "ch6_corpse_censor",
+    "xp": 330,
+    "sight": 9,
+    "blind": {
+      "range": 6,
+      "every": 3,
+      "turns": 2,
+      "perception": -2
+    },
+    "role": "саппорт-контроль"
+  },
+  {
+    "id": "ch6_book_mite",
+    "name": "Книжный клещ",
+    "sprite": "enemy-giant-rat",
+    "tint": "#8a6a40",
+    "level": 10,
+    "faction": "hostile",
+    "ai": "beast",
+    "attributes": {
+      "str": 6,
+      "agi": 8,
+      "end": 6,
+      "per": 6
+    },
+    "skills": {
+      "melee": 70
+    },
+    "maxHp": 16,
+    "naturalAttack": {
+      "name": "Укус",
+      "damage": {
+        "min": 4,
+        "max": 8
+      },
+      "damageType": "normal",
+      "apCost": 3,
+      "range": 1
+    },
+    "armor": {
+      "threshold": 0,
+      "resist": {
+        "fire": -0.5
+      }
+    },
+    "equipment": [],
+    "lootTable": "ch6_corpse_book_mite",
+    "xp": 300,
+    "sight": 9,
+    "role": "рой"
+  },
+  {
+    "id": "ch6_stack_sentry",
+    "name": "Хранитель-автомат",
+    "sprite": "enemy-auto-turret",
+    "tint": "#d8b040",
+    "level": 12,
+    "faction": "hostile",
+    "ai": "turret",
+    "immobile": true,
+    "mechanical": true,
+    "attributes": {
+      "str": 6,
+      "agi": 4,
+      "end": 6,
+      "per": 7
+    },
+    "skills": {
+      "lightGuns": 76
+    },
+    "maxHp": 55,
+    "naturalAttack": {
+      "name": "Пулемёт",
+      "damage": {
+        "min": 12,
+        "max": 20
+      },
+      "damageType": "normal",
+      "apCost": 4,
+      "range": 10
+    },
+    "armor": {
+      "threshold": 5,
+      "resist": {
+        "normal": 0.3,
+        "poison": 1.0,
+        "electric": -0.3
+      }
+    },
+    "equipment": [],
+    "lootTable": "ch6_corpse_stack_sentry",
+    "xp": 360,
+    "sight": 10,
+    "role": "стрелок (стационар)"
+  },
+  {
+    "id": "ch6_ruin_stalker",
+    "name": "Руинный сталкер",
+    "sprite": "enemy-ruin-stalker",
+    "newSprite": "сутулый мутант",
+    "level": 11,
+    "faction": "hostile",
+    "ai": "aggressive",
+    "attributes": {
+      "str": 6,
+      "agi": 8,
+      "end": 6,
+      "per": 6
+    },
+    "skills": {
+      "melee": 73
+    },
+    "maxHp": 48,
+    "naturalAttack": {
+      "name": "Когти",
+      "damage": {
+        "min": 13,
+        "max": 21
+      },
+      "damageType": "normal",
+      "apCost": 3,
+      "range": 1
+    },
+    "onHit": {
+      "status": "bleeding",
+      "chance": 0.5,
+      "tickDamage": 3,
+      "turns": 3
+    },
+    "armor": {
+      "threshold": 3,
+      "resist": {}
+    },
+    "equipment": [],
+    "lootTable": "ch6_corpse_ruin_stalker",
+    "xp": 330,
+    "sight": 9,
+    "stealth": {
+      "revealRange": 2,
+      "untilAttack": true
+    },
+    "role": "засадник"
+  },
+  {
+    "id": "ch6_nabat_scout",
+    "name": "Разведчик «Набата»",
+    "sprite": "enemy-nabat-scout",
+    "newSprite": "кадр дрона",
+    "level": 11,
+    "faction": "hostile",
+    "ai": "tactical",
+    "mechanical": true,
+    "attributes": {
+      "str": 6,
+      "agi": 8,
+      "end": 6,
+      "per": 7
+    },
+    "skills": {
+      "lightGuns": 73
+    },
+    "maxHp": 34,
+    "naturalAttack": {
+      "name": "Разряд",
+      "damage": {
+        "min": 9,
+        "max": 15
+      },
+      "damageType": "electric",
+      "apCost": 4,
+      "range": 9
+    },
+    "armor": {
+      "threshold": 4,
+      "resist": {
+        "normal": 0.3,
+        "poison": 1.0,
+        "electric": -0.3
+      }
+    },
+    "equipment": [],
+    "lootTable": "ch6_corpse_nabat_scout",
+    "xp": 330,
+    "sight": 11,
+    "summon": {
+      "enemy": "ch6_nabat_scout",
+      "afterTurns": 3,
+      "count": 1,
+      "max": 2
+    },
+    "flying": true,
+    "spawnBoost": "ch5_nabat_ping OR ch5_storm = stopped",
+    "role": "разведчик-стрелок"
+  },
+  {
+    "id": "ch6_boss_binder",
+    "name": "Переплётчик",
+    "sprite": "enemy-boss-binder",
+    "newSprite": "32x32",
+    "level": 13,
+    "faction": "hostile",
+    "ai": "brute",
+    "mechanical": true,
+    "attributes": {
+      "str": 8,
+      "agi": 4,
+      "end": 8,
+      "per": 6
+    },
+    "skills": {
+      "melee": 87
+    },
+    "maxHp": 420,
+    "naturalAttack": {
+      "name": "Молот",
+      "damage": {
+        "min": 14,
+        "max": 24
+      },
+      "damageType": "normal",
+      "apCost": 5,
+      "range": 1
+    },
+    "armor": {
+      "threshold": 8,
+      "resist": {
+        "normal": 0.4
+      }
+    },
+    "equipment": [],
+    "lootTable": "ch6_corpse_boss_binder",
+    "xp": 650,
+    "sight": 9,
+    "boss": true,
+    "hpBonus": {
+      "flag": "ch4_sleepers = core_taken",
+      "pct": 20
+    },
+    "secondaryAttack": {
+      "name": "Очередь",
+      "name_en": "Burst",
+      "shots": 3,
+      "damage": {
+        "min": 10,
+        "max": 16
+      },
+      "damageType": "normal",
+      "apCost": 4,
+      "range": 8,
+      "phase": 2
+    },
+    "phases": [
+      {
+        "atHpPct": 50,
+        "ai": "tactical",
+        "armor": {
+          "threshold": 3,
+          "resist": {
+            "normal": 0.2,
+            "electric": -0.3
+          }
+        },
+        "ap": 9,
+        "sprite": "enemy-boss-binder-core",
+        "attack": {
+          "name": "Очередь",
+          "name_en": "Burst",
+          "damage": {
+            "min": 10,
+            "max": 16
+          },
+          "damageType": "normal",
+          "apCost": 4,
+          "range": 8,
+          "shots": 3
+        }
+      }
+    ],
+    "role": "босс"
+  }
+]

@@ -1,0 +1,286 @@
+[
+  {
+    "id": "ch2_corpse_static_zealot",
+    "rolls": {
+      "min": 0,
+      "max": 2
+    },
+    "entries": [
+      {
+        "item": "table:ammo_any",
+        "weight": 30
+      },
+      {
+        "item": "table:meds",
+        "weight": 20
+      },
+      {
+        "item": "table:common_junk",
+        "weight": 20
+      },
+      {
+        "item": "canned_food",
+        "weight": 10
+      },
+      {
+        "item": "ch2_static_baton",
+        "weight": 15
+      },
+      {
+        "item": "ch2_listener_robe",
+        "weight": 15
+      }
+    ],
+    "money": {
+      "min": 0,
+      "max": 14
+    },
+    "chance": 0.7
+  },
+  {
+    "id": "ch2_corpse_chanter",
+    "rolls": {
+      "min": 0,
+      "max": 2
+    },
+    "entries": [
+      {
+        "item": "table:ammo_any",
+        "weight": 30
+      },
+      {
+        "item": "table:meds",
+        "weight": 20
+      },
+      {
+        "item": "table:common_junk",
+        "weight": 20
+      },
+      {
+        "item": "canned_food",
+        "weight": 10
+      },
+      {
+        "item": "ch2_clot_patch",
+        "weight": 15
+      },
+      {
+        "item": "ammo_bolt",
+        "weight": 15
+      }
+    ],
+    "money": {
+      "min": 0,
+      "max": 14
+    },
+    "chance": 0.7
+  },
+  {
+    "id": "ch2_corpse_ash_walker",
+    "rolls": {
+      "min": 0,
+      "max": 2
+    },
+    "entries": [
+      {
+        "item": "scrap_metal",
+        "weight": 40
+      },
+      {
+        "item": "antirad",
+        "weight": 30
+      },
+      {
+        "item": "ch2_ash_lichen",
+        "weight": 15
+      }
+    ],
+    "chance": 0.7
+  },
+  {
+    "id": "ch2_corpse_glow_hound",
+    "rolls": {
+      "min": 0,
+      "max": 2
+    },
+    "entries": [
+      {
+        "item": "table:common_junk",
+        "weight": 20
+      },
+      {
+        "item": "antirad",
+        "weight": 15
+      },
+      {
+        "item": "ch2_ash_lichen",
+        "weight": 15
+      }
+    ],
+    "chance": 0.7
+  },
+  {
+    "id": "ch2_corpse_mast_crawler",
+    "rolls": {
+      "min": 0,
+      "max": 2
+    },
+    "entries": [
+      {
+        "item": "table:common_junk",
+        "weight": 20
+      },
+      {
+        "item": "antirad",
+        "weight": 15
+      },
+      {
+        "item": "ch2_copper_coil",
+        "weight": 15
+      }
+    ],
+    "chance": 0.7
+  },
+  {
+    "id": "ch2_corpse_repair_drone",
+    "rolls": {
+      "min": 0,
+      "max": 2
+    },
+    "entries": [
+      {
+        "item": "scrap_metal",
+        "weight": 25,
+        "count": {
+          "min": 1,
+          "max": 3
+        }
+      },
+      {
+        "item": "wires",
+        "weight": 20,
+        "count": {
+          "min": 1,
+          "max": 3
+        }
+      },
+      {
+        "item": "gears",
+        "weight": 15,
+        "count": {
+          "min": 1,
+          "max": 2
+        }
+      },
+      {
+        "item": "battery",
+        "weight": 10
+      },
+      {
+        "item": "ch2_copper_coil",
+        "weight": 15
+      },
+      {
+        "item": "ch2_vacuum_tube",
+        "weight": 15
+      }
+    ],
+    "chance": 0.7
+  },
+  {
+    "id": "ch2_corpse_broadcast_turret",
+    "rolls": {
+      "min": 0,
+      "max": 2
+    },
+    "entries": [
+      {
+        "item": "scrap_metal",
+        "weight": 25,
+        "count": {
+          "min": 1,
+          "max": 3
+        }
+      },
+      {
+        "item": "wires",
+        "weight": 20,
+        "count": {
+          "min": 1,
+          "max": 3
+        }
+      },
+      {
+        "item": "gears",
+        "weight": 15,
+        "count": {
+          "min": 1,
+          "max": 2
+        }
+      },
+      {
+        "item": "battery",
+        "weight": 10
+      },
+      {
+        "item": "ch2_vacuum_tube",
+        "weight": 15
+      },
+      {
+        "item": "ch2_jam_can",
+        "weight": 15
+      }
+    ],
+    "chance": 0.7
+  },
+  {
+    "id": "ch2_corpse_boss_jammer",
+    "rolls": {
+      "min": 1,
+      "max": 3
+    },
+    "entries": [
+      {
+        "item": "scrap_metal",
+        "weight": 25,
+        "count": {
+          "min": 1,
+          "max": 3
+        }
+      },
+      {
+        "item": "wires",
+        "weight": 20,
+        "count": {
+          "min": 1,
+          "max": 3
+        }
+      },
+      {
+        "item": "gears",
+        "weight": 15,
+        "count": {
+          "min": 1,
+          "max": 2
+        }
+      },
+      {
+        "item": "battery",
+        "weight": 10
+      },
+      {
+        "item": "ch2_lever_rifle",
+        "weight": 100
+      },
+      {
+        "item": "ch2_vacuum_tube",
+        "weight": 100
+      },
+      {
+        "item": "ch2_ether_key",
+        "weight": 100
+      }
+    ],
+    "chance": 1.0
+  }
+]

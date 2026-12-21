@@ -1,0 +1,93 @@
+{
+  "id": "ch8_shop_well",
+  "comment": "Глава 8: торговец «well» (§6 библии, колонка «Где»).",
+  "rolls": {
+    "min": 5,
+    "max": 11
+  },
+  "money": {
+    "min": 182,
+    "max": 545
+  },
+  "entries": [
+    {
+      "item": "ch8_arc_welder",
+      "weight": 4,
+      "minDanger": 1
+    },
+    {
+      "item": "ch8_militia_smg",
+      "weight": 4,
+      "minDanger": 1
+    },
+    {
+      "item": "ch8_pipe_bomb",
+      "weight": 6,
+      "count": {
+        "min": 1,
+        "max": 3
+      }
+    },
+    {
+      "item": "ch8_militia_vest",
+      "weight": 4,
+      "minDanger": 1
+    },
+    {
+      "item": "ch8_well_water",
+      "weight": 6,
+      "count": {
+        "min": 1,
+        "max": 3
+      }
+    },
+    {
+      "item": "ch8_rodnik_medgel",
+      "weight": 6,
+      "count": {
+        "min": 1,
+        "max": 3
+      }
+    },
+    {
+      "item": "ch8_marta_bread",
+      "weight": 6,
+      "count": {
+        "min": 1,
+        "max": 3
+      }
+    },
+    {
+      "item": "ammo_cell",
+      "weight": 5,
+      "count": {
+        "min": 6,
+        "max": 20
+      }
+    },
+    {
+      "item": "ammo_10mm",
+      "weight": 5,
+      "count": {
+        "min": 6,
+        "max": 20
+      }
+    },
+    {
+      "item": "bandage",
+      "weight": 4,
+      "count": {
+        "min": 1,
+        "max": 4
+      }
+    },
+    {
+      "item": "stim",
+      "weight": 3,
+      "count": {
+        "min": 1,
+        "max": 2
+      }
+    }
+  ]
+}

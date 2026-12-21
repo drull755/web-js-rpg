@@ -1,0 +1,36 @@
+{
+  "id": "ch8_cache",
+  "comment": "Глава 8: тайники и запертые сундуки. Редкое оружие и броня главы.",
+  "rolls": {
+    "min": 2,
+    "max": 3
+  },
+  "money": {
+    "min": 61,
+    "max": 363
+  },
+  "entries": [
+    {
+      "item": "ch8_rodnik_carbine",
+      "weight": 4,
+      "minDanger": 1
+    },
+    {
+      "item": "ch8_rodnik_hood",
+      "weight": 4,
+      "minDanger": 1
+    },
+    {
+      "item": "ch8_rodnik_medgel",
+      "weight": 10,
+      "count": {
+        "min": 1,
+        "max": 3
+      }
+    },
+    {
+      "item": "table:ch8_crate",
+      "weight": 4
+    }
+  ]
+}

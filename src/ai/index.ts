@@ -12,7 +12,7 @@ import { choose, evaluate, type Candidate } from './utility';
 
 export type { Candidate } from './utility';
 export { evaluate, isHostile, isStationary } from './utility';
-export { PROFILES, STATIONARY_ENEMY_IDS, type ProfileWeights } from './profiles';
+export { PROFILES, type ProfileWeights } from './profiles';
 
 export function decideAction(state: CombatState, map: CombatMap, self: CombatantId, rng: Rng): Action {
   return decide(state, map, self, rng).action;

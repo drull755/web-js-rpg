@@ -1,0 +1,42 @@
+{
+  "id": "ch10_crate",
+  "comment": "Глава 10: ящики, шкафчики и бочки зоны. Предметы с пометкой «лут» из §6 библии.",
+  "rolls": {
+    "min": 1,
+    "max": 3
+  },
+  "money": {
+    "min": 0,
+    "max": 221
+  },
+  "entries": [
+    {
+      "item": "ammo_cell",
+      "weight": 6,
+      "count": {
+        "min": 6,
+        "max": 20
+      }
+    },
+    {
+      "item": "ammo_fuel",
+      "weight": 6,
+      "count": {
+        "min": 6,
+        "max": 20
+      }
+    },
+    {
+      "item": "ammo_heavy_cell",
+      "weight": 6,
+      "count": {
+        "min": 6,
+        "max": 20
+      }
+    },
+    {
+      "item": "table:ammo_any",
+      "weight": 3
+    }
+  ]
+}

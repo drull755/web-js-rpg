@@ -8,6 +8,7 @@ import { advanceTime } from '../model/game';
 import type { GameState, LocationDef } from '../model/gameState';
 import { cellIndex, discoverNear, revealAround, stepMinutes, type Cell } from './grid';
 import { isHiddenStory } from './story';
+import { isLocationLocked } from './zoneState';
 
 export type EncounterType = 'ambush' | 'trader' | 'nothing';
 
@@ -62,7 +63,7 @@ export function travelStep(game: GameState, to: Cell, opts: { encounters?: boole
   w.px = to.x;
   w.py = to.y;
   revealAround(w, to.x, to.y, SIGHT_RADIUS);
-  const discovered = discoverNear(w, to.x, to.y, SIGHT_RADIUS, (d) => isHiddenStory(game.flags, d));
+  const discovered = discoverNear(w, to.x, to.y, SIGHT_RADIUS, (d) => isHiddenStory(game.flags, d) || isLocationLocked(w, game.flags, d));
   advanceTime(minutes);
   const cell = w.cells[cellIndex(w, to.x, to.y)]!;
   // В клетке с локацией встреч нет: там своя карта.

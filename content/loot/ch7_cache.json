@@ -1,0 +1,28 @@
+{
+  "id": "ch7_cache",
+  "comment": "Глава 7: тайники и запертые сундуки. Редкое оружие и броня главы.",
+  "rolls": {
+    "min": 2,
+    "max": 3
+  },
+  "money": {
+    "min": 45,
+    "max": 269
+  },
+  "entries": [
+    {
+      "item": "ch7_broom_shotgun",
+      "weight": 4,
+      "minDanger": 1
+    },
+    {
+      "item": "ch7_swift_dmr",
+      "weight": 4,
+      "minDanger": 1
+    },
+    {
+      "item": "table:ch7_crate",
+      "weight": 4
+    }
+  ]
+}

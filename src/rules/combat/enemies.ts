@@ -8,6 +8,9 @@
  *   (яд жука, кровотечение от укуса).
  * В `equipment` можно указать количество: `"ammo_scrap*5"`.
  * Навыки (`skills`) задают итоговое значение навыка; атрибуты, которых нет, равны 5.
+ * `ap` — явные ОД (иначе от Ловкости).
+ * Боевые возможности §5.10 (`tint`, `summon`, `phases`…) — см. docs/enemies.md и ./abilitySchema.ts:
+ * кривые и неизвестные поля не роняют загрузку, а дают предупреждение (`enemyContentWarnings()`).
  */
 import { localize } from '../../core/i18n';
 import { Rng } from '../../core/rng';
@@ -27,6 +30,7 @@ import {
 } from '../../model/types';
 import type { Point } from '../../worldgen/types';
 import { DEFAULT_FOV_RADIUS } from '../fov';
+import { sanitizeAbilities } from './abilitySchema';
 import { ENEMY_SPRITES } from './sprites';
 import type { AiProfile, Combatant, EnemyDef, Faction, StatusId } from './types';
 
@@ -46,6 +50,8 @@ export interface EnemyDefExt extends EnemyDef {
   immobile?: boolean;
   mechanical?: boolean;
   onHit?: OnHitEffect;
+  /** Явные ОД (иначе 5 + Лов/2). */
+  ap?: number;
 }
 
 export interface SpawnGroup {
@@ -63,7 +69,7 @@ export interface SpawnTable {
 
 const enemyFiles = import.meta.glob('../../../content/enemies/*.json', { eager: true, import: 'default' });
 
-const FACTIONS: readonly Faction[] = ['player', 'hostile', 'neutral'];
+const FACTIONS: readonly Faction[] = ['player', 'player_ally', 'hostile', 'neutral'];
 const AI_PROFILES: readonly AiProfile[] = ['aggressive', 'tactical', 'coward', 'beast', 'support', 'sniper', 'brute', 'turret'];
 const DAMAGE_TYPES: readonly DamageType[] = ['normal', 'fire', 'explosive', 'electric', 'poison'];
 const ON_HIT: readonly string[] = ['bleeding', 'poisoned', 'stunned'];
@@ -114,10 +120,18 @@ function checkEnemy(o: Raw, where: string): string[] {
   return e;
 }
 
-function load(): { enemies: Map<string, EnemyDefExt>; spawns: SpawnTable[]; errors: string[] } {
+/** Поля, которые переводятся (`content/i18n/en/enemies.json`). */
+function localFields(obj: Raw): string[] {
+  const f = ['name', 'naturalAttack.name'];
+  if (Array.isArray(obj.phases)) obj.phases.forEach((_, i) => f.push(`phases.${i}.name`, `phases.${i}.log`, `phases.${i}.attack.name`));
+  return f;
+}
+
+function load(): { enemies: Map<string, EnemyDefExt>; spawns: SpawnTable[]; errors: string[]; warnings: string[] } {
   const enemies = new Map<string, EnemyDefExt>();
   let spawns: SpawnTable[] = [];
   const errors: string[] = [];
+  const warnings: string[] = [];
   for (const [path, data] of Object.entries(enemyFiles)) {
     const file = path.replace(/^.*content\//, 'content/');
     if (file.endsWith('/spawns.json')) {
@@ -129,8 +143,14 @@ function load(): { enemies: Map<string, EnemyDefExt>; spawns: SpawnTable[]; erro
       const e = checkEnemy(obj, where);
       if (enemies.has(obj.id as string)) e.push(`${where}: повторный id`);
       errors.push(...e);
-      if (e.length === 0) enemies.set(obj.id as string, localize('enemies', obj.id as string, obj, ['name', 'naturalAttack.name']) as unknown as EnemyDefExt);
+      warnings.push(...sanitizeAbilities(obj, where));
+      if (e.length === 0) enemies.set(obj.id as string, localize('enemies', obj.id as string, obj, localFields(obj)) as unknown as EnemyDefExt);
     }
+  }
+  // Ссылки возможностей на других врагов.
+  for (const d of enemies.values()) {
+    const refs = [d.summon?.enemy, d.build?.enemy, ...(d.phases ?? []).flatMap((p) => p.spawn ?? [])];
+    for (const r of refs) if (r !== undefined && !enemies.has(r)) warnings.push(`${d.id}: призывает неизвестного врага «${r}» — возможность не сработает`);
   }
   spawns.sort((a, b) => a.danger - b.danger);
   for (const t of spawns)
@@ -146,11 +166,37 @@ function load(): { enemies: Map<string, EnemyDefExt>; spawns: SpawnTable[]; erro
       }
       if (max > MAX_GROUP) errors.push(`spawns danger ${t.danger}: в группе до ${max} врагов (> ${MAX_GROUP})`);
     }
-  return { enemies, spawns, errors };
+  return { enemies, spawns, errors, warnings };
 }
 
 const db = load();
 if (db.errors.length > 0) throw new Error(`Ошибки контента врагов (${db.errors.length}):\n- ${db.errors.join('\n- ')}`);
+if (db.warnings.length > 0 && import.meta.env?.DEV && import.meta.env.MODE !== 'test')
+  console.warn(`Предупреждения контента врагов (${db.warnings.length}):\n- ${db.warnings.join('\n- ')}`);
+
+/** Предупреждения загрузки (неизвестные поля, кривые возможности) — для тестов и debug. */
+export function enemyContentWarnings(): readonly string[] {
+  return db.warnings;
+}
+
+/**
+ * Добавить или заменить определение врага на лету (debug-меню, тесты). Проверка — как у контента;
+ * при ошибке возвращает список ошибок и ничего не меняет.
+ */
+export function registerEnemyDef(raw: Record<string, unknown>): string[] {
+  const obj = structuredClone(raw);
+  const where = `runtime#${String(obj.id)}`;
+  const e = checkEnemy(obj, where);
+  if (e.length > 0) return e;
+  const warns = sanitizeAbilities(obj, where);
+  db.enemies.set(obj.id as string, obj as unknown as EnemyDefExt);
+  return warns;
+}
+
+/** Определение врага или undefined (без исключения). */
+export function findEnemyDef(id: string): EnemyDefExt | undefined {
+  return db.enemies.get(id);
+}
 
 export function getEnemyDef(id: string): EnemyDefExt {
   const d = db.enemies.get(id);
@@ -210,6 +256,7 @@ function enemyCharacter(def: EnemyDef): Character {
   const attributes = Object.fromEntries(ATTRIBUTES.map((a) => [a, def.attributes[a] ?? ATTR_BASE])) as Attributes;
   const c: Character = {
     name: def.name,
+    gender: 'm',
     level: def.level,
     xp: 0,
     attributes,
@@ -259,11 +306,11 @@ export function createEnemy(defId: string, pos: Point, rng: Rng, idSuffix: strin
   const def = getEnemyDef(defId);
   const character = enemyCharacter(def);
   const inventory = enemyInventory(def);
-  const ap = derivedStats(character, inventory).ap;
+  const ap = def.ap ?? derivedStats(character, inventory).ap;
   const c: Combatant = {
     id: `${defId}-${idSuffix}`,
     name: def.name,
-    faction: def.faction,
+    faction: def.allyUnit === true ? 'player_ally' : def.faction,
     pos: { x: pos.x, y: pos.y },
     hp: def.maxHp,
     maxHp: def.maxHp,
@@ -281,6 +328,7 @@ export function createEnemy(defId: string, pos: Point, rng: Rng, idSuffix: strin
   };
   if (def.naturalAttack) c.naturalAttack = def.naturalAttack;
   if (def.armor) c.naturalArmor = def.armor;
+  if (def.tint) c.tint = def.tint;
   return c;
 }
 

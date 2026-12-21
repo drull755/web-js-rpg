@@ -53,11 +53,13 @@ export function stepMinutes(w: Grid, from: Cell, to: Cell): number {
 }
 
 /**
- * Кратчайший по времени путь (Дейкстра на 384 клетках — мгновенно). Без стартовой клетки,
- * с конечной. null — недостижимо (горы или окружено горами).
+ * Кратчайший по времени путь (Дейкстра с двоичной кучей; на 6144 клетках — миллисекунды). Без
+ * стартовой клетки, с конечной. null — недостижимо (горы, окружено горами или закрытая зона).
+ * `blocked` — маска клеток, куда нельзя (закрытые зоны глав, src/world/zoneState.ts).
  */
-export function findWorldPath(w: Grid, from: Cell, to: Cell): Cell[] | null {
+export function findWorldPath(w: Grid, from: Cell, to: Cell, blocked?: Uint8Array): Cell[] | null {
   if (!isPassable(w, to.x, to.y) || !inWorld(w, from.x, from.y)) return null;
+  if (blocked?.[cellIndex(w, to.x, to.y)]) return null;
   if (from.x === to.x && from.y === to.y) return [];
   const n = w.width * w.height;
   const dist = new Float64Array(n).fill(Infinity);
@@ -66,20 +68,60 @@ export function findWorldPath(w: Grid, from: Cell, to: Cell): Cell[] | null {
   const s = cellIndex(w, from.x, from.y);
   const goal = cellIndex(w, to.x, to.y);
   dist[s] = 0;
-  for (;;) {
-    let u = -1;
-    let best = Infinity;
-    for (let i = 0; i < n; i++) if (!done[i] && dist[i]! < best) (best = dist[i]!), (u = i);
-    if (u < 0 || u === goal) break;
+  // куча пар (расстояние, клетка); устаревшие записи пропускаются по done
+  const heapD: number[] = [0];
+  const heapI: number[] = [s];
+  const push = (d: number, i: number): void => {
+    let k = heapD.length;
+    heapD.push(d);
+    heapI.push(i);
+    while (k > 0) {
+      const p = (k - 1) >> 1;
+      if (heapD[p]! <= d) break;
+      heapD[k] = heapD[p]!;
+      heapI[k] = heapI[p]!;
+      k = p;
+    }
+    heapD[k] = d;
+    heapI[k] = i;
+  };
+  const pop = (): number => {
+    const top = heapI[0]!;
+    const lastD = heapD.pop()!;
+    const lastI = heapI.pop()!;
+    const len = heapD.length;
+    if (len > 0) {
+      let k = 0;
+      for (;;) {
+        const l = 2 * k + 1;
+        if (l >= len) break;
+        const r = l + 1;
+        const c = r < len && heapD[r]! < heapD[l]! ? r : l;
+        if (heapD[c]! >= lastD) break;
+        heapD[k] = heapD[c]!;
+        heapI[k] = heapI[c]!;
+        k = c;
+      }
+      heapD[k] = lastD;
+      heapI[k] = lastI;
+    }
+    return top;
+  };
+  while (heapD.length) {
+    const u = pop();
+    if (done[u]) continue;
     done[u] = 1;
+    if (u === goal) break;
     const ux = u % w.width;
     const uy = (u - ux) / w.width;
     for (const nb of neighbors(w, ux, uy)) {
       const v = cellIndex(w, nb.x, nb.y);
-      const d = best + stepMinutes(w, { x: ux, y: uy }, nb);
+      if (done[v] || blocked?.[v]) continue;
+      const d = dist[u]! + stepMinutes(w, { x: ux, y: uy }, nb);
       if (d < dist[v]!) {
         dist[v] = d;
         prev[v] = u;
+        push(d, v);
       }
     }
   }

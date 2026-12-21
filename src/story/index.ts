@@ -84,9 +84,10 @@ let syncingIn = false;
 
 /**
  * Служебные переменные ink, которые не являются флагами игры: `npc_id` — с кем говорим
- * (ставится перед каждым разговором, нужен общим узлам вроде `generic_villager`).
+ * (ставится перед каждым разговором, нужен общим узлам вроде `generic_villager`) и `gender` —
+ * пол героя ("m" | "f", тоже перед каждым разговором; объявлена в common.ink, читают её `g()` и ветки).
  */
-const LOCAL_VARS: ReadonlySet<string> = new Set(['npc_id']);
+const LOCAL_VARS: ReadonlySet<string> = new Set(['npc_id', 'gender']);
 
 /** Имена глобальных переменных ink (VAR), синхронизируемых с флагами. В inkjs нет публичного списка. */
 function globalNames(s: Story): string[] {
@@ -245,6 +246,7 @@ export function startDialogue(knot: string, npcId?: string): DialogueView {
   pending = [];
   view = { knot, npcId, lines: [], choices: [], ended: false };
   setLocalVar(s, 'npc_id', npcId ?? '');
+  setLocalVar(s, 'gender', getStoryBridge().gender());
   s.ChoosePathString(knot);
   storyEvents.emit('dialogueStarted', { knot, npcId });
   return advance(s);

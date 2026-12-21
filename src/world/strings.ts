@@ -65,6 +65,11 @@ export const WORLD_STRINGS = tTable('world', [
   'fled',
   'mapLegendYou',
   'mapLegendLoc',
+  'zoneLocked',
+  'zoneLockedHint',
+  'reserve',
+  'reserveHint',
+  'fastGo',
 ] as const);
 
 const pad2 = (n: number): string => String(n).padStart(2, '0');

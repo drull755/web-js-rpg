@@ -2,7 +2,7 @@
   {
     "id": "villager_mila", "name": "Мила", "title": "жительница",
     "sprite": "npc-villager-1", "faction": "settlers", "dialogue": "generic_villager", "essential": true, "combatAs": "scavenger",
-    "lines": ["Вода сегодня мутная. Опять.", "Рейдеры у старой заправки бродят, не ходи туда один."]
+    "lines": ["Вода сегодня мутная. Опять.", "Рейдеры у старой заправки бродят, не ходи туда {g:один|одна}."]
   },
   {
     "id": "villager_bors", "name": "Борс", "title": "житель",

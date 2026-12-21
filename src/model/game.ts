@@ -3,6 +3,7 @@
  * Чистый TS, без Phaser. Сохранения — src/save, игрок — src/model/session.ts (поверх game.player).
  */
 import { EventBus } from '../core/events';
+import { setGenderProvider } from '../core/i18n';
 import { GAME_STATE_VERSION } from './gameState';
 import type { GameState, LocationDiff, QuestState, WorldMap } from './gameState';
 import type { PlayerState } from './types';
@@ -26,6 +27,9 @@ let game: GameState | null = null;
 export function hasGame(): boolean {
   return game !== null;
 }
+
+// пол героя для текстов `{g:он|она}` (src/core/i18n.ts)
+setGenderProvider(() => (game?.player?.character?.gender === 'f' ? 'f' : 'm'));
 
 export function getGame(): GameState {
   if (!game) throw new Error('Игра ещё не начата');

@@ -153,6 +153,7 @@ export class UIScene extends Phaser.Scene {
     this.attackPanel = new AttackPanel(this, {
       fire: () => combatEvents.emit('attack', {}),
       burst: () => combatEvents.emit('attack', { burst: true }),
+      stun: () => combatEvents.emit('attack', { stun: true }),
       aim: () => this.openAim(),
       close: () => this.cancelTarget(),
     });
@@ -495,7 +496,7 @@ export class UIScene extends Phaser.Scene {
     // под очередью; если не влезает над рядом боевых кнопок — поднимаем, заходя на очередь
     const rowTop = this.panelY - 4 - 56 - 10;
     const y = Math.max(safe.top + 6, Math.min(safe.top + 6 + QUEUE_H + 10, rowTop - h));
-    this.attackPanel.show(info, x, y, { ...this.weaponTraits(), enabled: isPlayerTurn(combatUi) });
+    this.attackPanel.show(info, x, y, { ...this.weaponTraits(), enabled: isPlayerTurn(combatUi), stun: info.canStun === true });
     if (this.aim.visible) this.aim.show(info, creatureOf(info), isPlayerTurn(combatUi));
   }
 

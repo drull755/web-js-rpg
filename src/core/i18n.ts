@@ -118,11 +118,37 @@ export function plural(n: number, forms: readonly string[], l: Locale = locale):
   return forms[Math.min(pluralIndex(n, l), forms.length - 1)] ?? '';
 }
 
+// ── Пол героя в текстах ─────────────────────────────────────────────
+
+export type HeroGender = 'm' | 'f';
+let genderProvider: () => HeroGender = () => 'm';
+
+/** Откуда брать пол героя (регистрирует src/model/game.ts); без игры — мужской. */
+export function setGenderProvider(fn: () => HeroGender): void {
+  genderProvider = fn;
+}
+
+export function heroGender(): HeroGender {
+  return genderProvider();
+}
+
+const GENDER_FORM = /\{g:([^{}|]*)\|([^{}]*)\}/g;
+
+/**
+ * Формы по полу героя: `{g:услышал|услышала}` → первая форма для мужчины, вторая для женщины.
+ * Работает во всех строках `t()` и тексте контента (`tc`, `tcList`, квесты, реплики NPC).
+ * В ink то же делает функция `g(m, f)` (content/story/common.ink).
+ */
+export function genderize(s: string, g: HeroGender = genderProvider()): string {
+  return s.includes('{g:') ? s.replace(GENDER_FORM, (_m, m: string, f: string) => (g === 'f' ? f : m)) : s;
+}
+
 /**
  * Подстановка: `{name}` — значение параметра; `{n:патрон|патрона|патронов}` — форма слова по числу n
  * (для en — `{n:round|rounds}`). Неизвестный параметр остаётся как есть.
  */
 export function format(s: string, params?: Params, l: Locale = locale): string {
+  s = genderize(s);
   if (!params) return s;
   return s.replace(/\{(\w+)(?::([^{}]*))?\}/g, (m, k: string, forms: string | undefined) => {
     if (!(k in params)) return m;
@@ -222,20 +248,20 @@ export function overlayRaw(kind: ContentKind, id: string): unknown {
  * Поле — путь через точку (`naturalAttack.name`). Нет перевода — fallback (русский) и предупреждение.
  */
 export function tc(kind: ContentKind, id: string, field: string, fallback: string): string {
-  if (locale === 'ru') return fallback;
+  if (locale === 'ru') return genderize(fallback);
   const v = getPath(overlays[kind]?.[id], field);
-  if (typeof v === 'string' && v) return v;
+  if (typeof v === 'string' && v) return genderize(v);
   if (fallback) warnMissing(`${kind}:${id}.${field}`);
-  return fallback;
+  return genderize(fallback);
 }
 
 /** Список строк (реплики NPC): перевод берётся, только если в нём столько же строк. */
 export function tcList(kind: ContentKind, id: string, field: string, fallback: readonly string[]): readonly string[] {
-  if (locale === 'ru') return fallback;
+  if (locale === 'ru') return fallback.map((s) => genderize(s));
   const v = getPath(overlays[kind]?.[id], field);
-  if (Array.isArray(v) && v.length === fallback.length && v.every((x) => typeof x === 'string')) return v as string[];
+  if (Array.isArray(v) && v.length === fallback.length && v.every((x) => typeof x === 'string')) return (v as string[]).map((s) => genderize(s));
   if (fallback.length) warnMissing(`${kind}:${id}.${field}`);
-  return fallback;
+  return fallback.map((s) => genderize(s));
 }
 
 const ruBases = new WeakMap<object, Record<string, () => unknown>>();

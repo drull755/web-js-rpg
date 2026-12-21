@@ -346,6 +346,8 @@ const FACTION_NAMES: Readonly<Record<string, string>> = tRecord({
   order: 'quest.faction.order',
   rust: 'quest.faction.rust',
   voice: 'quest.faction.voice',
+  woken: 'quest.faction.woken',
+  drifters: 'quest.faction.drifters',
 });
 
 export function factionName(id: string): string {

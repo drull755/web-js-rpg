@@ -6,7 +6,7 @@
  * Заметки (эффект `note`) в состоянии квеста хранятся по-русски (как в определении) и переводятся
  * при показе — `questNoteText`, поэтому смена языка не плодит дубли заметок.
  */
-import { getLocale, overlayRaw, tc, type Locale } from '../core/i18n';
+import { genderize, getLocale, heroGender, overlayRaw, tc, type HeroGender, type Locale } from '../core/i18n';
 import { renderProceduralTexts } from './procedural';
 import type { QuestDef } from './types';
 
@@ -21,7 +21,25 @@ interface QuestOverlay {
   notes?: Record<string, string>;
 }
 
-const cache = new WeakMap<QuestDef, { locale: Locale; def: QuestDef }>();
+const cache = new WeakMap<QuestDef, { locale: Locale; gender: HeroGender; def: QuestDef }>();
+const markers = new WeakMap<QuestDef, boolean>();
+
+/** В тексте квеста есть формы по полу героя `{g:он|она}`. */
+const hasGenderForms = (def: QuestDef): boolean => {
+  let v = markers.get(def);
+  if (v === undefined) markers.set(def, (v = JSON.stringify(def).includes('{g:')));
+  return v;
+};
+
+function genderizeDeep(o: unknown): void {
+  if (typeof o !== 'object' || o === null) return;
+  const rec = o as Record<string, unknown>;
+  for (const k of Object.keys(rec)) {
+    const v = rec[k];
+    if (typeof v === 'string') rec[k] = genderize(v);
+    else genderizeDeep(v);
+  }
+}
 
 const pick = (id: string, path: string, ru: string | undefined): string | undefined =>
   ru === undefined ? undefined : tc('quests', id, path, ru);
@@ -50,17 +68,19 @@ function applyOverlay(def: QuestDef): QuestDef {
 /** Определение квеста на текущем языке (кэш на язык; исходный объект не меняется). */
 export function localizeQuestDef(def: QuestDef): QuestDef {
   const locale = getLocale();
-  if (locale === 'ru' && !def.procedural?.args) return def;
+  if (locale === 'ru' && !def.procedural?.args && !hasGenderForms(def)) return def;
+  const gender = heroGender();
   const hit = cache.get(def);
-  if (hit && hit.locale === locale) return hit.def;
-  const out = def.procedural?.args ? renderProceduralTexts(structuredClone(def)) : applyOverlay(def);
-  cache.set(def, { locale, def: out });
+  if (hit && hit.locale === locale && hit.gender === gender) return hit.def;
+  const out = def.procedural?.args ? renderProceduralTexts(structuredClone(def)) : locale === 'ru' ? structuredClone(def) : applyOverlay(def);
+  genderizeDeep(out);
+  cache.set(def, { locale, gender, def: out });
   return out;
 }
 
 /** Текст заметки квеста на текущем языке (заметки хранятся по-русски). */
 export function questNoteText(questId: string, text: string): string {
-  if (getLocale() === 'ru') return text;
+  if (getLocale() === 'ru') return genderize(text);
   const notes = (overlayRaw('quests', questId) as QuestOverlay | undefined)?.notes;
-  return notes?.[text] ?? text;
+  return genderize(notes?.[text] ?? text);
 }

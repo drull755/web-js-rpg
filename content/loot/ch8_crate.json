@@ -1,0 +1,79 @@
+{
+  "id": "ch8_crate",
+  "comment": "Глава 8: ящики, шкафчики и бочки зоны. Предметы с пометкой «лут» из §6 библии.",
+  "rolls": {
+    "min": 1,
+    "max": 3
+  },
+  "money": {
+    "min": 0,
+    "max": 121
+  },
+  "entries": [
+    {
+      "item": "ch8_militia_smg",
+      "weight": 2,
+      "minDanger": 1
+    },
+    {
+      "item": "ch8_pipe_bomb",
+      "weight": 5,
+      "count": {
+        "min": 1,
+        "max": 3
+      }
+    },
+    {
+      "item": "ch8_well_water",
+      "weight": 8,
+      "count": {
+        "min": 1,
+        "max": 3
+      }
+    },
+    {
+      "item": "ch8_capsule_battery",
+      "weight": 5,
+      "count": {
+        "min": 1,
+        "max": 3
+      }
+    },
+    {
+      "item": "ch8_seeker_optic",
+      "weight": 5,
+      "count": {
+        "min": 1,
+        "max": 3
+      }
+    },
+    {
+      "item": "ch8_pipe_segment",
+      "weight": 8,
+      "count": {
+        "min": 1,
+        "max": 3
+      }
+    },
+    {
+      "item": "ammo_10mm",
+      "weight": 6,
+      "count": {
+        "min": 6,
+        "max": 20
+      }
+    },
+    {
+      "item": "ammo_cell",
+      "weight": 6,
+      "count": {
+        "min": 6,
+        "max": 20
+      }
+    },
+    {
+      "item": "table:ammo_any",
+      "weight": 3
+    }
+  ]
+}

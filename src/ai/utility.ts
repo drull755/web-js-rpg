@@ -21,12 +21,15 @@ import type { Action, BodyPart, CombatMap, CombatState, Combatant, CombatantId }
 import type { CombatMapWithExits } from '../rules/combat/map';
 import type { HitParams } from '../rules/combat/rules';
 import { skillValue } from '../model/character';
+import { cellHazard, defOf } from '../rules/combat/abilities';
+import { PLAYER_ID } from '../rules/combat/enemies';
+import { sideOf } from '../rules/combat/types';
 import { distanceField, pathTo, reachable, type Passable } from './grid';
-import { PROFILES, STATIONARY_ENEMY_IDS, type ProfileWeights } from './profiles';
+import { PROFILES, type ProfileWeights } from './profiles';
 import {
   AIMED_EXTRA_AP, BLAST_RADIUS, CROUCH_AP, RELOAD_AP, SWITCH_AP,
   type AttackMode, type UsableItem,
-  attackModeOf, canWalk, chanceOf, cheb, damageEstimate, hasStatus, hitParams, isDry, meleeParams, otherSlot,
+  attackModeOf, canWalk, chanceOf, cheb, damageEstimate, freeStepsOf, hasStatus, hitParams, isDry, meleeParams, otherSlot,
   standUpCost, stepCost, usableItems,
 } from './rulesBridge';
 
@@ -58,14 +61,16 @@ interface Activity {
 
 const NOTHING: Activity = { value: 0, first: null, used: 0, label: 'ничего' };
 
+/** Противники: разные стороны (игрок и его союзники allyUnit — одна сторона), нейтралы ни с кем. */
 export function isHostile(a: Combatant, b: Combatant): boolean {
-  return a.faction !== b.faction && a.faction !== 'neutral' && b.faction !== 'neutral';
+  const sa = sideOf(a.faction);
+  const sb = sideOf(b.faction);
+  return sa !== sb && sa !== 'neutral' && sb !== 'neutral';
 }
 
-/** Неподвижный (турель или не может ходить по правилам движка): только стреляет. */
+/** Неподвижный (`immobile: true` в EnemyDef или не может ходить по правилам движка): только стреляет. */
 export function isStationary(c: Combatant): boolean {
   if (!canWalk(c)) return true;
-  if (c.enemyDefId !== undefined && STATIONARY_ENEMY_IDS.has(c.enemyDefId)) return true;
   return c.maxAp <= 0;
 }
 
@@ -107,8 +112,11 @@ class Ctx {
       if (c) all.push(c);
     }
     for (const c of Object.values(state.combatants)) if (!all.includes(c)) all.push(c);
-    this.enemies = all.filter((c) => c.alive && isHostile(self, c));
-    const exAllies = all.filter((c) => c.id !== self.id && c.faction === self.faction);
+    // Скрытых (засада, невидимость, под землёй) не видно; priorityTarget бьёт только игрока.
+    let enemies = all.filter((c) => c.alive && isHostile(self, c) && !c.hidden && !c.ab?.invulnerable);
+    if (defOf(self)?.priorityTarget && enemies.some((c) => c.id === PLAYER_ID)) enemies = enemies.filter((c) => c.id === PLAYER_ID);
+    this.enemies = enemies;
+    const exAllies = all.filter((c) => c.id !== self.id && sideOf(c.faction) === sideOf(self.faction) && !c.ab?.decoyOf);
     this.allies = exAllies.filter((c) => c.alive);
     const hpFrac = self.hp / Math.max(1, self.maxHp);
     this.fleeing =
@@ -219,6 +227,8 @@ class Ctx {
     const { w } = this;
     const near = this.nearestEnemyCheb(p);
     const path = this.enemyDist(p);
+    // Отмеченный удар противника и урон зон (§5.10): с таких клеток уходят.
+    const hazard = cellHazard(this.state, this.self, p);
     let v: number;
     if (this.fleeing) {
       v = -2 * this.danger(p) + Math.min(path, 30) + (isEscape(this.map, p) ? 6 : 0);
@@ -239,6 +249,7 @@ class Ctx {
         if (hurt) v -= 0.3 * w.healAlly * Math.max(0, cheb(p, hurt.pos) - 1);
       }
     }
+    v -= 1.5 * hazard;
     this.posCache.set(key, v);
     return v;
   }
@@ -393,11 +404,12 @@ export function evaluate(state: CombatState, map: CombatMap, selfId: CombatantId
 
   const mul = stepCost(self);
   const stand = standUpCost(self);
-  const maxSteps = ctx.stationary ? 0 : Math.max(0, Math.floor((ap - stand) / mul));
+  const free = freeStepsOf(self);
+  const maxSteps = ctx.stationary ? 0 : Math.max(0, Math.floor((ap - stand) / mul) + free);
   const reach = reachable(map, here, maxSteps, ctx.pass);
   const moveAp = (i: number): number => {
     const s = reach.steps[i] as number;
-    return s > 0 ? s * mul + stand : 0;
+    return s > 0 ? Math.max(0, s - free) * mul + stand : 0;
   };
   const pointOf = (i: number): Point => ({ x: i % map.width, y: Math.floor(i / map.width) });
 

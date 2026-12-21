@@ -1,0 +1,230 @@
+[
+  {
+    "id": "ch4_corpse_drowned",
+    "rolls": {
+      "min": 0,
+      "max": 2
+    },
+    "entries": [
+      {
+        "item": "scrap_metal",
+        "weight": 40
+      },
+      {
+        "item": "antirad",
+        "weight": 30
+      },
+      {
+        "item": "ch4_staff_pass",
+        "weight": 15
+      },
+      {
+        "item": "ch4_capsule_glass",
+        "weight": 15
+      }
+    ],
+    "chance": 0.7
+  },
+  {
+    "id": "ch4_corpse_bog_leech",
+    "rolls": {
+      "min": 0,
+      "max": 2
+    },
+    "entries": [
+      {
+        "item": "table:common_junk",
+        "weight": 20
+      },
+      {
+        "item": "antirad",
+        "weight": 15
+      },
+      {
+        "item": "ch4_leech_salve",
+        "weight": 15
+      }
+    ],
+    "chance": 0.7
+  },
+  {
+    "id": "ch4_corpse_mud_lurker",
+    "rolls": {
+      "min": 0,
+      "max": 2
+    },
+    "entries": [
+      {
+        "item": "table:common_junk",
+        "weight": 20
+      },
+      {
+        "item": "antirad",
+        "weight": 15
+      },
+      {
+        "item": "ch4_frog_jerky",
+        "weight": 15
+      }
+    ],
+    "chance": 0.7
+  },
+  {
+    "id": "ch4_corpse_midge_cloud",
+    "rolls": {
+      "min": 0,
+      "max": 2
+    },
+    "entries": [
+      {
+        "item": "table:common_junk",
+        "weight": 20
+      },
+      {
+        "item": "antirad",
+        "weight": 15
+      },
+      {
+        "item": "ch4_bug_veil",
+        "weight": 15
+      }
+    ],
+    "chance": 0.7
+  },
+  {
+    "id": "ch4_corpse_pump_drone",
+    "rolls": {
+      "min": 0,
+      "max": 2
+    },
+    "entries": [
+      {
+        "item": "scrap_metal",
+        "weight": 25,
+        "count": {
+          "min": 1,
+          "max": 3
+        }
+      },
+      {
+        "item": "wires",
+        "weight": 20,
+        "count": {
+          "min": 1,
+          "max": 3
+        }
+      },
+      {
+        "item": "gears",
+        "weight": 15,
+        "count": {
+          "min": 1,
+          "max": 2
+        }
+      },
+      {
+        "item": "battery",
+        "weight": 10
+      },
+      {
+        "item": "ch4_pump_valve",
+        "weight": 15
+      }
+    ],
+    "chance": 0.7
+  },
+  {
+    "id": "ch4_corpse_marsh_pirate",
+    "rolls": {
+      "min": 0,
+      "max": 2
+    },
+    "entries": [
+      {
+        "item": "table:ammo_any",
+        "weight": 30
+      },
+      {
+        "item": "table:meds",
+        "weight": 20
+      },
+      {
+        "item": "table:common_junk",
+        "weight": 20
+      },
+      {
+        "item": "canned_food",
+        "weight": 10
+      },
+      {
+        "item": "ch4_flamer",
+        "weight": 15
+      },
+      {
+        "item": "ch4_marsh_carbine",
+        "weight": 15
+      },
+      {
+        "item": "ch4_fuel_can",
+        "weight": 15
+      },
+      {
+        "item": "ammo_fuel",
+        "weight": 15
+      }
+    ],
+    "money": {
+      "min": 0,
+      "max": 18
+    },
+    "chance": 0.7
+  },
+  {
+    "id": "ch4_corpse_spore_shambler",
+    "rolls": {
+      "min": 0,
+      "max": 2
+    },
+    "entries": [
+      {
+        "item": "scrap_metal",
+        "weight": 40
+      },
+      {
+        "item": "antirad",
+        "weight": 30
+      },
+      {
+        "item": "ch4_antitoxin",
+        "weight": 15
+      }
+    ],
+    "chance": 0.7
+  },
+  {
+    "id": "ch4_corpse_boss_brood",
+    "rolls": {
+      "min": 1,
+      "max": 3
+    },
+    "entries": [
+      {
+        "item": "table:common_junk",
+        "weight": 20
+      },
+      {
+        "item": "antirad",
+        "weight": 15
+      },
+      {
+        "item": "ch4_zaton_core",
+        "weight": 100
+      },
+      {
+        "item": "ch4_sabina_kit",
+        "weight": 100
+      }
+    ],
+    "chance": 1.0
+  }
+]

@@ -1,0 +1,457 @@
+[
+  {
+    "id": "ch10_praetorian",
+    "name": "Преторианец",
+    "sprite": "enemy-praetorian",
+    "newSprite": "андроид со щитом",
+    "level": 16,
+    "faction": "hostile",
+    "ai": "tactical",
+    "mechanical": true,
+    "attributes": {
+      "str": 8,
+      "agi": 6,
+      "end": 8,
+      "per": 6
+    },
+    "skills": {
+      "melee": 88
+    },
+    "maxHp": 110,
+    "naturalAttack": {
+      "name": "Клинок",
+      "damage": {
+        "min": 18,
+        "max": 28
+      },
+      "damageType": "normal",
+      "apCost": 3,
+      "range": 1
+    },
+    "armor": {
+      "threshold": 9,
+      "resist": {
+        "normal": 0.5,
+        "poison": 1.0,
+        "electric": -0.3
+      }
+    },
+    "equipment": [],
+    "lootTable": "ch10_corpse_praetorian",
+    "xp": 560,
+    "sight": 9,
+    "shield": {
+      "reduction": 0.5,
+      "arc": "front"
+    },
+    "role": "танк"
+  },
+  {
+    "id": "ch10_swarm",
+    "name": "Рой",
+    "sprite": "enemy-swarm",
+    "scale": 0.8,
+    "newSprite": "облако точек",
+    "level": 16,
+    "faction": "hostile",
+    "ai": "beast",
+    "mechanical": true,
+    "attributes": {
+      "str": 6,
+      "agi": 10,
+      "end": 6,
+      "per": 6
+    },
+    "skills": {
+      "melee": 88
+    },
+    "maxHp": 30,
+    "naturalAttack": {
+      "name": "Разряды",
+      "damage": {
+        "min": 6,
+        "max": 10
+      },
+      "damageType": "electric",
+      "apCost": 3,
+      "range": 1
+    },
+    "armor": {
+      "threshold": 0,
+      "resist": {
+        "electric": -1.0
+      }
+    },
+    "equipment": [],
+    "lootTable": "ch10_corpse_swarm",
+    "xp": 480,
+    "sight": 9,
+    "evasion": {
+      "value": 30,
+      "except": [
+        "fire",
+        "explosive"
+      ]
+    },
+    "secondaryAttack": {
+      "name": "Разряды",
+      "name_en": "Sparks",
+      "shots": 2,
+      "damage": {
+        "min": 6,
+        "max": 10
+      },
+      "damageType": "electric",
+      "apCost": 3,
+      "range": 1
+    },
+    "weakTo": "emp",
+    "emp_kills": true,
+    "role": "рой"
+  },
+  {
+    "id": "ch10_core_turret",
+    "name": "Турель ядра",
+    "sprite": "enemy-auto-turret",
+    "tint": "#ff3030",
+    "level": 17,
+    "faction": "hostile",
+    "ai": "turret",
+    "immobile": true,
+    "mechanical": true,
+    "attributes": {
+      "str": 6,
+      "agi": 6,
+      "end": 6,
+      "per": 7
+    },
+    "skills": {
+      "lightGuns": 90
+    },
+    "maxHp": 100,
+    "naturalAttack": {
+      "name": "Излучатель",
+      "damage": {
+        "min": 20,
+        "max": 30
+      },
+      "damageType": "electric",
+      "apCost": 4,
+      "range": 12
+    },
+    "armor": {
+      "threshold": 8,
+      "resist": {
+        "normal": 0.45,
+        "poison": 1.0
+      }
+    },
+    "equipment": [],
+    "lootTable": "ch10_corpse_core_turret",
+    "xp": 510,
+    "sight": 10,
+    "role": "стрелок (стационар)"
+  },
+  {
+    "id": "ch10_assembler",
+    "name": "Сборщик",
+    "sprite": "enemy-assembler",
+    "newSprite": "кадр дрона",
+    "level": 16,
+    "faction": "hostile",
+    "ai": "support",
+    "mechanical": true,
+    "attributes": {
+      "str": 6,
+      "agi": 6,
+      "end": 6,
+      "per": 6
+    },
+    "skills": {
+      "melee": 88
+    },
+    "maxHp": 60,
+    "naturalAttack": {
+      "name": "Манипулятор",
+      "damage": {
+        "min": 6,
+        "max": 10
+      },
+      "damageType": "normal",
+      "apCost": 3,
+      "range": 1
+    },
+    "armor": {
+      "threshold": 5,
+      "resist": {
+        "poison": 1.0,
+        "electric": -0.5
+      }
+    },
+    "equipment": [],
+    "lootTable": "ch10_corpse_assembler",
+    "xp": 480,
+    "sight": 9,
+    "build": {
+      "enemy": "ch10_core_turret",
+      "every": 3,
+      "minHpPct": 50
+    },
+    "flying": true,
+    "role": "саппорт-призыватель"
+  },
+  {
+    "id": "ch10_voice_warden",
+    "name": "Страж Голоса",
+    "sprite": "enemy-signal-warden",
+    "tint": "#5aa0ff",
+    "scale": 0.75,
+    "level": 17,
+    "faction": "hostile",
+    "ai": "tactical",
+    "mechanical": true,
+    "attributes": {
+      "str": 8,
+      "agi": 8,
+      "end": 8,
+      "per": 7
+    },
+    "skills": {
+      "lightGuns": 90
+    },
+    "maxHp": 130,
+    "naturalAttack": {
+      "name": "Разряд",
+      "damage": {
+        "min": 18,
+        "max": 28
+      },
+      "damageType": "electric",
+      "apCost": 4,
+      "range": 6
+    },
+    "armor": {
+      "threshold": 8,
+      "resist": {
+        "normal": 0.45,
+        "poison": 1.0
+      }
+    },
+    "equipment": [],
+    "lootTable": "ch10_corpse_voice_warden",
+    "xp": 595,
+    "sight": 11,
+    "hostileWhen": "ch8_voice_stance = nabat",
+    "allyUnit": {
+      "when": "ch8_voice_stance in {trust, use}",
+      "chapter": 10
+    },
+    "role": "элитный танк"
+  },
+  {
+    "id": "ch10_hollow",
+    "name": "Пустой",
+    "sprite": "enemy-scavenger",
+    "tint": "#606060",
+    "level": 16,
+    "faction": "hostile",
+    "ai": "aggressive",
+    "attributes": {
+      "str": 6,
+      "agi": 4,
+      "end": 6,
+      "per": 6
+    },
+    "skills": {
+      "melee": 88
+    },
+    "maxHp": 55,
+    "naturalAttack": {
+      "name": "Кулаки",
+      "damage": {
+        "min": 10,
+        "max": 16
+      },
+      "damageType": "normal",
+      "apCost": 3,
+      "range": 1
+    },
+    "armor": {
+      "threshold": 2,
+      "resist": {}
+    },
+    "equipment": [],
+    "lootTable": "ch10_corpse_hollow",
+    "xp": 480,
+    "sight": 9,
+    "nonLethal": true,
+    "countBoost": "ch7_foundry = active OR ch6_key_given",
+    "role": "рой"
+  },
+  {
+    "id": "ch10_thermite_spider",
+    "name": "Термит",
+    "sprite": "enemy-thermite-spider",
+    "newSprite": "паук",
+    "level": 16,
+    "faction": "hostile",
+    "ai": "tactical",
+    "mechanical": true,
+    "attributes": {
+      "str": 6,
+      "agi": 8,
+      "end": 6,
+      "per": 7
+    },
+    "skills": {
+      "lightGuns": 88
+    },
+    "maxHp": 70,
+    "naturalAttack": {
+      "name": "Термитный плевок",
+      "damage": {
+        "min": 14,
+        "max": 22
+      },
+      "damageType": "fire",
+      "apCost": 4,
+      "range": 5
+    },
+    "armor": {
+      "threshold": 6,
+      "resist": {
+        "fire": 0.9,
+        "poison": 1.0,
+        "electric": -0.3
+      }
+    },
+    "equipment": [],
+    "lootTable": "ch10_corpse_thermite_spider",
+    "xp": 480,
+    "sight": 11,
+    "cellZone": {
+      "kind": "burning",
+      "size": 3,
+      "turns": 2,
+      "damagePerTurn": 8,
+      "damageType": "fire"
+    },
+    "area": {
+      "size": 3
+    },
+    "role": "артиллерия ближняя"
+  },
+  {
+    "id": "ch10_boss_nabat",
+    "name": "«Набат»",
+    "sprite": "enemy-boss-nabat",
+    "newSprite": "48x48 или 32x32 + свечение",
+    "level": 19,
+    "faction": "hostile",
+    "ai": "turret",
+    "immobile": true,
+    "mechanical": true,
+    "attributes": {
+      "str": 8,
+      "agi": 10,
+      "end": 8,
+      "per": 7
+    },
+    "skills": {
+      "lightGuns": 90
+    },
+    "maxHp": 750,
+    "naturalAttack": {
+      "name": "Пилоны",
+      "damage": {
+        "min": 16,
+        "max": 24
+      },
+      "damageType": "electric",
+      "apCost": 5,
+      "range": 10
+    },
+    "armor": {
+      "threshold": 9,
+      "resist": {
+        "poison": 1.0,
+        "normal": 0.4
+      }
+    },
+    "equipment": [],
+    "lootTable": "ch10_corpse_boss_nabat",
+    "xp": 1140,
+    "sight": 10,
+    "boss": true,
+    "finalBoss": true,
+    "summon": {
+      "enemy": "ch10_swarm",
+      "every": 1,
+      "count": 2,
+      "phase": 3
+    },
+    "phases": [
+      {
+        "phase": 1,
+        "hp": 250,
+        "pylons": {
+          "count": 3,
+          "hp": 60,
+          "threshold": 6,
+          "damage": {
+            "min": 16,
+            "max": 24
+          }
+        },
+        "coreInvulnerable": true,
+        "armor": {
+          "threshold": 9,
+          "resist": {
+            "poison": 1,
+            "normal": 0.4
+          }
+        },
+        "skipWhen": "ch6_nabat_fooled"
+      },
+      {
+        "phase": 2,
+        "hp": 250,
+        "attack": {
+          "name": "Луч",
+          "name_en": "Beam",
+          "damage": {
+            "min": 24,
+            "max": 36
+          },
+          "damageType": "electric",
+          "shape": "line"
+        },
+        "armor": {
+          "threshold": 6,
+          "resist": {
+            "poison": 1,
+            "normal": 0.4
+          }
+        }
+      },
+      {
+        "phase": 3,
+        "hp": 250,
+        "allAttacks": true,
+        "armor": {
+          "threshold": 4,
+          "resist": {
+            "poison": 1,
+            "normal": 0.2
+          }
+        }
+      }
+    ],
+    "alliesFromFlags": [
+      "ch7_drones_allied",
+      "ch8_warden_ally",
+      "ch9_choir_guard"
+    ],
+    "role": "финальный босс"
+  }
+]

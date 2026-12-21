@@ -1,0 +1,34 @@
+{
+  "id": "ch4_shop_ferry",
+  "comment": "Глава 4: торговец «ferry» (§6 библии, колонка «Где»).",
+  "rolls": {
+    "min": 3,
+    "max": 3
+  },
+  "money": {
+    "min": 55,
+    "max": 164
+  },
+  "entries": [
+    {
+      "item": "ch4_boat_hook",
+      "weight": 6
+    },
+    {
+      "item": "bandage",
+      "weight": 4,
+      "count": {
+        "min": 1,
+        "max": 4
+      }
+    },
+    {
+      "item": "stim",
+      "weight": 3,
+      "count": {
+        "min": 1,
+        "max": 2
+      }
+    }
+  ]
+}

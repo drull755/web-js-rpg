@@ -1,0 +1,394 @@
+[
+  {
+    "id": "ch8_seeker",
+    "name": "Ловец",
+    "sprite": "enemy-seeker",
+    "newSprite": "андроид",
+    "level": 13,
+    "faction": "hostile",
+    "ai": "aggressive",
+    "mechanical": true,
+    "attributes": {
+      "str": 6,
+      "agi": 10,
+      "end": 6,
+      "per": 6
+    },
+    "skills": {
+      "melee": 79
+    },
+    "maxHp": 60,
+    "naturalAttack": {
+      "name": "Клинок",
+      "damage": {
+        "min": 15,
+        "max": 24
+      },
+      "damageType": "normal",
+      "apCost": 3,
+      "range": 1
+    },
+    "onHit": {
+      "status": "bleeding",
+      "chance": 0.6,
+      "tickDamage": 4,
+      "turns": 3
+    },
+    "armor": {
+      "threshold": 6,
+      "resist": {
+        "normal": 0.35,
+        "poison": 1.0,
+        "electric": -0.3
+      }
+    },
+    "equipment": [],
+    "lootTable": "ch8_corpse_seeker",
+    "xp": 390,
+    "sight": 9,
+    "priorityTarget": true,
+    "role": "ассасин"
+  },
+  {
+    "id": "ch8_nabat_hound",
+    "name": "Гончая «Набата»",
+    "sprite": "enemy-dog-alpha",
+    "tint": "#8890a0",
+    "level": 13,
+    "faction": "hostile",
+    "ai": "beast",
+    "mechanical": true,
+    "attributes": {
+      "str": 6,
+      "agi": 10,
+      "end": 6,
+      "per": 6
+    },
+    "skills": {
+      "melee": 79
+    },
+    "maxHp": 50,
+    "naturalAttack": {
+      "name": "Челюсти",
+      "damage": {
+        "min": 12,
+        "max": 19
+      },
+      "damageType": "normal",
+      "apCost": 3,
+      "range": 1
+    },
+    "armor": {
+      "threshold": 5,
+      "resist": {
+        "normal": 0.3,
+        "poison": 1.0,
+        "electric": -0.3
+      }
+    },
+    "equipment": [],
+    "lootTable": "ch8_corpse_nabat_hound",
+    "xp": 390,
+    "sight": 9,
+    "role": "стая"
+  },
+  {
+    "id": "ch8_siege_drone",
+    "name": "Осадный дрон",
+    "sprite": "enemy-siege-drone",
+    "newSprite": "кадр дрона",
+    "level": 14,
+    "faction": "hostile",
+    "ai": "sniper",
+    "mechanical": true,
+    "attributes": {
+      "str": 6,
+      "agi": 6,
+      "end": 6,
+      "per": 8
+    },
+    "skills": {
+      "lightGuns": 82
+    },
+    "maxHp": 45,
+    "naturalAttack": {
+      "name": "Мортира",
+      "damage": {
+        "min": 18,
+        "max": 28
+      },
+      "damageType": "explosive",
+      "apCost": 4,
+      "range": 12
+    },
+    "armor": {
+      "threshold": 4,
+      "resist": {
+        "poison": 1.0,
+        "electric": -0.5
+      }
+    },
+    "equipment": [],
+    "lootTable": "ch8_corpse_siege_drone",
+    "xp": 420,
+    "sight": 14,
+    "telegraph": {
+      "turns": 1
+    },
+    "area": {
+      "size": 2,
+      "every": 2
+    },
+    "flying": true,
+    "role": "артиллерия"
+  },
+  {
+    "id": "ch8_rodnik_sentinel",
+    "name": "Часовой Родника",
+    "sprite": "enemy-security-bot",
+    "tint": "#4a8ad0",
+    "level": 14,
+    "faction": "hostile",
+    "ai": "tactical",
+    "mechanical": true,
+    "attributes": {
+      "str": 8,
+      "agi": 6,
+      "end": 8,
+      "per": 7
+    },
+    "skills": {
+      "lightGuns": 82
+    },
+    "maxHp": 75,
+    "naturalAttack": {
+      "name": "Разряд",
+      "damage": {
+        "min": 14,
+        "max": 22
+      },
+      "damageType": "electric",
+      "apCost": 4,
+      "range": 4
+    },
+    "armor": {
+      "threshold": 6,
+      "resist": {
+        "normal": 0.35,
+        "poison": 1.0
+      }
+    },
+    "equipment": [],
+    "lootTable": "ch8_corpse_rodnik_sentinel",
+    "xp": 490,
+    "sight": 11,
+    "hostileWhen": "ch8_voice_stance in {reject, nabat} OR ch7_nabat_pact",
+    "hpMod": {
+      "flag": "ch4_sleepers = woken",
+      "pct": -15
+    },
+    "role": "танк"
+  },
+  {
+    "id": "ch8_pipe_eel",
+    "name": "Трубный угорь",
+    "sprite": "enemy-acid-slug",
+    "tint": "#202020",
+    "level": 13,
+    "faction": "hostile",
+    "ai": "beast",
+    "attributes": {
+      "str": 6,
+      "agi": 6,
+      "end": 6,
+      "per": 6
+    },
+    "skills": {
+      "melee": 79
+    },
+    "maxHp": 50,
+    "naturalAttack": {
+      "name": "Укус",
+      "damage": {
+        "min": 12,
+        "max": 18
+      },
+      "damageType": "normal",
+      "apCost": 3,
+      "range": 1
+    },
+    "onHit": {
+      "status": "stunned",
+      "chance": 0.3,
+      "turns": 1
+    },
+    "armor": {
+      "threshold": 3,
+      "resist": {
+        "electric": 0.5
+      }
+    },
+    "equipment": [],
+    "lootTable": "ch8_corpse_pipe_eel",
+    "xp": 390,
+    "sight": 9,
+    "ambush": {
+      "revealRange": 3,
+      "surpriseFirstTurn": true,
+      "fromWater": true
+    },
+    "role": "засадник"
+  },
+  {
+    "id": "ch8_sleepwalker",
+    "name": "Лунатик",
+    "sprite": "enemy-scavenger",
+    "tint": "#d0e8f0",
+    "level": 13,
+    "faction": "hostile",
+    "ai": "aggressive",
+    "attributes": {
+      "str": 6,
+      "agi": 2,
+      "end": 6,
+      "per": 6
+    },
+    "skills": {
+      "melee": 79
+    },
+    "maxHp": 40,
+    "naturalAttack": {
+      "name": "Кулаки",
+      "damage": {
+        "min": 6,
+        "max": 12
+      },
+      "damageType": "normal",
+      "apCost": 3,
+      "range": 1
+    },
+    "armor": {
+      "threshold": 1,
+      "resist": {}
+    },
+    "equipment": [],
+    "lootTable": "ch8_corpse_sleepwalker",
+    "xp": 390,
+    "sight": 9,
+    "nonLethal": true,
+    "spawnWhen": "ch8_voice_stance in {reject, nabat}",
+    "role": "рой"
+  },
+  {
+    "id": "ch8_nabat_merc",
+    "name": "Наёмник «Набата»",
+    "sprite": "enemy-raider-gunner",
+    "tint": "#505860",
+    "level": 13,
+    "faction": "hostile",
+    "ai": "tactical",
+    "attributes": {
+      "str": 6,
+      "agi": 6,
+      "end": 6,
+      "per": 7
+    },
+    "skills": {
+      "lightGuns": 79
+    },
+    "maxHp": 50,
+    "armor": {
+      "threshold": 4,
+      "resist": {
+        "normal": 0.3
+      }
+    },
+    "equipment": [
+      "ch8_militia_smg",
+      "ammo_10mm*30"
+    ],
+    "lootTable": "ch8_corpse_nabat_merc",
+    "xp": 390,
+    "sight": 11,
+    "secondaryAttack": {
+      "name": "Очередь",
+      "name_en": "Burst",
+      "shots": 2,
+      "damage": {
+        "min": 10,
+        "max": 16
+      },
+      "damageType": "normal",
+      "apCost": 5,
+      "range": 10
+    },
+    "role": "стрелок"
+  },
+  {
+    "id": "ch8_boss_prime_seeker",
+    "name": "Ловчий «Набата»",
+    "sprite": "enemy-boss-prime-seeker",
+    "newSprite": "андроид 32x32",
+    "level": 16,
+    "faction": "hostile",
+    "ai": "tactical",
+    "mechanical": true,
+    "attributes": {
+      "str": 8,
+      "agi": 10,
+      "end": 8,
+      "per": 6
+    },
+    "skills": {
+      "melee": 90
+    },
+    "maxHp": 540,
+    "naturalAttack": {
+      "name": "Клинок",
+      "damage": {
+        "min": 18,
+        "max": 30
+      },
+      "damageType": "normal",
+      "apCost": 5,
+      "range": 1
+    },
+    "armor": {
+      "threshold": 7,
+      "resist": {
+        "normal": 0.4,
+        "poison": 1.0,
+        "electric": -0.3
+      }
+    },
+    "equipment": [],
+    "lootTable": "ch8_corpse_boss_prime_seeker",
+    "xp": 800,
+    "sight": 9,
+    "boss": true,
+    "dash": {
+      "freeCells": 2,
+      "perTurn": 1
+    },
+    "cloak": {
+      "every": 3,
+      "turns": 1
+    },
+    "hpBonus": {
+      "flag": "ch7_foundry = destroyed",
+      "pct": 10
+    },
+    "secondaryAttack": {
+      "name": "Выстрел",
+      "name_en": "Shot",
+      "damage": {
+        "min": 16,
+        "max": 26
+      },
+      "damageType": "normal",
+      "apCost": 4,
+      "range": 10
+    },
+    "role": "босс"
+  }
+]

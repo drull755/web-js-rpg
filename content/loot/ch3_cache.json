@@ -1,0 +1,23 @@
+{
+  "id": "ch3_cache",
+  "comment": "Глава 3: тайники и запертые сундуки. Редкое оружие и броня главы.",
+  "rolls": {
+    "min": 2,
+    "max": 3
+  },
+  "money": {
+    "min": 14,
+    "max": 81
+  },
+  "entries": [
+    {
+      "item": "ch3_battle_rifle",
+      "weight": 4,
+      "minDanger": 1
+    },
+    {
+      "item": "table:ch3_crate",
+      "weight": 4
+    }
+  ]
+}

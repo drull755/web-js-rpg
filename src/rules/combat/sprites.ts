@@ -3,11 +3,15 @@
  * координаты в пикселях листа. Ключ — поле `sprite` в content/enemies/*.json. Сцена карты нарезает кадры по этой таблице.
  * Кадр игрока (32,16) здесь не используется, чтобы враги не были похожи на него.
  */
+import { ACTOR_FRAMES } from '../../art/actorFrames';
+
 export interface SpriteFrame {
   x: number;
   y: number;
   w: number;
   h: number;
+  /** Лист кадра: по умолчанию CobraLad; 'actors' — свой лист `public/assets/sprites/actors.png` (tools/art). */
+  sheet?: 'actors';
 }
 
 const f = (x: number, y: number): SpriteFrame => ({ x, y, w: 16, h: 16 });
@@ -48,6 +52,12 @@ export const ENEMY_SPRITES: Record<string, SpriteFrame> = {
   'enemy-security-bot': f(144, 32),
   /** Синий шагающий мех 32×32 — босс бункера (занимает 2×2 клетки картинкой, ходит по одной). */
   'enemy-signal-warden': { x: 16, y: 112, w: 32, h: 32 },
+  // ── гл. 2–10: свои кадры из листа actors (генератор tools/art/actors.mjs) ──
+  ...Object.fromEntries(
+    Object.entries(ACTOR_FRAMES)
+      .filter(([k]) => k.startsWith('enemy-'))
+      .map(([k, f]) => [k, { ...f, sheet: 'actors' as const }]),
+  ),
 };
 
 /** Кадр для ключа; неизвестный ключ — undefined (сцена рисует заглушку). */

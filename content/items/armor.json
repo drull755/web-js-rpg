@@ -1,31 +1,31 @@
 [
   {
-    "id": "tire_jacket", "kind": "armor", "slot": "body", "name": "Куртка из шин", "rarity": "common", "stackable": false,
+    "id": "tire_jacket", "kind": "armor", "icon": "jacket-rubber-rubber", "slot": "body", "name": "Куртка из шин", "rarity": "common", "stackable": false,
     "description": "Резиновые лоскуты на брезенте. Пахнет гаражом, держит ножи.",
     "weight": 6, "value": 60, "threshold": 1, "resist": { "normal": 0.1, "electric": 0.3 }, "stealthPenalty": 10, "maxCondition": 80
   },
   {
-    "id": "leather_armor", "kind": "armor", "slot": "body", "name": "Кожаная броня", "rarity": "uncommon", "stackable": false,
+    "id": "leather_armor", "kind": "armor", "icon": "vest-leather-leather-leather", "slot": "body", "name": "Кожаная броня", "rarity": "uncommon", "stackable": false,
     "description": "Сшита из того, что раньше бегало. Лёгкая и тихая.",
     "weight": 7, "value": 150, "threshold": 2, "resist": { "normal": 0.2, "fire": 0.1 }, "stealthPenalty": 0, "maxCondition": 120
   },
   {
-    "id": "sign_plate", "kind": "armor", "slot": "body", "name": "Нагрудник из дорожных знаков", "rarity": "rare", "stackable": false,
+    "id": "sign_plate", "kind": "armor", "icon": "plate-red-wood-gun-white", "slot": "body", "name": "Нагрудник из дорожных знаков", "rarity": "rare", "stackable": false,
     "description": "«Стоп» спереди, «Объезд» сзади. Гремит, но пули отскакивают.",
     "weight": 14, "value": 300, "threshold": 4, "resist": { "normal": 0.3, "explosive": 0.15, "fire": 0.1 }, "stealthPenalty": 30, "maxCondition": 200
   },
   {
-    "id": "riot_vest", "kind": "armor", "slot": "body", "name": "Штурмовой жилет", "rarity": "rare", "stackable": false,
+    "id": "riot_vest", "kind": "armor", "icon": "vest-navy-dark", "slot": "body", "name": "Штурмовой жилет", "rarity": "rare", "stackable": false,
     "description": "Довоенный жилет полиции с керамическими вставками. Половина вставок на месте — и это уже роскошь.",
     "weight": 10, "value": 480, "threshold": 5, "resist": { "normal": 0.35, "explosive": 0.25, "fire": 0.15, "electric": 0.1 }, "stealthPenalty": 15, "maxCondition": 220
   },
   {
-    "id": "hard_hat", "kind": "armor", "slot": "head", "name": "Каска", "rarity": "common", "stackable": false,
+    "id": "hard_hat", "kind": "armor", "icon": "hardhat-yellow-yellow", "slot": "head", "name": "Каска", "rarity": "common", "stackable": false,
     "description": "Строительная каска. Трещина сбоку — чья-то история.",
     "weight": 1, "value": 30, "threshold": 1, "resist": { "normal": 0.1 }, "stealthPenalty": 0, "maxCondition": 60
   },
   {
-    "id": "gas_mask", "kind": "armor", "slot": "head", "name": "Противогаз", "rarity": "uncommon", "stackable": false,
+    "id": "gas_mask", "kind": "armor", "icon": "gasmask-olive-rubber-gun-glass", "slot": "head", "name": "Противогаз", "rarity": "uncommon", "stackable": false,
     "description": "Резина потрескалась, фильтр от прошлой эпохи. Дышать можно.",
     "weight": 1.5, "value": 90, "threshold": 0, "resist": { "poison": 0.5 }, "stealthPenalty": 0, "maxCondition": 60
   }

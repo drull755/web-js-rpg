@@ -1,0 +1,101 @@
+{
+  "id": "ch3_shop_hook",
+  "comment": "Глава 3: торговец «hook» (§6 библии, колонка «Где»).",
+  "rolls": {
+    "min": 7,
+    "max": 14
+  },
+  "money": {
+    "min": 40,
+    "max": 122
+  },
+  "entries": [
+    {
+      "item": "ch3_sledge",
+      "weight": 6
+    },
+    {
+      "item": "ch3_battle_rifle",
+      "weight": 4,
+      "minDanger": 1
+    },
+    {
+      "item": "ch3_pump_shotgun",
+      "weight": 6
+    },
+    {
+      "item": "ch3_rivet_gun",
+      "weight": 6
+    },
+    {
+      "item": "ch3_scrap_mg",
+      "weight": 4,
+      "minDanger": 1
+    },
+    {
+      "item": "ch3_dynamite",
+      "weight": 6,
+      "count": {
+        "min": 1,
+        "max": 3
+      }
+    },
+    {
+      "item": "ammo_762",
+      "weight": 6,
+      "count": {
+        "min": 6,
+        "max": 20
+      }
+    },
+    {
+      "item": "ch3_scrap_plate",
+      "weight": 4,
+      "minDanger": 1
+    },
+    {
+      "item": "ch3_dock_coat",
+      "weight": 6
+    },
+    {
+      "item": "ch3_rust_tonic",
+      "weight": 6,
+      "count": {
+        "min": 1,
+        "max": 3
+      }
+    },
+    {
+      "item": "ch3_painkillers",
+      "weight": 6,
+      "count": {
+        "min": 1,
+        "max": 3
+      }
+    },
+    {
+      "item": "ch3_overdrive",
+      "weight": 6,
+      "count": {
+        "min": 1,
+        "max": 3
+      }
+    },
+    {
+      "item": "bandage",
+      "weight": 4,
+      "count": {
+        "min": 1,
+        "max": 4
+      }
+    },
+    {
+      "item": "stim",
+      "weight": 3,
+      "count": {
+        "min": 1,
+        "max": 2
+      }
+    }
+  ]
+}

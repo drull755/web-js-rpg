@@ -1,0 +1,46 @@
+{
+  "id": "ch10_shop_gate",
+  "comment": "Глава 10: торговец «gate» (§6 библии, колонка «Где»).",
+  "rolls": {
+    "min": 3,
+    "max": 4
+  },
+  "money": {
+    "min": 331,
+    "max": 993
+  },
+  "entries": [
+    {
+      "item": "ch10_silence_grenade",
+      "weight": 6,
+      "count": {
+        "min": 1,
+        "max": 3
+      }
+    },
+    {
+      "item": "ch10_last_medkit",
+      "weight": 4,
+      "count": {
+        "min": 1,
+        "max": 2
+      }
+    },
+    {
+      "item": "bandage",
+      "weight": 4,
+      "count": {
+        "min": 1,
+        "max": 4
+      }
+    },
+    {
+      "item": "stim",
+      "weight": 3,
+      "count": {
+        "min": 1,
+        "max": 2
+      }
+    }
+  ]
+}

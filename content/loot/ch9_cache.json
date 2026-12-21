@@ -1,0 +1,33 @@
+{
+  "id": "ch9_cache",
+  "comment": "Глава 9: тайники и запертые сундуки. Редкое оружие и броня главы.",
+  "rolls": {
+    "min": 2,
+    "max": 3
+  },
+  "money": {
+    "min": 82,
+    "max": 490
+  },
+  "entries": [
+    {
+      "item": "ch9_rail_rifle",
+      "weight": 4,
+      "minDanger": 1
+    },
+    {
+      "item": "ch9_squall_minigun",
+      "weight": 4,
+      "minDanger": 1
+    },
+    {
+      "item": "ch9_strider_cannon",
+      "weight": 4,
+      "minDanger": 1
+    },
+    {
+      "item": "table:ch9_crate",
+      "weight": 4
+    }
+  ]
+}

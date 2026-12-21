@@ -1,0 +1,378 @@
+[
+  {
+    "id": "ch4_flamer",
+    "kind": "weapon",
+    "icon": "flamer-gun-wood-red-orange",
+    "name": "Огнемёт «Сушильщик»",
+    "rarity": "rare",
+    "stackable": false,
+    "description": "Баллон за спиной и форсунка. Болото после него сохнет.",
+    "weight": 12,
+    "value": 680,
+    "skill": "heavyGuns",
+    "damage": {
+      "min": 12,
+      "max": 20
+    },
+    "damageType": "fire",
+    "apCost": 5,
+    "range": 3,
+    "accuracy": -10,
+    "magazine": 20,
+    "strRequired": 6,
+    "twoHanded": true,
+    "maxCondition": 120,
+    "ammo": "ammo_fuel"
+  },
+  {
+    "id": "ch4_boat_hook",
+    "kind": "weapon",
+    "icon": "hook",
+    "name": "Багор",
+    "rarity": "uncommon",
+    "stackable": false,
+    "description": "Длинный шест с крюком. Достаёт и из воды, и из засады.",
+    "weight": 3.5,
+    "value": 120,
+    "skill": "melee",
+    "damage": {
+      "min": 9,
+      "max": 17
+    },
+    "damageType": "normal",
+    "apCost": 4,
+    "range": 2,
+    "accuracy": 0,
+    "magazine": 0,
+    "strRequired": 5,
+    "twoHanded": false,
+    "maxCondition": 130
+  },
+  {
+    "id": "ch4_marsh_carbine",
+    "kind": "weapon",
+    "icon": "carbine-gun-olive",
+    "name": "Болотный карабин",
+    "rarity": "rare",
+    "stackable": false,
+    "description": "Укороченный и обмотанный от сырости. Заедает реже других.",
+    "weight": 3.5,
+    "value": 560,
+    "skill": "lightGuns",
+    "damage": {
+      "min": 16,
+      "max": 26
+    },
+    "damageType": "normal",
+    "apCost": 4,
+    "range": 16,
+    "accuracy": 5,
+    "magazine": 12,
+    "strRequired": 4,
+    "twoHanded": false,
+    "maxCondition": 120,
+    "ammo": "ammo_762"
+  },
+  {
+    "id": "ch4_speargun",
+    "kind": "weapon",
+    "icon": "harpoon-olive-dark-steel",
+    "name": "Подводное ружьё",
+    "rarity": "rare",
+    "stackable": false,
+    "description": "Двойной гарпун на пружине. Бьёт глубоко и бесшумно.",
+    "weight": 4,
+    "value": 420,
+    "skill": "improvised",
+    "damage": {
+      "min": 20,
+      "max": 32
+    },
+    "damageType": "normal",
+    "apCost": 4,
+    "range": 7,
+    "accuracy": 0,
+    "magazine": 2,
+    "strRequired": 4,
+    "twoHanded": false,
+    "maxCondition": 120,
+    "ammo": "ammo_harpoon"
+  },
+  {
+    "id": "ch4_assault_rifle",
+    "kind": "weapon",
+    "icon": "assault-dark-dark",
+    "name": "Автомат «Ворон»",
+    "rarity": "rare",
+    "stackable": false,
+    "description": "Чёрный, тяжёлый, довоенный. Станционная оружейка берегла его для особого случая.",
+    "weight": 4.1,
+    "value": 900,
+    "skill": "lightGuns",
+    "damage": {
+      "min": 11,
+      "max": 19
+    },
+    "damageType": "normal",
+    "apCost": 3,
+    "range": 14,
+    "accuracy": 5,
+    "magazine": 30,
+    "strRequired": 5,
+    "twoHanded": true,
+    "maxCondition": 120,
+    "ammo": "ammo_762",
+    "burst": {
+      "shots": 4,
+      "apCost": 5
+    }
+  },
+  {
+    "id": "ch4_gas_grenade",
+    "kind": "weapon",
+    "icon": "grenade_can-green-wood-gun-red-toxic",
+    "name": "Газовая граната",
+    "rarity": "uncommon",
+    "stackable": true,
+    "description": "Баллон со смесью, которой травят крыс. Люди чувствуют себя не лучше.",
+    "weight": 0.5,
+    "value": 70,
+    "skill": "explosives",
+    "damage": {
+      "min": 6,
+      "max": 12
+    },
+    "damageType": "poison",
+    "apCost": 4,
+    "range": 7,
+    "accuracy": 0,
+    "magazine": 0,
+    "strRequired": 2,
+    "twoHanded": false,
+    "maxCondition": 1
+  },
+  {
+    "id": "ammo_fuel",
+    "kind": "ammo",
+    "icon": "fuel-red-red",
+    "name": "Огнесмесь",
+    "rarity": "uncommon",
+    "stackable": true,
+    "description": "Бак густой горючей смеси.",
+    "weight": 0.1,
+    "value": 4
+  },
+  {
+    "id": "ch4_diving_suit",
+    "kind": "armor",
+    "icon": "suit-brass-wood-gun-glass",
+    "slot": "body",
+    "name": "Водолазный костюм",
+    "rarity": "unique",
+    "stackable": false,
+    "description": "Тяжёлый герметичный костюм с шлемом. В воде работает как вторая кожа.",
+    "weight": 14,
+    "value": 0,
+    "threshold": 4,
+    "resist": {
+      "normal": 0.2,
+      "poison": 0.6
+    },
+    "stealthPenalty": 10,
+    "maxCondition": 180
+  },
+  {
+    "id": "ch4_marsh_waders",
+    "kind": "armor",
+    "icon": "coat-green-rubber",
+    "slot": "body",
+    "name": "Болотный комбинезон",
+    "rarity": "rare",
+    "stackable": false,
+    "description": "Прорезиненная ткань до подмышек. Грязь не страшна, яд тоже.",
+    "weight": 9,
+    "value": 620,
+    "threshold": 5,
+    "resist": {
+      "normal": 0.3,
+      "poison": 0.4
+    },
+    "stealthPenalty": 10,
+    "maxCondition": 200
+  },
+  {
+    "id": "ch4_bug_veil",
+    "kind": "armor",
+    "icon": "veil-khaki-khaki-khaki",
+    "slot": "head",
+    "name": "Накомарник",
+    "rarity": "uncommon",
+    "stackable": false,
+    "description": "Сетка на обруче. Против комаров, спор и мелкой дряни.",
+    "weight": 0.4,
+    "value": 90,
+    "threshold": 1,
+    "resist": {
+      "normal": 0.1,
+      "poison": 0.5
+    },
+    "stealthPenalty": 0,
+    "maxCondition": 80
+  },
+  {
+    "id": "ch4_antitoxin",
+    "kind": "consumable",
+    "icon": "syringe-glass-green-gun-toxic",
+    "name": "Антитоксин",
+    "rarity": "uncommon",
+    "stackable": true,
+    "description": "Ампула Сабины. Быстро и без вопросов.",
+    "weight": 0.2,
+    "value": 70,
+    "apCost": 2,
+    "effects": [
+      {
+        "heal": 10
+      }
+    ]
+  },
+  {
+    "id": "ch4_sabina_kit",
+    "kind": "consumable",
+    "icon": "medkit-green-wood-gun-white",
+    "name": "Набор Сабины",
+    "rarity": "uncommon",
+    "stackable": true,
+    "description": "Всё, что нужно, в одном подсумке. Сабина собирала его для себя.",
+    "weight": 0.2,
+    "value": 170,
+    "apCost": 3,
+    "effects": [
+      {
+        "heal": 45
+      }
+    ]
+  },
+  {
+    "id": "ch4_frog_jerky",
+    "kind": "consumable",
+    "icon": "jerky-green",
+    "name": "Лягушачья вяленина",
+    "rarity": "common",
+    "stackable": true,
+    "description": "Жёстко, солоно, сытно. Не думайте о происхождении.",
+    "weight": 0.2,
+    "value": 10,
+    "apCost": 3,
+    "effects": [
+      {
+        "heal": 8
+      }
+    ]
+  },
+  {
+    "id": "ch4_leech_salve",
+    "kind": "consumable",
+    "icon": "jar-glass-gun-gun-maroon-pink",
+    "name": "Пиявочная мазь",
+    "rarity": "common",
+    "stackable": true,
+    "description": "Мазь на основе пиявок. Пахнет хуже, чем работает.",
+    "weight": 0.2,
+    "value": 50,
+    "apCost": 3,
+    "effects": [
+      {
+        "heal": 20
+      }
+    ]
+  },
+  {
+    "id": "ch4_fuel_can",
+    "kind": "junk",
+    "icon": "fuel-olive-olive",
+    "name": "Канистра топлива",
+    "rarity": "common",
+    "stackable": true,
+    "description": "Полная, и это редкость. Яков заплатит, торговец тоже.",
+    "weight": 4,
+    "value": 30
+  },
+  {
+    "id": "ch4_capsule_glass",
+    "kind": "junk",
+    "icon": "shard-glass",
+    "name": "Капсульное стекло",
+    "rarity": "common",
+    "stackable": true,
+    "description": "Осколок прозрачного композита из капсул «Затона».",
+    "weight": 0.5,
+    "value": 20
+  },
+  {
+    "id": "ch4_pump_valve",
+    "kind": "junk",
+    "icon": "valve-rust-gun",
+    "name": "Клапан насоса",
+    "rarity": "common",
+    "stackable": true,
+    "description": "Латунный клапан. Насосы без него не живут.",
+    "weight": 1,
+    "value": 45
+  },
+  {
+    "id": "ch4_reed_rope",
+    "kind": "junk",
+    "icon": "rope-khaki",
+    "name": "Тростниковая верёвка",
+    "rarity": "common",
+    "stackable": true,
+    "description": "Плетёная из камыша. Прочнее, чем выглядит.",
+    "weight": 0.4,
+    "value": 6
+  },
+  {
+    "id": "ch4_lullaby_page",
+    "kind": "quest",
+    "icon": "paper-paper-wood-gun-pink",
+    "name": "Страница колыбельной",
+    "rarity": "unique",
+    "stackable": true,
+    "description": "Страница с нотами и словами. Нужны все четыре.",
+    "weight": 0,
+    "value": 0
+  },
+  {
+    "id": "ch4_wake_notes",
+    "kind": "quest",
+    "icon": "paper-glass-wood-gun-blue",
+    "name": "Протокол пробуждения",
+    "rarity": "unique",
+    "stackable": false,
+    "description": "Записи Сабины о том, как разбудить спящих и не убить.",
+    "weight": 0,
+    "value": 0
+  },
+  {
+    "id": "ch4_zaton_core",
+    "kind": "quest",
+    "icon": "core-gun-wood-gun-teal-cyan",
+    "name": "Сердечник «Затона»",
+    "rarity": "unique",
+    "stackable": false,
+    "description": "Тёплый цилиндр из реактора станции. Дорн ждёт его.",
+    "weight": 0,
+    "value": 0
+  },
+  {
+    "id": "ch4_staff_pass",
+    "kind": "quest",
+    "icon": "keycard-white-green-gun-green-green",
+    "name": "Пропуск сотрудника «Затона»",
+    "rarity": "unique",
+    "stackable": false,
+    "description": "Карточка на шнурке. Шлюз шахт откроется и без отмычки.",
+    "weight": 0,
+    "value": 0
+  }
+]

@@ -1,0 +1,64 @@
+{
+  "id": "ch9_shop_choir",
+  "comment": "Глава 9: торговец «choir» (§6 библии, колонка «Где»).",
+  "rolls": {
+    "min": 3,
+    "max": 7
+  },
+  "money": {
+    "min": 245,
+    "max": 735
+  },
+  "entries": [
+    {
+      "item": "ch9_rail_rifle",
+      "weight": 4,
+      "minDanger": 1
+    },
+    {
+      "item": "ch9_emp_mine",
+      "weight": 6,
+      "count": {
+        "min": 1,
+        "max": 3
+      }
+    },
+    {
+      "item": "ammo_heavy_cell",
+      "weight": 4,
+      "count": {
+        "min": 6,
+        "max": 20
+      }
+    },
+    {
+      "item": "ch9_choir_mantle",
+      "weight": 4,
+      "minDanger": 1
+    },
+    {
+      "item": "ch9_choir_dose",
+      "weight": 6,
+      "count": {
+        "min": 1,
+        "max": 3
+      }
+    },
+    {
+      "item": "bandage",
+      "weight": 4,
+      "count": {
+        "min": 1,
+        "max": 4
+      }
+    },
+    {
+      "item": "stim",
+      "weight": 3,
+      "count": {
+        "min": 1,
+        "max": 2
+      }
+    }
+  ]
+}

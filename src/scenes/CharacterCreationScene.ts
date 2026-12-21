@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { t } from '../core/i18n';
+import { t, tk } from '../core/i18n';
 import { allTraits, getTrait } from '../model/content';
 import { creationPointsLeft, derivedStats, effectiveAttributes, newCharacter, skillValue, validateCreation } from '../model/character';
 import { setPlayer, startingKit } from '../model/session';
@@ -7,12 +7,14 @@ import {
   ATTR_MAX,
   ATTR_MIN,
   ATTRIBUTES,
+  GENDERS,
   SKILLS,
   TAG_SKILL_BONUS,
   TAG_SKILL_COUNT,
   type AttributeId,
   type Character,
   type DerivedStats,
+  type Gender,
 } from '../model/types';
 import { pushBackHandler } from '../platform/back';
 import { fitCamera } from '../platform/display';
@@ -265,6 +267,23 @@ export class CharacterCreationScene extends Phaser.Scene {
     const inputX = r.x + label.displayWidth + 10;
     const inputW = Math.min(NAME_MAX * 12 + 20, Math.floor(r.w / 2) - (inputX - r.x));
     this.nameRect = { x: inputX, y: r.y + 4, w: inputW, h: rowH - 8 };
+    // пол героя: два крупных переключателя сразу после имени
+    const genderBtns: Partial<Record<Gender, TermButton>> = {};
+    let gx = this.nameRect.x + inputW + 12;
+    const gLabel = glowShadow(makeTermText(this, gx, r.y + rowH / 2, t('create.gender'), { fontSize: `${FONT_SIZE.large}px` }), p.main.css);
+    gLabel.setOrigin(0, 0.5);
+    gx += gLabel.displayWidth + 8;
+    const gW = 76;
+    for (const gd of GENDERS) {
+      genderBtns[gd] = new TermButton(this, gx, r.y + 2, gW, rowH - 4, tk(`create.gender.${gd}`), () => {
+        this.draft.gender = gd;
+        this.refresh();
+      });
+      gx += gW + 4;
+    }
+    this.refreshers.push(() => {
+      for (const gd of GENDERS) genderBtns[gd]?.setSelected(this.draft.gender === gd);
+    });
     const points = glowShadow(makeTermText(this, r.x + r.w, r.y + rowH / 2, '', { fontSize: `${FONT_SIZE.large}px` }), p.main.css);
     points.setOrigin(1, 0.5);
     this.refreshers.push(() => {

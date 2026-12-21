@@ -6,6 +6,8 @@
  */
 import Phaser from 'phaser';
 import { hashSeed, Rng } from '../../core/rng';
+import { concealedOutside } from '../../rules/combat/abilities';
+import { findEnemyDef } from '../../rules/combat/enemies';
 import type { Combatant } from '../../rules/combat/types';
 import type { EnemySpawn } from '../../worldgen/spawn';
 import { idx, isWalkable, type MapData, type Point } from '../../worldgen/types';
@@ -26,6 +28,31 @@ export interface MapEnemy {
 /** Как далеко от точки появления может уйти бродящий враг. */
 const WANDER_RADIUS = 2;
 const WANDER_MS = 420;
+
+/**
+ * Текстура с оттенком (§5.10 `tint`): кадр, умноженный на цвет (как setTint), в отдельной текстуре —
+ * вспышки попадания и подсветка цели (clearTint) оттенок не сбрасывают.
+ */
+export function tintedTexture(scene: Phaser.Scene, baseKey: string, tint: string | undefined): string {
+  if (!tint) return baseKey;
+  const key = `${baseKey}~${tint}`;
+  if (scene.textures.exists(key)) return key;
+  const src = scene.textures.get(baseKey).getSourceImage() as HTMLCanvasElement | HTMLImageElement;
+  const canvas = document.createElement('canvas');
+  canvas.width = src.width;
+  canvas.height = src.height;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return baseKey;
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(src, 0, 0);
+  ctx.globalCompositeOperation = 'multiply';
+  ctx.fillStyle = tint;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.globalCompositeOperation = 'destination-in';
+  ctx.drawImage(src, 0, 0);
+  scene.textures.addCanvas(key, canvas);
+  return key;
+}
 
 export class MapEnemies {
   readonly list: MapEnemy[] = [];
@@ -55,13 +82,30 @@ export class MapEnemies {
       console.warn('Не удалось создать врага', s.enemyDefId, e);
       return undefined;
     }
-    const { key, crop, color } = enemySpriteCrop(c);
-    const tex = ensureSheetSprite(this.scene, key, crop, color);
-    const p = cellCenter(s.pos);
-    const sprite = this.scene.add.image(p.x, p.y, tex).setDepth(this.depth).setVisible(false);
-    const e: MapEnemy = { c, groupId: s.groupId, home: { ...s.pos }, sprite, moving: false };
+    return this.addCombatant(c, s.groupId);
+  }
+
+  /** Добавить готового участника (призванный в бою, союзный отряд). */
+  addCombatant(c: Combatant, groupId: string): MapEnemy {
+    const p = cellCenter(c.pos);
+    const sprite = this.scene.add.image(p.x, p.y, this.textureFor(c)).setDepth(this.depth).setVisible(false);
+    const def = c.enemyDefId ? findEnemyDef(c.enemyDefId) : undefined;
+    if (def?.scale) sprite.setScale(def.scale);
+    if (def?.alpha) sprite.setAlpha(def.alpha);
+    const e: MapEnemy = { c, groupId, home: { ...c.pos }, sprite, moving: false };
     this.list.push(e);
     return e;
+  }
+
+  private textureFor(c: Combatant): string {
+    const { key, crop, color } = enemySpriteCrop(c);
+    return tintedTexture(this.scene, ensureSheetSprite(this.scene, key, crop, color), c.tint);
+  }
+
+  /** Обновить кадр и оттенок (смена фазы босса). */
+  restyle(e: MapEnemy): void {
+    const tex = this.textureFor(e.c);
+    if (e.sprite.texture.key !== tex) e.sprite.setTexture(tex);
   }
 
   alive(): MapEnemy[] {
@@ -82,11 +126,18 @@ export class MapEnemies {
     return this.list.some((e) => e.c.alive && e.c.pos.x === x && e.c.pos.y === y);
   }
 
-  /** Видимость спрайтов по туману. */
-  updateVisibility(fog: FogOfWar): void {
+  /** Клетка игрока для засад и невидимости вне боя (§5.10 ambush/stealth). */
+  playerCell?: Point;
+
+  /** Видимость спрайтов по туману; скрытые (засада, невидимость, под землёй) и рассеявшиеся копии не видны. */
+  updateVisibility(fog: FogOfWar, player: Point | undefined = this.playerCell): void {
+    if (player) this.playerCell = { ...player };
     for (const e of this.list) {
       const { x, y } = e.c.pos;
-      const vis = e.c.alive ? fog.isVisible(x, y) : fog.explored[idx(this.map, x, y)] === 1;
+      const concealed = e.c.hidden === true || (!!player && concealedOutside(e.c, player));
+      const vis = e.c.alive
+        ? fog.isVisible(x, y) && !concealed
+        : !e.c.ab?.decoyOf && fog.explored[idx(this.map, x, y)] === 1;
       e.sprite.setVisible(vis);
       // Труп — под пометками контейнеров (уголки рисуются по краям клетки и иначе скрыты спрайтом).
       if (!e.c.alive) e.sprite.setDepth(this.corpseDepth);

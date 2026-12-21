@@ -8,6 +8,7 @@ import { gameEvents, getGame, hasGame } from '../model/game';
 import type { GameState, LocationDef, WorldMap } from '../model/gameState';
 import type { LocationKind } from '../worldgen/types';
 import { cellIndex } from './grid';
+import { allZoneStoryLocations, ZONES } from './zones';
 
 export const HUB_ID = 'hub_well';
 export const HUB_NAME = 'Колодец';
@@ -46,16 +47,33 @@ export const STORY_ROSTERS: Readonly<Record<string, readonly string[]>> = {
 };
 
 /** Мирные сюжетные локации: обычный спавн врагов там не появляется (рынок Ржавых). */
-export const PEACEFUL_LOCATIONS: ReadonlySet<string> = new Set(['rust_market']);
+export const PEACEFUL_LOCATIONS: ReadonlySet<string> = new Set([
+  'rust_market',
+  ...allZoneStoryLocations().filter((l) => l.peaceful).map((l) => l.id),
+]);
 /** Названия, занятые сюжетом: процедурные локации их не берут. */
-export const RESERVED_NAMES: ReadonlySet<string> = new Set([HUB_NAME, ...STORY_LOCATIONS.map((s) => s.name)]);
+export const RESERVED_NAMES: ReadonlySet<string> = new Set([
+  HUB_NAME,
+  ...STORY_LOCATIONS.map((s) => s.name),
+  ...allZoneStoryLocations().map((l) => l.name),
+  ...ZONES.map((z) => z.name),
+]);
+
+/**
+ * Локации, которые открывает только флаг `reveal_<id>`: акт 1 и сюжетные локации глав без
+ * `revealedOnUnlock` (те открываются вместе с зоной, src/world/zoneState.ts).
+ */
+export const REVEAL_BY_FLAG_IDS: readonly string[] = [
+  ...STORY_LOCATION_IDS,
+  ...allZoneStoryLocations().filter((l) => !l.revealedOnUnlock).map((l) => l.id),
+];
 
 /** Флаг, открывающий сюжетную локацию на глобальной карте. */
 export const revealFlag = (id: string): string => `reveal_${id}`;
 
 /** Сюжетная локация ещё скрыта: флаг `reveal_<id>` не выставлен. */
 export function isHiddenStory(flags: GameState['flags'], def: Pick<LocationDef, 'id' | 'discovered'>): boolean {
-  return !def.discovered && STORY_LOCATION_IDS.includes(def.id) && !flags[revealFlag(def.id)];
+  return !def.discovered && REVEAL_BY_FLAG_IDS.includes(def.id) && !flags[revealFlag(def.id)];
 }
 
 /** Открыть локацию на карте мира (клетка видна). Возвращает true, если она была скрыта. */
@@ -70,7 +88,7 @@ export function revealLocation(world: WorldMap, id: string): boolean {
 /** Открыть сюжетные локации, чьи флаги уже выставлены (после загрузки или set_flag до подписки). */
 export function syncStoryReveals(game: GameState): string[] {
   const out: string[] = [];
-  for (const id of STORY_LOCATION_IDS) if (game.flags[revealFlag(id)] && revealLocation(game.world, id)) out.push(id);
+  for (const id of REVEAL_BY_FLAG_IDS) if (game.flags[revealFlag(id)] && revealLocation(game.world, id)) out.push(id);
   return out;
 }
 
@@ -82,7 +100,7 @@ export function installStoryReveals(): void {
   const offFlag = gameEvents.on('flagChanged', ({ name, value }) => {
     if (!value || !name.startsWith('reveal_') || !hasGame()) return;
     const id = name.slice('reveal_'.length);
-    if (STORY_LOCATION_IDS.includes(id)) revealLocation(getGame().world, id);
+    if (REVEAL_BY_FLAG_IDS.includes(id)) revealLocation(getGame().world, id);
   });
   const offChanged = gameEvents.on('changed', (g) => {
     syncStoryReveals(g);

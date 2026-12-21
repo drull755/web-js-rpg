@@ -17,11 +17,13 @@ import { log } from '../ui/events';
 import { generateLocationAsync } from '../worldgen';
 import { containerCells, findCars, indexContainers, isEmptied, locationContainers } from '../worldgen/containers';
 import { type MapData, type Point, Ground, Prop, TILE_SIZE, idx, inBounds, isWalkable } from '../worldgen/types';
-import { locationSpawns } from '../worldgen/spawn';
+import { defaultSpawnTable, locationSpawns, zoneSpawnTable } from '../worldgen/spawn';
+import { locationZone } from '../world/zoneState';
 import { CombatController } from './map/CombatController';
 import type { CorpseLoot } from './map/combatApi';
 import { ContainerMarks } from './map/ContainerMarks';
 import { MapEnemies, type MapEnemy } from './map/Enemies';
+import { spawnAllies as placeAllies } from './map/Allies';
 import { MapNpcs, NPC_OVERLAYS, currentLocationId, type MapNpc } from './map/Npcs';
 import {
   DEFAULT_DANGER,
@@ -57,7 +59,7 @@ import {
   CAR_V_KEY,
   GROUND_VARIANTS,
   MARKER_KEY,
-  PLAYER_KEY,
+  playerTextureKey,
   TILESET_KEY,
   TILE_MARGIN,
   TILE_SPACING,
@@ -267,7 +269,7 @@ export class LocalMapScene extends Phaser.Scene {
     if (carSprites) this.placeCars(map);
 
     this.cell = { ...map.entrance };
-    this.player = this.add.image(0, 0, PLAYER_KEY).setDepth(DEPTH.player);
+    this.player = this.add.image(0, 0, playerTextureKey(getPlayer().character.gender)).setDepth(DEPTH.player);
     this.placePlayer(this.cell.x, this.cell.y);
     this.marker = this.add.image(0, 0, MARKER_KEY).setDepth(DEPTH.marker).setVisible(false);
     this.tweens.add({ targets: this.marker, alpha: 0.35, duration: 500, yoyo: true, repeat: -1 });
@@ -278,7 +280,11 @@ export class LocalMapScene extends Phaser.Scene {
     this.containers = applyContainerDiff(base, this.savedDiff());
     this.containerAt = indexContainers(map, this.containers);
     this.marks = new ContainerMarks(this, map, this.containers, DEPTH.marks);
-    const ordinary = locationSpawnsEnemies(def, this.handmade?.spawns) ? locationSpawns(map, this.danger, map.seed) : [];
+    // Зоны глав 2–10 — свои таблицы (zoneTables в spawns.json), zone_ch1 — старые по опасности.
+    const spawnTable =
+      (def && hasGame() && zoneSpawnTable({ zoneId: locationZone(getGame().world, def)?.id, locationName: def.name, flags: getGame().flags })) ||
+      defaultSpawnTable();
+    const ordinary = locationSpawnsEnemies(def, this.handmade?.spawns) ? locationSpawns(map, this.danger, map.seed, spawnTable) : [];
     // Сюжетный босс и враги под цели kill квестов (если обычный спавн их не дал) — в конце списка.
     const extra =
       def && locationSpawnsEnemies(def, this.handmade?.spawns)
@@ -463,7 +469,7 @@ export class LocalMapScene extends Phaser.Scene {
     this.fog.update(origin);
     this.mapFx?.refresh(origin);
     this.marks?.redraw(this.fog);
-    this.enemies?.updateVisibility(this.fog);
+    this.enemies?.updateVisibility(this.fog, origin);
     this.npcs?.updateVisibility(this.fog, origin);
     this.pois?.updateVisibility(this.fog);
     if (this.map) this.signs?.updateVisibility(this.fog.explored, this.map.width);
@@ -517,6 +523,20 @@ export class LocalMapScene extends Phaser.Scene {
     const x = Math.floor(world.x / TILE_SIZE);
     const y = Math.floor(world.y / TILE_SIZE);
     return inBounds(map, x, y) ? { x, y } : null;
+  }
+
+  /**
+   * Союзный отряд (§5.10 allyUnit) рядом с клеткой `near` (по умолчанию — с игроком). API для глав:
+   * id врагов из content/enemies (`allyUnit: true`), фракция `player_ally`, ИИ по профилю, без приказов.
+   */
+  spawnAllies(defIds: readonly string[], near?: Point): MapEnemy[] {
+    const map = this.map;
+    if (!map || !this.enemies) return [];
+    const at = near ?? (this.step ? this.step.to : this.cell);
+    const here = this.step ? this.step.to : this.cell;
+    const out = placeAllies(this.enemies, map, defIds, at, (x, y) => (x === here.x && y === here.y) || this.occupiedAt(x, y) || this.containerAt.has(idx(map, x, y)));
+    if (this.fog) this.enemies.updateVisibility(this.fog, here);
+    return out;
   }
 
   /** Только dev: перехватчик тапа по клетке (телепорт из debug-меню); true — тап поглощён. */
@@ -671,7 +691,9 @@ export class LocalMapScene extends Phaser.Scene {
       return;
     }
     const enemy = this.enemies?.at(at);
-    if (enemy && this.fog?.isVisible(at.x, at.y)) {
+    // Союзный отряд (allyUnit) — не цель: тап по нему ничего не делает.
+    if (enemy?.c.faction === 'player_ally') return;
+    if (enemy && this.fog?.isVisible(at.x, at.y) && !enemy.c.hidden) {
       // Тап по врагу — атака. Если персонаж посреди шага, начинаем бой из клетки, куда он пришёл.
       this.clearPath();
       this.pendingOpen = undefined;
@@ -1126,7 +1148,7 @@ export class LocalMapScene extends Phaser.Scene {
     this.seed = def.seed;
     this.danger = def.danger;
     // def.pois размещаются после генерации (build → placeLocationPois), ручная карта — this.handmade.
-    return { kind: def.kind, seed: def.seed, width: def.width, height: def.height, danger: def.danger };
+    return { kind: def.kind, seed: def.seed, width: def.width, height: def.height, danger: def.danger, ...(def.preset ? { preset: def.preset } : {}) };
   }
 
   /** LocationDef текущей локации мира (undefined — dev-карта без мира). */

@@ -18,18 +18,29 @@
 import Phaser from 'phaser';
 import { Rng } from '../../core/rng';
 import { Ground, Prop, TILE_SIZE } from '../../worldgen/types';
+import { ACTOR_FRAMES, ACTOR_SHEET } from '../../art/actorFrames';
 
 export const TILESET_KEY = 'map-tiles';
 export const PLAYER_KEY = 'map-player';
+/** Женский вариант героя: свой кадр `hero-f` из листа actors (если лист не загрузился — перекрашенный герой). */
+export const PLAYER_F_KEY = 'map-player-f';
+
+/** Текстура героя по полу. */
+export function playerTextureKey(gender: 'm' | 'f' | undefined): string {
+  return gender === 'f' ? PLAYER_F_KEY : PLAYER_KEY;
+}
 export const MARKER_KEY = 'map-marker';
 
 const COBRALAD_KEY = 'src-cobralad';
 const ROADS_KEY = 'src-tritachyon-roads';
+/** Свой лист персонажей (tools/art/actors.mjs): героиня, враги и боссы глав 2–10. */
+const ACTORS_KEY = 'src-actors';
 
 /** Ставит в очередь загрузки листы пиксель-арта. Вызывать из preload() сцены. */
 export function preloadMapAssets(scene: Phaser.Scene): void {
   if (!scene.textures.exists(COBRALAD_KEY)) scene.load.image(COBRALAD_KEY, 'assets/tiles/cobralad-apocalypse.png');
   if (!scene.textures.exists(ROADS_KEY)) scene.load.image(ROADS_KEY, 'assets/tiles/tritachyon-road-tiles.png');
+  if (!scene.textures.exists(ACTORS_KEY)) scene.load.image(ACTORS_KEY, ACTOR_SHEET);
 }
 
 interface Crop {
@@ -449,6 +460,8 @@ const WARM = [176, 144, 90] as const; // охра, как песок проце�
 const SHEET_TINT: Record<string, Tint> = {
   [COBRALAD_KEY]: { saturation: 0.55, brightness: 0.92, warm: 0.12 },
   [ROADS_KEY]: { saturation: 0.8, brightness: 0.72, warm: 0.08 },
+  // свой лист нарисован в палитре CobraLad, поэтому приглушается так же
+  [ACTORS_KEY]: { saturation: 0.55, brightness: 0.92, warm: 0.12 },
 };
 
 function applyTint(ctx: Ctx, w: number, h: number, t: Tint): void {
@@ -468,6 +481,32 @@ function applyTint(ctx: Ctx, w: number, h: number, t: Tint): void {
     d[i] = ch[0]!;
     d[i + 1] = ch[1]!;
     d[i + 2] = ch[2]!;
+  }
+  ctx.putImageData(img, 0, 0);
+}
+
+/**
+ * Женский вариант героя: у листа нет отдельного кадра, поэтому сдвигаем оттенок «одежды» (всё, кроме
+ * тёплых тонов кожи и тёмных контуров) в сторону бордового/пурпурного и чуть светлим.
+ */
+function recolorClothes(ctx: Ctx, w: number, h: number): void {
+  const img = ctx.getImageData(0, 0, w, h);
+  const d = img.data;
+  for (let i = 0; i < d.length; i += 4) {
+    if (d[i + 3] === 0) continue;
+    const r = d[i]!;
+    const g = d[i + 1]!;
+    const b = d[i + 2]!;
+    const max = Math.max(r, g, b);
+    const min = Math.min(r, g, b);
+    if (max < 40 || max - min < 18) continue; // контур и серые детали
+    const warmSkin = r >= g && g >= b && r - b < 110 && g - b > 6; // охра/кожа
+    if (warmSkin && r > 120) continue;
+    // повернуть каналы: тёмно-красно-фиолетовая одежда
+    const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+    d[i] = Math.min(255, Math.round(lum * 1.15 + 38));
+    d[i + 1] = Math.round(lum * 0.55);
+    d[i + 2] = Math.min(255, Math.round(lum * 0.95 + 20));
   }
   ctx.putImageData(img, 0, 0);
 }
@@ -530,6 +569,15 @@ export function ensureMapTextures(scene: Phaser.Scene): void {
   if (cob) drawCrop(pctx, cob, PLAYER_CROP);
   else drawPlayer(pctx);
   textures.addCanvas(PLAYER_KEY, player);
+  const [playerF, pfctx] = makeCanvas(S, S);
+  const actors = sheet(ACTORS_KEY);
+  const heroF = ACTOR_FRAMES['hero-f'];
+  if (actors && heroF) drawCrop(pfctx, actors, { sheet: ACTORS_KEY, ...heroF });
+  else {
+    pfctx.drawImage(player, 0, 0);
+    recolorClothes(pfctx, S, S);
+  }
+  textures.addCanvas(PLAYER_F_KEY, playerF);
 
   if (cob) {
     CAR_H_CROPS.forEach((crop, i) => {
@@ -547,26 +595,29 @@ export function ensureMapTextures(scene: Phaser.Scene): void {
   textures.addCanvas(MARKER_KEY, marker);
 }
 
-/** Кадр из листа CobraLad (координаты в пикселях листа). */
+/** Кадр из листа CobraLad или своего листа персонажей (координаты в пикселях листа). */
 export interface SheetCrop {
   x: number;
   y: number;
   w?: number;
   h?: number;
+  /** 'actors' — свой лист `assets/sprites/actors.png`; иначе CobraLad. */
+  sheet?: 'actors';
 }
 
 /**
- * Текстура спрайта из листа CobraLad с тем же тинтом, что у тайлов (враги, трупы).
+ * Текстура спрайта из листа CobraLad или своего листа actors с тем же тинтом, что у тайлов (враги, трупы).
  * Если лист не загрузился или кадра нет — процедурная фигура цвета `fallbackColor`.
  * Возвращает ключ текстуры; повторный вызов с тем же ключом ничего не делает.
  */
 export function ensureSheetSprite(scene: Phaser.Scene, key: string, crop: SheetCrop | undefined, fallbackColor = '#8a4a3a'): string {
   if (scene.textures.exists(key)) return key;
-  const cob = sheetImage(scene, COBRALAD_KEY);
-  if (cob && crop) {
-    const c: Crop = { sheet: COBRALAD_KEY, x: crop.x, y: crop.y, w: crop.w ?? TILE_SIZE, h: crop.h ?? TILE_SIZE };
+  const sheetKey = crop?.sheet === 'actors' ? ACTORS_KEY : COBRALAD_KEY;
+  const src = sheetImage(scene, sheetKey);
+  if (src && crop) {
+    const c: Crop = { sheet: sheetKey, x: crop.x, y: crop.y, w: crop.w ?? TILE_SIZE, h: crop.h ?? TILE_SIZE };
     const [canvas, ctx] = makeCanvas(c.w, c.h);
-    drawCrop(ctx, cob, c);
+    drawCrop(ctx, src, c);
     scene.textures.addCanvas(key, canvas);
     return key;
   }

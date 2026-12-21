@@ -1,3 +1,3 @@
 [
-  {"id": "tut_toolbox", "kind": "junk", "name": "Ящик с инструментами", "rarity": "unique", "stackable": false, "description": "Стальной ящик Старика Расти: ключи, напильники, банка гвоздей. Тяжёлый — руки оттягивает.", "weight": 8, "value": 0}
+  {"id": "tut_toolbox", "kind": "junk", "icon": "toolbox-red-steel-gun-red-steel", "name": "Ящик с инструментами", "rarity": "unique", "stackable": false, "description": "Стальной ящик Старика Расти: ключи, напильники, банка гвоздей. Тяжёлый — руки оттягивает.", "weight": 8, "value": 0}
 ]

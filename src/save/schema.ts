@@ -67,6 +67,9 @@ export function validateGameState(raw: unknown): GameState {
   const player = obj(s.player, 'player');
   const ch = obj(player.character, 'player.character');
   str(ch.name, 'player.character.name');
+  // пол появился позже первых сохранений: нет поля — мужчина (формат и версия не меняются)
+  if (ch.gender === undefined) ch.gender = 'm';
+  else if (ch.gender !== 'm' && ch.gender !== 'f') fail('player.character.gender', "'m' | 'f'");
   num(ch.level, 'player.character.level');
   num(ch.xp, 'player.character.xp');
   num(ch.hp, 'player.character.hp');

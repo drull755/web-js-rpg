@@ -20,7 +20,7 @@ import {
   takePerk,
 } from '../src/model/leveling';
 import { openContainer } from '../src/model/loot';
-import { allPerks, getPerk, perkAttackBonus, perkHealMult, perkLootRolls, perkStatusResist, perkXpMult } from '../src/model/perks';
+import { allPerks, getPerk, perkAttackBonus, perkHealMult, perkLootRolls, perkResist, perkStatusResist, perkTradeBonus, perkXpMult } from '../src/model/perks';
 import type { Character, ContainerState } from '../src/model/types';
 import { buyPrice, sellPrice, type PriceContext } from '../src/npcs/prices';
 import { getItemDef } from '../src/model/content';
@@ -38,10 +38,10 @@ function hero(level = 1): Character {
 }
 
 describe('перки: контент', () => {
-  it('15–20 перков всех четырёх категорий, у каждого есть требования и эффекты', () => {
+  it('15–30 перков всех четырёх категорий, у каждого есть требования и эффекты', () => {
     const perks = allPerks();
     expect(perks.length).toBeGreaterThanOrEqual(15);
-    expect(perks.length).toBeLessThanOrEqual(20);
+    expect(perks.length).toBeLessThanOrEqual(30);
     expect(new Set(perks.map((p) => p.category))).toEqual(new Set(['combat', 'survival', 'social', 'explore']));
     for (const p of perks) {
       expect(p.effects.length, p.id).toBeGreaterThan(0);
@@ -302,3 +302,115 @@ describe('враги без перков', () => {
     expect(inv.equipped.weapon1).toBe(w.uid);
   });
 });
+
+describe('перки позднего тира (уровни 12–20)', () => {
+  const LATE = ['scrap_breaker', 'emp_adept', 'heavy_hand', 'armor_piercer', 'iron_duelist', 'storm_forged', 'rad_hardened', 'insulated', 'ghost_in_machine', 'squad_leader'];
+  const ctx = (o: Partial<Parameters<typeof perkAttackBonus>[1]> = {}) => ({ skill: 'lightGuns' as const, melee: false, aimed: false, burst: false, distance: 3, ...o });
+
+  it('10 перков с требованием уровня 12–20, берутся на нужном уровне', () => {
+    for (const id of LATE) {
+      const lvl = getPerk(id).requires.level ?? 0;
+      expect(lvl, id).toBeGreaterThanOrEqual(12);
+      expect(lvl, id).toBeLessThanOrEqual(20);
+    }
+    const c = hero(12);
+    c.attributes = { str: 8, agi: 7, end: 8, per: 8, int: 8, cha: 8 };
+    c.unspentSkillPoints = 0;
+    c.skillInvested.survival = 200;
+    expect(perkBlocks(c, getPerk('storm_forged')).map((b) => b.kind)).not.toContain('level');
+    expect(perkBlocks(hero(9), getPerk('storm_forged')).map((b) => b.kind)).toContain('level');
+  });
+
+  it('«Потрошитель машин»: бонус только против машин', () => {
+    const c = { perks: ['scrap_breaker'] };
+    expect(perkAttackBonus(c, ctx({ machine: true }))).toMatchObject({ hit: 10, damage: 4 });
+    expect(perkAttackBonus(c, ctx())).toMatchObject({ hit: 0, damage: 0 });
+  });
+
+  it('«Потрошитель машин» в правилах: автотурель получает больше урона, рейдер — нет', () => {
+    const run = (perks: string[], target: string) => {
+      const map = openMap(20, 10);
+      const p = player({ x: 2, y: 5 }, { weapon: 'pistol', attrs: { per: 8, agi: 7, str: 7 } });
+      p.character.perks = perks;
+      const e = enemy(target, { x: 6, y: 5 });
+      return previewAttack(stateOf([p, e], p.id), map, p.id, e.id);
+    };
+    const mach = run(['scrap_breaker'], 'auto_turret');
+    const base = run([], 'auto_turret');
+    expect(mach.hitChance).toBeGreaterThan(base.hitChance);
+    expect(mach.expectedDamage.max).toBeGreaterThan(base.expectedDamage.max);
+    expect(run(['scrap_breaker'], 'raider_knife')).toEqual(run([], 'raider_knife'));
+  });
+
+  it('«Мастер ЭМИ»: электрическое оружие и взрывчатка по машинам', () => {
+    const c = { perks: ['emp_adept'] };
+    expect(perkAttackBonus(c, ctx({ damageType: 'electric' })).damage).toBe(6);
+    expect(perkAttackBonus(c, ctx({ damageType: 'normal' })).damage).toBe(0);
+    expect(perkAttackBonus(c, ctx({ skill: 'explosives', damageType: 'explosive', machine: true })).damage).toBe(8);
+    expect(perkAttackBonus(c, ctx({ skill: 'explosives', damageType: 'explosive' })).damage).toBe(0);
+  });
+
+  it('«Тяжёлая рука»: бонусы только тяжёлому оружию, очередь −1 ОД', () => {
+    const c = { perks: ['heavy_hand'] };
+    expect(perkAttackBonus(c, ctx({ skill: 'heavyGuns', burst: true }))).toMatchObject({ hit: 10, damage: 5, apCost: -1 });
+    expect(perkAttackBonus(c, ctx({ skill: 'heavyGuns' })).apCost).toBe(0);
+    expect(perkAttackBonus(c, ctx())).toMatchObject({ hit: 0, damage: 0, apCost: 0 });
+  });
+
+  it('«Бронебой»: только прицельный дальнобойный выстрел', () => {
+    const c = { perks: ['armor_piercer'] };
+    expect(perkAttackBonus(c, ctx({ aimed: true }))).toMatchObject({ damage: 5, critMult: 0.5 });
+    expect(perkAttackBonus(c, ctx())).toMatchObject({ damage: 0, critMult: 0 });
+    expect(perkAttackBonus(c, ctx({ aimed: true, melee: true, skill: 'melee' })).damage).toBe(0);
+  });
+
+  it('«Железный дуэлянт»: урон и крит в ближнем бою', () => {
+    const c = { perks: ['iron_duelist'] };
+    expect(perkAttackBonus(c, ctx({ melee: true, skill: 'melee', distance: 1 }))).toMatchObject({ damage: 6, crit: 10 });
+    expect(perkAttackBonus(c, ctx())).toMatchObject({ damage: 0, crit: 0 });
+  });
+
+  it('«Закалённый бурей», «Привычка к фону»: здоровье и сопротивления', () => {
+    const c = hero(12);
+    const hp = derivedStats(c).maxHp;
+    c.perks = ['storm_forged'];
+    expect(derivedStats(c).maxHp).toBe(hp + 15);
+    expect(perkResist(c, 'fire')).toBeCloseTo(0.25);
+    expect(perkResist(c, 'explosive')).toBeCloseTo(0.2);
+    c.perks = ['rad_hardened'];
+    expect(derivedStats(c).maxHp).toBe(hp + 20);
+    expect(perkResist(c, 'poison')).toBeCloseTo(0.3);
+    expect(perkHealMult(c)).toBeCloseTo(1.2);
+  });
+
+  it('«Изолированный»: сопротивление электричеству в броне и шанс против оглушения', () => {
+    const base = setupArmor([]);
+    const ins = setupArmor(['insulated']);
+    expect(armorFor(ins, 'torso', 'electric').resist - armorFor(base, 'torso', 'electric').resist).toBeCloseTo(0.4);
+    expect(perkStatusResist(ins.character, 'stunned')).toBeCloseTo(0.4);
+    expect(perkStatusResist(ins.character, 'bleeding')).toBe(0);
+  });
+
+  it('«Призрак в машине» и «Командир отряда» поднимают навыки, инициативу, опыт, торговлю', () => {
+    const c = hero(12);
+    const e0 = skillValue(c, 'electronics');
+    const r0 = skillValue(c, 'repair');
+    const sp0 = skillValue(c, 'speech');
+    const i0 = derivedStats(c).initiative;
+    c.perks = ['ghost_in_machine'];
+    expect(skillValue(c, 'electronics')).toBe(e0 + 20);
+    expect(skillValue(c, 'repair')).toBe(r0 + 15);
+    expect(derivedStats(c).initiative).toBe(i0 + 3);
+    c.perks = ['squad_leader'];
+    expect(skillValue(c, 'speech')).toBe(sp0 + 15);
+    expect(derivedStats(c).initiative).toBe(i0 + 2);
+    expect(perkXpMult(c)).toBeCloseTo(1.1);
+    expect(perkTradeBonus(c)).toBeCloseTo(0.05);
+  });
+});
+
+function setupArmor(perks: string[]) {
+  const p = player({ x: 1, y: 1 });
+  p.character.perks = perks;
+  return p;
+}

@@ -1,0 +1,42 @@
+{
+  "id": "ch2_shop_order",
+  "comment": "Глава 2: торговец «order» (§6 библии, колонка «Где»).",
+  "rolls": {
+    "min": 3,
+    "max": 4
+  },
+  "money": {
+    "min": 30,
+    "max": 90
+  },
+  "entries": [
+    {
+      "item": "ch2_lever_rifle",
+      "weight": 6
+    },
+    {
+      "item": "ch2_iodine",
+      "weight": 6,
+      "count": {
+        "min": 1,
+        "max": 3
+      }
+    },
+    {
+      "item": "bandage",
+      "weight": 4,
+      "count": {
+        "min": 1,
+        "max": 4
+      }
+    },
+    {
+      "item": "stim",
+      "weight": 3,
+      "count": {
+        "min": 1,
+        "max": 2
+      }
+    }
+  ]
+}

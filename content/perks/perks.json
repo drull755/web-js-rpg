@@ -139,5 +139,101 @@
       { "type": "mod", "target": "lockpick", "add": 15 },
       { "type": "mod", "target": "electronics", "add": 10 }
     ]
+  },
+  {
+    "id": "scrap_breaker", "name": "Потрошитель машин", "category": "combat",
+    "description": "Знаешь, где у железа предохранитель, а где — болевая точка. +10 к попаданию и +4 к урону по машинам и роботам.",
+    "requires": {"level": 12, "attributes": {"int": 6, "per": 7}, "skills": {"repair": 60}},
+    "effects": [
+      {"type": "hit", "add": 10, "when": {"machine": true}},
+      {"type": "damage", "add": 4, "when": {"machine": true}}
+    ]
+  },
+  {
+    "id": "emp_adept", "name": "Мастер ЭМИ", "category": "combat",
+    "description": "Гасишь электронику одним разрядом. +6 к урону электрическим оружием и +8 к урону взрывчаткой по машинам.",
+    "requires": {"level": 14, "attributes": {"int": 7}, "skills": {"electronics": 75}},
+    "effects": [
+      {"type": "damage", "add": 6, "when": {"damageType": ["electric"]}},
+      {"type": "damage", "add": 8, "when": {"skill": ["explosives"], "machine": true}}
+    ]
+  },
+  {
+    "id": "heavy_hand", "name": "Тяжёлая рука", "category": "combat",
+    "description": "Станковый пулемёт для тебя — как карабин. +10 к попаданию и +5 к урону тяжёлым оружием, очередь из него стоит на 1 ОД меньше.",
+    "requires": {"level": 15, "attributes": {"str": 8, "end": 6}, "skills": {"heavyGuns": 75}},
+    "effects": [
+      {"type": "hit", "add": 10, "when": {"skill": ["heavyGuns"]}},
+      {"type": "damage", "add": 5, "when": {"skill": ["heavyGuns"]}},
+      {"type": "apCost", "add": -1, "when": {"skill": ["heavyGuns"], "burst": true}}
+    ]
+  },
+  {
+    "id": "armor_piercer", "name": "Бронебой", "category": "combat",
+    "description": "Целишься в стык брони, а не в центр. Прицельный выстрел из дальнобойного оружия: +5 к урону, +0,5 к множителю крита.",
+    "requires": {"level": 14, "attributes": {"per": 8, "agi": 6}, "skills": {"lightGuns": 80}},
+    "effects": [
+      {"type": "damage", "add": 5, "when": {"aimed": true, "melee": false}},
+      {"type": "critMult", "add": 0.5, "when": {"aimed": true, "melee": false}}
+    ]
+  },
+  {
+    "id": "iron_duelist", "name": "Железный дуэлянт", "category": "combat",
+    "description": "С сильным врагом лучше сойтись вплотную. В ближнем бою +6 к урону и +10 % к шансу крита.",
+    "requires": {"level": 16, "attributes": {"str": 8, "agi": 7}, "skills": {"melee": 90}},
+    "effects": [
+      {"type": "damage", "add": 6, "when": {"melee": true}},
+      {"type": "crit", "add": 10, "when": {"melee": true}}
+    ]
+  },
+  {
+    "id": "storm_forged", "name": "Закалённый бурей", "category": "survival",
+    "description": "Песчаная буря и стеклянные дюны выжгли из тебя слабость. +15 к максимальному здоровью, +25 % сопротивления огню, +20 % — взрывам.",
+    "requires": {"level": 12, "attributes": {"end": 7}, "skills": {"survival": 70}},
+    "effects": [
+      {"type": "mod", "target": "maxHp", "add": 15},
+      {"type": "resist", "damageType": "fire", "add": 0.25},
+      {"type": "resist", "damageType": "explosive", "add": 0.2}
+    ]
+  },
+  {
+    "id": "rad_hardened", "name": "Привычка к фону", "category": "survival",
+    "description": "Счётчик трещит, а тебе всё равно. +20 к максимальному здоровью, +30 % сопротивления яду, лечение расходниками на 20 % сильнее.",
+    "requires": {"level": 16, "attributes": {"end": 8}, "skills": {"survival": 60}},
+    "effects": [
+      {"type": "mod", "target": "maxHp", "add": 20},
+      {"type": "resist", "damageType": "poison", "add": 0.3},
+      {"type": "heal", "mult": 0.2}
+    ]
+  },
+  {
+    "id": "insulated", "name": "Изолированный", "category": "survival",
+    "description": "Резина, сухие руки и привычка не касаться оголённых проводов. +40 % сопротивления электричеству, 40 % шанс не оглохнуть от разряда.",
+    "requires": {"level": 13, "attributes": {"end": 7}, "skills": {"electronics": 60}},
+    "effects": [
+      {"type": "resist", "damageType": "electric", "add": 0.4},
+      {"type": "statusResist", "status": "stunned", "chance": 0.4}
+    ]
+  },
+  {
+    "id": "ghost_in_machine", "name": "Призрак в машине", "category": "explore",
+    "description": "Замки, платы и чужие протоколы — твой родной язык. +20 к Электронике, +15 к Ремонту, +3 к инициативе.",
+    "requires": {"level": 15, "attributes": {"int": 8, "agi": 6}, "skills": {"electronics": 85}},
+    "effects": [
+      {"type": "mod", "target": "electronics", "add": 20},
+      {"type": "mod", "target": "repair", "add": 15},
+      {"type": "mod", "target": "initiative", "add": 3}
+    ]
+  },
+  {
+    "id": "squad_leader", "name": "Командир отряда", "category": "social",
+    "description": "За тобой идут охотно, а чужие слушают, не перебивая. +15 к Красноречию, +2 к инициативе, +10 % к получаемому опыту, торговля чуть выгоднее.",
+    "requires": {"level": 18, "attributes": {"cha": 8, "int": 6}, "skills": {"speech": 80}},
+    "effects": [
+      {"type": "mod", "target": "speech", "add": 15},
+      {"type": "mod", "target": "initiative", "add": 2},
+      {"type": "xp", "mult": 0.1},
+      {"type": "trade", "add": 0.05}
+    ]
   }
 ]

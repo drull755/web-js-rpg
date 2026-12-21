@@ -82,7 +82,7 @@ describe('контент врагов', () => {
   it('10 типов, у каждого есть кадр спрайта, таблицы лута существуют', () => {
     const defs = allEnemyDefs();
     expect(defs.length).toBeGreaterThanOrEqual(8);
-    expect(defs.length).toBeLessThanOrEqual(20);
+    expect(defs.length).toBeLessThanOrEqual(120);
     for (const d of defs) {
       expect(ENEMY_SPRITES[d.sprite], d.id).toBeDefined();
       if (d.lootTable) expect(() => getLootTable(d.lootTable!)).not.toThrow();

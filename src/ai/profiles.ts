@@ -82,5 +82,3 @@ export const PROFILES: Record<AiProfile, ProfileWeights> = {
   },
 };
 
-/** Запасной список неподвижных врагов, если в EnemyDef нет `immobile` (основной признак — isImmobile движка). */
-export const STATIONARY_ENEMY_IDS = new Set<string>(['auto_turret', 'bunker_turret']);

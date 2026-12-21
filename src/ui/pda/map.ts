@@ -8,6 +8,7 @@ import { drawPlayer, drawWorld, fitWorld } from '../../world/render';
 import { BIOME_NAMES, WORLD_STRINGS, formatTime } from '../../world/strings';
 import { termText, type TabCtx } from './tab';
 import { locName } from '../../world/names';
+import { lockedCellMask } from '../../world/zoneState';
 
 /** Рисует вкладку; false — игры нет (сцена показывает свою заглушку «нет сигнала»). */
 export function buildMapTab(ctx: TabCtx): boolean {
@@ -27,7 +28,7 @@ export function buildMapTab(ctx: TabCtx): boolean {
   const size = fitWorld(w, r.w, bottom - top - 4);
   const view = { cell: size, x: Math.round(r.x + (r.w - size * w.width) / 2), y: top };
   const gfx = ctx.own(scene.add.graphics());
-  drawWorld(gfx, w, view);
+  drawWorld(gfx, w, view, { locked: lockedCellMask(w, g.flags) });
   const pg = ctx.own(scene.add.graphics());
   drawPlayer(pg, view, w.px, w.py);
   const blink = scene.tweens.add({ targets: pg, alpha: 0.4, duration: 520, yoyo: true, repeat: -1 });

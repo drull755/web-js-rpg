@@ -1,0 +1,310 @@
+[
+  {
+    "id": "ch6_corpse_letter_warden",
+    "rolls": {
+      "min": 0,
+      "max": 2
+    },
+    "entries": [
+      {
+        "item": "table:ammo_any",
+        "weight": 30
+      },
+      {
+        "item": "table:meds",
+        "weight": 20
+      },
+      {
+        "item": "table:common_junk",
+        "weight": 20
+      },
+      {
+        "item": "canned_food",
+        "weight": 10
+      },
+      {
+        "item": "ch6_canon_carbine",
+        "weight": 15
+      },
+      {
+        "item": "ch6_warden_blade",
+        "weight": 15
+      },
+      {
+        "item": "ch6_warden_helm",
+        "weight": 15
+      },
+      {
+        "item": "ch6_order_plate",
+        "weight": 15
+      }
+    ],
+    "money": {
+      "min": 0,
+      "max": 22
+    },
+    "chance": 0.7
+  },
+  {
+    "id": "ch6_corpse_acolyte",
+    "rolls": {
+      "min": 0,
+      "max": 2
+    },
+    "entries": [
+      {
+        "item": "table:ammo_any",
+        "weight": 30
+      },
+      {
+        "item": "table:meds",
+        "weight": 20
+      },
+      {
+        "item": "table:common_junk",
+        "weight": 20
+      },
+      {
+        "item": "canned_food",
+        "weight": 10
+      },
+      {
+        "item": "ch6_psalter_smg",
+        "weight": 15
+      },
+      {
+        "item": "ammo_10mm",
+        "weight": 15
+      }
+    ],
+    "money": {
+      "min": 0,
+      "max": 22
+    },
+    "chance": 0.7
+  },
+  {
+    "id": "ch6_corpse_censor",
+    "rolls": {
+      "min": 0,
+      "max": 2
+    },
+    "entries": [
+      {
+        "item": "table:ammo_any",
+        "weight": 30
+      },
+      {
+        "item": "table:meds",
+        "weight": 20
+      },
+      {
+        "item": "table:common_junk",
+        "weight": 20
+      },
+      {
+        "item": "canned_food",
+        "weight": 10
+      },
+      {
+        "item": "ch6_censor_hood",
+        "weight": 15
+      },
+      {
+        "item": "ch6_ink_tonic",
+        "weight": 15
+      }
+    ],
+    "money": {
+      "min": 0,
+      "max": 22
+    },
+    "chance": 0.7
+  },
+  {
+    "id": "ch6_corpse_book_mite",
+    "rolls": {
+      "min": 0,
+      "max": 2
+    },
+    "entries": [
+      {
+        "item": "table:common_junk",
+        "weight": 20
+      },
+      {
+        "item": "antirad",
+        "weight": 15
+      },
+      {
+        "item": "ch6_rare_book",
+        "weight": 15
+      }
+    ],
+    "chance": 0.7
+  },
+  {
+    "id": "ch6_corpse_stack_sentry",
+    "rolls": {
+      "min": 0,
+      "max": 2
+    },
+    "entries": [
+      {
+        "item": "scrap_metal",
+        "weight": 25,
+        "count": {
+          "min": 1,
+          "max": 3
+        }
+      },
+      {
+        "item": "wires",
+        "weight": 20,
+        "count": {
+          "min": 1,
+          "max": 3
+        }
+      },
+      {
+        "item": "gears",
+        "weight": 15,
+        "count": {
+          "min": 1,
+          "max": 2
+        }
+      },
+      {
+        "item": "battery",
+        "weight": 10
+      },
+      {
+        "item": "ch6_relay_board",
+        "weight": 15
+      },
+      {
+        "item": "ammo_cell",
+        "weight": 15
+      }
+    ],
+    "chance": 0.7
+  },
+  {
+    "id": "ch6_corpse_ruin_stalker",
+    "rolls": {
+      "min": 0,
+      "max": 2
+    },
+    "entries": [
+      {
+        "item": "scrap_metal",
+        "weight": 40
+      },
+      {
+        "item": "antirad",
+        "weight": 30
+      },
+      {
+        "item": "ch6_rare_book",
+        "weight": 15
+      }
+    ],
+    "chance": 0.7
+  },
+  {
+    "id": "ch6_corpse_nabat_scout",
+    "rolls": {
+      "min": 0,
+      "max": 2
+    },
+    "entries": [
+      {
+        "item": "scrap_metal",
+        "weight": 25,
+        "count": {
+          "min": 1,
+          "max": 3
+        }
+      },
+      {
+        "item": "wires",
+        "weight": 20,
+        "count": {
+          "min": 1,
+          "max": 3
+        }
+      },
+      {
+        "item": "gears",
+        "weight": 15,
+        "count": {
+          "min": 1,
+          "max": 2
+        }
+      },
+      {
+        "item": "battery",
+        "weight": 10
+      },
+      {
+        "item": "ch6_relay_board",
+        "weight": 15
+      },
+      {
+        "item": "ammo_cell",
+        "weight": 15
+      }
+    ],
+    "chance": 0.7
+  },
+  {
+    "id": "ch6_corpse_boss_binder",
+    "rolls": {
+      "min": 1,
+      "max": 3
+    },
+    "entries": [
+      {
+        "item": "scrap_metal",
+        "weight": 25,
+        "count": {
+          "min": 1,
+          "max": 3
+        }
+      },
+      {
+        "item": "wires",
+        "weight": 20,
+        "count": {
+          "min": 1,
+          "max": 3
+        }
+      },
+      {
+        "item": "gears",
+        "weight": 15,
+        "count": {
+          "min": 1,
+          "max": 2
+        }
+      },
+      {
+        "item": "battery",
+        "weight": 10
+      },
+      {
+        "item": "ch6_letter_copy",
+        "weight": 100
+      },
+      {
+        "item": "ch6_catalog_passport",
+        "weight": 100
+      },
+      {
+        "item": "ammo_cell",
+        "weight": 100
+      }
+    ],
+    "chance": 1.0
+  }
+]

@@ -1,0 +1,35 @@
+{
+  "id": "ch7_shop_mine",
+  "comment": "Глава 7: торговец «mine» (§6 библии, колонка «Где»).",
+  "rolls": {
+    "min": 3,
+    "max": 3
+  },
+  "money": {
+    "min": 135,
+    "max": 404
+  },
+  "entries": [
+    {
+      "item": "ch7_swift_dmr",
+      "weight": 4,
+      "minDanger": 1
+    },
+    {
+      "item": "bandage",
+      "weight": 4,
+      "count": {
+        "min": 1,
+        "max": 4
+      }
+    },
+    {
+      "item": "stim",
+      "weight": 3,
+      "count": {
+        "min": 1,
+        "max": 2
+      }
+    }
+  ]
+}

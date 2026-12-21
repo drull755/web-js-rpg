@@ -196,5 +196,805 @@
   "tut_toolbox": {
     "name": "Toolbox",
     "description": "Old Rusty’s steel toolbox: wrenches, files, a can of nails. Heavy enough to pull your arms out."
+  },
+  "ch2_machete": {
+    "name": "Machete",
+    "description": "A heavy blade for brush and people. The rust only adds arguments."
+  },
+  "ch2_pipe_crossbow": {
+    "name": "Pipe Crossbow",
+    "description": "A mattress spring, a pipe, a bolt. Quiet and unpleasant."
+  },
+  "ch2_revolver": {
+    "name": "\"Marshal\" Revolver",
+    "description": "Six in the cylinder. The old owner carried it with no holster and no regrets."
+  },
+  "ch2_lever_rifle": {
+    "name": "Lever Rifle",
+    "description": "The lever is stiff, but it shoots far and without fuss."
+  },
+  "ch2_static_baton": {
+    "name": "Static Baton",
+    "description": "A baton with a homemade discharger. The Listeners call the hit \"interference\"."
+  },
+  "ch2_jam_can": {
+    "name": "Jam Can",
+    "description": "A can with a coil and a capacitor. Fries anything with wiring."
+  },
+  "ammo_bolt": {
+    "name": "Bolts",
+    "description": "Rebar bolts with homemade fletching."
+  },
+  "ch2_lined_duster": {
+    "name": "Lined Duster",
+    "description": "A canvas coat quilted inside. Holds back dust, poison, and sometimes a knife."
+  },
+  "ch2_listener_robe": {
+    "name": "Listener Robe",
+    "description": "Grey cloth with copper thread in the seams. Dampens electrical interference."
+  },
+  "ch2_respirator": {
+    "name": "Respirator",
+    "description": "Two canisters of activated charcoal. Hard to breathe through, but you stay alive."
+  },
+  "ch2_rad_brew": {
+    "name": "Lichen Brew",
+    "description": "A bitter ash-lichen decoction. Draws out radiation."
+  },
+  "ch2_static_tea": {
+    "name": "Static Tea",
+    "description": "Tea from the Listeners' station. Afterwards you can hear even silence."
+  },
+  "ch2_iodine": {
+    "name": "Iodine Tabs",
+    "description": "Handed out at the Order outpost to anyone heading for the towers."
+  },
+  "ch2_clot_patch": {
+    "name": "Clot Patch",
+    "description": "A sticky patch with powder. Stops the blood, not the questions."
+  },
+  "ch2_copper_coil": {
+    "name": "Copper Coil",
+    "description": "Hand-wound. Good for repairing antennas and contraptions."
+  },
+  "ch2_vacuum_tube": {
+    "name": "Vacuum Tube",
+    "description": "Intact and warm to the touch. The Telecenter had them to spare."
+  },
+  "ch2_ash_lichen": {
+    "name": "Ash Lichen",
+    "description": "Grey tatters from radioactive puddles. Raw material for brew."
+  },
+  "ch2_ether_key": {
+    "name": "Ether Key",
+    "description": "A copper key stamped with a frequency. Opens the Telecenter main door."
+  },
+  "ch2_broadcast_tape": {
+    "name": "Last Broadcast Tape",
+    "description": "Magnetic tape with the last pre-war broadcast."
+  },
+  "ch2_lark_map": {
+    "name": "Tunnel Map",
+    "description": "A hand-drawn map of the collectors by Lark."
+  },
+  "ch2_order_blank": {
+    "name": "Order Form",
+    "description": "A blank form with the Order seal. Handy where people love paperwork."
+  },
+  "ch2_isya_tag": {
+    "name": "Tag \"198\"",
+    "description": "A plastic tag stamped 198. Child-sized."
+  },
+  "ch3_sledge": {
+    "name": "Sledgehammer",
+    "description": "Handle wrapped in tape, head full of nicks. You can hear the hit a block away."
+  },
+  "ch3_battle_rifle": {
+    "name": "\"Dam\" Battle Rifle",
+    "description": "Built from parts of three rifles. Works better than any of them."
+  },
+  "ch3_pump_shotgun": {
+    "name": "Pump Shotgun",
+    "description": "The slide racks with a clang. At close range there is nobody to argue with."
+  },
+  "ch3_harpoon": {
+    "name": "Harpoon Gun",
+    "description": "Pneumatics from the barge. The harpoon goes in deep and comes out reluctantly."
+  },
+  "ch3_rivet_gun": {
+    "name": "Rivet Gun",
+    "description": "A construction tool that found a new calling."
+  },
+  "ch3_scrap_mg": {
+    "name": "Scrap MG",
+    "description": "A barrel from one gun, a belt feed from another. Fires hot and wild."
+  },
+  "ch3_dynamite": {
+    "name": "Dynamite",
+    "description": "A stick with a fuse, taped together. The fuse is short, the nerves longer."
+  },
+  "ammo_762": {
+    "name": "7.62 Rounds",
+    "description": "An intermediate round stamped by an old factory."
+  },
+  "ammo_harpoon": {
+    "name": "Harpoons",
+    "description": "Barbed steel rods."
+  },
+  "ch3_scrap_plate": {
+    "name": "Scrap Plate",
+    "description": "Roofing sheets on straps. Heavy, loud and dependable."
+  },
+  "ch3_dock_coat": {
+    "name": "Dock Coat",
+    "description": "Tarred leather, worn at the collar. For long shifts by the water."
+  },
+  "ch3_welder_mask": {
+    "name": "Welder's Mask",
+    "description": "Dark glass and sooty steel. Fire bounces off."
+  },
+  "ch3_rust_tonic": {
+    "name": "Rust Tonic",
+    "description": "A Rusty recipe. Better not ask what it steeped in."
+  },
+  "ch3_painkillers": {
+    "name": "Painkillers",
+    "description": "Pills with no label. The pain goes, the rest stays."
+  },
+  "ch3_overdrive": {
+    "name": "Overdrive",
+    "description": "A syringe from under the counter. Time slows down, the habit speeds up."
+  },
+  "ch3_gearbox": {
+    "name": "Gearbox",
+    "description": "A geartrain in oil. Any mechanic will take it."
+  },
+  "ch3_water_filter": {
+    "name": "Water Filter",
+    "description": "The Rusties count these as money. They pay extra in the Hook."
+  },
+  "ch3_choir_cell": {
+    "name": "Choir Power Cell",
+    "description": "A grey cell engraved with a frequency. The batteries Marta asked about."
+  },
+  "ch3_choir_key": {
+    "name": "Choir Key",
+    "description": "A metal plate cut with frequency teeth. Will matter near the Choir."
+  },
+  "ch3_ledger": {
+    "name": "Shipping Ledger",
+    "description": "The Rusties' ledger. It shows where the people go."
+  },
+  "ch3_pen_key": {
+    "name": "Pen Key",
+    "description": "A heavy key on a chain. Fits the pen gates."
+  },
+  "ch3_auction_token": {
+    "name": "Auction Token",
+    "description": "A tin token that grants entry to the Auction."
+  },
+  "ch4_flamer": {
+    "name": "\"Dryer\" Flamer",
+    "description": "A tank on the back and a nozzle. The marsh dries out after it."
+  },
+  "ch4_boat_hook": {
+    "name": "Boat Hook",
+    "description": "A long pole with a hook. Reaches out of the water and out of an ambush."
+  },
+  "ch4_marsh_carbine": {
+    "name": "Marsh Carbine",
+    "description": "Shortened and wrapped against damp. Jams less than most."
+  },
+  "ch4_speargun": {
+    "name": "Speargun",
+    "description": "A double harpoon on a spring. Hits deep and quiet."
+  },
+  "ch4_assault_rifle": {
+    "name": "\"Raven\" Assault Rifle",
+    "description": "Black, heavy, pre-war. The station armory saved it for a special occasion."
+  },
+  "ch4_gas_grenade": {
+    "name": "Gas Grenade",
+    "description": "A canister of the mix used on rats. People feel no better."
+  },
+  "ammo_fuel": {
+    "name": "Fuel Mix",
+    "description": "A tank of thick flammable mix."
+  },
+  "ch4_diving_suit": {
+    "name": "Diving Suit",
+    "description": "A heavy sealed suit with a helmet. In water it works like a second skin."
+  },
+  "ch4_marsh_waders": {
+    "name": "Marsh Waders",
+    "description": "Rubberized cloth up to the armpits. Mud holds no fear, nor does poison."
+  },
+  "ch4_bug_veil": {
+    "name": "Bug Veil",
+    "description": "Netting on a hoop. Against mosquitoes, spores, and small nasties."
+  },
+  "ch4_antitoxin": {
+    "name": "Antitoxin",
+    "description": "A Sabina ampoule. Fast and no questions asked."
+  },
+  "ch4_sabina_kit": {
+    "name": "Sabina's Kit",
+    "description": "Everything you need in one pouch. Sabina packed it for herself."
+  },
+  "ch4_frog_jerky": {
+    "name": "Frog Jerky",
+    "description": "Tough, salty, filling. Do not think about the origin."
+  },
+  "ch4_leech_salve": {
+    "name": "Leech Salve",
+    "description": "A leech-based salve. Smells worse than it works."
+  },
+  "ch4_fuel_can": {
+    "name": "Fuel Can",
+    "description": "Full, which is rare. Yakov will pay, so will a merchant."
+  },
+  "ch4_capsule_glass": {
+    "name": "Capsule Glass",
+    "description": "A shard of clear composite from the Zaton capsules."
+  },
+  "ch4_pump_valve": {
+    "name": "Pump Valve",
+    "description": "A brass valve. Pumps do not live without one."
+  },
+  "ch4_reed_rope": {
+    "name": "Reed Rope",
+    "description": "Braided from reeds. Stronger than it looks."
+  },
+  "ch4_lullaby_page": {
+    "name": "Lullaby Page",
+    "description": "A page of notes and words. You need all four."
+  },
+  "ch4_wake_notes": {
+    "name": "Wake Protocol",
+    "description": "Sabina's notes on how to wake sleepers without killing them."
+  },
+  "ch4_zaton_core": {
+    "name": "Zaton Core",
+    "description": "A warm cylinder from the station reactor. Dorn is waiting for it."
+  },
+  "ch4_staff_pass": {
+    "name": "Zaton Staff Pass",
+    "description": "A card on a lanyard. The mine hatch will open without a lockpick."
+  },
+  "ch5_glass_spear": {
+    "name": "Glass Spear",
+    "description": "A dune-glass tip. Sharp, pretty, fragile."
+  },
+  "ch5_drifter_arbalest": {
+    "name": "Drifter Arbalest",
+    "description": "Steel limbs from a leaf spring. Cocked with a winch and patience."
+  },
+  "ch5_slug_gun": {
+    "name": "\"Ram\" Slug Gun",
+    "description": "A smoothbore for slugs. Farther than shot, harder than a rifle."
+  },
+  "ch5_courier_pistol": {
+    "name": "\"Courier\" 10mm",
+    "description": "A caravan classic. Light, easy to handle and unpretentious."
+  },
+  "ch5_dune_hmg": {
+    "name": "\"Dune\" HMG",
+    "description": "The Stormers' belt-fed beast. Sand does not bother it; ammo does."
+  },
+  "ch5_sandblast": {
+    "name": "Sandblast Grenade",
+    "description": "A tin of sand and a charge. Flays skin and blinds."
+  },
+  "ch5_buran_rifle": {
+    "name": "\"Buran\" Marksman Rifle",
+    "description": "Pre-war optics and a barrel longer than your arm. Sees through the storm."
+  },
+  "ammo_slug": {
+    "name": "Slugs",
+    "description": "A heavy bullet in a shotgun hull."
+  },
+  "ammo_10mm": {
+    "name": "10mm Rounds",
+    "description": "Stronger than 9mm, but not enough to argue."
+  },
+  "ch5_storm_duster": {
+    "name": "Storm Duster",
+    "description": "The coat of a caravan buried by the storm. Its owner no longer needs it."
+  },
+  "ch5_drifter_scale": {
+    "name": "Drifter Scale",
+    "description": "Road-sign plates on a leather base. Heat is no bother."
+  },
+  "ch5_storm_goggles": {
+    "name": "Storm Goggles",
+    "description": "Dark lenses in a rubber frame. The storm eats your eyes less."
+  },
+  "ch5_cactus_water": {
+    "name": "Cactus Water",
+    "description": "Cloudy, cool, sweet. A luxury in the desert."
+  },
+  "ch5_gust": {
+    "name": "Gust",
+    "description": "Stormer powder. Everything faster, everything duller."
+  },
+  "ch5_surgery_kit": {
+    "name": "Field Surgery Kit",
+    "description": "Scalpel, thread, spirit. The rest depends on your hands."
+  },
+  "ch5_fulgurite": {
+    "name": "Fulgurite",
+    "description": "A glass tube fused by lightning. Ilga collects them."
+  },
+  "ch5_storm_capacitor": {
+    "name": "Storm Capacitor",
+    "description": "A huge capacitor from a weather balloon. Still charged."
+  },
+  "ch5_sailcloth": {
+    "name": "Sailcloth",
+    "description": "Dense fabric for tents and repairs."
+  },
+  "ch5_maw_tooth": {
+    "name": "Maw Tooth",
+    "description": "A tooth the size of a forearm. It will make a spear."
+  },
+  "ch5_wind_charm": {
+    "name": "Wind Charm",
+    "description": "Bells of glass and bone. The sign of the wind song."
+  },
+  "ch5_beacon_codes": {
+    "name": "Beacon Codes",
+    "description": "A table of storm-beacon access codes."
+  },
+  "ch5_mikhey_notes": {
+    "name": "Mikhey's Notes",
+    "description": "Brother Mikhey's notebook. Mentions \"Litera N\"."
+  },
+  "ch6_scribe_rifle": {
+    "name": "Scribe's Rifle",
+    "description": "A suppressor made of rolled pages. A shot sounds like a page turned."
+  },
+  "ch6_canon_carbine": {
+    "name": "\"Canon\" Carbine",
+    "description": "The Wardens' standard carbine. Every serial is entered in a ledger."
+  },
+  "ch6_arc_pistol": {
+    "name": "Arc Pistol",
+    "description": "A pistol that fires an arc. Machines do not like it."
+  },
+  "ch6_shock_knife": {
+    "name": "Shock Knife",
+    "description": "A knife with a capacitor in the handle. Nina shows where to press."
+  },
+  "ch6_warden_blade": {
+    "name": "Warden Blade",
+    "description": "A straight blade notched along the spine. Every notch a verdict."
+  },
+  "ch6_psalter_smg": {
+    "name": "\"Psalter\" SMG",
+    "description": "Short, rapid, engraved along the shroud. Read in bursts."
+  },
+  "ch6_emp_grenade": {
+    "name": "EMP Grenade",
+    "description": "A shell, a coil and a core. After the blast machinery stands rooted."
+  },
+  "ammo_cell": {
+    "name": "Energy Cell",
+    "description": "A light cell with factory marking. A letter in the corner."
+  },
+  "ch6_order_plate": {
+    "name": "Order Plate",
+    "description": "Polished steel with an embossed letter. Ceremonial and combat in one."
+  },
+  "ch6_reader_cloak": {
+    "name": "Reader's Cloak",
+    "description": "A dark cloak with a deep hood. Hides face and hands."
+  },
+  "ch6_censor_hood": {
+    "name": "Censor Hood",
+    "description": "Soft armor with an interference screen. A censor must not hear too much."
+  },
+  "ch6_warden_helm": {
+    "name": "Warden Helm",
+    "description": "A closed helm with a narrow slit. Only the gaze shows."
+  },
+  "ch6_ink_tonic": {
+    "name": "Ink Tonic",
+    "description": "A black bitter liquid. Helps you read and ignore fatigue."
+  },
+  "ch6_academy_medkit": {
+    "name": "Academy Medkit",
+    "description": "A numbered medkit. Everything in place and labelled."
+  },
+  "ch6_focus_drops": {
+    "name": "Focus Drops",
+    "description": "Readers drip them into their eyes before work. The world sharpens."
+  },
+  "ch6_rare_book": {
+    "name": "Rare Book",
+    "description": "Intact, dry, with colour plates. The Order pays double."
+  },
+  "ch6_printing_plate": {
+    "name": "Printing Plate",
+    "description": "An engraved plate with typeset. Nina will appreciate it."
+  },
+  "ch6_relay_board": {
+    "name": "Relay Board",
+    "description": "A working board from a keeper automaton."
+  },
+  "ch6_agronomy_book": {
+    "name": "Agronomist's Manual",
+    "description": "A pre-war textbook on crop rotation and soils."
+  },
+  "ch6_letter_copy": {
+    "name": "Copy of the Letter",
+    "description": "A copy of the letter the Order cites. With differences."
+  },
+  "ch6_feofan_letters": {
+    "name": "Feofan's Letters",
+    "description": "A bundle of letters from Feofan's cell. Some never sent."
+  },
+  "ch6_catalog_passport": {
+    "name": "Catalog's Passport",
+    "description": "A service passport of a keeper automaton."
+  },
+  "ch6_capitul_seal": {
+    "name": "Capitul Seal",
+    "description": "A bronze seal for convening the court."
+  },
+  "ch7_power_fist": {
+    "name": "Power Fist",
+    "description": "A hydraulic gauntlet off armor. The handshake is remembered."
+  },
+  "ch7_broom_shotgun": {
+    "name": "\"Broom\" Auto Shotgun",
+    "description": "Sweeps corridors with noise and debris. A twelve-round drum."
+  },
+  "ch7_tube_launcher": {
+    "name": "\"Tube\" Launcher",
+    "description": "One charge per shot. Every shot leaves a memory."
+  },
+  "ch7_service_rifle": {
+    "name": "Service Rifle",
+    "description": "The mine guard's regulation rifle. Reliable as an order."
+  },
+  "ch7_swift_dmr": {
+    "name": "\"Swift\" DMR",
+    "description": "Semi-automatic, scoped. Every shot kicks cleanly into the shoulder."
+  },
+  "ch7_frag_grenade": {
+    "name": "Frag Grenade",
+    "description": "Pre-war, regulation. Pulls toward the ground and the heads."
+  },
+  "ch7_shaped_charge": {
+    "name": "Shaped Charge",
+    "description": "Placed, lit, checked from afar. Nobody tried it alive."
+  },
+  "ammo_rocket": {
+    "name": "Rocket",
+    "description": "One charge. Heavy and expensive."
+  },
+  "ch7_combat_armor": {
+    "name": "Combat Armor",
+    "description": "Ceramic plates, knee guards, all regulation."
+  },
+  "ch7_combat_helmet": {
+    "name": "Combat Helmet",
+    "description": "Light composite with goggle mounts."
+  },
+  "ch7_hazmat_suit": {
+    "name": "Hazmat Suit",
+    "description": "A sealed medblock suit. Hard to breathe in, easy to live in."
+  },
+  "ch7_mil_antirad": {
+    "name": "Military Antirad",
+    "description": "A military syringe. Clears everything to clean."
+  },
+  "ch7_combat_stim": {
+    "name": "Combat Stim",
+    "description": "A shot to the thigh. Pain later, work first."
+  },
+  "ch7_field_ration": {
+    "name": "Field Ration",
+    "description": "A can, biscuits, a bar. The pre-war date only adds flavour."
+  },
+  "ch7_servo": {
+    "name": "Servo",
+    "description": "A working actuator from a Nabat machine."
+  },
+  "ch7_nabat_chip": {
+    "name": "Nabat Chip",
+    "description": "A black chip with orange marking. Hints at machine weaknesses."
+  },
+  "ch7_brass": {
+    "name": "Brass Casings",
+    "description": "A handful of casings. Resellers buy them."
+  },
+  "ch7_dog_tag": {
+    "name": "Dog Tag",
+    "description": "A tag with a number and blood type."
+  },
+  "ch7_mine_detector": {
+    "name": "Mine Detector",
+    "description": "A working pre-war device. Mines are always visible."
+  },
+  "ch7_order_one": {
+    "name": "Order No. 1",
+    "description": "A signed form. It ordered silence."
+  },
+  "ch7_last_letter": {
+    "name": "The Last Letter",
+    "description": "A soldier's letter, never sent."
+  },
+  "ch7_foundry_codes": {
+    "name": "Foundry Codes",
+    "description": "A list of foundry gate codes."
+  },
+  "ch8_seeker_blade": {
+    "name": "Seeker Blade",
+    "description": "A thin composite blade. Cuts silently and without mercy."
+  },
+  "ch8_bogdan_axe": {
+    "name": "Bogdan's Axe",
+    "description": "An old axe with a new back. Bogdan held a wall with it."
+  },
+  "ch8_arc_welder": {
+    "name": "Arc Welder",
+    "description": "Vik's welder turned into a weapon. Strikes up close."
+  },
+  "ch8_rodnik_carbine": {
+    "name": "\"Rodnik\" Carbine",
+    "description": "An energy-cell carbine. A find from the depths, still warm."
+  },
+  "ch8_vik_rifle": {
+    "name": "Vik's Rifle",
+    "description": "A barrel built by Vik from the best parts. He is very proud of it."
+  },
+  "ch8_militia_smg": {
+    "name": "Militia SMG",
+    "description": "Simple, reliable, with a wire stock. Issued to the militia."
+  },
+  "ch8_pipe_bomb": {
+    "name": "Pipe Bomb",
+    "description": "Pipe, powder and nails. Bogdan does not approve, but issues them."
+  },
+  "ch8_seeker_mesh": {
+    "name": "Seeker Mesh",
+    "description": "A tight composite mesh. Seekers blend with shadow in it."
+  },
+  "ch8_militia_vest": {
+    "name": "Well Militia Vest",
+    "description": "A quilted vest with plates. Sewn by the women of the Well."
+  },
+  "ch8_rodnik_hood": {
+    "name": "Rodnik Hood",
+    "description": "A thin helmet that blocks interference."
+  },
+  "ch8_well_water": {
+    "name": "Well Water",
+    "description": "Clean cold water. The only true luxury."
+  },
+  "ch8_rodnik_medgel": {
+    "name": "Rodnik Medgel",
+    "description": "A clear gel from the depths. Closes wounds without scars."
+  },
+  "ch8_wake_serum": {
+    "name": "Wake Serum",
+    "description": "An ampoule from the Cradle. Wakes sleepers, if you know how."
+  },
+  "ch8_marta_bread": {
+    "name": "Marta's Bread",
+    "description": "Warm, smells of home. Marta baked it at night."
+  },
+  "ch8_capsule_battery": {
+    "name": "Capsule Battery",
+    "description": "A high-capacity battery from a deep capsule."
+  },
+  "ch8_seeker_optic": {
+    "name": "Seeker Optic",
+    "description": "A lens and electronics. Sells well."
+  },
+  "ch8_pipe_segment": {
+    "name": "Pipe Segment",
+    "description": "A piece of waterline. For repairs and contraptions."
+  },
+  "ch8_wire_toy": {
+    "name": "Wire Toy",
+    "description": "A tiny wire figure. Someone hid it for a long time."
+  },
+  "ch8_name_list": {
+    "name": "The 212 Names",
+    "description": "A list of two hundred and twelve names."
+  },
+  "ch8_cradle_record": {
+    "name": "Cradle Record",
+    "description": "A Cradle record. It may be shown to the Well."
+  },
+  "ch8_tag_213": {
+    "name": "Tag \"213\"",
+    "description": "A tag with the number 213. Yours."
+  },
+  "ch8_tally_stick": {
+    "name": "Tally Stick",
+    "description": "A stick with notches. Marta counted days."
+  },
+  "ch9_choir_blade": {
+    "name": "Choir Blade",
+    "description": "A blade with a resonator in the pommel. You can hear it sing."
+  },
+  "ch9_thermal_axe": {
+    "name": "Thermal Axe",
+    "description": "The blade heats to red. Ice and armor weep."
+  },
+  "ch9_rail_rifle": {
+    "name": "Rail Rifle",
+    "description": "An electromagnetic rifle from the Choir. Punches through whatever stands in the way."
+  },
+  "ch9_squall_minigun": {
+    "name": "\"Squall\" Minigun",
+    "description": "Six barrels, belts by the crate. A strider wore it on its arm."
+  },
+  "ch9_strider_cannon": {
+    "name": "Strider Cannon",
+    "description": "A strider's cannon refitted for a person. Hits the ears too."
+  },
+  "ch9_emp_mine": {
+    "name": "EMP Mine",
+    "description": "A flat mine with a coil. Machines die around it."
+  },
+  "ch9_lev_pistol": {
+    "name": "Lev's Pistol",
+    "description": "An electric pistol. Lev kept it for hard conversations."
+  },
+  "ammo_heavy_cell": {
+    "name": "Heavy Cell",
+    "description": "A heavy charge for the rail rifle."
+  },
+  "ch9_thermal_armor": {
+    "name": "Thermal Armor",
+    "description": "A heated multilayer kit. Mountain winds hold no fear."
+  },
+  "ch9_choir_mantle": {
+    "name": "Choir Mantle",
+    "description": "A mantle with sewn-in conductors. The fabric crackles."
+  },
+  "ch9_alpine_helm": {
+    "name": "Alpine Helm",
+    "description": "A mountain trooper helm with an insulated liner."
+  },
+  "ch9_heat_pack": {
+    "name": "Heat Pack",
+    "description": "A chemical heater. Hot and kind."
+  },
+  "ch9_choir_dose": {
+    "name": "Choir Dose",
+    "description": "A glowing blue syringe. Everything clear and loud."
+  },
+  "ch9_trauma_kit": {
+    "name": "Trauma Kit",
+    "description": "A kit for severe wounds. Everything in place."
+  },
+  "ch9_frost_chitin": {
+    "name": "Frost Chitin",
+    "description": "Bluish plates from crawlers."
+  },
+  "ch9_strider_plate": {
+    "name": "Strider Plate",
+    "description": "A heavy plate from a strider hull."
+  },
+  "ch9_cable_spool": {
+    "name": "Cable Spool",
+    "description": "Steel cable on a spool. Needed for the winch."
+  },
+  "ch9_memory_crystal": {
+    "name": "Memory Crystal",
+    "description": "A clear crystal with a recording. Lev buys it at double price."
+  },
+  "ch9_regent_key": {
+    "name": "Regent's Key",
+    "description": "A key that opens the nodes of consent."
+  },
+  "ch9_echo_record": {
+    "name": "Echo Record",
+    "description": "An echo recording, one of five."
+  },
+  "ch9_lev_notes": {
+    "name": "Lev's Calculations",
+    "description": "A notebook of calculations on the split."
+  },
+  "ch9_operator_log": {
+    "name": "First Operator's Log",
+    "description": "The first gate operator's log."
+  },
+  "ch9_council_banner": {
+    "name": "Council Banner",
+    "description": "A banner embroidered by hands that survived."
+  },
+  "ch10_operator_rifle": {
+    "name": "Operator's Rifle",
+    "description": "The best of the rail rifles. Made to have the final word."
+  },
+  "ch10_praetorian_maul": {
+    "name": "Praetorian Maul",
+    "description": "A hydraulic maul. Praetorians strike with it from above."
+  },
+  "ch10_swarm_caster": {
+    "name": "Swarm Caster",
+    "description": "A swarm emitter. The arc finds targets on its own."
+  },
+  "ch10_thermite_lance": {
+    "name": "Thermite Lance",
+    "description": "A lance with a thermite jet. Burns down to the steel."
+  },
+  "ch10_core_pistol": {
+    "name": "Core Pistol",
+    "description": "A pistol from the Nabat mine. Warm and heavy."
+  },
+  "ch10_silence_grenade": {
+    "name": "\"Silence\" Grenade",
+    "description": "Covers everything that can listen. Machines freeze."
+  },
+  "ch10_operator_suit": {
+    "name": "Operator Suit",
+    "description": "A suit from the Cradle: thin as skin, strong as armor."
+  },
+  "ch10_praetorian_shell": {
+    "name": "Praetorian Shell",
+    "description": "A heavy shell with hydraulics. The step is heavy, the blow heavier."
+  },
+  "ch10_operator_circlet": {
+    "name": "Operator Circlet",
+    "description": "A thin circlet with contacts. The head hums."
+  },
+  "ch10_nabat_helm": {
+    "name": "Nabat Helm",
+    "description": "A black helm with an orange stripe."
+  },
+  "ch10_last_medkit": {
+    "name": "Last Medkit",
+    "description": "The best that is left in the camp."
+  },
+  "ch10_choir_breath": {
+    "name": "Choir Breath",
+    "description": "A breath after which you manage everything."
+  },
+  "ch10_coolant": {
+    "name": "Coolant",
+    "description": "A cold liquid from the cooling system."
+  },
+  "ch10_core_shard": {
+    "name": "Core Shard",
+    "description": "A shard of the Nabat core. An expensive trophy."
+  },
+  "ch10_praetorian_servo": {
+    "name": "Praetorian Servo",
+    "description": "A powerful servo. Good for repairs."
+  },
+  "ch10_swarm_mote": {
+    "name": "Swarm Mote",
+    "description": "A tiny chip from the swarm."
+  },
+  "ch10_operator_key": {
+    "name": "Operator Key",
+    "description": "The key to the operator chair. A palm is needed."
+  },
+  "ch10_pylon_heart": {
+    "name": "Pylon Heart",
+    "description": "A warm core from a Nabat pylon."
+  },
+  "ch10_broadcast_script": {
+    "name": "Final Broadcast Script",
+    "description": "A text assembled from last words."
+  },
+  "ch10_split_program": {
+    "name": "Split Program",
+    "description": "A program to separate the Choir and Nabat."
+  },
+  "ch10_voice_seed": {
+    "name": "Voice Seed",
+    "description": "A copy of the Voice on a tiny carrier."
+  },
+  "ch10_farewell_letters": {
+    "name": "Farewell Letters",
+    "description": "Letters written on the last evening."
   }
 }

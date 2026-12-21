@@ -1,0 +1,359 @@
+[
+  {
+    "id": "ch3_rust_enforcer",
+    "name": "Вышибала Ржавых",
+    "sprite": "enemy-raider-brute",
+    "tint": "#d07a2a",
+    "level": 7,
+    "faction": "hostile",
+    "ai": "brute",
+    "attributes": {
+      "str": 8,
+      "agi": 4,
+      "end": 8,
+      "per": 6
+    },
+    "skills": {
+      "melee": 61
+    },
+    "maxHp": 50,
+    "armor": {
+      "threshold": 3,
+      "resist": {
+        "normal": 0.2
+      }
+    },
+    "equipment": [
+      "ch3_sledge"
+    ],
+    "lootTable": "ch3_corpse_rust_enforcer",
+    "xp": 245,
+    "sight": 9,
+    "hostileWhen": "ch3_rust_hostile",
+    "role": "танк"
+  },
+  {
+    "id": "ch3_hook_rifleman",
+    "name": "Стрелок Крюка",
+    "sprite": "enemy-raider-gunner",
+    "tint": "#c88a4a",
+    "level": 7,
+    "faction": "hostile",
+    "ai": "tactical",
+    "attributes": {
+      "str": 6,
+      "agi": 6,
+      "end": 6,
+      "per": 7
+    },
+    "skills": {
+      "lightGuns": 61
+    },
+    "maxHp": 34,
+    "naturalAttack": {
+      "name": "Винтовка",
+      "damage": {
+        "min": 12,
+        "max": 20
+      },
+      "damageType": "normal",
+      "apCost": 4,
+      "range": 12
+    },
+    "armor": {
+      "threshold": 2,
+      "resist": {
+        "normal": 0.15
+      }
+    },
+    "equipment": [],
+    "lootTable": "ch3_corpse_hook_rifleman",
+    "xp": 210,
+    "sight": 11,
+    "role": "стрелок"
+  },
+  {
+    "id": "ch3_catcher",
+    "name": "Ловчий",
+    "sprite": "enemy-raider-knife",
+    "tint": "#5a4a3a",
+    "level": 7,
+    "faction": "hostile",
+    "ai": "aggressive",
+    "attributes": {
+      "str": 6,
+      "agi": 6,
+      "end": 6,
+      "per": 6
+    },
+    "skills": {
+      "melee": 61
+    },
+    "maxHp": 36,
+    "naturalAttack": {
+      "name": "Дубинка",
+      "damage": {
+        "min": 6,
+        "max": 12
+      },
+      "damageType": "normal",
+      "apCost": 3,
+      "range": 1
+    },
+    "armor": {
+      "threshold": 2,
+      "resist": {}
+    },
+    "equipment": [],
+    "lootTable": "ch3_corpse_catcher",
+    "xp": 210,
+    "sight": 9,
+    "net": {
+      "range": 4,
+      "apLoss": 3,
+      "perBattle": 1
+    },
+    "role": "контроль"
+  },
+  {
+    "id": "ch3_scrap_hound",
+    "name": "Железный пёс",
+    "sprite": "enemy-dog-alpha",
+    "tint": "#9a9a9a",
+    "level": 7,
+    "faction": "hostile",
+    "ai": "beast",
+    "attributes": {
+      "str": 6,
+      "agi": 8,
+      "end": 6,
+      "per": 6
+    },
+    "skills": {
+      "melee": 61
+    },
+    "maxHp": 30,
+    "naturalAttack": {
+      "name": "Укус",
+      "damage": {
+        "min": 6,
+        "max": 11
+      },
+      "damageType": "normal",
+      "apCost": 3,
+      "range": 1
+    },
+    "armor": {
+      "threshold": 3,
+      "resist": {
+        "normal": 0.2
+      }
+    },
+    "equipment": [],
+    "lootTable": "ch3_corpse_scrap_hound",
+    "xp": 210,
+    "sight": 9,
+    "role": "стая, бронированная"
+  },
+  {
+    "id": "ch3_loader_bot",
+    "name": "Погрузчик",
+    "sprite": "enemy-security-bot",
+    "tint": "#e09030",
+    "level": 8,
+    "faction": "hostile",
+    "ai": "brute",
+    "mechanical": true,
+    "attributes": {
+      "str": 8,
+      "agi": 2,
+      "end": 8,
+      "per": 6
+    },
+    "skills": {
+      "melee": 64
+    },
+    "maxHp": 60,
+    "naturalAttack": {
+      "name": "Ковш",
+      "damage": {
+        "min": 10,
+        "max": 18
+      },
+      "damageType": "normal",
+      "apCost": 3,
+      "range": 1
+    },
+    "armor": {
+      "threshold": 4,
+      "resist": {
+        "normal": 0.25,
+        "poison": 1.0,
+        "electric": -0.3
+      }
+    },
+    "equipment": [],
+    "lootTable": "ch3_corpse_loader_bot",
+    "xp": 280,
+    "sight": 9,
+    "knockback": {
+      "cells": 2
+    },
+    "role": "танк"
+  },
+  {
+    "id": "ch3_dune_crab",
+    "name": "Песчаный краб",
+    "sprite": "enemy-acid-beetle",
+    "tint": "#d8c090",
+    "level": 7,
+    "faction": "hostile",
+    "ai": "beast",
+    "attributes": {
+      "str": 8,
+      "agi": 4,
+      "end": 8,
+      "per": 6
+    },
+    "skills": {
+      "melee": 61
+    },
+    "maxHp": 40,
+    "naturalAttack": {
+      "name": "Клешня",
+      "damage": {
+        "min": 7,
+        "max": 13
+      },
+      "damageType": "normal",
+      "apCost": 3,
+      "range": 1
+    },
+    "armor": {
+      "threshold": 4,
+      "resist": {
+        "normal": 0.3,
+        "fire": -0.3
+      }
+    },
+    "equipment": [],
+    "lootTable": "ch3_corpse_dune_crab",
+    "xp": 245,
+    "sight": 9,
+    "role": "танк ближнего боя"
+  },
+  {
+    "id": "ch3_rust_wrench",
+    "name": "Механик Ржавых",
+    "sprite": "enemy-raider-medic",
+    "tint": "#c06020",
+    "level": 7,
+    "faction": "hostile",
+    "ai": "support",
+    "attributes": {
+      "str": 6,
+      "agi": 6,
+      "end": 6,
+      "per": 6
+    },
+    "skills": {
+      "melee": 61
+    },
+    "maxHp": 28,
+    "naturalAttack": {
+      "name": "Гаечный ключ",
+      "damage": {
+        "min": 5,
+        "max": 9
+      },
+      "damageType": "normal",
+      "apCost": 3,
+      "range": 1
+    },
+    "armor": {
+      "threshold": 1,
+      "resist": {}
+    },
+    "equipment": [],
+    "lootTable": "ch3_corpse_rust_wrench",
+    "xp": 210,
+    "sight": 9,
+    "repair": {
+      "amount": 10,
+      "target": "machines"
+    },
+    "heals": "humans",
+    "throws": "molotov",
+    "role": "саппорт"
+  },
+  {
+    "id": "ch3_boss_crane",
+    "name": "Крановщик",
+    "sprite": "enemy-boss-crane",
+    "newSprite": "32x32",
+    "level": 10,
+    "faction": "hostile",
+    "ai": "brute",
+    "attributes": {
+      "str": 8,
+      "agi": 6,
+      "end": 8,
+      "per": 6
+    },
+    "skills": {
+      "melee": 78
+    },
+    "maxHp": 280,
+    "naturalAttack": {
+      "name": "Кулак-крюк",
+      "damage": {
+        "min": 14,
+        "max": 24
+      },
+      "damageType": "normal",
+      "apCost": 5,
+      "range": 1
+    },
+    "armor": {
+      "threshold": 5,
+      "resist": {
+        "normal": 0.3,
+        "fire": 0.3
+      }
+    },
+    "equipment": [],
+    "lootTable": "ch3_corpse_boss_crane",
+    "xp": 500,
+    "sight": 9,
+    "boss": true,
+    "pull": {
+      "range": 6,
+      "every": 3
+    },
+    "secondaryAttack": {
+      "name": "Огнемёт",
+      "name_en": "Flamethrower",
+      "damage": {
+        "min": 8,
+        "max": 14
+      },
+      "damageType": "fire",
+      "shape": "cone",
+      "size": 3,
+      "apCost": 5,
+      "range": 3
+    },
+    "phases": [
+      {
+        "atHpPct": 30,
+        "ejectPilot": {
+          "level": 7,
+          "maxHp": 40,
+          "ai": "coward",
+          "canSurrender": true
+        }
+      }
+    ],
+    "role": "босс"
+  }
+]

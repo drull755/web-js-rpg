@@ -10,7 +10,8 @@ import { addItem } from '../model/inventory';
 import { getPlayer, hasPlayer, notifyPlayerChanged } from '../model/session';
 import { ATTRIBUTES, SKILLS, type AttributeId, type SkillId } from '../model/types';
 import { allQuests, completeQuest, failQuest, getQuestDef, manualQuestDefs, questStatus, setQuestStage, startQuest } from '../quests';
-import { allEnemyDefs } from '../rules/combat/enemies';
+import { allEnemyDefs, registerEnemyDef } from '../rules/combat/enemies';
+import { TEST_ENEMIES } from './testEnemies';
 import { CombatController } from '../scenes/map/CombatController';
 import { setCombatSpeed } from '../scenes/map/CombatFx';
 import { enterLocation } from '../scenes/map/Transitions';
@@ -317,6 +318,36 @@ export function enemyTypes(): string[] {
   return allEnemyDefs().map((d) => d.id);
 }
 
+/** Зарегистрировать временных врагов с боевыми возможностями §5.10 (dbg_summoner, dbg_phaser, dbg_hammer…). */
+export function testEnemies(): string {
+  const out: string[] = [];
+  for (const d of TEST_ENEMIES) {
+    const warns = registerEnemyDef(d);
+    out.push(`${String(d.id)}${warns.length ? ` (${warns.join('; ')})` : ''}`);
+  }
+  return ok(`Тестовые враги: ${out.join(', ')}`);
+}
+
+/** Поставить врага типа `id` в клетку со смещением (dx, dy) от игрока (вне боя — он ждёт, в бою — вступит при виде игрока). */
+export function spawn(id: string, dx = 3, dy = 0): string {
+  const api = localMap()?.debugApi();
+  if (!api?.map || !api.enemies) return 'Нет локальной карты';
+  const me = api.cell();
+  const at = { x: me.x + dx, y: me.y + dy };
+  const e = api.enemies.add({ enemyDefId: id, pos: at, groupId: `dbg:${id}:${Date.now()}` });
+  if (!e) return `Не удалось создать «${id}» (dbg.testEnemies()?)`;
+  api.refreshFov();
+  return ok(`${e.c.name} в (${at.x},${at.y})`);
+}
+
+/** Союзный отряд рядом с игроком (API глав LocalMapScene.spawnAllies). */
+export function ally(id = 'dbg_ally', n = 1): string {
+  const s = localMap() as unknown as { spawnAllies?: (ids: string[]) => { c: { name: string } }[] } | undefined;
+  if (!s?.spawnAllies) return 'Нет локальной карты';
+  const made = s.spawnAllies(Array.from({ length: n }, () => id));
+  return ok(`Союзники: ${made.map((m) => m.c.name).join(', ') || 'нет места'}`);
+}
+
 /** Сетка клеток на локальной карте. */
 export function grid(on = !overlayState.grid): string {
   overlayState.grid = on;
@@ -390,6 +421,9 @@ export const HELP: [string, string][] = [
   ['dbg.dialog(knot, npc?)', 'запустить узел ink'],
   ['dbg.fast(on?)', 'ускорить бой (без анимаций)'],
   ['dbg.killAll()', 'убить всех врагов в бою'],
+  ['dbg.testEnemies()', 'временные враги с возможностями §5.10'],
+  ['dbg.spawn(id, dx?, dy?)', 'поставить врага рядом с игроком'],
+  ['dbg.ally(id?, n?)', 'союзный отряд рядом с игроком'],
   ['dbg.grid(on?)', 'сетка клеток'],
   ['dbg.lof(on?)', 'линии огня и укрытия'],
   ['dbg.seed(n?)', 'новая игра с сидом'],
@@ -428,6 +462,9 @@ export const dbg = {
   killAll,
   enemies,
   enemyTypes,
+  testEnemies,
+  spawn,
+  ally,
   grid,
   lof,
   seed,

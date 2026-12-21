@@ -1,0 +1,371 @@
+[
+  {
+    "id": "ch2_static_zealot",
+    "name": "Слушающий-фанатик",
+    "sprite": "enemy-scavenger",
+    "tint": "#9fb8d8",
+    "level": 5,
+    "faction": "hostile",
+    "ai": "aggressive",
+    "attributes": {
+      "str": 6,
+      "agi": 6,
+      "end": 6,
+      "per": 6
+    },
+    "skills": {
+      "melee": 55
+    },
+    "maxHp": 28,
+    "naturalAttack": {
+      "name": "Заточка",
+      "damage": {
+        "min": 5,
+        "max": 11
+      },
+      "damageType": "normal",
+      "apCost": 3,
+      "range": 1
+    },
+    "armor": {
+      "threshold": 1,
+      "resist": {
+        "normal": 0.1
+      }
+    },
+    "equipment": [],
+    "lootTable": "ch2_corpse_static_zealot",
+    "xp": 150,
+    "sight": 9,
+    "hostileWhen": "ch2_listeners_fate = hostile OR ch2_ash_road",
+    "role": "рой ближнего боя"
+  },
+  {
+    "id": "ch2_chanter",
+    "name": "Хорист",
+    "sprite": "enemy-raider-medic",
+    "tint": "#b0c4ff",
+    "level": 5,
+    "faction": "hostile",
+    "ai": "support",
+    "attributes": {
+      "str": 6,
+      "agi": 4,
+      "end": 6,
+      "per": 6
+    },
+    "skills": {
+      "melee": 55
+    },
+    "maxHp": 24,
+    "naturalAttack": {
+      "name": "Дубинка",
+      "damage": {
+        "min": 3,
+        "max": 7
+      },
+      "damageType": "normal",
+      "apCost": 3,
+      "range": 1
+    },
+    "armor": {
+      "threshold": 0,
+      "resist": {}
+    },
+    "equipment": [],
+    "lootTable": "ch2_corpse_chanter",
+    "xp": 150,
+    "sight": 9,
+    "aura": {
+      "kind": "hit",
+      "value": 10,
+      "radius": 4,
+      "target": "allies"
+    },
+    "role": "саппорт"
+  },
+  {
+    "id": "ch2_ash_walker",
+    "name": "Пепельник",
+    "sprite": "enemy-mutant-brute",
+    "tint": "#8a8a80",
+    "level": 5,
+    "faction": "hostile",
+    "ai": "beast",
+    "attributes": {
+      "str": 6,
+      "agi": 2,
+      "end": 6,
+      "per": 6
+    },
+    "skills": {
+      "melee": 55
+    },
+    "maxHp": 36,
+    "naturalAttack": {
+      "name": "Кулаки",
+      "damage": {
+        "min": 6,
+        "max": 12
+      },
+      "damageType": "normal",
+      "apCost": 3,
+      "range": 1
+    },
+    "armor": {
+      "threshold": 2,
+      "resist": {
+        "poison": 0.5
+      }
+    },
+    "equipment": [],
+    "lootTable": "ch2_corpse_ash_walker",
+    "xp": 150,
+    "sight": 9,
+    "radOnHit": 10,
+    "immuneRad": true,
+    "role": "рядовой ближнего боя"
+  },
+  {
+    "id": "ch2_glow_hound",
+    "name": "Фонящий пёс",
+    "sprite": "enemy-mad-dog",
+    "tint": "#9cff6a",
+    "level": 5,
+    "faction": "hostile",
+    "ai": "beast",
+    "attributes": {
+      "str": 6,
+      "agi": 8,
+      "end": 6,
+      "per": 6
+    },
+    "skills": {
+      "melee": 55
+    },
+    "maxHp": 22,
+    "naturalAttack": {
+      "name": "Укус",
+      "damage": {
+        "min": 4,
+        "max": 9
+      },
+      "damageType": "poison",
+      "apCost": 3,
+      "range": 1
+    },
+    "armor": {
+      "threshold": 1,
+      "resist": {}
+    },
+    "equipment": [],
+    "lootTable": "ch2_corpse_glow_hound",
+    "xp": 150,
+    "sight": 9,
+    "glow": true,
+    "role": "стая"
+  },
+  {
+    "id": "ch2_mast_crawler",
+    "name": "Мачтовый паук",
+    "sprite": "enemy-mast-crawler",
+    "newSprite": "паук",
+    "level": 6,
+    "faction": "hostile",
+    "ai": "beast",
+    "attributes": {
+      "str": 6,
+      "agi": 6,
+      "end": 6,
+      "per": 6
+    },
+    "skills": {
+      "melee": 58
+    },
+    "maxHp": 30,
+    "naturalAttack": {
+      "name": "Жало",
+      "damage": {
+        "min": 6,
+        "max": 10
+      },
+      "damageType": "poison",
+      "apCost": 3,
+      "range": 1
+    },
+    "armor": {
+      "threshold": 2,
+      "resist": {
+        "normal": 0.15
+      }
+    },
+    "equipment": [],
+    "lootTable": "ch2_corpse_mast_crawler",
+    "xp": 180,
+    "sight": 9,
+    "ambush": {
+      "revealRange": 3,
+      "surpriseFirstTurn": true
+    },
+    "role": "засадник"
+  },
+  {
+    "id": "ch2_repair_drone",
+    "name": "Ремдрон",
+    "sprite": "enemy-repair-drone",
+    "newSprite": "кадр дрона",
+    "level": 5,
+    "faction": "hostile",
+    "ai": "support",
+    "mechanical": true,
+    "attributes": {
+      "str": 6,
+      "agi": 6,
+      "end": 6,
+      "per": 7
+    },
+    "skills": {
+      "lightGuns": 55
+    },
+    "maxHp": 20,
+    "naturalAttack": {
+      "name": "Разрядник",
+      "damage": {
+        "min": 2,
+        "max": 5
+      },
+      "damageType": "electric",
+      "apCost": 4,
+      "range": 2
+    },
+    "armor": {
+      "threshold": 1,
+      "resist": {
+        "poison": 1.0,
+        "electric": -0.5
+      }
+    },
+    "equipment": [],
+    "lootTable": "ch2_corpse_repair_drone",
+    "xp": 150,
+    "sight": 11,
+    "repair": {
+      "amount": 10,
+      "target": "machines"
+    },
+    "flying": true,
+    "role": "саппорт"
+  },
+  {
+    "id": "ch2_broadcast_turret",
+    "name": "Эфирная турель",
+    "sprite": "enemy-bunker-turret",
+    "tint": "#b07aff",
+    "level": 6,
+    "faction": "hostile",
+    "ai": "turret",
+    "immobile": true,
+    "mechanical": true,
+    "attributes": {
+      "str": 6,
+      "agi": 2,
+      "end": 6,
+      "per": 7
+    },
+    "skills": {
+      "lightGuns": 58
+    },
+    "maxHp": 32,
+    "naturalAttack": {
+      "name": "Излучатель",
+      "damage": {
+        "min": 6,
+        "max": 12
+      },
+      "damageType": "electric",
+      "apCost": 4,
+      "range": 8
+    },
+    "armor": {
+      "threshold": 3,
+      "resist": {
+        "normal": 0.2,
+        "poison": 1.0
+      }
+    },
+    "equipment": [],
+    "lootTable": "ch2_corpse_broadcast_turret",
+    "xp": 180,
+    "sight": 10,
+    "role": "стрелок (стационар)"
+  },
+  {
+    "id": "ch2_boss_jammer",
+    "name": "Глушитель",
+    "sprite": "enemy-boss-jammer",
+    "newSprite": "32x32",
+    "level": 8,
+    "faction": "hostile",
+    "ai": "tactical",
+    "mechanical": true,
+    "attributes": {
+      "str": 8,
+      "agi": 8,
+      "end": 8,
+      "per": 7
+    },
+    "skills": {
+      "lightGuns": 72
+    },
+    "maxHp": 220,
+    "naturalAttack": {
+      "name": "Разряд",
+      "damage": {
+        "min": 10,
+        "max": 18
+      },
+      "damageType": "electric",
+      "apCost": 5,
+      "range": 8
+    },
+    "armor": {
+      "threshold": 4,
+      "resist": {
+        "normal": 0.25,
+        "electric": -0.3,
+        "poison": 1.0
+      }
+    },
+    "equipment": [],
+    "lootTable": "ch2_corpse_boss_jammer",
+    "xp": 400,
+    "sight": 11,
+    "boss": true,
+    "aura": {
+      "kind": "hit",
+      "value": -15,
+      "radius": 6,
+      "target": "player"
+    },
+    "summon": {
+      "enemy": "ch2_repair_drone",
+      "every": 3,
+      "count": 1,
+      "max": 2
+    },
+    "weakTo": "emp",
+    "secondaryAttack": {
+      "name": "Очередь",
+      "name_en": "Burst",
+      "shots": 3,
+      "damage": {
+        "min": 6,
+        "max": 10
+      },
+      "damageType": "electric",
+      "apCost": 4,
+      "range": 8
+    },
+    "role": "босс"
+  }
+]

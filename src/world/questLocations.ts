@@ -8,7 +8,9 @@
 import { hashSeed } from '../core/rng';
 import type { LocationDef, WorldMap } from '../model/gameState';
 import type { LocationKind } from '../worldgen/types';
-import { KIND_SIZE, START_POS, reachableFrom } from './generate';
+import { chapterGrid, chapterMask, KIND_SIZE, START_POS, reachableFrom } from './generate';
+import { ZONES } from './zones';
+import { hasZones } from './zoneState';
 import { cellIndex } from './grid';
 import { revealLocation } from './story';
 
@@ -22,7 +24,10 @@ const chebyshev = (ax: number, ay: number, bx: number, by: number): number => Ma
 
 /** Выбрать клетку: достижимая, без локации, не ближе 2 к другим; опасность — ближе к заданной. */
 function pickCell(world: WorldMap, worldSeed: number, id: string, danger: number): { x: number; y: number } | null {
-  const reach = reachableFrom(world, START_POS.x, START_POS.y);
+  // мир с зонами глав: только зоны до первой, где встречается такая опасность (акт 1 — zone_ch1)
+  const chapter = ZONES.find((z) => z.rect && z.danger.max >= danger)?.chapter ?? 1;
+  const allowed = hasZones(world) ? chapterMask(chapterGrid(world.width, world.height), chapter) : undefined;
+  const reach = reachableFrom(world, START_POS.x, START_POS.y, allowed);
   const taken = Object.values(world.locations).map((l) => ({ x: l.wx, y: l.wy }));
   let best: { x: number; y: number; score: number } | null = null;
   for (let y = 0; y < world.height; y++) {
@@ -32,8 +37,10 @@ function pickCell(world: WorldMap, worldSeed: number, id: string, danger: number
       if (!reach[i] || cell.locationId) continue;
       const minGap = taken.reduce((m, p) => Math.min(m, chebyshev(p.x, p.y, x, y)), Infinity);
       if (minGap < 2) continue;
-      // разница опасности важнее всего; при равенстве — псевдослучайный, но стабильный разброс
-      const score = Math.abs(cell.danger - danger) * 1000 + (hashSeed(worldSeed, 'qloc', id, i) % 997);
+      // разница опасности важнее всего; при равенстве — ближе к старту (в мире 96×64 полоса опасности
+      // широкая, без этого квест акта 1 уезжает на край зоны) с псевдослучайным стабильным разбросом
+      const near = hasZones(world) ? Math.round(Math.hypot(x - START_POS.x, y - START_POS.y) * 25) : 0;
+      const score = Math.abs(cell.danger - danger) * 10000 + near + (hashSeed(worldSeed, 'qloc', id, i) % 997);
       if (!best || score < best.score) best = { x, y, score };
     }
   }

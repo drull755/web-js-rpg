@@ -3,6 +3,7 @@
 // Формат тегов и список внешних функций — README.md рядом.
 
 INCLUDE externals.ink
+INCLUDE common.ink
 INCLUDE mentor_rusty.ink
 INCLUDE trader_jay.ink
 INCLUDE raider_gate.ink

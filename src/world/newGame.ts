@@ -6,8 +6,9 @@ import { clearGame, gameEvents, getGame, setCurrentLocation, setWorldGenerator }
 import type { GameState } from '../model/gameState';
 import { setPlayer } from '../model/session';
 import type { PlayerState } from '../model/types';
-import { generateWorld, START_ID, upgradeWorld } from './generate';
+import { embedLegacyWorld, generateWorld, START_ID, upgradeWorld } from './generate';
 import { installStoryReveals } from './story';
+import { installZones, syncZones } from './zoneState';
 
 /** Подключить генератор мира к newGame (зовётся при старте приложения). */
 let upgradeInstalled = false;
@@ -15,11 +16,16 @@ let upgradeInstalled = false;
 export function installWorldGenerator(): void {
   setWorldGenerator(generateWorld);
   installStoryReveals();
+  installZones();
   // старые сохранения (до M6): при загрузке дописать в мир хаб и сюжетные локации
   if (!upgradeInstalled) {
     upgradeInstalled = true;
     gameEvents.on('changed', (g) => {
-      if (g.world.width > 1) upgradeWorld(g.world, g.worldSeed);
+      if (g.world.width > 1) {
+        // мир до зон (24×16): встроить в zone_ch1 карты 96×64, затем дописать недостающие локации
+        if (!embedLegacyWorld(g.world, g.worldSeed)) upgradeWorld(g.world, g.worldSeed);
+        syncZones(g, { announce: true });
+      }
       // уже начатая игра из сохранения до туториала (M7): обучение и подсказки для новичка не включаем
       const started = g.player.character.xp > 0 || g.quests.length > 0 || g.time.day > 1;
       if (started && !Object.keys(g.flags).some((k) => k.startsWith('tut:'))) {

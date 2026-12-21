@@ -1,0 +1,381 @@
+[
+  {
+    "id": "ch10_operator_rifle",
+    "kind": "weapon",
+    "icon": "erifle-white-dark-gun-red-white",
+    "name": "Винтовка оператора",
+    "rarity": "unique",
+    "stackable": false,
+    "description": "Лучшая из рельсовых винтовок. Её создали, чтобы говорить в последний раз.",
+    "weight": 6,
+    "value": 0,
+    "skill": "lightGuns",
+    "damage": {
+      "min": 32,
+      "max": 52
+    },
+    "damageType": "normal",
+    "apCost": 6,
+    "range": 30,
+    "accuracy": 20,
+    "magazine": 6,
+    "strRequired": 5,
+    "twoHanded": true,
+    "maxCondition": 120,
+    "ammo": "ammo_heavy_cell"
+  },
+  {
+    "id": "ch10_praetorian_maul",
+    "kind": "weapon",
+    "icon": "hammer_tech-dark-gun",
+    "name": "Молот Преторианца",
+    "rarity": "rare",
+    "stackable": false,
+    "description": "Молот на гидравлике. Преторианцы бьют им сверху.",
+    "weight": 11,
+    "value": 4800,
+    "skill": "melee",
+    "damage": {
+      "min": 24,
+      "max": 38
+    },
+    "damageType": "normal",
+    "apCost": 4,
+    "range": 1,
+    "accuracy": 0,
+    "magazine": 0,
+    "strRequired": 8,
+    "twoHanded": true,
+    "maxCondition": 130
+  },
+  {
+    "id": "ch10_swarm_caster",
+    "kind": "weapon",
+    "icon": "caster-dark-wood-gun-blue-cyan",
+    "name": "Роевик",
+    "rarity": "rare",
+    "stackable": false,
+    "description": "Излучатель роя. Дуга ищет цели сама.",
+    "weight": 5,
+    "value": 4000,
+    "skill": "improvised",
+    "damage": {
+      "min": 10,
+      "max": 16
+    },
+    "damageType": "electric",
+    "apCost": 5,
+    "range": 10,
+    "accuracy": -5,
+    "magazine": 15,
+    "strRequired": 4,
+    "twoHanded": false,
+    "maxCondition": 120,
+    "ammo": "ammo_cell"
+  },
+  {
+    "id": "ch10_thermite_lance",
+    "kind": "weapon",
+    "icon": "spear-orange-dark",
+    "name": "Термитное копьё",
+    "rarity": "rare",
+    "stackable": false,
+    "description": "Копьё с термитной струёй. Прожигает до самой стали.",
+    "weight": 12,
+    "value": 5000,
+    "skill": "heavyGuns",
+    "damage": {
+      "min": 26,
+      "max": 40
+    },
+    "damageType": "fire",
+    "apCost": 6,
+    "range": 6,
+    "accuracy": -10,
+    "magazine": 10,
+    "strRequired": 7,
+    "twoHanded": true,
+    "maxCondition": 120,
+    "ammo": "ammo_fuel"
+  },
+  {
+    "id": "ch10_core_pistol",
+    "kind": "weapon",
+    "icon": "epistol-dark-gun-gun-red-orange",
+    "name": "Пистолет ядра",
+    "rarity": "rare",
+    "stackable": false,
+    "description": "Пистолет из шахты «Набата». Тёплый, тяжёлый.",
+    "weight": 1.8,
+    "value": 3500,
+    "skill": "lightGuns",
+    "damage": {
+      "min": 20,
+      "max": 32
+    },
+    "damageType": "electric",
+    "apCost": 4,
+    "range": 14,
+    "accuracy": 5,
+    "magazine": 15,
+    "strRequired": 3,
+    "twoHanded": false,
+    "maxCondition": 120,
+    "ammo": "ammo_heavy_cell"
+  },
+  {
+    "id": "ch10_silence_grenade",
+    "kind": "weapon",
+    "icon": "frag-white-gun",
+    "name": "Граната «Тишина»",
+    "rarity": "uncommon",
+    "stackable": true,
+    "description": "Накрывает всё, что умеет слушать. Машины замирают.",
+    "weight": 0.5,
+    "value": 300,
+    "skill": "explosives",
+    "damage": {
+      "min": 40,
+      "max": 60
+    },
+    "damageType": "electric",
+    "apCost": 4,
+    "range": 8,
+    "accuracy": 0,
+    "magazine": 0,
+    "strRequired": 3,
+    "twoHanded": false,
+    "maxCondition": 1
+  },
+  {
+    "id": "ch10_operator_suit",
+    "kind": "armor",
+    "icon": "suit-white",
+    "slot": "body",
+    "name": "Костюм оператора",
+    "rarity": "unique",
+    "stackable": false,
+    "description": "Костюм из Колыбели: тонкий, как кожа, прочный, как броня.",
+    "weight": 5,
+    "value": 0,
+    "threshold": 10,
+    "resist": {
+      "normal": 0.5,
+      "electric": 0.4,
+      "fire": 0.3
+    },
+    "stealthPenalty": 10,
+    "maxCondition": 300
+  },
+  {
+    "id": "ch10_praetorian_shell",
+    "kind": "armor",
+    "icon": "combat-dark-gun",
+    "slot": "body",
+    "name": "Панцирь Преторианца",
+    "rarity": "rare",
+    "stackable": false,
+    "description": "Тяжёлый панцирь с гидроприводами. Шаг тяжёлый, удар тяжелее.",
+    "weight": 24,
+    "value": 6000,
+    "threshold": 10,
+    "resist": {
+      "normal": 0.5,
+      "explosive": 0.35
+    },
+    "stealthPenalty": 35,
+    "maxCondition": 300
+  },
+  {
+    "id": "ch10_operator_circlet",
+    "kind": "armor",
+    "icon": "circlet-white-wood-gun-red-white",
+    "slot": "head",
+    "name": "Обруч оператора",
+    "rarity": "unique",
+    "stackable": false,
+    "description": "Тонкий обруч с контактами. Голова гудит.",
+    "weight": 0.4,
+    "value": 0,
+    "threshold": 3,
+    "resist": {
+      "normal": 0.3
+    },
+    "stealthPenalty": 0,
+    "maxCondition": 100
+  },
+  {
+    "id": "ch10_nabat_helm",
+    "kind": "armor",
+    "icon": "helm_full-dark-wood-gun-red-orange",
+    "slot": "head",
+    "name": "Шлем «Набата»",
+    "rarity": "rare",
+    "stackable": false,
+    "description": "Чёрный шлем с оранжевой полосой.",
+    "weight": 2,
+    "value": 5000,
+    "threshold": 4,
+    "resist": {
+      "normal": 0.35
+    },
+    "stealthPenalty": 0,
+    "maxCondition": 110
+  },
+  {
+    "id": "ch10_last_medkit",
+    "kind": "consumable",
+    "icon": "medkit-gold",
+    "name": "Последняя аптечка",
+    "rarity": "rare",
+    "stackable": true,
+    "description": "Лучшее, что осталось в лагере.",
+    "weight": 0.2,
+    "value": 500,
+    "apCost": 3,
+    "effects": [
+      {
+        "heal": 60
+      }
+    ]
+  },
+  {
+    "id": "ch10_choir_breath",
+    "kind": "consumable",
+    "icon": "vial-glass-gold-gun-gold-white",
+    "name": "«Дыхание хора»",
+    "rarity": "rare",
+    "stackable": true,
+    "description": "Вдох, после которого всё успеваешь.",
+    "weight": 0.2,
+    "value": 600,
+    "apCost": 2,
+    "effects": [
+      {
+        "modifiers": [
+          {
+            "target": "ap",
+            "add": 10
+          }
+        ],
+        "durationTurns": 1
+      }
+    ]
+  },
+  {
+    "id": "ch10_coolant",
+    "kind": "consumable",
+    "icon": "bottle-glass-blue-gun-cyan-white",
+    "name": "Хладагент",
+    "rarity": "uncommon",
+    "stackable": true,
+    "description": "Холодная жидкость из системы охлаждения.",
+    "weight": 0.2,
+    "value": 150,
+    "apCost": 2,
+    "effects": [
+      {
+        "heal": 10
+      }
+    ]
+  },
+  {
+    "id": "ch10_core_shard",
+    "kind": "junk",
+    "icon": "crystal-red-wood-gun-orange",
+    "name": "Осколок ядра",
+    "rarity": "rare",
+    "stackable": true,
+    "description": "Осколок ядра «Набата». Дорогой трофей.",
+    "weight": 1,
+    "value": 400
+  },
+  {
+    "id": "ch10_praetorian_servo",
+    "kind": "junk",
+    "icon": "servo-dark-red",
+    "name": "Сервопривод Преторианца",
+    "rarity": "rare",
+    "stackable": true,
+    "description": "Мощный сервопривод. Хорош для ремонта.",
+    "weight": 4,
+    "value": 250
+  },
+  {
+    "id": "ch10_swarm_mote",
+    "kind": "junk",
+    "icon": "mote-steel-wood-gun-blue-cyan",
+    "name": "Частица роя",
+    "rarity": "common",
+    "stackable": true,
+    "description": "Крохотный чип из роя.",
+    "weight": 0.02,
+    "value": 30
+  },
+  {
+    "id": "ch10_operator_key",
+    "kind": "quest",
+    "icon": "keycard-white-dark-gun-red-red",
+    "name": "Ключ оператора",
+    "rarity": "unique",
+    "stackable": false,
+    "description": "Ключ к креслу оператора. Нужна ладонь.",
+    "weight": 0,
+    "value": 0
+  },
+  {
+    "id": "ch10_pylon_heart",
+    "kind": "quest",
+    "icon": "core-dark-wood-gun-red-orange",
+    "name": "Сердце пилона",
+    "rarity": "unique",
+    "stackable": false,
+    "description": "Тёплый сердечник пилона «Набата».",
+    "weight": 0,
+    "value": 0
+  },
+  {
+    "id": "ch10_broadcast_script",
+    "kind": "quest",
+    "icon": "paper-white-wood-gun-blue",
+    "name": "Текст последнего эфира",
+    "rarity": "unique",
+    "stackable": false,
+    "description": "Текст, собранный из последних слов.",
+    "weight": 0,
+    "value": 0
+  },
+  {
+    "id": "ch10_split_program",
+    "kind": "quest",
+    "icon": "record-white-wood-gun-red-orange",
+    "name": "Программа разделения",
+    "rarity": "unique",
+    "stackable": false,
+    "description": "Программа разделения «Хора» и «Набата».",
+    "weight": 0,
+    "value": 0
+  },
+  {
+    "id": "ch10_voice_seed",
+    "kind": "quest",
+    "icon": "seed-gold-wood-gun-cyan-white",
+    "name": "«Семя Голоса»",
+    "rarity": "unique",
+    "stackable": false,
+    "description": "Копия Голоса на крохотном носителе.",
+    "weight": 0,
+    "value": 0
+  },
+  {
+    "id": "ch10_farewell_letters",
+    "kind": "quest",
+    "icon": "letters-white-wood-gun-blue",
+    "name": "Прощальные письма",
+    "rarity": "unique",
+    "stackable": false,
+    "description": "Письма, написанные в последний вечер.",
+    "weight": 0,
+    "value": 0
+  }
+]

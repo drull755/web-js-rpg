@@ -1,73 +1,73 @@
 [
   {
-    "id": "ammo_scrap", "kind": "ammo", "name": "Обрезки", "rarity": "common", "stackable": true,
+    "id": "ammo_scrap", "kind": "ammo", "icon": "scrap-rust-steel", "name": "Обрезки", "rarity": "common", "stackable": true,
     "description": "Нарубленная проволока и дробь в бумажных гильзах. Для самопалов.",
     "weight": 0.02, "value": 1
   },
   {
-    "id": "ammo_9mm", "kind": "ammo", "name": "Патроны 9 мм", "rarity": "uncommon", "stackable": true,
+    "id": "ammo_9mm", "kind": "ammo", "icon": "bullets-brass-brass", "name": "Патроны 9 мм", "rarity": "uncommon", "stackable": true,
     "description": "Пистолетный калибр. Самая ходовая мелочь пустоши после жетонов.",
     "weight": 0.01, "value": 3
   },
   {
-    "id": "ammo_shell", "kind": "ammo", "name": "Патроны 12 калибра", "rarity": "uncommon", "stackable": true,
+    "id": "ammo_shell", "kind": "ammo", "icon": "shells-red-brass", "name": "Патроны 12 калибра", "rarity": "uncommon", "stackable": true,
     "description": "Картечь в латунных гильзах, перезаряженных не раз.",
     "weight": 0.04, "value": 4
   },
   {
-    "id": "ammo_rifle", "kind": "ammo", "name": "Винтовочные патроны", "rarity": "rare", "stackable": true,
+    "id": "ammo_rifle", "kind": "ammo", "icon": "rounds-brass-brass", "name": "Винтовочные патроны", "rarity": "rare", "stackable": true,
     "description": "Длинные, тяжёлые, бережёные. Каждый на счету.",
     "weight": 0.03, "value": 6
   },
   {
-    "id": "ammo_nails", "kind": "ammo", "name": "Гвозди в обойме", "rarity": "common", "stackable": true,
+    "id": "ammo_nails", "kind": "ammo", "icon": "nails-steel-gun", "name": "Гвозди в обойме", "rarity": "common", "stackable": true,
     "description": "Строительные гвозди, склеенные лентой. Для гвоздемёта.",
     "weight": 0.01, "value": 1
   },
   {
-    "id": "wires", "kind": "junk", "name": "Провода", "rarity": "common", "stackable": true,
+    "id": "wires", "kind": "junk", "icon": "wires-copper-wood-gun-red-blue", "name": "Провода", "rarity": "common", "stackable": true,
     "description": "Моток медного провода. Медь всегда в цене.",
     "weight": 0.3, "value": 5
   },
   {
-    "id": "duct_tape", "kind": "junk", "name": "Изолента", "rarity": "common", "stackable": true,
+    "id": "duct_tape", "kind": "junk", "icon": "tape", "name": "Изолента", "rarity": "common", "stackable": true,
     "description": "Держит этот мир вместе. Буквально.",
     "weight": 0.2, "value": 8
   },
   {
-    "id": "gears", "kind": "junk", "name": "Часовые шестерёнки", "rarity": "common", "stackable": true,
+    "id": "gears", "kind": "junk", "icon": "gears-brass-copper", "name": "Часовые шестерёнки", "rarity": "common", "stackable": true,
     "description": "Горсть мелких шестерёнок из часов и будильников. Хлам на продажу — для насоса не годятся.",
     "weight": 0.5, "value": 6
   },
   {
-    "id": "battery", "kind": "junk", "name": "Батарейка", "rarity": "uncommon", "stackable": true,
+    "id": "battery", "kind": "junk", "icon": "battery-gun-gun-gun-yellow-orange", "name": "Батарейка", "rarity": "uncommon", "stackable": true,
     "description": "Ещё держит заряд. Механики за такую дерутся.",
     "weight": 0.2, "value": 15
   },
   {
-    "id": "scrap_metal", "kind": "junk", "name": "Металлолом", "rarity": "common", "stackable": true,
+    "id": "scrap_metal", "kind": "junk", "icon": "scrap_metal-steel-rust", "name": "Металлолом", "rarity": "common", "stackable": true,
     "description": "Гнутые пластины и обрезки труб. Тяжело, но пригодится.",
     "weight": 2, "value": 4
   },
   {
-    "id": "lockpicks", "kind": "junk", "name": "Отмычки", "rarity": "uncommon", "stackable": true,
+    "id": "lockpicks", "kind": "junk", "icon": "lockpicks-steel-leather", "name": "Отмычки", "rarity": "uncommon", "stackable": true,
     "description": "Набор гнутых шпилек и крючков. Ломаются в самый неподходящий момент.",
     "weight": 0.05, "value": 12
   },
   {
-    "id": "note_mentor", "kind": "note", "name": "Записка наставника", "rarity": "common", "stackable": false,
+    "id": "note_mentor", "kind": "note", "icon": "note-paper", "name": "Записка наставника", "rarity": "common", "stackable": false,
     "description": "Сложенный вчетверо листок, сунутый тебе в карман перед уходом.",
     "weight": 0, "value": 0,
     "text": "Иди на восток, вдоль высоковольтки. Воду кипяти. Чужим не верь, своим — через раз. Если встретишь Седого у колодца — скажи, что от меня. Он должен."
   },
   {
-    "id": "note_raider", "kind": "note", "name": "Мятый список", "rarity": "uncommon", "stackable": false,
+    "id": "note_raider", "kind": "note", "icon": "paper-paper", "name": "Мятый список", "rarity": "uncommon", "stackable": false,
     "description": "Обрывок бумаги с кривым почерком и бурыми пятнами.",
     "weight": 0, "value": 0,
     "text": "Склад у моста — пусто. Заправка — двое, ружьё. Ферма — собаки. Ключ от гаража у Хромого. Хромой больше не нужен."
   },
   {
-    "id": "garage_key", "kind": "quest", "name": "Ключ от гаража", "rarity": "unique", "stackable": false,
+    "id": "garage_key", "kind": "quest", "icon": "key-rust", "name": "Ключ от гаража", "rarity": "unique", "stackable": false,
     "description": "Ржавый ключ на брелоке-черепке. На бирке: «Гар. 7».",
     "weight": 0, "value": 0
   }

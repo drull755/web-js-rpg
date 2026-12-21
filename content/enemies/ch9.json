@@ -1,0 +1,384 @@
+[
+  {
+    "id": "ch9_frost_crawler",
+    "name": "Ледяной ползун",
+    "sprite": "enemy-acid-beetle",
+    "tint": "#e8f4ff",
+    "level": 14,
+    "faction": "hostile",
+    "ai": "beast",
+    "attributes": {
+      "str": 8,
+      "agi": 4,
+      "end": 8,
+      "per": 6
+    },
+    "skills": {
+      "melee": 82
+    },
+    "maxHp": 60,
+    "naturalAttack": {
+      "name": "Жвалы",
+      "damage": {
+        "min": 12,
+        "max": 20
+      },
+      "damageType": "normal",
+      "apCost": 3,
+      "range": 1
+    },
+    "armor": {
+      "threshold": 6,
+      "resist": {
+        "normal": 0.35,
+        "fire": -0.5
+      }
+    },
+    "equipment": [],
+    "lootTable": "ch9_corpse_frost_crawler",
+    "xp": 490,
+    "sight": 9,
+    "slowOnHit": {
+      "apLoss": 2
+    },
+    "role": "танк"
+  },
+  {
+    "id": "ch9_ridge_brute",
+    "name": "Горный мутант",
+    "sprite": "enemy-mutant-brute",
+    "tint": "#f0f0f0",
+    "level": 15,
+    "faction": "hostile",
+    "ai": "brute",
+    "attributes": {
+      "str": 8,
+      "agi": 4,
+      "end": 8,
+      "per": 6
+    },
+    "skills": {
+      "melee": 85
+    },
+    "maxHp": 110,
+    "naturalAttack": {
+      "name": "Кулаки",
+      "damage": {
+        "min": 18,
+        "max": 28
+      },
+      "damageType": "normal",
+      "apCost": 3,
+      "range": 1
+    },
+    "armor": {
+      "threshold": 4,
+      "resist": {
+        "normal": 0.25,
+        "poison": 0.5,
+        "fire": -0.3
+      }
+    },
+    "equipment": [],
+    "lootTable": "ch9_corpse_ridge_brute",
+    "xp": 525,
+    "sight": 9,
+    "role": "тяжёлый танк"
+  },
+  {
+    "id": "ch9_strider",
+    "name": "Шагоход",
+    "sprite": "enemy-signal-warden",
+    "tint": "#a03030",
+    "scale": 0.75,
+    "level": 15,
+    "faction": "hostile",
+    "ai": "tactical",
+    "mechanical": true,
+    "attributes": {
+      "str": 8,
+      "agi": 6,
+      "end": 8,
+      "per": 7
+    },
+    "skills": {
+      "lightGuns": 85
+    },
+    "maxHp": 120,
+    "naturalAttack": {
+      "name": "Пушка",
+      "damage": {
+        "min": 16,
+        "max": 26
+      },
+      "damageType": "normal",
+      "apCost": 4,
+      "range": 10
+    },
+    "armor": {
+      "threshold": 8,
+      "resist": {
+        "normal": 0.45,
+        "poison": 1.0,
+        "electric": -0.3
+      }
+    },
+    "equipment": [],
+    "lootTable": "ch9_corpse_strider",
+    "xp": 525,
+    "sight": 11,
+    "role": "танк-стрелок"
+  },
+  {
+    "id": "ch9_spotter_drone",
+    "name": "Дрон-корректировщик",
+    "sprite": "enemy-spotter-drone",
+    "newSprite": "кадр дрона",
+    "level": 14,
+    "faction": "hostile",
+    "ai": "support",
+    "mechanical": true,
+    "attributes": {
+      "str": 6,
+      "agi": 8,
+      "end": 6,
+      "per": 7
+    },
+    "skills": {
+      "lightGuns": 82
+    },
+    "maxHp": 40,
+    "naturalAttack": {
+      "name": "Целеуказатель",
+      "damage": {
+        "min": 1,
+        "max": 1
+      },
+      "damageType": "electric",
+      "apCost": 4,
+      "range": 10
+    },
+    "armor": {
+      "threshold": 3,
+      "resist": {
+        "poison": 1.0,
+        "electric": -0.5
+      }
+    },
+    "equipment": [],
+    "lootTable": "ch9_corpse_spotter_drone",
+    "xp": 420,
+    "sight": 11,
+    "mark": {
+      "hitBonus": 20,
+      "whileSourceAlive": true
+    },
+    "flying": true,
+    "role": "саппорт"
+  },
+  {
+    "id": "ch9_choir_guard",
+    "name": "Страж хора",
+    "sprite": "enemy-security-bot",
+    "tint": "#f0e0a0",
+    "level": 15,
+    "faction": "hostile",
+    "ai": "tactical",
+    "mechanical": true,
+    "attributes": {
+      "str": 8,
+      "agi": 6,
+      "end": 8,
+      "per": 7
+    },
+    "skills": {
+      "lightGuns": 85
+    },
+    "maxHp": 85,
+    "naturalAttack": {
+      "name": "Разряд",
+      "damage": {
+        "min": 14,
+        "max": 22
+      },
+      "damageType": "electric",
+      "apCost": 4,
+      "range": 4
+    },
+    "armor": {
+      "threshold": 7,
+      "resist": {
+        "normal": 0.4,
+        "poison": 1.0
+      }
+    },
+    "equipment": [],
+    "lootTable": "ch9_corpse_choir_guard",
+    "xp": 525,
+    "sight": 11,
+    "hostileWhen": "ch9_regent_trust < 1",
+    "allyUnit": {
+      "when": "ch9_regent_trust >= 2",
+      "chapter": 10
+    },
+    "role": "танк"
+  },
+  {
+    "id": "ch9_echo",
+    "name": "Эхо",
+    "sprite": "enemy-echo",
+    "alpha": 0.5,
+    "newSprite": "полупрозрачная фигура",
+    "level": 14,
+    "faction": "hostile",
+    "ai": "tactical",
+    "mechanical": true,
+    "attributes": {
+      "str": 6,
+      "agi": 8,
+      "end": 6,
+      "per": 7
+    },
+    "skills": {
+      "lightGuns": 82
+    },
+    "maxHp": 30,
+    "naturalAttack": {
+      "name": "Разряд",
+      "damage": {
+        "min": 8,
+        "max": 12
+      },
+      "damageType": "electric",
+      "apCost": 4,
+      "range": 6
+    },
+    "armor": {
+      "threshold": 0,
+      "resist": {
+        "normal": 0.9,
+        "electric": -1.0
+      }
+    },
+    "equipment": [],
+    "lootTable": "ch9_corpse_echo",
+    "xp": 420,
+    "sight": 11,
+    "decoys": {
+      "count": 2,
+      "hp": 1
+    },
+    "role": "обманка"
+  },
+  {
+    "id": "ch9_alpine_trooper",
+    "name": "Горный штурмовик",
+    "sprite": "enemy-security-bot",
+    "tint": "#c8c8d8",
+    "level": 15,
+    "faction": "hostile",
+    "ai": "sniper",
+    "mechanical": true,
+    "attributes": {
+      "str": 6,
+      "agi": 6,
+      "end": 6,
+      "per": 8
+    },
+    "skills": {
+      "lightGuns": 85
+    },
+    "maxHp": 80,
+    "naturalAttack": {
+      "name": "Винтовка",
+      "damage": {
+        "min": 15,
+        "max": 24
+      },
+      "damageType": "normal",
+      "apCost": 4,
+      "range": 16
+    },
+    "armor": {
+      "threshold": 7,
+      "resist": {
+        "normal": 0.4,
+        "poison": 1.0,
+        "electric": -0.3
+      }
+    },
+    "equipment": [],
+    "lootTable": "ch9_corpse_alpine_trooper",
+    "xp": 450,
+    "sight": 14,
+    "role": "стрелок"
+  },
+  {
+    "id": "ch9_boss_avalanche",
+    "name": "Лавина",
+    "sprite": "enemy-boss-avalanche",
+    "newSprite": "32x32",
+    "level": 17,
+    "faction": "hostile",
+    "ai": "tactical",
+    "mechanical": true,
+    "attributes": {
+      "str": 8,
+      "agi": 6,
+      "end": 8,
+      "per": 6
+    },
+    "skills": {
+      "melee": 90
+    },
+    "maxHp": 600,
+    "naturalAttack": {
+      "name": "Топтание",
+      "damage": {
+        "min": 18,
+        "max": 28
+      },
+      "damageType": "normal",
+      "apCost": 5,
+      "range": 1
+    },
+    "armor": {
+      "threshold": 8,
+      "resist": {
+        "normal": 0.45,
+        "explosive": 0.3,
+        "poison": 1.0,
+        "electric": -0.3
+      }
+    },
+    "equipment": [],
+    "lootTable": "ch9_corpse_boss_avalanche",
+    "xp": 850,
+    "sight": 9,
+    "boss": true,
+    "telegraph": {
+      "turns": 1
+    },
+    "secondaryAttack": {
+      "name": "Артиллерия",
+      "name_en": "Artillery",
+      "damage": {
+        "min": 24,
+        "max": 38
+      },
+      "damageType": "explosive",
+      "area": 3,
+      "apCost": 6,
+      "range": 14,
+      "telegraph": true
+    },
+    "weakPoints": [
+      {
+        "part": "legs",
+        "apLoss": 2,
+        "perTurn": true
+      }
+    ],
+    "role": "босс"
+  }
+]

@@ -1,0 +1,18 @@
+{
+  "id": "ch6_cache",
+  "comment": "Глава 6: тайники и запертые сундуки. Редкое оружие и броня главы.",
+  "rolls": {
+    "min": 2,
+    "max": 3
+  },
+  "money": {
+    "min": 33,
+    "max": 199
+  },
+  "entries": [
+    {
+      "item": "table:ch6_crate",
+      "weight": 4
+    }
+  ]
+}

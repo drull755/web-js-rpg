@@ -47,7 +47,8 @@ describe('npc: контент', () => {
   });
 
   it('кадры NPC не совпадают с кадрами врагов и игрока', () => {
-    const taken = new Set([...Object.values(ENEMY_SPRITES), { x: 32, y: 16 }].map((f) => `${f.x},${f.y}`));
+    // кадры из своего листа actors (f.sheet) лежат в другом листе и с листом CobraLad не пересекаются
+    const taken = new Set([...Object.values(ENEMY_SPRITES).filter((f) => !f.sheet), { x: 32, y: 16 }].map((f) => `${f.x},${f.y}`));
     for (const [k, f] of Object.entries(NPC_SPRITES)) expect(taken.has(`${f.x},${f.y}`), k).toBe(false);
   });
 

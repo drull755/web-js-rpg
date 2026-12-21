@@ -1,0 +1,183 @@
+[
+  {
+    "id": "zone_ch1",
+    "chapter": 1,
+    "name": "Сигнал",
+    "rect": { "x": 0, "y": 44, "w": 24, "h": 20 },
+    "biomes": ["wasteland", "ruins", "swamp"],
+    "danger": { "min": 1, "max": 4 },
+    "dangerStep": 3,
+    "weather": null,
+    "storyLocations": [],
+    "proceduralLocations": 13
+  },
+  {
+    "id": "zone_ch2",
+    "chapter": 2,
+    "name": "Мёртвый эфир",
+    "unlockFlag": "ch1_done",
+    "rect": { "x": 0, "y": 26, "w": 26, "h": 18 },
+    "biomes": ["radiation", "ruins", "wasteland"],
+    "danger": { "min": 4, "max": 5 },
+    "weather": null,
+    "storyLocations": [
+      { "id": "ch2_ash_road", "name": "Пепельный тракт", "kind": "wasteland", "danger": 4, "revealedOnUnlock": true },
+      { "id": "ch2_listeners_camp", "name": "Стан Слушающих", "kind": "camp", "danger": 2, "peaceful": true, "revealedOnUnlock": true },
+      { "id": "ch2_relay_field", "name": "Поле мачт", "kind": "ruins", "danger": 5 },
+      { "id": "ch2_cable_tunnel", "name": "Кабельный коллектор", "kind": "cave", "danger": 5 },
+      { "id": "ch2_broadcast_center", "name": "Телецентр", "kind": "bunker", "danger": 6 }
+    ],
+    "proceduralLocations": 8
+  },
+  {
+    "id": "zone_ch3",
+    "chapter": 3,
+    "name": "Ржавый крюк",
+    "unlockFlag": "ch2_done",
+    "rect": { "x": 24, "y": 44, "w": 22, "h": 20 },
+    "biomes": ["ruins", "wasteland"],
+    "danger": { "min": 5, "max": 6 },
+    "weather": null,
+    "storyLocations": [
+      { "id": "ch3_toll_gate", "name": "Шлагбаум", "kind": "camp", "danger": 4, "revealedOnUnlock": true },
+      { "id": "ch3_hook_market", "name": "Крюк", "kind": "camp", "danger": 2, "peaceful": true, "revealedOnUnlock": true },
+      { "id": "ch3_pens", "name": "Загоны", "kind": "camp", "danger": 6 },
+      { "id": "ch3_dam_hall", "name": "Машинный зал Плотины", "kind": "bunker", "danger": 6 },
+      { "id": "ch3_ghost_barge", "name": "Баржа в песке", "kind": "cave", "danger": 6 },
+      { "id": "ch3_scrap_sea", "name": "Ржавое море", "kind": "ruins", "danger": 5 }
+    ],
+    "proceduralLocations": 8
+  },
+  {
+    "id": "zone_ch4",
+    "chapter": 4,
+    "name": "Затон",
+    "unlockFlag": "ch3_done",
+    "rect": { "x": 46, "y": 46, "w": 24, "h": 18 },
+    "biomes": ["swamp", "wasteland"],
+    "danger": { "min": 5, "max": 6 },
+    "weather": null,
+    "storyLocations": [
+      { "id": "ch4_ferry_landing", "name": "Переправа", "kind": "wasteland", "preset": "wet", "danger": 4, "revealedOnUnlock": true },
+      { "id": "ch4_woken_village", "name": "Посёлок Проснувшихся", "kind": "camp", "danger": 2, "peaceful": true, "revealedOnUnlock": true },
+      { "id": "ch4_reed_maze", "name": "Камышовый лабиринт", "kind": "wasteland", "preset": "wet", "danger": 5 },
+      { "id": "ch4_drowned_vents", "name": "Затопленные шахты", "kind": "cave", "danger": 6 },
+      { "id": "ch4_zaton_station", "name": "Станция «Затон»", "kind": "bunker", "danger": 7 }
+    ],
+    "proceduralLocations": 8
+  },
+  {
+    "id": "zone_ch5",
+    "chapter": 5,
+    "name": "Пыльная стена",
+    "unlockFlag": "ch4_done",
+    "rect": { "x": 26, "y": 26, "w": 32, "h": 18 },
+    "biomes": ["wasteland", "mountains"],
+    "mountainCut": 0.32,
+    "danger": { "min": 6, "max": 7 },
+    "weather": "storm",
+    "storyLocations": [
+      { "id": "ch5_windbreak", "name": "Ветролом", "kind": "camp", "danger": 5, "revealedOnUnlock": true },
+      { "id": "ch5_drifter_camp", "name": "Кочевье Сухоходов", "kind": "camp", "danger": 2, "peaceful": true, "revealedOnUnlock": true },
+      { "id": "ch5_glass_dunes", "name": "Стеклянные дюны", "kind": "wasteland", "danger": 7 },
+      { "id": "ch5_beacon_line", "name": "Линия маяков", "kind": "ruins", "danger": 6 },
+      { "id": "ch5_storm_eye", "name": "Атмосфера-3", "kind": "bunker", "danger": 7 },
+      { "id": "ch5_buried_caravan", "name": "Засыпанный караван", "kind": "cave", "danger": 6 }
+    ],
+    "proceduralLocations": 10
+  },
+  {
+    "id": "zone_ch6",
+    "chapter": 6,
+    "name": "Город Литеры",
+    "unlockFlag": "ch5_done",
+    "rect": { "x": 0, "y": 4, "w": 26, "h": 22 },
+    "biomes": ["ruins", "wasteland"],
+    "danger": { "min": 6, "max": 7 },
+    "weather": null,
+    "storyLocations": [
+      { "id": "ch6_outer_ward", "name": "Внешний квартал", "kind": "ruins", "danger": 5, "revealedOnUnlock": true },
+      { "id": "ch6_scriptorium", "name": "Скрипторий", "kind": "ruins", "danger": 3, "peaceful": true, "revealedOnUnlock": true },
+      { "id": "ch6_readers_den", "name": "Читальня под мостом", "kind": "camp", "danger": 2, "peaceful": true },
+      { "id": "ch6_catacombs", "name": "Книжные катакомбы", "kind": "cave", "danger": 6 },
+      { "id": "ch6_sealed_stacks", "name": "Закрытый фонд", "kind": "bunker", "danger": 7 },
+      { "id": "ch6_bell_tower", "name": "Колокольня", "kind": "ruins", "danger": 6 }
+    ],
+    "proceduralLocations": 10
+  },
+  {
+    "id": "zone_ch7",
+    "chapter": 7,
+    "name": "Набат",
+    "unlockFlag": "ch6_done",
+    "rect": { "x": 44, "y": 8, "w": 26, "h": 18 },
+    "biomes": ["radiation", "ruins", "wasteland"],
+    "danger": { "min": 7, "max": 8 },
+    "weather": null,
+    "storyLocations": [
+      { "id": "ch7_checkpoint", "name": "КПП «Юг»", "kind": "ruins", "danger": 6, "revealedOnUnlock": true },
+      { "id": "ch7_sapper_camp", "name": "Лагерь сапёров", "kind": "camp", "danger": 2, "peaceful": true, "revealedOnUnlock": true },
+      { "id": "ch7_minefield", "name": "Минное поле", "kind": "wasteland", "danger": 7 },
+      { "id": "ch7_barracks", "name": "Казармы", "kind": "ruins", "danger": 7 },
+      { "id": "ch7_foundry", "name": "Литейный цех", "kind": "bunker", "danger": 8 },
+      { "id": "ch7_silo_south", "name": "Шахта «Юг»", "kind": "bunker", "danger": 8 }
+    ],
+    "proceduralLocations": 8
+  },
+  {
+    "id": "zone_ch8",
+    "chapter": 8,
+    "name": "Колыбель",
+    "unlockFlag": "ch7_done",
+    "within": "zone_ch1",
+    "biomes": [],
+    "danger": { "min": 7, "max": 8 },
+    "weather": null,
+    "storyLocations": [
+      { "id": "ch8_pipe", "name": "Водовод", "kind": "cave", "preset": "pipe", "danger": 7, "revealedOnUnlock": true },
+      { "id": "ch8_hunter_camp", "name": "Стан охотников", "kind": "camp", "danger": 8, "revealedOnUnlock": true },
+      { "id": "ch8_rodnik_deep", "name": "Глубины «Родника»", "kind": "bunker", "danger": 8 },
+      { "id": "ch8_cradle", "name": "Колыбель", "kind": "bunker", "preset": "small", "danger": 6 },
+      { "id": "ch8_rusty_cache", "name": "Тайник Расти", "kind": "ruins", "danger": 5 }
+    ],
+    "proceduralLocations": 0
+  },
+  {
+    "id": "zone_ch9",
+    "chapter": 9,
+    "name": "Хоровая",
+    "unlockFlag": "ch8_done",
+    "rect": { "x": 26, "y": 8, "w": 18, "h": 18 },
+    "biomes": ["wasteland", "mountains", "ruins"],
+    "mountainCut": 0.12,
+    "danger": { "min": 8, "max": 9 },
+    "weather": null,
+    "storyLocations": [
+      { "id": "ch9_pass", "name": "Перевал", "kind": "wasteland", "preset": "mountain", "danger": 8, "revealedOnUnlock": true },
+      { "id": "ch9_council_camp", "name": "Лагерь у ворот", "kind": "camp", "danger": 3, "peaceful": true, "revealedOnUnlock": true },
+      { "id": "ch9_ice_caves", "name": "Ледяные пещеры", "kind": "cave", "danger": 8 },
+      { "id": "ch9_cable_station", "name": "Станция канатки", "kind": "ruins", "danger": 7 },
+      { "id": "ch9_choir_gate", "name": "Ворота Хоровой", "kind": "bunker", "danger": 9 }
+    ],
+    "proceduralLocations": 8
+  },
+  {
+    "id": "zone_ch10",
+    "chapter": 10,
+    "name": "В эфире",
+    "unlockFlag": "ch9_done",
+    "rect": { "x": 26, "y": 0, "w": 20, "h": 8 },
+    "biomes": ["wasteland", "mountains"],
+    "mountainCut": 0.05,
+    "danger": { "min": 9, "max": 10 },
+    "weather": null,
+    "storyLocations": [
+      { "id": "ch10_capsule_cathedral", "name": "Собор капсул", "kind": "bunker", "preset": "big", "danger": 9, "revealedOnUnlock": true },
+      { "id": "ch10_nabat_silo", "name": "Шахта «Набата»", "kind": "bunker", "danger": 10 },
+      { "id": "ch10_core_hall", "name": "Зал хора", "kind": "bunker", "preset": "small", "danger": 9 },
+      { "id": "ch10_summit_array", "name": "Вершинная решётка", "kind": "ruins", "preset": "mountain", "danger": 9 },
+      { "id": "ch10_service_shafts", "name": "Служебные шахты", "kind": "cave", "danger": 9 }
+    ],
+    "proceduralLocations": 3
+  }
+]

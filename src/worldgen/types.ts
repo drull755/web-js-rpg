@@ -102,6 +102,8 @@ export interface GenerateParams {
   height: number;
   /** Уровень опасности 0..10 — влияет на плотность объектов и т.п. Пока может игнорироваться. */
   danger?: number;
+  /** Пресет генератора для локаций глав (src/worldgen/presets.ts): wet, mountain, pipe, big, small. */
+  preset?: import('./presets').LocationPreset;
 }
 
 export const idx = (map: Pick<MapData, 'width'>, x: number, y: number): number => y * map.width + x;

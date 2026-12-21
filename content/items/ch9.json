@@ -1,0 +1,405 @@
+[
+  {
+    "id": "ch9_choir_blade",
+    "kind": "weapon",
+    "icon": "sword-gold-dark-white",
+    "name": "Клинок хора",
+    "rarity": "unique",
+    "stackable": false,
+    "description": "Клинок с резонатором в навершии. Слышно, как он поёт.",
+    "weight": 1.6,
+    "value": 0,
+    "skill": "melee",
+    "damage": {
+      "min": 20,
+      "max": 32
+    },
+    "damageType": "electric",
+    "apCost": 3,
+    "range": 1,
+    "accuracy": 0,
+    "magazine": 0,
+    "strRequired": 4,
+    "twoHanded": false,
+    "maxCondition": 130
+  },
+  {
+    "id": "ch9_thermal_axe",
+    "kind": "weapon",
+    "icon": "axe-orange-dark",
+    "name": "Термотопор",
+    "rarity": "rare",
+    "stackable": false,
+    "description": "Лезвие греется до красного. Лёд и броня плачут.",
+    "weight": 4,
+    "value": 2600,
+    "skill": "melee",
+    "damage": {
+      "min": 18,
+      "max": 30
+    },
+    "damageType": "fire",
+    "apCost": 4,
+    "range": 1,
+    "accuracy": 0,
+    "magazine": 0,
+    "strRequired": 6,
+    "twoHanded": true,
+    "maxCondition": 130
+  },
+  {
+    "id": "ch9_rail_rifle",
+    "kind": "weapon",
+    "icon": "erifle-steel-dark-gun-blue-white",
+    "name": "Рельсовая винтовка",
+    "rarity": "rare",
+    "stackable": false,
+    "description": "Электромагнитная винтовка Хоровой. Пробивает всё, что ставят на пути.",
+    "weight": 6,
+    "value": 4500,
+    "skill": "lightGuns",
+    "damage": {
+      "min": 30,
+      "max": 48
+    },
+    "damageType": "normal",
+    "apCost": 6,
+    "range": 30,
+    "accuracy": 15,
+    "magazine": 4,
+    "strRequired": 5,
+    "twoHanded": true,
+    "maxCondition": 120,
+    "ammo": "ammo_heavy_cell"
+  },
+  {
+    "id": "ch9_squall_minigun",
+    "kind": "weapon",
+    "icon": "minigun-ice-gun-gun-blue",
+    "name": "Пулемёт «Вьюга»",
+    "rarity": "rare",
+    "stackable": false,
+    "description": "Шесть стволов, ленты на ящик. Шагоход носил его на руке.",
+    "weight": 18,
+    "value": 4200,
+    "skill": "heavyGuns",
+    "damage": {
+      "min": 9,
+      "max": 15
+    },
+    "damageType": "normal",
+    "apCost": 5,
+    "range": 12,
+    "accuracy": -10,
+    "magazine": 80,
+    "strRequired": 8,
+    "twoHanded": true,
+    "maxCondition": 120,
+    "ammo": "ammo_762",
+    "burst": {
+      "shots": 8,
+      "apCost": 7
+    }
+  },
+  {
+    "id": "ch9_strider_cannon",
+    "kind": "weapon",
+    "icon": "cannon-dark-gun-gun-orange",
+    "name": "Пушка шагохода",
+    "rarity": "rare",
+    "stackable": false,
+    "description": "Ручная пушка шагохода, переделанная под человека. Бьёт и по ушам.",
+    "weight": 16,
+    "value": 3800,
+    "skill": "heavyGuns",
+    "damage": {
+      "min": 34,
+      "max": 54
+    },
+    "damageType": "explosive",
+    "apCost": 6,
+    "range": 16,
+    "accuracy": -10,
+    "magazine": 3,
+    "strRequired": 8,
+    "twoHanded": true,
+    "maxCondition": 120,
+    "ammo": "ammo_rocket"
+  },
+  {
+    "id": "ch9_emp_mine",
+    "kind": "weapon",
+    "icon": "mine-gun-gun-gun-blue-cyan",
+    "name": "ЭМИ-мина",
+    "rarity": "uncommon",
+    "stackable": true,
+    "description": "Плоская мина с катушкой. Машины глохнут вокруг.",
+    "weight": 0.5,
+    "value": 200,
+    "skill": "explosives",
+    "damage": {
+      "min": 40,
+      "max": 60
+    },
+    "damageType": "electric",
+    "apCost": 4,
+    "range": 1,
+    "accuracy": 0,
+    "magazine": 0,
+    "strRequired": 4,
+    "twoHanded": false,
+    "maxCondition": 1
+  },
+  {
+    "id": "ch9_lev_pistol",
+    "kind": "weapon",
+    "icon": "epistol-brass-wood-gun-gold-white",
+    "name": "Пистолет Льва",
+    "rarity": "unique",
+    "stackable": false,
+    "description": "Электрический пистолет. Лев берёг его для сложных разговоров.",
+    "weight": 1.4,
+    "value": 0,
+    "skill": "lightGuns",
+    "damage": {
+      "min": 18,
+      "max": 28
+    },
+    "damageType": "electric",
+    "apCost": 4,
+    "range": 14,
+    "accuracy": 10,
+    "magazine": 12,
+    "strRequired": 3,
+    "twoHanded": false,
+    "maxCondition": 120,
+    "ammo": "ammo_cell"
+  },
+  {
+    "id": "ammo_heavy_cell",
+    "kind": "ammo",
+    "icon": "heavy_cell-dark-dark-gun-blue-cyan",
+    "name": "Тяжёлая ячейка",
+    "rarity": "rare",
+    "stackable": true,
+    "description": "Тяжёлый заряд рельсовой винтовки.",
+    "weight": 0.15,
+    "value": 20
+  },
+  {
+    "id": "ch9_thermal_armor",
+    "kind": "armor",
+    "icon": "combat-orange-dark",
+    "slot": "body",
+    "name": "Термоброня",
+    "rarity": "rare",
+    "stackable": false,
+    "description": "Многослойный комплект с подогревом. Горные ветра не страшны.",
+    "weight": 15,
+    "value": 4000,
+    "threshold": 9,
+    "resist": {
+      "normal": 0.45,
+      "fire": 0.3
+    },
+    "stealthPenalty": 20,
+    "maxCondition": 280
+  },
+  {
+    "id": "ch9_choir_mantle",
+    "kind": "armor",
+    "icon": "robe-gold-wood-gun-white",
+    "slot": "body",
+    "name": "Мантия хора",
+    "rarity": "rare",
+    "stackable": false,
+    "description": "Мантия с вшитыми проводниками. Ткань потрескивает.",
+    "weight": 6,
+    "value": 3200,
+    "threshold": 7,
+    "resist": {
+      "normal": 0.4,
+      "electric": 0.5
+    },
+    "stealthPenalty": 0,
+    "maxCondition": 240
+  },
+  {
+    "id": "ch9_alpine_helm",
+    "kind": "armor",
+    "icon": "helmet-ice-wood-dark-red-blue",
+    "slot": "head",
+    "name": "Горный шлем",
+    "rarity": "rare",
+    "stackable": false,
+    "description": "Шлем горных штурмовиков с утеплённым подбоем.",
+    "weight": 1.6,
+    "value": 1500,
+    "threshold": 3,
+    "resist": {
+      "normal": 0.35
+    },
+    "stealthPenalty": 0,
+    "maxCondition": 100
+  },
+  {
+    "id": "ch9_heat_pack",
+    "kind": "consumable",
+    "icon": "heatpack-red-wood-gun-orange",
+    "name": "Грелка",
+    "rarity": "common",
+    "stackable": true,
+    "description": "Химическая грелка. Горячая и добрая.",
+    "weight": 0.2,
+    "value": 40,
+    "apCost": 2,
+    "effects": [
+      {
+        "heal": 10
+      }
+    ]
+  },
+  {
+    "id": "ch9_choir_dose",
+    "kind": "consumable",
+    "icon": "syringe-glass-gold-gun-gold",
+    "name": "«Доза хора»",
+    "rarity": "uncommon",
+    "stackable": true,
+    "description": "Шприц с голубым свечением. Всё ясно и громко.",
+    "weight": 0.2,
+    "value": 300,
+    "apCost": 2,
+    "effects": [
+      {
+        "modifiers": [
+          {
+            "target": "int",
+            "add": 2
+          },
+          {
+            "target": "per",
+            "add": 2
+          }
+        ],
+        "durationTurns": 20
+      }
+    ]
+  },
+  {
+    "id": "ch9_trauma_kit",
+    "kind": "consumable",
+    "icon": "medkit-maroon-wood-gun-white",
+    "name": "Травмонабор",
+    "rarity": "rare",
+    "stackable": true,
+    "description": "Набор для тяжёлых ран. Всё на месте.",
+    "weight": 0.8,
+    "value": 400,
+    "apCost": 3,
+    "effects": [
+      {
+        "heal": 55
+      }
+    ]
+  },
+  {
+    "id": "ch9_frost_chitin",
+    "kind": "junk",
+    "icon": "chitin-ice",
+    "name": "Ледяной хитин",
+    "rarity": "common",
+    "stackable": true,
+    "description": "Голубоватые пластины ползунов.",
+    "weight": 1,
+    "value": 60
+  },
+  {
+    "id": "ch9_strider_plate",
+    "kind": "junk",
+    "icon": "metal_plate-gun",
+    "name": "Плита шагохода",
+    "rarity": "uncommon",
+    "stackable": true,
+    "description": "Тяжёлая плита с корпуса шагохода.",
+    "weight": 8,
+    "value": 150
+  },
+  {
+    "id": "ch9_cable_spool",
+    "kind": "junk",
+    "icon": "spool-wood-gun",
+    "name": "Катушка троса",
+    "rarity": "common",
+    "stackable": true,
+    "description": "Стальной трос на катушке. Нужен для лебёдки.",
+    "weight": 3,
+    "value": 40
+  },
+  {
+    "id": "ch9_memory_crystal",
+    "kind": "junk",
+    "icon": "crystal-violet-wood-gun-white",
+    "name": "Кристалл памяти",
+    "rarity": "rare",
+    "stackable": true,
+    "description": "Прозрачный кристалл с записью. Лев берёт вдвое дороже.",
+    "weight": 0.1,
+    "value": 200
+  },
+  {
+    "id": "ch9_regent_key",
+    "kind": "quest",
+    "icon": "key-ice",
+    "name": "Ключ Регента",
+    "rarity": "unique",
+    "stackable": false,
+    "description": "Ключ, которым открываются узлы согласия.",
+    "weight": 0,
+    "value": 0
+  },
+  {
+    "id": "ch9_echo_record",
+    "kind": "quest",
+    "icon": "reel-ice-wood-gun-red-cyan",
+    "name": "Запись эха",
+    "rarity": "unique",
+    "stackable": true,
+    "description": "Запись эха, одна из пяти.",
+    "weight": 0,
+    "value": 0
+  },
+  {
+    "id": "ch9_lev_notes",
+    "kind": "quest",
+    "icon": "paper-glass-wood-gun-ink",
+    "name": "Расчёты Льва",
+    "rarity": "unique",
+    "stackable": false,
+    "description": "Тетрадь с расчётами по разделению.",
+    "weight": 0,
+    "value": 0
+  },
+  {
+    "id": "ch9_operator_log",
+    "kind": "quest",
+    "icon": "logbook-dark",
+    "name": "Журнал первого оператора",
+    "rarity": "unique",
+    "stackable": false,
+    "description": "Журнал первого оператора ворот.",
+    "weight": 0,
+    "value": 0
+  },
+  {
+    "id": "ch9_council_banner",
+    "kind": "quest",
+    "icon": "banner-steel-wood-gun-blue-white",
+    "name": "Знамя Совета",
+    "rarity": "unique",
+    "stackable": false,
+    "description": "Знамя, вышитое руками тех, кто выжил.",
+    "weight": 0,
+    "value": 0
+  }
+]

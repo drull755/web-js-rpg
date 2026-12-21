@@ -1,0 +1,46 @@
+{
+  "id": "ch9_shop_camp",
+  "comment": "Глава 9: торговец «camp» (§6 библии, колонка «Где»).",
+  "rolls": {
+    "min": 3,
+    "max": 4
+  },
+  "money": {
+    "min": 245,
+    "max": 735
+  },
+  "entries": [
+    {
+      "item": "ch9_heat_pack",
+      "weight": 6,
+      "count": {
+        "min": 1,
+        "max": 3
+      }
+    },
+    {
+      "item": "ch9_trauma_kit",
+      "weight": 4,
+      "count": {
+        "min": 1,
+        "max": 2
+      }
+    },
+    {
+      "item": "bandage",
+      "weight": 4,
+      "count": {
+        "min": 1,
+        "max": 4
+      }
+    },
+    {
+      "item": "stim",
+      "weight": 3,
+      "count": {
+        "min": 1,
+        "max": 2
+      }
+    }
+  ]
+}

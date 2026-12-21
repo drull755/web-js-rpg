@@ -1,0 +1,343 @@
+[
+  {
+    "id": "ch5_stormrunner",
+    "name": "Буревой",
+    "sprite": "enemy-raider-knife",
+    "tint": "#b0a070",
+    "level": 9,
+    "faction": "hostile",
+    "ai": "aggressive",
+    "attributes": {
+      "str": 6,
+      "agi": 10,
+      "end": 6,
+      "per": 6
+    },
+    "skills": {
+      "melee": 67
+    },
+    "maxHp": 40,
+    "armor": {
+      "threshold": 2,
+      "resist": {}
+    },
+    "equipment": [
+      "ch2_machete"
+    ],
+    "lootTable": "ch5_corpse_stormrunner",
+    "xp": 270,
+    "sight": 9,
+    "ignoresStorm": true,
+    "role": "быстрый рой"
+  },
+  {
+    "id": "ch5_sail_gunner",
+    "name": "Парусный стрелок",
+    "sprite": "enemy-raider-sniper",
+    "tint": "#c0a060",
+    "level": 9,
+    "faction": "hostile",
+    "ai": "sniper",
+    "attributes": {
+      "str": 6,
+      "agi": 6,
+      "end": 6,
+      "per": 8
+    },
+    "skills": {
+      "lightGuns": 67
+    },
+    "maxHp": 34,
+    "naturalAttack": {
+      "name": "Арбалет",
+      "damage": {
+        "min": 14,
+        "max": 24
+      },
+      "damageType": "normal",
+      "apCost": 4,
+      "range": 14
+    },
+    "armor": {
+      "threshold": 2,
+      "resist": {}
+    },
+    "equipment": [],
+    "lootTable": "ch5_corpse_sail_gunner",
+    "xp": 270,
+    "sight": 14,
+    "role": "снайпер"
+  },
+  {
+    "id": "ch5_dust_wolf",
+    "name": "Пыльный волк",
+    "sprite": "enemy-dog-alpha",
+    "tint": "#c0a080",
+    "level": 9,
+    "faction": "hostile",
+    "ai": "beast",
+    "attributes": {
+      "str": 6,
+      "agi": 10,
+      "end": 6,
+      "per": 6
+    },
+    "skills": {
+      "melee": 67
+    },
+    "maxHp": 38,
+    "naturalAttack": {
+      "name": "Укус",
+      "damage": {
+        "min": 8,
+        "max": 14
+      },
+      "damageType": "normal",
+      "apCost": 3,
+      "range": 1
+    },
+    "armor": {
+      "threshold": 2,
+      "resist": {
+        "normal": 0.1
+      }
+    },
+    "equipment": [],
+    "lootTable": "ch5_corpse_dust_wolf",
+    "xp": 270,
+    "sight": 9,
+    "role": "стая"
+  },
+  {
+    "id": "ch5_glass_scorpion",
+    "name": "Стеклянный скорпион",
+    "sprite": "enemy-glass-scorpion",
+    "newSprite": "скорпион",
+    "level": 10,
+    "faction": "hostile",
+    "ai": "beast",
+    "attributes": {
+      "str": 8,
+      "agi": 4,
+      "end": 8,
+      "per": 6
+    },
+    "skills": {
+      "melee": 70
+    },
+    "maxHp": 50,
+    "naturalAttack": {
+      "name": "Жало",
+      "damage": {
+        "min": 10,
+        "max": 16
+      },
+      "damageType": "normal",
+      "apCost": 3,
+      "range": 1
+    },
+    "onHit": {
+      "status": "poisoned",
+      "chance": 1.0,
+      "tickDamage": 4,
+      "turns": 3
+    },
+    "armor": {
+      "threshold": 5,
+      "resist": {
+        "normal": 0.3,
+        "fire": 0.3,
+        "explosive": -0.3
+      }
+    },
+    "equipment": [],
+    "lootTable": "ch5_corpse_glass_scorpion",
+    "xp": 350,
+    "sight": 9,
+    "role": "танк"
+  },
+  {
+    "id": "ch5_weather_drone",
+    "name": "Метеозонд",
+    "sprite": "enemy-weather-drone",
+    "newSprite": "кадр дрона",
+    "level": 10,
+    "faction": "hostile",
+    "ai": "tactical",
+    "mechanical": true,
+    "attributes": {
+      "str": 6,
+      "agi": 8,
+      "end": 6,
+      "per": 7
+    },
+    "skills": {
+      "lightGuns": 70
+    },
+    "maxHp": 32,
+    "naturalAttack": {
+      "name": "Разряд",
+      "damage": {
+        "min": 10,
+        "max": 16
+      },
+      "damageType": "electric",
+      "apCost": 4,
+      "range": 9
+    },
+    "armor": {
+      "threshold": 2,
+      "resist": {
+        "poison": 1.0,
+        "electric": 0.5
+      }
+    },
+    "equipment": [],
+    "lootTable": "ch5_corpse_weather_drone",
+    "xp": 300,
+    "sight": 11,
+    "flying": true,
+    "role": "стрелок"
+  },
+  {
+    "id": "ch5_sandbot",
+    "name": "Пескобот",
+    "sprite": "enemy-security-bot",
+    "tint": "#c8a868",
+    "level": 10,
+    "faction": "hostile",
+    "ai": "brute",
+    "mechanical": true,
+    "attributes": {
+      "str": 8,
+      "agi": 4,
+      "end": 8,
+      "per": 6
+    },
+    "skills": {
+      "melee": 70
+    },
+    "maxHp": 70,
+    "naturalAttack": {
+      "name": "Манипулятор",
+      "damage": {
+        "min": 11,
+        "max": 19
+      },
+      "damageType": "normal",
+      "apCost": 3,
+      "range": 1
+    },
+    "armor": {
+      "threshold": 5,
+      "resist": {
+        "normal": 0.3,
+        "poison": 1.0,
+        "electric": -0.3
+      }
+    },
+    "equipment": [],
+    "lootTable": "ch5_corpse_sandbot",
+    "xp": 350,
+    "sight": 9,
+    "peacefulWhen": "ch5_way = beacons",
+    "role": "танк"
+  },
+  {
+    "id": "ch5_storm_caller",
+    "name": "Бурегон",
+    "sprite": "enemy-raider-medic",
+    "tint": "#a08850",
+    "level": 9,
+    "faction": "hostile",
+    "ai": "support",
+    "attributes": {
+      "str": 6,
+      "agi": 6,
+      "end": 6,
+      "per": 6
+    },
+    "skills": {
+      "melee": 67
+    },
+    "maxHp": 30,
+    "naturalAttack": {
+      "name": "Посох",
+      "damage": {
+        "min": 5,
+        "max": 9
+      },
+      "damageType": "normal",
+      "apCost": 3,
+      "range": 1
+    },
+    "armor": {
+      "threshold": 1,
+      "resist": {}
+    },
+    "equipment": [],
+    "lootTable": "ch5_corpse_storm_caller",
+    "xp": 270,
+    "sight": 9,
+    "cellZone": {
+      "kind": "dustVeil",
+      "size": 3,
+      "every": 3,
+      "turns": 2,
+      "hitPenalty": 20,
+      "affects": "all"
+    },
+    "role": "саппорт-контроль"
+  },
+  {
+    "id": "ch5_boss_maw",
+    "name": "Пасть",
+    "sprite": "enemy-boss-maw",
+    "newSprite": "червь 32x32",
+    "level": 12,
+    "faction": "hostile",
+    "ai": "beast",
+    "attributes": {
+      "str": 8,
+      "agi": 6,
+      "end": 8,
+      "per": 6
+    },
+    "skills": {
+      "melee": 84
+    },
+    "maxHp": 360,
+    "naturalAttack": {
+      "name": "Укус",
+      "damage": {
+        "min": 16,
+        "max": 26
+      },
+      "damageType": "normal",
+      "apCost": 5,
+      "range": 1
+    },
+    "armor": {
+      "threshold": 5,
+      "resist": {
+        "normal": 0.3,
+        "poison": 0.5
+      }
+    },
+    "equipment": [],
+    "lootTable": "ch5_corpse_boss_maw",
+    "xp": 600,
+    "sight": 9,
+    "boss": true,
+    "burrow": {
+      "everyTurns": 2,
+      "emergeDamage": {
+        "min": 12,
+        "max": 20
+      },
+      "area": 3,
+      "telegraph": true
+    },
+    "role": "босс"
+  }
+]

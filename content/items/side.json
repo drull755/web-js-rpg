@@ -1,8 +1,8 @@
 [
-  {"id": "med_supplies", "kind": "quest", "name": "Ящик медикаментов", "rarity": "unique", "stackable": false, "description": "Облезлый ящик с красным крестом. Внутри бинты, ампулы и пара коробок, которым ещё не вышел срок. Почти.", "weight": 0, "value": 0},
-  {"id": "cactus_pulp", "kind": "quest", "name": "Мякоть кактуса", "rarity": "common", "stackable": true, "description": "Мясистый ломоть колючего кактуса. Сырой — горчит, а перегнанный — бьёт по голове.", "weight": 0, "value": 0},
+  {"id": "med_supplies", "kind": "quest", "icon": "medcrate-white", "name": "Ящик медикаментов", "rarity": "unique", "stackable": false, "description": "Облезлый ящик с красным крестом. Внутри бинты, ампулы и пара коробок, которым ещё не вышел срок. Почти.", "weight": 0, "value": 0},
+  {"id": "cactus_pulp", "kind": "quest", "icon": "jar-glass-green-gun-green-toxic", "name": "Мякоть кактуса", "rarity": "common", "stackable": true, "description": "Мясистый ломоть колючего кактуса. Сырой — горчит, а перегнанный — бьёт по голове.", "weight": 0, "value": 0},
   {
-    "id": "zoya_moonshine", "kind": "consumable", "name": "Зоин самогон", "rarity": "uncommon", "stackable": true,
+    "id": "zoya_moonshine", "kind": "consumable", "icon": "bottle-glass-rust-gun-milk-white", "name": "Зоин самогон", "rarity": "uncommon", "stackable": true,
     "description": "Мутная жидкость в бутылке из-под масла. Зоя клянётся, что от неё не слепнут. Обычно.",
     "weight": 0.5, "value": 35, "apCost": 2, "effects": [{ "heal": 14, "radiation": 3 }]
   }

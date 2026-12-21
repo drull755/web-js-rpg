@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { cssSize, fitCamera } from '../platform/display';
 import { ensureCrtTextures } from '../ui/crt';
 import { loadUiFonts } from '../ui/fonts';
+import { preloadItemIcons } from '../ui/itemIcon';
 import { COLORS } from '../ui/widgets';
 
 /**
@@ -24,6 +25,8 @@ export class BootScene extends Phaser.Scene {
     this.add.rectangle(x, y, barWidth, 8, COLORS.panel).setOrigin(0, 0.5);
     const bar = this.add.rectangle(x, y, 0, 8, COLORS.accent).setOrigin(0, 0.5);
     this.load.on(Phaser.Loader.Events.PROGRESS, (p: number) => (bar.width = barWidth * p));
+    // атлас иконок предметов (инвентарь, контейнеры, торговля)
+    preloadItemIcons(this);
   }
 
   create(): void {

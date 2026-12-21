@@ -1,0 +1,78 @@
+{
+  "id": "ch2_shop_stan",
+  "comment": "Глава 2: торговец «stan» (§6 библии, колонка «Где»).",
+  "rolls": {
+    "min": 5,
+    "max": 10
+  },
+  "money": {
+    "min": 30,
+    "max": 90
+  },
+  "entries": [
+    {
+      "item": "ch2_machete",
+      "weight": 6
+    },
+    {
+      "item": "ch2_pipe_crossbow",
+      "weight": 6
+    },
+    {
+      "item": "ch2_revolver",
+      "weight": 6
+    },
+    {
+      "item": "ch2_jam_can",
+      "weight": 6,
+      "count": {
+        "min": 1,
+        "max": 3
+      }
+    },
+    {
+      "item": "ammo_bolt",
+      "weight": 6,
+      "count": {
+        "min": 6,
+        "max": 20
+      }
+    },
+    {
+      "item": "ch2_listener_robe",
+      "weight": 6
+    },
+    {
+      "item": "ch2_static_tea",
+      "weight": 6,
+      "count": {
+        "min": 1,
+        "max": 3
+      }
+    },
+    {
+      "item": "ch2_copper_coil",
+      "weight": 6,
+      "count": {
+        "min": 1,
+        "max": 3
+      }
+    },
+    {
+      "item": "bandage",
+      "weight": 4,
+      "count": {
+        "min": 1,
+        "max": 4
+      }
+    },
+    {
+      "item": "stim",
+      "weight": 3,
+      "count": {
+        "min": 1,
+        "max": 2
+      }
+    }
+  ]
+}

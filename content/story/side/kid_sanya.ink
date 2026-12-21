@@ -32,19 +32,19 @@ VAR sanya_back = false
         ~ sanya_persuaded = true
         -> END
       - else:
-        «Ты такой же, как все. Уговариваешь, а сам не слушал».
+        «Ты {g("такой", "такая")} же, как все. Уговариваешь, а {g("сам", "сама")} не {g("слушал", "слушала")}».
         -> hub
     }
-+ {quest_status("side_sanya_runaway") == "active" && not sanya_persuaded && not sanya_escort && not sanya_released && not sanya_reported} [Давай я схожу на холм. Послушаю сам, а потом решим.]
++ {quest_status("side_sanya_runaway") == "active" && not sanya_persuaded && not sanya_escort && not sanya_released && not sanya_reported} [Давай я схожу на холм. Послушаю {g("сам", "сама")}, а потом решим.]
     «На холм с мачтой? Там сигнал ловится лучше всего. Только возвращайся».
     ~ sanya_escort = true
     -> END
 + {quest_status("side_sanya_runaway") == "active" && not sanya_persuaded && not sanya_escort && not sanya_released && not sanya_reported} [Вот рация и харчи. Иди, но осторожно.]
     «Правда? Ты меня не удерживаешь?»
-    Он прижимает коробочку к груди и смотрит так, будто ты вручил ему ключ от мира.
+    Он прижимает коробочку к груди и смотрит так, будто ты {g("вручил", "вручила")} ему ключ от мира.
     ~ sanya_released = true
     -> END
-+ {quest_status("side_sanya_runaway") == "active" && sanya_back && not sanya_reported} [Я вернулся с холма.]
++ {quest_status("side_sanya_runaway") == "active" && sanya_back && not sanya_reported} [Я {g("вернулся", "вернулась")} с холма.]
     -> report
 + {quest_status("side_sanya_runaway") == "completed"} [Как ты?]
     -> aftermath
@@ -78,12 +78,12 @@ VAR sanya_back = false
     -> hub
 
 = report
-Ты рассказываешь, что слышал. Саня подаётся вперёд.
+Ты рассказываешь, что {g("слышал", "слышала")}. Саня подаётся вперёд.
 + [Правду: голос повторяет записанную фразу.]
     ~ sanya_truth = true
     ~ sanya_reported = true
     «Одну и ту же? Всё время?» Он бледнеет. «Но он называл меня по имени».
-    «...Значит, он называл имя из записи. Каждому своё. Спасибо, что сказал».
+    «...Значит, он называл имя из записи. Каждому своё. Спасибо, что {g("сказал", "сказала")}».
     -> END
 + [Соврать: там просто помехи.]
     ~ sanya_truth = false
@@ -99,7 +99,7 @@ VAR sanya_back = false
   - "told_truth":
     «Я теперь знаю, что это запись. Но кто её включил — вот что мне надо выяснить. Только не уходя в пустошь».
   - "told_lie":
-    «Ты сказал, помехи, а я всё равно слышу его. Может, у меня просто глюки».
+    «Ты {g("сказал", "сказала")}, помехи, а я всё равно слышу его. Может, у меня просто глюки».
   - else:
     «Я ещё здесь».
 }

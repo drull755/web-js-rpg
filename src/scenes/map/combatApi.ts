@@ -14,6 +14,7 @@ import { effectiveSight, moveCost as engineMoveCost, previewAttack } from '../..
 import { enemySprite } from '../../rules/combat/sprites';
 import type { Action, AttackPreview, CombatEvent, CombatMap, CombatState, Combatant, CombatantId } from '../../rules/combat/types';
 import { lineOfFire } from '../../rules/los';
+import { concealedOutside } from '../../rules/combat/abilities';
 import { Rng as RngClass, hashSeed } from '../../core/rng';
 import type { MapData, Point } from '../../worldgen/types';
 import type { SheetCrop } from './tileset';
@@ -35,7 +36,7 @@ export function enemyFromSpawn(defId: string, pos: Point, idSuffix: string): Com
 
 /** Ключ текстуры, кадр в листе и цвет заглушки для врага. */
 export function enemySpriteCrop(c: Combatant): { key: string; crop: SheetCrop | undefined; color: string } {
-  const sprite = c.enemyDefId ? getEnemyDef(c.enemyDefId).sprite : 'enemy';
+  const sprite = c.sprite ?? (c.enemyDefId ? getEnemyDef(c.enemyDefId).sprite : 'enemy');
   return { key: `map-${sprite}`, crop: enemySprite(sprite), color: c.ai === 'beast' ? '#6a5a40' : '#8a4a3a' };
 }
 
@@ -70,6 +71,8 @@ export function noticeChance(enemy: Combatant, player: Combatant): number {
 
 export function checkAwareness(enemy: Combatant, player: Combatant, map: CombatMap, rng: Rng): boolean {
   if (!enemy.alive || enemy.faction !== 'hostile' || !canSee(enemy, player.pos, map)) return false;
+  // Засада и невидимость (§5.10): пока игрок дальше `reveal`, враг ждёт.
+  if (concealedOutside(enemy, player.pos)) return false;
   return rng.chance(noticeChance(enemy, player));
 }
 

@@ -25,12 +25,16 @@ export interface AttackPanelOptions {
   burst: boolean;
   /** Ход игрока: кнопки активны. */
   enabled: boolean;
+  /** Цель можно оглушить (nonLethal, ближний бой): кнопка «ОГЛУШИТЬ». */
+  stun?: boolean;
 }
 
 export interface AttackPanelHandlers {
   fire(): void;
   aim(): void;
   burst(): void;
+  /** «Оглушить» (nonLethal). */
+  stun?(): void;
   close(): void;
 }
 
@@ -154,6 +158,7 @@ export class AttackPanel {
       { label: t('combat.aim'), fn: () => this.on.aim(), ok: pv.allowed },
     ];
     if (opts.burst) defs.push({ label: t('combat.burst'), fn: () => this.on.burst(), ok: pv.allowed });
+    if (opts.stun) defs.push({ label: t('combat.stun'), fn: () => this.on.stun?.(), ok: pv.allowed });
     const inner = w - PAD * 2;
     const bw = Math.floor((inner - gap * (defs.length - 1)) / defs.length);
     this.buttons = defs.map((d, i) => {

@@ -1,0 +1,392 @@
+[
+  {
+    "id": "ch8_seeker_blade",
+    "kind": "weapon",
+    "icon": "machete-white-dark",
+    "name": "Клинок Ловца",
+    "rarity": "rare",
+    "stackable": false,
+    "description": "Тонкое лезвие из композита. Режет бесшумно и без жалости.",
+    "weight": 1.8,
+    "value": 2400,
+    "skill": "melee",
+    "damage": {
+      "min": 18,
+      "max": 28
+    },
+    "damageType": "normal",
+    "apCost": 3,
+    "range": 1,
+    "accuracy": 0,
+    "magazine": 0,
+    "strRequired": 4,
+    "twoHanded": false,
+    "maxCondition": 130
+  },
+  {
+    "id": "ch8_bogdan_axe",
+    "kind": "weapon",
+    "icon": "bigaxe",
+    "name": "Топор Богдана",
+    "rarity": "unique",
+    "stackable": false,
+    "description": "Старый топор с новым обухом. Богдан держал им стену.",
+    "weight": 3.5,
+    "value": 0,
+    "skill": "melee",
+    "damage": {
+      "min": 16,
+      "max": 26
+    },
+    "damageType": "normal",
+    "apCost": 4,
+    "range": 1,
+    "accuracy": 0,
+    "magazine": 0,
+    "strRequired": 6,
+    "twoHanded": true,
+    "maxCondition": 130
+  },
+  {
+    "id": "ch8_arc_welder",
+    "kind": "weapon",
+    "icon": "epistol-orange-dark-gun-cyan-white",
+    "name": "Сварочный разрядник",
+    "rarity": "rare",
+    "stackable": false,
+    "description": "Сварочный аппарат Вика, переделанный в оружие. Бьёт вплотную.",
+    "weight": 5,
+    "value": 2000,
+    "skill": "improvised",
+    "damage": {
+      "min": 20,
+      "max": 32
+    },
+    "damageType": "electric",
+    "apCost": 4,
+    "range": 4,
+    "accuracy": -5,
+    "magazine": 20,
+    "strRequired": 4,
+    "twoHanded": false,
+    "maxCondition": 120,
+    "ammo": "ammo_cell"
+  },
+  {
+    "id": "ch8_rodnik_carbine",
+    "kind": "weapon",
+    "icon": "erifle-blue-dark-gun-cyan-white",
+    "name": "Карабин «Родник»",
+    "rarity": "rare",
+    "stackable": false,
+    "description": "Карабин на энергоячейках. Находка из глубин, ещё тёплая.",
+    "weight": 3.2,
+    "value": 3000,
+    "skill": "lightGuns",
+    "damage": {
+      "min": 24,
+      "max": 38
+    },
+    "damageType": "electric",
+    "apCost": 5,
+    "range": 18,
+    "accuracy": 5,
+    "magazine": 20,
+    "strRequired": 4,
+    "twoHanded": true,
+    "maxCondition": 120,
+    "ammo": "ammo_cell"
+  },
+  {
+    "id": "ch8_vik_rifle",
+    "kind": "weapon",
+    "icon": "sniper-rust-wood-copper",
+    "name": "Винтовка Вика",
+    "rarity": "unique",
+    "stackable": false,
+    "description": "Ствол, собранный Виком из лучших частей. Он ею очень гордится.",
+    "weight": 4.8,
+    "value": 0,
+    "skill": "lightGuns",
+    "damage": {
+      "min": 28,
+      "max": 44
+    },
+    "damageType": "normal",
+    "apCost": 5,
+    "range": 26,
+    "accuracy": 15,
+    "magazine": 6,
+    "strRequired": 5,
+    "twoHanded": true,
+    "maxCondition": 120,
+    "ammo": "ammo_rifle"
+  },
+  {
+    "id": "ch8_militia_smg",
+    "kind": "weapon",
+    "icon": "smg-gun",
+    "name": "ПП ополчения",
+    "rarity": "rare",
+    "stackable": false,
+    "description": "Простой, надёжный, с проволочным прикладом. Раздан ополченцам.",
+    "weight": 3,
+    "value": 1500,
+    "skill": "lightGuns",
+    "damage": {
+      "min": 11,
+      "max": 18
+    },
+    "damageType": "normal",
+    "apCost": 3,
+    "range": 10,
+    "accuracy": -5,
+    "magazine": 32,
+    "strRequired": 4,
+    "twoHanded": false,
+    "maxCondition": 120,
+    "ammo": "ammo_10mm",
+    "burst": {
+      "shots": 5,
+      "apCost": 5
+    }
+  },
+  {
+    "id": "ch8_pipe_bomb",
+    "kind": "weapon",
+    "icon": "pipebomb-gun-rust-gun-orange",
+    "name": "Трубная бомба",
+    "rarity": "uncommon",
+    "stackable": true,
+    "description": "Труба, порох и гвозди. Богдан не одобряет, но выдаёт.",
+    "weight": 0.5,
+    "value": 90,
+    "skill": "explosives",
+    "damage": {
+      "min": 30,
+      "max": 46
+    },
+    "damageType": "explosive",
+    "apCost": 4,
+    "range": 7,
+    "accuracy": 0,
+    "magazine": 0,
+    "strRequired": 3,
+    "twoHanded": false,
+    "maxCondition": 1
+  },
+  {
+    "id": "ch8_seeker_mesh",
+    "kind": "armor",
+    "icon": "mesh-white-white",
+    "slot": "body",
+    "name": "Сетка Ловца",
+    "rarity": "rare",
+    "stackable": false,
+    "description": "Облегающая сетка из композита. Ловчие в ней сливаются с тенью.",
+    "weight": 6,
+    "value": 3200,
+    "threshold": 8,
+    "resist": {
+      "normal": 0.45,
+      "electric": 0.3
+    },
+    "stealthPenalty": 0,
+    "maxCondition": 260
+  },
+  {
+    "id": "ch8_militia_vest",
+    "kind": "armor",
+    "icon": "vest-khaki-khaki-olive",
+    "slot": "body",
+    "name": "Жилет ополчения Колодца",
+    "rarity": "rare",
+    "stackable": false,
+    "description": "Стёганый жилет с пластинами. Сшит женщинами Колодца.",
+    "weight": 8,
+    "value": 1800,
+    "threshold": 7,
+    "resist": {
+      "normal": 0.4,
+      "explosive": 0.2
+    },
+    "stealthPenalty": 10,
+    "maxCondition": 240
+  },
+  {
+    "id": "ch8_rodnik_hood",
+    "kind": "armor",
+    "icon": "hood-blue-blue-gun-cyan",
+    "slot": "head",
+    "name": "Капюшон «Родника»",
+    "rarity": "rare",
+    "stackable": false,
+    "description": "Тонкий шлем, не пропускающий наводок.",
+    "weight": 1,
+    "value": 1100,
+    "threshold": 3,
+    "resist": {
+      "normal": 0.3,
+      "electric": 0.3
+    },
+    "stealthPenalty": 0,
+    "maxCondition": 100
+  },
+  {
+    "id": "ch8_well_water",
+    "kind": "consumable",
+    "icon": "waterbottle-glass-wood-gun-water-white",
+    "name": "Вода Колодца",
+    "rarity": "common",
+    "stackable": true,
+    "description": "Чистая холодная вода. Единственная настоящая роскошь.",
+    "weight": 0.2,
+    "value": 10,
+    "apCost": 2,
+    "effects": [
+      {
+        "heal": 10,
+        "radiation": -10
+      }
+    ]
+  },
+  {
+    "id": "ch8_rodnik_medgel",
+    "kind": "consumable",
+    "icon": "jar-glass-blue-gun-cyan-white",
+    "name": "Медгель «Родника»",
+    "rarity": "uncommon",
+    "stackable": true,
+    "description": "Прозрачный гель из глубин. Затягивает без шрамов.",
+    "weight": 0.2,
+    "value": 300,
+    "apCost": 3,
+    "effects": [
+      {
+        "heal": 55
+      }
+    ]
+  },
+  {
+    "id": "ch8_wake_serum",
+    "kind": "consumable",
+    "icon": "vial-glass-gold-gun-pink-white",
+    "name": "Сыворотка пробуждения",
+    "rarity": "unique",
+    "stackable": true,
+    "description": "Ампула из Колыбели. Будит спящих, если знать, как.",
+    "weight": 0.2,
+    "value": 0,
+    "apCost": 2,
+    "effects": [
+      {
+        "heal": 1
+      }
+    ]
+  },
+  {
+    "id": "ch8_marta_bread",
+    "kind": "consumable",
+    "icon": "bread-wood",
+    "name": "Хлеб Марты",
+    "rarity": "common",
+    "stackable": true,
+    "description": "Тёплый, пахнет домом. Марта пекла по ночам.",
+    "weight": 0.2,
+    "value": 15,
+    "apCost": 3,
+    "effects": [
+      {
+        "heal": 20
+      }
+    ]
+  },
+  {
+    "id": "ch8_capsule_battery",
+    "kind": "junk",
+    "icon": "battery-blue-gun-gun-cyan-white",
+    "name": "Капсульный аккумулятор",
+    "rarity": "uncommon",
+    "stackable": true,
+    "description": "Ёмкий аккумулятор из капсулы глубин.",
+    "weight": 2,
+    "value": 80
+  },
+  {
+    "id": "ch8_seeker_optic",
+    "kind": "junk",
+    "icon": "lens-white-wood-gun-red-orange",
+    "name": "Оптика Ловца",
+    "rarity": "uncommon",
+    "stackable": true,
+    "description": "Линза и электроника. Продаётся хорошо.",
+    "weight": 0.3,
+    "value": 120
+  },
+  {
+    "id": "ch8_pipe_segment",
+    "kind": "junk",
+    "icon": "pipe-gun",
+    "name": "Обрезок трубы",
+    "rarity": "common",
+    "stackable": true,
+    "description": "Кусок водовода. Для ремонта и самоделок.",
+    "weight": 1.5,
+    "value": 5
+  },
+  {
+    "id": "ch8_wire_toy",
+    "kind": "quest",
+    "icon": "toy-copper",
+    "name": "Игрушка из проволоки",
+    "rarity": "unique",
+    "stackable": false,
+    "description": "Крошечная фигурка из проволоки. Её кто-то долго прятал.",
+    "weight": 0,
+    "value": 0
+  },
+  {
+    "id": "ch8_name_list",
+    "kind": "quest",
+    "icon": "paper-paper-wood-gun-black",
+    "name": "Список 212",
+    "rarity": "unique",
+    "stackable": false,
+    "description": "Список из двухсот двенадцати имён.",
+    "weight": 0,
+    "value": 0
+  },
+  {
+    "id": "ch8_cradle_record",
+    "kind": "quest",
+    "icon": "record-dark-wood-gun-blue-cyan",
+    "name": "Запись Колыбели",
+    "rarity": "unique",
+    "stackable": false,
+    "description": "Запись из Колыбели. Её можно показать Колодцу.",
+    "weight": 0,
+    "value": 0
+  },
+  {
+    "id": "ch8_tag_213",
+    "kind": "quest",
+    "icon": "tag",
+    "name": "Бирка «213»",
+    "rarity": "unique",
+    "stackable": false,
+    "description": "Бирка с номером 213. Твоя.",
+    "weight": 0,
+    "value": 0
+  },
+  {
+    "id": "ch8_tally_stick",
+    "kind": "quest",
+    "icon": "stick-wood",
+    "name": "Палка с зарубками",
+    "rarity": "unique",
+    "stackable": false,
+    "description": "Палка с зарубками. Марта считала дни.",
+    "weight": 0,
+    "value": 0
+  }
+]

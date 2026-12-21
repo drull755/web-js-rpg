@@ -1,0 +1,362 @@
+[
+  {
+    "id": "ch4_drowned",
+    "name": "Утопленник",
+    "sprite": "enemy-mutant-brute",
+    "tint": "#5f9e9a",
+    "level": 8,
+    "faction": "hostile",
+    "ai": "beast",
+    "attributes": {
+      "str": 6,
+      "agi": 2,
+      "end": 6,
+      "per": 6
+    },
+    "skills": {
+      "melee": 64
+    },
+    "maxHp": 42,
+    "naturalAttack": {
+      "name": "Удар",
+      "damage": {
+        "min": 7,
+        "max": 13
+      },
+      "damageType": "poison",
+      "apCost": 3,
+      "range": 1
+    },
+    "armor": {
+      "threshold": 2,
+      "resist": {
+        "poison": 0.5
+      }
+    },
+    "equipment": [],
+    "lootTable": "ch4_corpse_drowned",
+    "xp": 240,
+    "sight": 9,
+    "nonLethal": true,
+    "role": "рядовой"
+  },
+  {
+    "id": "ch4_bog_leech",
+    "name": "Болотная пиявка",
+    "sprite": "enemy-acid-slug",
+    "tint": "#7a2a2a",
+    "level": 8,
+    "faction": "hostile",
+    "ai": "beast",
+    "attributes": {
+      "str": 6,
+      "agi": 6,
+      "end": 6,
+      "per": 6
+    },
+    "skills": {
+      "melee": 64
+    },
+    "maxHp": 20,
+    "naturalAttack": {
+      "name": "Присоска",
+      "damage": {
+        "min": 4,
+        "max": 8
+      },
+      "damageType": "normal",
+      "apCost": 3,
+      "range": 1
+    },
+    "armor": {
+      "threshold": 0,
+      "resist": {
+        "poison": 0.9
+      }
+    },
+    "equipment": [],
+    "lootTable": "ch4_corpse_bog_leech",
+    "xp": 240,
+    "sight": 9,
+    "lifesteal": 0.5,
+    "role": "рой"
+  },
+  {
+    "id": "ch4_mud_lurker",
+    "name": "Ил-ящер",
+    "sprite": "enemy-mud-lurker",
+    "scale": 1.25,
+    "newSprite": "рептилия",
+    "level": 9,
+    "faction": "hostile",
+    "ai": "beast",
+    "attributes": {
+      "str": 8,
+      "agi": 4,
+      "end": 8,
+      "per": 6
+    },
+    "skills": {
+      "melee": 67
+    },
+    "maxHp": 70,
+    "naturalAttack": {
+      "name": "Челюсти",
+      "damage": {
+        "min": 12,
+        "max": 20
+      },
+      "damageType": "normal",
+      "apCost": 3,
+      "range": 1
+    },
+    "armor": {
+      "threshold": 3,
+      "resist": {
+        "normal": 0.2
+      }
+    },
+    "equipment": [],
+    "lootTable": "ch4_corpse_mud_lurker",
+    "xp": 315,
+    "sight": 9,
+    "ambush": {
+      "revealRange": 3,
+      "surpriseFirstTurn": true,
+      "fromWater": true
+    },
+    "role": "засадник, танк"
+  },
+  {
+    "id": "ch4_midge_cloud",
+    "name": "Гнус",
+    "sprite": "enemy-midge-cloud",
+    "scale": 0.7,
+    "newSprite": "облако",
+    "level": 8,
+    "faction": "hostile",
+    "ai": "beast",
+    "attributes": {
+      "str": 6,
+      "agi": 10,
+      "end": 6,
+      "per": 6
+    },
+    "skills": {
+      "melee": 64
+    },
+    "maxHp": 14,
+    "naturalAttack": {
+      "name": "Укусы",
+      "damage": {
+        "min": 2,
+        "max": 5
+      },
+      "damageType": "poison",
+      "apCost": 3,
+      "range": 1
+    },
+    "armor": {
+      "threshold": 0,
+      "resist": {}
+    },
+    "equipment": [],
+    "lootTable": "ch4_corpse_midge_cloud",
+    "xp": 240,
+    "sight": 9,
+    "evasion": {
+      "value": 30,
+      "except": [
+        "fire",
+        "explosive"
+      ]
+    },
+    "role": "рой, уклоняющийся"
+  },
+  {
+    "id": "ch4_pump_drone",
+    "name": "Насосный робот",
+    "sprite": "enemy-security-bot",
+    "tint": "#3a7ad0",
+    "level": 9,
+    "faction": "hostile",
+    "ai": "tactical",
+    "mechanical": true,
+    "attributes": {
+      "str": 6,
+      "agi": 4,
+      "end": 6,
+      "per": 7
+    },
+    "skills": {
+      "lightGuns": 67
+    },
+    "maxHp": 50,
+    "naturalAttack": {
+      "name": "Разряд",
+      "damage": {
+        "min": 8,
+        "max": 14
+      },
+      "damageType": "electric",
+      "apCost": 4,
+      "range": 8
+    },
+    "armor": {
+      "threshold": 4,
+      "resist": {
+        "normal": 0.25,
+        "poison": 1.0
+      }
+    },
+    "equipment": [],
+    "lootTable": "ch4_corpse_pump_drone",
+    "xp": 270,
+    "sight": 11,
+    "waterArc": {
+      "radius": 2
+    },
+    "role": "стрелок-контроль"
+  },
+  {
+    "id": "ch4_marsh_pirate",
+    "name": "Болотный пират",
+    "sprite": "enemy-raider-gunner",
+    "tint": "#5a7a3a",
+    "level": 8,
+    "faction": "hostile",
+    "ai": "tactical",
+    "attributes": {
+      "str": 6,
+      "agi": 6,
+      "end": 6,
+      "per": 7
+    },
+    "skills": {
+      "lightGuns": 64
+    },
+    "maxHp": 36,
+    "armor": {
+      "threshold": 2,
+      "resist": {
+        "normal": 0.15
+      }
+    },
+    "equipment": [
+      "sawed_off",
+      "ammo_shell*6"
+    ],
+    "lootTable": "ch4_corpse_marsh_pirate",
+    "xp": 240,
+    "sight": 11,
+    "role": "стрелок"
+  },
+  {
+    "id": "ch4_spore_shambler",
+    "name": "Спорник",
+    "sprite": "enemy-mutant-brute",
+    "tint": "#8a5aa0",
+    "level": 9,
+    "faction": "hostile",
+    "ai": "brute",
+    "attributes": {
+      "str": 8,
+      "agi": 2,
+      "end": 8,
+      "per": 6
+    },
+    "skills": {
+      "melee": 67
+    },
+    "maxHp": 55,
+    "naturalAttack": {
+      "name": "Удар",
+      "damage": {
+        "min": 9,
+        "max": 15
+      },
+      "damageType": "poison",
+      "apCost": 3,
+      "range": 1
+    },
+    "armor": {
+      "threshold": 2,
+      "resist": {
+        "poison": 0.9,
+        "fire": -0.5
+      }
+    },
+    "equipment": [],
+    "lootTable": "ch4_corpse_spore_shambler",
+    "xp": 315,
+    "sight": 9,
+    "deathCloud": {
+      "size": 3,
+      "turns": 2,
+      "damage": 5,
+      "damageType": "poison"
+    },
+    "role": "танк"
+  },
+  {
+    "id": "ch4_boss_brood",
+    "name": "Матка Затона",
+    "sprite": "enemy-boss-brood",
+    "newSprite": "32x32",
+    "level": 11,
+    "faction": "hostile",
+    "ai": "turret",
+    "attributes": {
+      "str": 8,
+      "agi": 4,
+      "end": 8,
+      "per": 7
+    },
+    "skills": {
+      "lightGuns": 81
+    },
+    "maxHp": 320,
+    "naturalAttack": {
+      "name": "Хобот",
+      "damage": {
+        "min": 12,
+        "max": 22
+      },
+      "damageType": "normal",
+      "apCost": 5,
+      "range": 2
+    },
+    "armor": {
+      "threshold": 4,
+      "resist": {
+        "poison": 0.9,
+        "normal": 0.2,
+        "fire": -0.5
+      }
+    },
+    "equipment": [],
+    "lootTable": "ch4_corpse_boss_brood",
+    "xp": 550,
+    "sight": 10,
+    "boss": true,
+    "summon": {
+      "enemy": "ch4_bog_leech",
+      "every": 2,
+      "count": 2,
+      "max": 6
+    },
+    "secondaryAttack": {
+      "name": "Плевок",
+      "name_en": "Spit",
+      "damage": {
+        "min": 8,
+        "max": 14
+      },
+      "damageType": "poison",
+      "apCost": 4,
+      "range": 6
+    },
+    "role": "босс",
+    "immobile": true
+  }
+]

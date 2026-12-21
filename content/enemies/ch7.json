@@ -1,0 +1,401 @@
+[
+  {
+    "id": "ch7_nabat_trooper",
+    "name": "Штурмовик «Набата»",
+    "sprite": "enemy-security-bot",
+    "tint": "#b02020",
+    "level": 12,
+    "faction": "hostile",
+    "ai": "tactical",
+    "mechanical": true,
+    "attributes": {
+      "str": 6,
+      "agi": 6,
+      "end": 6,
+      "per": 7
+    },
+    "skills": {
+      "lightGuns": 76
+    },
+    "maxHp": 65,
+    "naturalAttack": {
+      "name": "Автомат",
+      "damage": {
+        "min": 13,
+        "max": 21
+      },
+      "damageType": "normal",
+      "apCost": 4,
+      "range": 12
+    },
+    "armor": {
+      "threshold": 6,
+      "resist": {
+        "normal": 0.35,
+        "poison": 1.0,
+        "electric": -0.3
+      }
+    },
+    "equipment": [],
+    "lootTable": "ch7_corpse_nabat_trooper",
+    "xp": 360,
+    "sight": 11,
+    "squad": 3,
+    "role": "стрелок"
+  },
+  {
+    "id": "ch7_sapper_spider",
+    "name": "Паук-сапёр",
+    "sprite": "enemy-sapper-spider",
+    "newSprite": "паук",
+    "level": 12,
+    "faction": "hostile",
+    "ai": "tactical",
+    "mechanical": true,
+    "attributes": {
+      "str": 6,
+      "agi": 8,
+      "end": 6,
+      "per": 6
+    },
+    "skills": {
+      "melee": 76
+    },
+    "maxHp": 40,
+    "naturalAttack": {
+      "name": "Жвалы",
+      "damage": {
+        "min": 6,
+        "max": 10
+      },
+      "damageType": "normal",
+      "apCost": 3,
+      "range": 1
+    },
+    "armor": {
+      "threshold": 4,
+      "resist": {
+        "poison": 1.0,
+        "electric": -0.3
+      }
+    },
+    "equipment": [],
+    "lootTable": "ch7_corpse_sapper_spider",
+    "xp": 360,
+    "sight": 9,
+    "mines": {
+      "damage": {
+        "min": 18,
+        "max": 30
+      },
+      "damageType": "explosive",
+      "visibleAtPer": 7,
+      "visibleWith": "ch7_mine_detector"
+    },
+    "role": "контроль"
+  },
+  {
+    "id": "ch7_gun_nest",
+    "name": "Огневая точка",
+    "sprite": "enemy-auto-turret",
+    "tint": "#a01818",
+    "level": 13,
+    "faction": "hostile",
+    "ai": "turret",
+    "immobile": true,
+    "mechanical": true,
+    "attributes": {
+      "str": 6,
+      "agi": 6,
+      "end": 6,
+      "per": 7
+    },
+    "skills": {
+      "lightGuns": 79
+    },
+    "maxHp": 80,
+    "naturalAttack": {
+      "name": "Очередь",
+      "damage": {
+        "min": 8,
+        "max": 13
+      },
+      "damageType": "normal",
+      "apCost": 4,
+      "range": 10
+    },
+    "armor": {
+      "threshold": 7,
+      "resist": {
+        "normal": 0.4,
+        "poison": 1.0
+      }
+    },
+    "equipment": [],
+    "lootTable": "ch7_corpse_gun_nest",
+    "xp": 390,
+    "sight": 10,
+    "secondaryAttack": {
+      "name": "Очередь",
+      "name_en": "Burst",
+      "shots": 4,
+      "damage": {
+        "min": 8,
+        "max": 13
+      },
+      "damageType": "normal",
+      "apCost": 5,
+      "range": 10
+    },
+    "extraNestWhen": "act1_order_paid OR ch2_record = order",
+    "role": "стрелок (стационар)"
+  },
+  {
+    "id": "ch7_repair_spider",
+    "name": "Ремонтный паук",
+    "sprite": "enemy-repair-spider",
+    "newSprite": "кадр дрона",
+    "level": 12,
+    "faction": "hostile",
+    "ai": "support",
+    "mechanical": true,
+    "attributes": {
+      "str": 6,
+      "agi": 8,
+      "end": 6,
+      "per": 6
+    },
+    "skills": {
+      "melee": 76
+    },
+    "maxHp": 35,
+    "naturalAttack": {
+      "name": "Манипулятор",
+      "damage": {
+        "min": 4,
+        "max": 8
+      },
+      "damageType": "normal",
+      "apCost": 3,
+      "range": 1
+    },
+    "armor": {
+      "threshold": 3,
+      "resist": {
+        "poison": 1.0
+      }
+    },
+    "equipment": [],
+    "lootTable": "ch7_corpse_repair_spider",
+    "xp": 360,
+    "sight": 9,
+    "repair": {
+      "amount": 15,
+      "target": "machines"
+    },
+    "flying": true,
+    "role": "саппорт"
+  },
+  {
+    "id": "ch7_glowing_grunt",
+    "name": "Фонящий солдат",
+    "sprite": "enemy-mutant-brute",
+    "tint": "#7aff5a",
+    "level": 12,
+    "faction": "hostile",
+    "ai": "aggressive",
+    "attributes": {
+      "str": 6,
+      "agi": 4,
+      "end": 6,
+      "per": 6
+    },
+    "skills": {
+      "melee": 76
+    },
+    "maxHp": 55,
+    "naturalAttack": {
+      "name": "Приклад",
+      "damage": {
+        "min": 11,
+        "max": 19
+      },
+      "damageType": "normal",
+      "apCost": 3,
+      "range": 1
+    },
+    "armor": {
+      "threshold": 3,
+      "resist": {
+        "poison": 0.5
+      }
+    },
+    "equipment": [],
+    "lootTable": "ch7_corpse_glowing_grunt",
+    "xp": 360,
+    "sight": 9,
+    "radOnHit": 15,
+    "immuneRad": true,
+    "role": "рядовой"
+  },
+  {
+    "id": "ch7_rat_king",
+    "name": "Крысиный король",
+    "sprite": "enemy-giant-rat",
+    "tint": "#6a5040",
+    "scale": 1.5,
+    "level": 13,
+    "faction": "hostile",
+    "ai": "beast",
+    "attributes": {
+      "str": 8,
+      "agi": 4,
+      "end": 8,
+      "per": 6
+    },
+    "skills": {
+      "melee": 79
+    },
+    "maxHp": 70,
+    "naturalAttack": {
+      "name": "Укус",
+      "damage": {
+        "min": 9,
+        "max": 15
+      },
+      "damageType": "poison",
+      "apCost": 3,
+      "range": 1
+    },
+    "armor": {
+      "threshold": 2,
+      "resist": {
+        "poison": 0.5
+      }
+    },
+    "equipment": [],
+    "lootTable": "ch7_corpse_rat_king",
+    "xp": 455,
+    "sight": 9,
+    "summon": {
+      "enemy": "giant_rat",
+      "every": 2,
+      "count": 2,
+      "max": 6
+    },
+    "role": "танк-призыватель"
+  },
+  {
+    "id": "ch7_letter_zealot",
+    "name": "Фанатик Литеры",
+    "sprite": "enemy-raider-gunner",
+    "tint": "#f0f0f0",
+    "level": 12,
+    "faction": "hostile",
+    "ai": "tactical",
+    "attributes": {
+      "str": 6,
+      "agi": 6,
+      "end": 6,
+      "per": 7
+    },
+    "skills": {
+      "lightGuns": 76
+    },
+    "maxHp": 45,
+    "naturalAttack": {
+      "name": "Пистолет",
+      "damage": {
+        "min": 12,
+        "max": 20
+      },
+      "damageType": "normal",
+      "apCost": 4,
+      "range": 10
+    },
+    "armor": {
+      "threshold": 4,
+      "resist": {
+        "normal": 0.25
+      }
+    },
+    "equipment": [],
+    "lootTable": "ch7_corpse_letter_zealot",
+    "xp": 360,
+    "sight": 11,
+    "spawnWhen": "ch6_feofan_fate = fled",
+    "throws": "ch3_dynamite",
+    "role": "гренадёр"
+  },
+  {
+    "id": "ch7_boss_hammer",
+    "name": "Молот",
+    "sprite": "enemy-boss-hammer",
+    "newSprite": "32x32",
+    "level": 15,
+    "faction": "hostile",
+    "ai": "tactical",
+    "mechanical": true,
+    "attributes": {
+      "str": 8,
+      "agi": 6,
+      "end": 8,
+      "per": 7
+    },
+    "skills": {
+      "lightGuns": 90
+    },
+    "maxHp": 480,
+    "naturalAttack": {
+      "name": "Ракетный залп",
+      "damage": {
+        "min": 20,
+        "max": 34
+      },
+      "damageType": "explosive",
+      "apCost": 5,
+      "range": 12
+    },
+    "armor": {
+      "threshold": 8,
+      "resist": {
+        "normal": 0.4,
+        "explosive": 0.3,
+        "poison": 1.0,
+        "electric": -0.3
+      }
+    },
+    "equipment": [],
+    "lootTable": "ch7_corpse_boss_hammer",
+    "xp": 750,
+    "sight": 11,
+    "boss": true,
+    "telegraph": {
+      "turns": 1
+    },
+    "area": {
+      "size": 3,
+      "every": 2
+    },
+    "summon": {
+      "enemy": "ch7_sapper_spider",
+      "every": 3,
+      "count": 1,
+      "max": 2,
+      "while": "foundry_console_alive"
+    },
+    "secondaryAttack": {
+      "name": "Пулемёт",
+      "name_en": "Machine Gun",
+      "shots": 4,
+      "damage": {
+        "min": 9,
+        "max": 14
+      },
+      "damageType": "normal",
+      "apCost": 5,
+      "range": 10
+    },
+    "role": "босс"
+  }
+]

@@ -30,7 +30,6 @@ import {
   damageName,
   formatWeight,
   kindFilterName,
-  kindGlyph,
   matchesFilter,
   rarityName,
   slotName,
@@ -38,6 +37,7 @@ import {
   tf,
   type KindFilter,
 } from '../format';
+import { addItemIcon, itemRow } from '../itemIcon';
 import { TermButton, TermList } from '../termkit';
 import { charsFit, wrapText } from '../textwrap';
 import { FONT_SIZE, METAL, MIN_TOUCH, theme } from '../theme';
@@ -107,7 +107,7 @@ export function buildInvTab(ctx: TabCtx): void {
           const def = getItemDef(s.defId);
           const slot = slotOf(inventory, s.uid);
           return {
-            text: `${kindGlyph(def.kind)} ${def.name}`,
+            ...itemRow(scene, def, def.name),
             right: `${slot ? `[${slotShort(slot)}]` : ''}${s.count > 1 ? ` ×${s.count}` : ''}`.trim(),
             bright: !!slot,
           };
@@ -211,9 +211,12 @@ function buildCard(ctx: TabCtx, r: { x: number; y: number; w: number; h: number 
   const chars = charsFit(r.w - 4, FONT_SIZE.body);
   const slot = slotOf(inventory, st.uid);
 
-  // заголовок и закрытие карточки
+  // заголовок и закрытие карточки; иконка предмета слева от названия и типа
   const closeW = MIN_TOUCH;
-  termText(ctx, r.x, r.y + 2, def.name.slice(0, charsFit(r.w - closeW - 8, FONT_SIZE.body)), {
+  const icon = addItemIcon(scene, r.x + 16, r.y + 16, def, 32);
+  if (icon) ctx.own(icon);
+  const tx = icon ? r.x + 40 : r.x;
+  termText(ctx, tx, r.y + 2, def.name.slice(0, charsFit(r.w - closeW - 8 - (tx - r.x), FONT_SIZE.body)), {
     color: p.bright.css,
     fontStyle: 'bold',
   });
@@ -226,8 +229,9 @@ function buildCard(ctx: TabCtx, r: { x: number; y: number; w: number; h: number 
   );
   let y = r.y + LINE + 4;
   const kindLine = `${t(`inv.kind.${def.kind}`)}${slot ? `  ${tf('inv.equippedIn', { slot: slotName(slot) })}` : ''}`;
-  termText(ctx, r.x, y, kindLine, { color: slot ? p.bright.css : p.dim.css });
+  termText(ctx, tx, y, kindLine, { color: slot ? p.bright.css : p.dim.css });
   y += LINE;
+  if (icon) y = Math.max(y, r.y + 36);
 
   // действия
   const actions: CardAction[] = [];

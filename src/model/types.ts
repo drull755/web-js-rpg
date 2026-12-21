@@ -63,8 +63,14 @@ export interface TraitDef {
   modifiers: Modifier[];
 }
 
+/** Пол героя: выбирается при создании, влияет на тексты (ink `g()`, `tc`) и ветки сюжета. */
+export type Gender = 'm' | 'f';
+export const GENDERS: readonly Gender[] = ['m', 'f'];
+
 export interface Character {
   name: string;
+  /** Старые сохранения без поля читаются как 'm' (см. src/save/schema.ts). */
+  gender: Gender;
   level: number;
   xp: number;
   /** Атрибуты без учёта модификаторов. */

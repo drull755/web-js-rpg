@@ -4,7 +4,9 @@
  * Все тач-цели не ниже MIN_TOUCH.
  */
 import Phaser from 'phaser';
+import { ITEM_ICON_SIZE } from '../art/itemIcons';
 import { glowShadow } from './crt';
+import { ITEM_ICON_TEXTURE, itemIconScale } from './itemIcon';
 import { FONT_SIZE, MIN_TOUCH, theme } from './theme';
 import { makeTermText } from './widgets';
 
@@ -113,6 +115,8 @@ export interface ListRow {
   bright?: boolean;
   /** Приглушённая строка. */
   dim?: boolean;
+  /** Кадр иконки предмета из атласа ITEM_ICON_TEXTURE (рисуется слева, текст сдвигается). */
+  icon?: number;
 }
 
 /**
@@ -124,6 +128,8 @@ export class TermList {
   private readonly bgs: Phaser.GameObjects.Rectangle[] = [];
   private readonly texts: Phaser.GameObjects.Text[] = [];
   private readonly rights: Phaser.GameObjects.Text[] = [];
+  private readonly icons: Phaser.GameObjects.Image[] = [];
+  private readonly iconPx: number;
   private readonly zone: Phaser.GameObjects.Zone;
   private readonly bar: Phaser.GameObjects.Rectangle;
   private readonly visible: number;
@@ -145,9 +151,16 @@ export class TermList {
     private readonly fontPx: number = FONT_SIZE.body,
   ) {
     this.visible = Math.max(1, Math.floor(h / rowH));
+    const iconScale = itemIconScale(rowH - 6);
+    this.iconPx = ITEM_ICON_SIZE * iconScale;
+    const hasIcons = scene.textures.exists(ITEM_ICON_TEXTURE);
     for (let i = 0; i < this.visible; i++) {
       const cy = y + i * rowH + rowH / 2;
       this.bgs.push(scene.add.rectangle(x, cy, w - 8, rowH - 4, 0, 0).setOrigin(0, 0.5));
+      if (hasIcons)
+        this.icons.push(
+          scene.add.image(x + 6 + this.iconPx / 2, Math.round(cy), ITEM_ICON_TEXTURE, 0).setScale(iconScale).setVisible(false),
+        );
       this.texts.push(makeTermText(scene, x + 6, cy, '', { fontSize: `${fontPx}px` }).setOrigin(0, 0.5));
       this.rights.push(makeTermText(scene, x + w - 14, cy, '', { fontSize: `${fontPx}px` }).setOrigin(1, 0.5));
     }
@@ -216,6 +229,11 @@ export class TermList {
       const right = this.rights[i];
       const bg = this.bgs[i];
       if (!txt || !right || !bg) continue;
+      const icon = this.icons[i];
+      const withIcon = !!row && row.icon !== undefined && !!icon;
+      icon?.setVisible(withIcon);
+      if (withIcon) icon.setFrame(row.icon!);
+      txt.setX(this.x + 6 + (withIcon ? this.iconPx + 6 : 0));
       if (!row) {
         txt.setText('');
         right.setText('');
@@ -224,7 +242,8 @@ export class TermList {
       }
       const sel = this.offset + i === this.selected;
       const rightText = row.right ?? '';
-      const room = Math.max(4, chars - (rightText ? rightText.length + 1 : 0));
+      const iconChars = withIcon ? Math.ceil((this.iconPx + 6) / (this.fontPx / 2)) : 0;
+      const room = Math.max(4, chars - iconChars - (rightText ? rightText.length + 1 : 0));
       txt.setText(row.text.length > room ? `${row.text.slice(0, room - 1)}…` : row.text);
       right.setText(rightText);
       bg.setFillStyle(p.main.num, sel ? 1 : 0);
@@ -247,7 +266,7 @@ export class TermList {
 
   /** Все объекты списка (для учёта и удаления сценой). */
   get objects(): Phaser.GameObjects.GameObject[] {
-    return [...this.bgs, ...this.texts, ...this.rights, this.bar, this.zone];
+    return [...this.bgs, ...this.icons, ...this.texts, ...this.rights, this.bar, this.zone];
   }
 
   destroy(): void {

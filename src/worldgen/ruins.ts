@@ -8,6 +8,7 @@ import { Rng } from '../core/rng';
 import { clampDanger, dist2, putCar, shuffle, type Side, withRetries } from './common';
 import { repairConnectivity } from './grid';
 import { Cell, pickPrefab, type Prefab } from './prefabs';
+import { ruinsRubbleCut } from './presets';
 import { Ground, Prop, type GenerateParams, type MapData, type Point } from './types';
 import { normalizeCars } from './wasteland';
 
@@ -44,6 +45,7 @@ export function buildRuins(params: GenerateParams, seed: number): { map: MapData
   const rng = new Rng(seed);
   const noiseA = createNoise2D(() => rng.next());
   const noiseB = createNoise2D(() => rng.next());
+  const rubbleCut = ruinsRubbleCut(params.preset);
   const ground = new Uint8Array(n);
   const props = new Uint8Array(n);
   /** 1 — улица, 2 — здание (стены и пол), 3 — проём двери. */
@@ -53,7 +55,7 @@ export function buildRuins(params: GenerateParams, seed: number): { map: MapData
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
       const v = noiseA(x / 14, y / 14) + noiseB(x / 4, y / 4) * 0.25;
-      ground[y * w + x] = v > 0.35 ? Ground.Rubble : v > -0.1 ? Ground.Dirt : v > -0.5 ? Ground.CrackedEarth : Ground.Sand;
+      ground[y * w + x] = v > rubbleCut ? Ground.Rubble : v > -0.1 ? Ground.Dirt : v > -0.5 ? Ground.CrackedEarth : Ground.Sand;
     }
   }
 

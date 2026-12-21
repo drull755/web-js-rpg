@@ -1,0 +1,414 @@
+[
+  {
+    "id": "ch6_scribe_rifle",
+    "kind": "weapon",
+    "icon": "sniper-white-wood-gold",
+    "name": "Винтовка переписчика",
+    "rarity": "unique",
+    "stackable": false,
+    "description": "Ствол с глушителем из свёрнутых страниц. Выстрел звучит как перелистнутая страница.",
+    "weight": 4.5,
+    "value": 0,
+    "skill": "lightGuns",
+    "damage": {
+      "min": 24,
+      "max": 36
+    },
+    "damageType": "normal",
+    "apCost": 5,
+    "range": 28,
+    "accuracy": 15,
+    "magazine": 5,
+    "strRequired": 5,
+    "twoHanded": true,
+    "maxCondition": 120,
+    "ammo": "ammo_rifle"
+  },
+  {
+    "id": "ch6_canon_carbine",
+    "kind": "weapon",
+    "icon": "carbine-gun-ink",
+    "name": "Карабин «Канон»",
+    "rarity": "rare",
+    "stackable": false,
+    "description": "Серийный карабин Стражей Буквы. Каждый номер вписан в книгу.",
+    "weight": 3.8,
+    "value": 1500,
+    "skill": "lightGuns",
+    "damage": {
+      "min": 24,
+      "max": 36
+    },
+    "damageType": "normal",
+    "apCost": 5,
+    "range": 18,
+    "accuracy": 10,
+    "magazine": 15,
+    "strRequired": 5,
+    "twoHanded": true,
+    "maxCondition": 120,
+    "ammo": "ammo_762"
+  },
+  {
+    "id": "ch6_arc_pistol",
+    "kind": "weapon",
+    "icon": "epistol-steel-dark-gun-cyan-white",
+    "name": "Разрядник",
+    "rarity": "rare",
+    "stackable": false,
+    "description": "Пистолет, который стреляет дугой. Машины его не любят.",
+    "weight": 1.5,
+    "value": 900,
+    "skill": "lightGuns",
+    "damage": {
+      "min": 12,
+      "max": 20
+    },
+    "damageType": "electric",
+    "apCost": 4,
+    "range": 10,
+    "accuracy": 5,
+    "magazine": 10,
+    "strRequired": 3,
+    "twoHanded": false,
+    "maxCondition": 120,
+    "ammo": "ammo_cell"
+  },
+  {
+    "id": "ch6_shock_knife",
+    "kind": "weapon",
+    "icon": "knife-cyan-dark",
+    "name": "Шоковый нож",
+    "rarity": "rare",
+    "stackable": false,
+    "description": "Нож с накопителем в рукояти. Нина показывает, где нажимать.",
+    "weight": 0.8,
+    "value": 500,
+    "skill": "melee",
+    "damage": {
+      "min": 9,
+      "max": 15
+    },
+    "damageType": "electric",
+    "apCost": 3,
+    "range": 1,
+    "accuracy": 0,
+    "magazine": 0,
+    "strRequired": 3,
+    "twoHanded": false,
+    "maxCondition": 130
+  },
+  {
+    "id": "ch6_warden_blade",
+    "kind": "weapon",
+    "icon": "sword-white-leather-gold",
+    "name": "Меч Стража Буквы",
+    "rarity": "rare",
+    "stackable": false,
+    "description": "Прямой клинок с насечкой по обуху. Каждая насечка — приговор.",
+    "weight": 3.2,
+    "value": 800,
+    "skill": "melee",
+    "damage": {
+      "min": 13,
+      "max": 23
+    },
+    "damageType": "normal",
+    "apCost": 4,
+    "range": 1,
+    "accuracy": 0,
+    "magazine": 0,
+    "strRequired": 6,
+    "twoHanded": true,
+    "maxCondition": 130
+  },
+  {
+    "id": "ch6_psalter_smg",
+    "kind": "weapon",
+    "icon": "smg-ink-dark",
+    "name": "ПП «Псалтырь»",
+    "rarity": "rare",
+    "stackable": false,
+    "description": "Короткий, скорострельный, с гравировкой на кожухе. Читают его очередями.",
+    "weight": 3,
+    "value": 1100,
+    "skill": "lightGuns",
+    "damage": {
+      "min": 9,
+      "max": 15
+    },
+    "damageType": "normal",
+    "apCost": 3,
+    "range": 10,
+    "accuracy": -5,
+    "magazine": 30,
+    "strRequired": 4,
+    "twoHanded": false,
+    "maxCondition": 120,
+    "ammo": "ammo_10mm",
+    "burst": {
+      "shots": 5,
+      "apCost": 5
+    }
+  },
+  {
+    "id": "ch6_emp_grenade",
+    "kind": "weapon",
+    "icon": "frag-blue-gun",
+    "name": "ЭМИ-граната",
+    "rarity": "uncommon",
+    "stackable": true,
+    "description": "Кожух, катушка и сердечник. После взрыва техника стоит как вкопанная.",
+    "weight": 0.5,
+    "value": 120,
+    "skill": "explosives",
+    "damage": {
+      "min": 25,
+      "max": 40
+    },
+    "damageType": "electric",
+    "apCost": 4,
+    "range": 7,
+    "accuracy": 0,
+    "magazine": 0,
+    "strRequired": 3,
+    "twoHanded": false,
+    "maxCondition": 1
+  },
+  {
+    "id": "ammo_cell",
+    "kind": "ammo",
+    "icon": "cell-gun-gun-gun-cyan-white",
+    "name": "Энергоячейка",
+    "rarity": "uncommon",
+    "stackable": true,
+    "description": "Лёгкая ячейка с заводской маркировкой. Литера в уголке.",
+    "weight": 0.05,
+    "value": 8
+  },
+  {
+    "id": "ch6_order_plate",
+    "kind": "armor",
+    "icon": "plate-white-wood-gun-ink",
+    "slot": "body",
+    "name": "Латы Ордена",
+    "rarity": "rare",
+    "stackable": false,
+    "description": "Полированная сталь с вычеканенной литерой. Парадная и боевая в одном.",
+    "weight": 16,
+    "value": 1400,
+    "threshold": 7,
+    "resist": {
+      "normal": 0.4,
+      "fire": 0.2
+    },
+    "stealthPenalty": 25,
+    "maxCondition": 240
+  },
+  {
+    "id": "ch6_reader_cloak",
+    "kind": "armor",
+    "icon": "robe-ink-wood-gun-gold",
+    "slot": "body",
+    "name": "Плащ Читателя",
+    "rarity": "rare",
+    "stackable": false,
+    "description": "Тёмный плащ с глубоким капюшоном. Скрывает лицо и руки.",
+    "weight": 5,
+    "value": 800,
+    "threshold": 5,
+    "resist": {
+      "normal": 0.3
+    },
+    "stealthPenalty": 0,
+    "maxCondition": 200
+  },
+  {
+    "id": "ch6_censor_hood",
+    "kind": "armor",
+    "icon": "hood-dark-dark",
+    "slot": "head",
+    "name": "Капюшон цензора",
+    "rarity": "rare",
+    "stackable": false,
+    "description": "Мягкая броня с экраном от наводок. Цензор не должен слышать лишнего.",
+    "weight": 0.8,
+    "value": 400,
+    "threshold": 2,
+    "resist": {
+      "normal": 0.2,
+      "electric": 0.2
+    },
+    "stealthPenalty": 0,
+    "maxCondition": 90
+  },
+  {
+    "id": "ch6_warden_helm",
+    "kind": "armor",
+    "icon": "helm_full-white-wood-gun-gold",
+    "slot": "head",
+    "name": "Шлем Стража",
+    "rarity": "rare",
+    "stackable": false,
+    "description": "Закрытый шлем с узкой прорезью. Виден только взгляд.",
+    "weight": 2.4,
+    "value": 600,
+    "threshold": 3,
+    "resist": {
+      "normal": 0.25
+    },
+    "stealthPenalty": 5,
+    "maxCondition": 100
+  },
+  {
+    "id": "ch6_ink_tonic",
+    "kind": "consumable",
+    "icon": "vial-glass-gun-gun-ink-blue",
+    "name": "Чернильный тоник",
+    "rarity": "uncommon",
+    "stackable": true,
+    "description": "Чёрная горькая жидкость. Помогает читать и не замечать усталость.",
+    "weight": 0.2,
+    "value": 90,
+    "apCost": 2,
+    "effects": [
+      {
+        "modifiers": [
+          {
+            "target": "int",
+            "add": 1
+          }
+        ],
+        "durationTurns": 60
+      }
+    ]
+  },
+  {
+    "id": "ch6_academy_medkit",
+    "kind": "consumable",
+    "icon": "medkit-blue-wood-gun-white",
+    "name": "Аптечка академии",
+    "rarity": "uncommon",
+    "stackable": true,
+    "description": "Аптечка с номерным клеймом. Всё на месте и всё подписано.",
+    "weight": 0.6,
+    "value": 200,
+    "apCost": 3,
+    "effects": [
+      {
+        "heal": 50
+      }
+    ]
+  },
+  {
+    "id": "ch6_focus_drops",
+    "kind": "consumable",
+    "icon": "vial-glass-gun-gun-cyan-white",
+    "name": "Капли «Внимание»",
+    "rarity": "uncommon",
+    "stackable": true,
+    "description": "Читатели капают в глаза перед работой. Мир резче.",
+    "weight": 0.2,
+    "value": 150,
+    "apCost": 2,
+    "effects": [
+      {
+        "modifiers": [
+          {
+            "target": "per",
+            "add": 2
+          }
+        ],
+        "durationTurns": 30
+      }
+    ]
+  },
+  {
+    "id": "ch6_rare_book",
+    "kind": "junk",
+    "icon": "book-maroon-wood-gun-gold",
+    "name": "Редкая книга",
+    "rarity": "uncommon",
+    "stackable": true,
+    "description": "Целая, сухая, с цветными иллюстрациями. Орден заплатит двойную цену.",
+    "weight": 0.8,
+    "value": 80
+  },
+  {
+    "id": "ch6_printing_plate",
+    "kind": "junk",
+    "icon": "print_plate",
+    "name": "Печатная форма",
+    "rarity": "common",
+    "stackable": true,
+    "description": "Клише с набором. Нина оценит.",
+    "weight": 1,
+    "value": 35
+  },
+  {
+    "id": "ch6_relay_board",
+    "kind": "junk",
+    "icon": "board-green-gun",
+    "name": "Плата реле",
+    "rarity": "common",
+    "stackable": true,
+    "description": "Рабочая плата из хранителя-автомата.",
+    "weight": 0.3,
+    "value": 55
+  },
+  {
+    "id": "ch6_agronomy_book",
+    "kind": "quest",
+    "icon": "book-green-wood-gun-yellow",
+    "name": "Учебник агронома",
+    "rarity": "unique",
+    "stackable": false,
+    "description": "Довоенный учебник про севооборот и почвы.",
+    "weight": 0,
+    "value": 0
+  },
+  {
+    "id": "ch6_letter_copy",
+    "kind": "quest",
+    "icon": "paper-white",
+    "name": "Копия «Литеры»",
+    "rarity": "unique",
+    "stackable": false,
+    "description": "Копия письма, на которое ссылается Орден. С отличиями.",
+    "weight": 0,
+    "value": 0
+  },
+  {
+    "id": "ch6_feofan_letters",
+    "kind": "quest",
+    "icon": "letters-paper",
+    "name": "Переписка Феофана",
+    "rarity": "unique",
+    "stackable": false,
+    "description": "Связка писем из кельи Феофана. Некоторые не отправлены.",
+    "weight": 0,
+    "value": 0
+  },
+  {
+    "id": "ch6_catalog_passport",
+    "kind": "quest",
+    "icon": "book-ink-wood-gun-gold",
+    "name": "Паспорт «Каталога»",
+    "rarity": "unique",
+    "stackable": false,
+    "description": "Служебный паспорт автомата-хранителя.",
+    "weight": 0,
+    "value": 0
+  },
+  {
+    "id": "ch6_capitul_seal",
+    "kind": "quest",
+    "icon": "seal-red-wood-gun-red-gold",
+    "name": "Печать Капитула",
+    "rarity": "unique",
+    "stackable": false,
+    "description": "Бронзовая печать для созыва суда.",
+    "weight": 0,
+    "value": 0
+  }
+]

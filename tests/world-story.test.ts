@@ -6,6 +6,8 @@ import { startingKit } from '../src/model/session';
 import { findNpcDef } from '../src/npcs/content';
 import { ensurePlacements, rosterFor } from '../src/npcs/placement';
 import { START_ID, cellIndex, createEncounterLocation, findWorldPath, generateWorld, isPassable, travelStep } from '../src/world';
+import { CH1_RECT } from '../src/world/generate';
+import { inRect, zoneOfStoryLocation } from '../src/world/zones';
 import {
   addLocationPoi,
   locationSpawnsEnemies,
@@ -52,9 +54,9 @@ describe('мир M6: хаб и сюжетные локации', () => {
   for (const seed of SEEDS) {
     it(`сид ${seed}`, () => {
       const w = generateWorld(seed);
-      const locs = Object.values(w.locations);
-      expect(locs.length).toBeLessThanOrEqual(18);
-      expect(locs.length).toBeGreaterThanOrEqual(12);
+      const locs = Object.values(w.locations).filter((l) => !zoneOfStoryLocation(l.id) && inRect(CH1_RECT, l.wx, l.wy));
+      expect(locs.length).toBeLessThanOrEqual(23);
+      expect(locs.length).toBeGreaterThanOrEqual(17);
       expect(new Set(locs.map((l) => l.name)).size).toBe(locs.length);
       const start = w.locations[START_ID]!;
       const hub = w.locations[HUB_ID]!;

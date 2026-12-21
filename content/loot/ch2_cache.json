@@ -1,0 +1,30 @@
+{
+  "id": "ch2_cache",
+  "comment": "Глава 2: тайники и запертые сундуки. Редкое оружие и броня главы.",
+  "rolls": {
+    "min": 2,
+    "max": 3
+  },
+  "money": {
+    "min": 10,
+    "max": 60
+  },
+  "entries": [
+    {
+      "item": "ch2_lever_rifle",
+      "weight": 10
+    },
+    {
+      "item": "ch2_static_baton",
+      "weight": 10
+    },
+    {
+      "item": "ch2_lined_duster",
+      "weight": 10
+    },
+    {
+      "item": "table:ch2_crate",
+      "weight": 4
+    }
+  ]
+}

@@ -14,7 +14,8 @@
  * - `loot`         — дополнительные находки в контейнерах;
  * - `xp`           — множитель получаемого опыта (+доля).
  *
- * Условие атаки `when`: `skill` (навыки оружия), `melee`, `aimed`, `burst`, `minDistance`, `maxDistance` —
+ * Условие атаки `when`: `skill` (навыки оружия), `melee`, `aimed`, `burst`, `minDistance`, `maxDistance`,
+ * `machine` (цель — машина), `damageType` (тип урона оружия) —
  * все указанные поля должны совпасть. Требования перка (уровень, атрибуты, навыки) проверяет leveling.ts.
  * Модуль не зависит от character.ts (тот берёт отсюда модификаторы), поэтому работает с перками по id.
  */
@@ -33,6 +34,9 @@ export interface AttackCond {
   burst?: boolean;
   minDistance?: number;
   maxDistance?: number;
+  /** true — только по машинам, false — только по живым. */
+  machine?: boolean;
+  damageType?: DamageType[];
 }
 
 /** Обстоятельства конкретной атаки, против которых проверяется AttackCond. */
@@ -42,6 +46,9 @@ export interface AttackCtx {
   aimed: boolean;
   burst: boolean;
   distance: number;
+  /** Цель — машина (по умолчанию нет). */
+  machine?: boolean;
+  damageType?: DamageType;
 }
 
 /** Состояния, от которых защищает statusResist (те, что накладываются атаками). */
@@ -94,6 +101,10 @@ function checkCond(w: unknown, where: string, e: string[]): void {
       if (!Array.isArray(v) || v.some((s) => !WEAPON_SKILLS.includes(s as string))) e.push(`${where}: when.skill — список навыков оружия`);
     } else if (k === 'melee' || k === 'aimed' || k === 'burst') {
       if (typeof v !== 'boolean') e.push(`${where}: when.${k} должен быть boolean`);
+    } else if (k === 'machine') {
+      if (typeof v !== 'boolean') e.push(`${where}: when.machine должен быть boolean`);
+    } else if (k === 'damageType') {
+      if (!Array.isArray(v) || v.some((d) => !DAMAGE_TYPES.includes(d as string))) e.push(`${where}: when.damageType — список типов урона`);
     } else if (k === 'minDistance' || k === 'maxDistance') {
       if (!isNum(v)) e.push(`${where}: when.${k} должен быть числом`);
     } else e.push(`${where}: неизвестное условие when.${k}`);
@@ -201,6 +212,8 @@ export function condMatches(w: AttackCond | undefined, a: AttackCtx): boolean {
   if (w.melee !== undefined && w.melee !== a.melee) return false;
   if (w.aimed !== undefined && w.aimed !== a.aimed) return false;
   if (w.burst !== undefined && w.burst !== a.burst) return false;
+  if (w.machine !== undefined && w.machine !== (a.machine === true)) return false;
+  if (w.damageType && (a.damageType === undefined || !w.damageType.includes(a.damageType))) return false;
   if (w.minDistance !== undefined && a.distance < w.minDistance) return false;
   if (w.maxDistance !== undefined && a.distance > w.maxDistance) return false;
   return true;

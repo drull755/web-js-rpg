@@ -24,7 +24,7 @@ A big lug in a motorcycle helmet blocks the gap between two rusted buses.
     -> passed
 * [Clap his shoulder: “Brother, come on, we’re the same.” #check: cha 7 #lock]
     He laughs and claps you back hard enough to make your ear ring.
-    “Same, sure. Go on through, brother.”
+    “Same, sure. Go on through, {g("brother", "sister")}.”
     -> passed
 * [Wait till he looks away and slip past. #check: stealth 45]
     { check("stealth", 45):
@@ -58,7 +58,7 @@ A big lug in a motorcycle helmet blocks the gap between two rusted buses.
     ~ add_rep("rust", 2)
     The tokens vanish into his glove. “Pleasure. Go on through.”
   - else:
-    “Count it first, smart guy.”
+    “Count it first, genius.”
 }
 -> END
 

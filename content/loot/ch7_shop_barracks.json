@@ -1,0 +1,66 @@
+{
+  "id": "ch7_shop_barracks",
+  "comment": "Глава 7: торговец «barracks» (§6 библии, колонка «Где»).",
+  "rolls": {
+    "min": 4,
+    "max": 8
+  },
+  "money": {
+    "min": 135,
+    "max": 404
+  },
+  "entries": [
+    {
+      "item": "ch7_power_fist",
+      "weight": 4,
+      "minDanger": 1
+    },
+    {
+      "item": "ch7_service_rifle",
+      "weight": 4,
+      "minDanger": 1
+    },
+    {
+      "item": "ch7_combat_armor",
+      "weight": 4,
+      "minDanger": 1
+    },
+    {
+      "item": "ch7_combat_helmet",
+      "weight": 4,
+      "minDanger": 1
+    },
+    {
+      "item": "ch7_field_ration",
+      "weight": 6,
+      "count": {
+        "min": 1,
+        "max": 3
+      }
+    },
+    {
+      "item": "ammo_762",
+      "weight": 5,
+      "count": {
+        "min": 6,
+        "max": 20
+      }
+    },
+    {
+      "item": "bandage",
+      "weight": 4,
+      "count": {
+        "min": 1,
+        "max": 4
+      }
+    },
+    {
+      "item": "stim",
+      "weight": 3,
+      "count": {
+        "min": 1,
+        "max": 2
+      }
+    }
+  ]
+}

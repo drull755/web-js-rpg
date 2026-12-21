@@ -7,6 +7,7 @@ import { createNoise2D, type NoiseFunction2D } from 'simplex-noise';
 import { Rng } from '../core/rng';
 import { findCars } from './containers';
 import { checkConnectivity, poissonDisk, repairConnectivity } from './grid';
+import { wastelandTuning } from './presets';
 import { Ground, isWalkable, Prop, type GenerateParams, type MapData, type Point } from './types';
 
 /** Сколько раз пробуем seed, seed+1, … прежде чем отдать запасную карту. */
@@ -93,7 +94,8 @@ function attempt(params: GenerateParams, seed: number): MapData {
   // --- 1. Рельеф ---------------------------------------------------------------
   const sE = 1 / 28;
   const sM = 1 / 40;
-  const riftCut = 0.035 + danger * 0.002;
+  const tune = wastelandTuning(params.preset);
+  const riftCut = (0.035 + danger * 0.002) * tune.riftMul;
   const toxicCut = 0.62 - danger * 0.015;
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
@@ -103,15 +105,15 @@ function attempt(params: GenerateParams, seed: number): MapData {
       const d = nDetail(x / 5, y / 5);
       elev[i] = e;
       let g: Ground;
-      if (m > 0.2 + d * 0.08) g = Ground.Dirt;
+      if (m > tune.dirtMoist + d * 0.08) g = Ground.Dirt;
       else if (m < -0.25 + d * 0.08 && e > -0.1) g = Ground.CrackedEarth;
       else g = Ground.Sand;
-      if (e > 0.45 && d > 0.3) g = Ground.Rubble; // осыпи на возвышенностях
+      if (e > tune.rubbleElev && d > tune.rubbleDetail) g = Ground.Rubble; // осыпи на возвышенностях
       // Токсичные лужи — в низинах с повышенной влажностью.
-      if (e < -0.42 && m + d * 0.3 > toxicCut - 0.55) g = Ground.ToxicPuddle;
+      if (e < tune.puddleElev && m + d * 0.3 > toxicCut - 0.55) g = Ground.ToxicPuddle;
       // Провалы — тонкие разломы вдоль «гребня» отдельного шума, только местами.
       const rift = Math.abs(fbm(nRift, x / 34, y / 34, 2));
-      if (rift < riftCut && nRift(x / 60 + 50, y / 60) > 0.15) g = Ground.Chasm;
+      if (rift < riftCut && nRift(x / 60 + 50, y / 60) > tune.riftGate) g = Ground.Chasm;
       ground[i] = g;
     }
   }
@@ -254,7 +256,7 @@ function attempt(params: GenerateParams, seed: number): MapData {
     const e = elev[i] ?? 0;
     const g = ground[i];
     const roll = rng.next();
-    if (e > 0.25 || (g === Ground.CrackedEarth && roll < 0.35)) {
+    if (e > tune.rockElev || (g === Ground.CrackedEarth && roll < 0.35)) {
       // Группа камней с крупным валуном в центре.
       put(c.x, c.y, e > 0.4 ? Prop.BigRock : Prop.Rock);
       blob(rng, c, rng.int(3, 8), (x, y) => put(x, y, rng.chance(0.25) ? Prop.BigRock : Prop.Rock));

@@ -8,7 +8,7 @@ import type { QuestPoi } from '../model/gameState';
 import type { SkillId } from '../model/types';
 
 /** Фракции, на которые влияют квесты (spec 9.2). */
-export const FACTIONS = ['settlers', 'order', 'rust', 'voice'] as const;
+export const FACTIONS = ['settlers', 'order', 'rust', 'voice', 'woken', 'drifters'] as const;
 export type FactionId = (typeof FACTIONS)[number];
 
 // ── Условия ─────────────────────────────────────────────────────────
@@ -18,6 +18,8 @@ export type Condition =
   | { objective: string }
   /** Флаг игры равен value (без value — флаг истинный: не undefined/false/0/''). */
   | { flag: string; value?: number | boolean | string }
+  /** Пол героя ('m' | 'f'). Пример: `{ "gender": "f" }`. */
+  | { gender: 'm' | 'f' }
   /** Репутация фракции не ниже min (и не выше max, если задан). */
   | { rep: string; min?: number; max?: number }
   /** В инвентаре есть предмет (count, по умолчанию 1). */

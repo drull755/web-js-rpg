@@ -1,0 +1,393 @@
+[
+  {
+    "id": "ch3_sledge",
+    "kind": "weapon",
+    "icon": "sledge-gun",
+    "name": "Кувалда",
+    "rarity": "uncommon",
+    "stackable": false,
+    "description": "Рукоять в изоленте, боёк в зазубринах. Бьёт так, что слышно в соседнем квартале.",
+    "weight": 6,
+    "value": 140,
+    "skill": "melee",
+    "damage": {
+      "min": 10,
+      "max": 18
+    },
+    "damageType": "normal",
+    "apCost": 4,
+    "range": 1,
+    "accuracy": 0,
+    "magazine": 0,
+    "strRequired": 6,
+    "twoHanded": true,
+    "maxCondition": 130
+  },
+  {
+    "id": "ch3_battle_rifle",
+    "kind": "weapon",
+    "icon": "rifle-dark-olive",
+    "name": "Боевая винтовка «Плотина»",
+    "rarity": "rare",
+    "stackable": false,
+    "description": "Собрана из деталей трёх винтовок. Работает лучше любой из них.",
+    "weight": 4.2,
+    "value": 520,
+    "skill": "lightGuns",
+    "damage": {
+      "min": 17,
+      "max": 29
+    },
+    "damageType": "normal",
+    "apCost": 5,
+    "range": 18,
+    "accuracy": 10,
+    "magazine": 10,
+    "strRequired": 5,
+    "twoHanded": true,
+    "maxCondition": 120,
+    "ammo": "ammo_762"
+  },
+  {
+    "id": "ch3_pump_shotgun",
+    "kind": "weapon",
+    "icon": "shotgun-gun-wood-wood",
+    "name": "Помповое ружьё",
+    "rarity": "uncommon",
+    "stackable": false,
+    "description": "Цевьё ходит с лязгом. На ближней дистанции спорить не с кем.",
+    "weight": 3.6,
+    "value": 380,
+    "skill": "lightGuns",
+    "damage": {
+      "min": 14,
+      "max": 28
+    },
+    "damageType": "normal",
+    "apCost": 5,
+    "range": 5,
+    "accuracy": 0,
+    "magazine": 6,
+    "strRequired": 4,
+    "twoHanded": true,
+    "maxCondition": 120,
+    "ammo": "ammo_shell"
+  },
+  {
+    "id": "ch3_harpoon",
+    "kind": "weapon",
+    "icon": "harpoon-rust-wood-steel",
+    "name": "Гарпунное ружьё",
+    "rarity": "unique",
+    "stackable": false,
+    "description": "Пневматика от баржи. Гарпун входит глубоко и выходит неохотно.",
+    "weight": 4.5,
+    "value": 0,
+    "skill": "improvised",
+    "damage": {
+      "min": 16,
+      "max": 26
+    },
+    "damageType": "normal",
+    "apCost": 5,
+    "range": 8,
+    "accuracy": -5,
+    "magazine": 1,
+    "strRequired": 4,
+    "twoHanded": false,
+    "maxCondition": 120,
+    "ammo": "ammo_harpoon"
+  },
+  {
+    "id": "ch3_rivet_gun",
+    "kind": "weapon",
+    "icon": "nailgun-orange-dark-gun-grey",
+    "name": "Клепальник",
+    "rarity": "uncommon",
+    "stackable": false,
+    "description": "Строительный инструмент, нашедший новое призвание.",
+    "weight": 3,
+    "value": 300,
+    "skill": "improvised",
+    "damage": {
+      "min": 8,
+      "max": 14
+    },
+    "damageType": "normal",
+    "apCost": 3,
+    "range": 8,
+    "accuracy": 0,
+    "magazine": 15,
+    "strRequired": 3,
+    "twoHanded": false,
+    "maxCondition": 120,
+    "ammo": "ammo_nails"
+  },
+  {
+    "id": "ch3_scrap_mg",
+    "kind": "weapon",
+    "icon": "mg-rust-wood-brass",
+    "name": "Самодельный пулемёт",
+    "rarity": "rare",
+    "stackable": false,
+    "description": "Ствол от одного, ленточный механизм от другого. Огонь ведёт горячо и неточно.",
+    "weight": 11,
+    "value": 700,
+    "skill": "heavyGuns",
+    "damage": {
+      "min": 7,
+      "max": 12
+    },
+    "damageType": "normal",
+    "apCost": 4,
+    "range": 12,
+    "accuracy": -10,
+    "magazine": 30,
+    "strRequired": 7,
+    "twoHanded": true,
+    "maxCondition": 120,
+    "ammo": "ammo_762",
+    "burst": {
+      "shots": 5,
+      "apCost": 6
+    }
+  },
+  {
+    "id": "ch3_dynamite",
+    "kind": "weapon",
+    "icon": "dynamite-red-maroon-gun-orange",
+    "name": "Динамитная шашка",
+    "rarity": "uncommon",
+    "stackable": true,
+    "description": "Шашка со шнуром, прикрученная изолентой. Фитиль короткий, нервы длиннее.",
+    "weight": 0.5,
+    "value": 60,
+    "skill": "explosives",
+    "damage": {
+      "min": 20,
+      "max": 35
+    },
+    "damageType": "explosive",
+    "apCost": 4,
+    "range": 7,
+    "accuracy": 0,
+    "magazine": 0,
+    "strRequired": 3,
+    "twoHanded": false,
+    "maxCondition": 1
+  },
+  {
+    "id": "ammo_762",
+    "kind": "ammo",
+    "icon": "ammo_box-olive-olive-brass",
+    "name": "Патроны 7,62",
+    "rarity": "uncommon",
+    "stackable": true,
+    "description": "Промежуточный патрон с клеймом старого завода.",
+    "weight": 0.03,
+    "value": 7
+  },
+  {
+    "id": "ammo_harpoon",
+    "kind": "ammo",
+    "icon": "harpoons",
+    "name": "Гарпуны",
+    "rarity": "uncommon",
+    "stackable": true,
+    "description": "Стальные стержни с зазубринами.",
+    "weight": 0.2,
+    "value": 10
+  },
+  {
+    "id": "ch3_scrap_plate",
+    "kind": "armor",
+    "icon": "combat-rust-rust",
+    "slot": "body",
+    "name": "Латы из лома",
+    "rarity": "rare",
+    "stackable": false,
+    "description": "Листы кровельного железа на ремнях. Тяжело, шумно и надёжно.",
+    "weight": 18,
+    "value": 560,
+    "threshold": 6,
+    "resist": {
+      "normal": 0.35,
+      "explosive": 0.15
+    },
+    "stealthPenalty": 30,
+    "maxCondition": 220
+  },
+  {
+    "id": "ch3_dock_coat",
+    "kind": "armor",
+    "icon": "jacket-navy-navy",
+    "slot": "body",
+    "name": "Портовая куртка",
+    "rarity": "uncommon",
+    "stackable": false,
+    "description": "Просмоленная кожа, вытертая у воротника. Для долгих смен у воды.",
+    "weight": 8.4,
+    "value": 300,
+    "threshold": 4,
+    "resist": {
+      "normal": 0.25,
+      "fire": 0.1
+    },
+    "stealthPenalty": 5,
+    "maxCondition": 180
+  },
+  {
+    "id": "ch3_welder_mask",
+    "kind": "armor",
+    "icon": "welder-dark-wood-gun-green",
+    "slot": "head",
+    "name": "Сварочная маска",
+    "rarity": "uncommon",
+    "stackable": false,
+    "description": "Тёмное стекло и закопчённая сталь. Огонь отскакивает.",
+    "weight": 2,
+    "value": 150,
+    "threshold": 2,
+    "resist": {
+      "normal": 0.15,
+      "fire": 0.3
+    },
+    "stealthPenalty": 0,
+    "maxCondition": 90
+  },
+  {
+    "id": "ch3_rust_tonic",
+    "kind": "consumable",
+    "icon": "bottle-glass-rust-gun-rust-orange",
+    "name": "Ржавая настойка",
+    "rarity": "uncommon",
+    "stackable": true,
+    "description": "Рецепт Ржавых: на чём настояно, лучше не спрашивать.",
+    "weight": 0.2,
+    "value": 60,
+    "apCost": 2,
+    "effects": [
+      {
+        "heal": 30,
+        "radiation": 5
+      }
+    ]
+  },
+  {
+    "id": "ch3_painkillers",
+    "kind": "consumable",
+    "icon": "pills-white-white",
+    "name": "Обезболивающее",
+    "rarity": "uncommon",
+    "stackable": true,
+    "description": "Таблетки без этикетки. Боль уходит, остальное остаётся.",
+    "weight": 0.2,
+    "value": 80,
+    "apCost": 2,
+    "effects": [
+      {
+        "heal": 8
+      }
+    ]
+  },
+  {
+    "id": "ch3_overdrive",
+    "kind": "consumable",
+    "icon": "syringe-glass-orange-gun-orange",
+    "name": "«Форсаж»",
+    "rarity": "uncommon",
+    "stackable": true,
+    "description": "Шприц из-под прилавка. Время течёт медленнее, привычка — быстрее.",
+    "weight": 0.2,
+    "value": 140,
+    "apCost": 2,
+    "effects": [
+      {
+        "modifiers": [
+          {
+            "target": "ap",
+            "add": 2
+          }
+        ],
+        "durationTurns": 3
+      }
+    ]
+  },
+  {
+    "id": "ch3_gearbox",
+    "kind": "junk",
+    "icon": "gearbox-gun-brass",
+    "name": "Редуктор",
+    "rarity": "common",
+    "stackable": true,
+    "description": "Зубчатая передача в масле. Любой механик возьмёт.",
+    "weight": 3,
+    "value": 40
+  },
+  {
+    "id": "ch3_water_filter",
+    "kind": "junk",
+    "icon": "filter-steel-gun-white",
+    "name": "Водяной фильтр",
+    "rarity": "uncommon",
+    "stackable": true,
+    "description": "Ржавые считают такие деньгами. В Крюке дают больше.",
+    "weight": 1,
+    "value": 50
+  },
+  {
+    "id": "ch3_choir_cell",
+    "kind": "junk",
+    "icon": "battery-white-gun-gun-gold-amber",
+    "name": "Элемент питания «Хора»",
+    "rarity": "common",
+    "stackable": true,
+    "description": "Серая ячейка с гравировкой частоты. Те самые батареи для Марты.",
+    "weight": 0.8,
+    "value": 35
+  },
+  {
+    "id": "ch3_choir_key",
+    "kind": "quest",
+    "icon": "key-gold",
+    "name": "Ключ-частота",
+    "rarity": "unique",
+    "stackable": false,
+    "description": "Металлическая пластина с зубцами частоты. Пригодится на подходах к «Хору».",
+    "weight": 0,
+    "value": 0
+  },
+  {
+    "id": "ch3_ledger",
+    "kind": "quest",
+    "icon": "logbook-leather-wood-gun-gold",
+    "name": "Книга поставок",
+    "rarity": "unique",
+    "stackable": false,
+    "description": "Бухгалтерская книга Ржавых. Из неё видно, куда уходят люди.",
+    "weight": 0,
+    "value": 0
+  },
+  {
+    "id": "ch3_pen_key",
+    "kind": "quest",
+    "icon": "key-gun",
+    "name": "Ключ от загонов",
+    "rarity": "unique",
+    "stackable": false,
+    "description": "Тяжёлый ключ на цепочке. Подходит к воротам загонов.",
+    "weight": 0,
+    "value": 0
+  },
+  {
+    "id": "ch3_auction_token",
+    "kind": "quest",
+    "icon": "token-copper-wood-gun-rust-orange",
+    "name": "Жетон торга",
+    "rarity": "unique",
+    "stackable": true,
+    "description": "Жестяной жетон, допускает к Торгу.",
+    "weight": 0,
+    "value": 0
+  }
+]

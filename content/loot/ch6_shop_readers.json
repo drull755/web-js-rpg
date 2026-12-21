@@ -1,0 +1,59 @@
+{
+  "id": "ch6_shop_readers",
+  "comment": "Глава 6: торговец «readers» (§6 библии, колонка «Где»).",
+  "rolls": {
+    "min": 3,
+    "max": 6
+  },
+  "money": {
+    "min": 100,
+    "max": 299
+  },
+  "entries": [
+    {
+      "item": "ch6_arc_pistol",
+      "weight": 4,
+      "minDanger": 1
+    },
+    {
+      "item": "ch6_emp_grenade",
+      "weight": 6,
+      "count": {
+        "min": 1,
+        "max": 3
+      }
+    },
+    {
+      "item": "ch6_focus_drops",
+      "weight": 6,
+      "count": {
+        "min": 1,
+        "max": 3
+      }
+    },
+    {
+      "item": "ammo_cell",
+      "weight": 5,
+      "count": {
+        "min": 6,
+        "max": 20
+      }
+    },
+    {
+      "item": "bandage",
+      "weight": 4,
+      "count": {
+        "min": 1,
+        "max": 4
+      }
+    },
+    {
+      "item": "stim",
+      "weight": 3,
+      "count": {
+        "min": 1,
+        "max": 2
+      }
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "id": "ch7_shop_medblock",
+  "comment": "Глава 7: торговец «medblock» (§6 библии, колонка «Где»).",
+  "rolls": {
+    "min": 3,
+    "max": 5
+  },
+  "money": {
+    "min": 135,
+    "max": 404
+  },
+  "entries": [
+    {
+      "item": "ch7_hazmat_suit",
+      "weight": 4,
+      "minDanger": 1
+    },
+    {
+      "item": "ch7_mil_antirad",
+      "weight": 6,
+      "count": {
+        "min": 1,
+        "max": 3
+      }
+    },
+    {
+      "item": "ch7_combat_stim",
+      "weight": 6,
+      "count": {
+        "min": 1,
+        "max": 3
+      }
+    },
+    {
+      "item": "bandage",
+      "weight": 4,
+      "count": {
+        "min": 1,
+        "max": 4
+      }
+    },
+    {
+      "item": "stim",
+      "weight": 3,
+      "count": {
+        "min": 1,
+        "max": 2
+      }
+    }
+  ]
+}
