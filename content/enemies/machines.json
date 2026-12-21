@@ -6,5 +6,30 @@
     "maxHp": 35, "naturalAttack": { "name": "Пулемёт", "damage": { "min": 4, "max": 8 }, "damageType": "normal", "apCost": 4, "range": 10 },
     "armor": { "threshold": 3, "resist": { "normal": 0.25, "poison": 1, "electric": -0.5 } },
     "equipment": [], "lootTable": "corpse_turret", "xp": 150, "sight": 10
+  },
+  {
+    "id": "bunker_turret", "name": "Стационарная турель", "sprite": "enemy-bunker-turret", "level": 3,
+    "faction": "hostile", "ai": "turret", "immobile": true, "mechanical": true,
+    "attributes": { "agi": 3, "per": 6 }, "skills": { "lightGuns": 35 },
+    "maxHp": 26, "naturalAttack": { "name": "Спаренный ствол", "damage": { "min": 3, "max": 6 }, "damageType": "normal", "apCost": 4, "range": 8 },
+    "armor": { "threshold": 2, "resist": { "normal": 0.2, "poison": 1, "electric": -0.5 } },
+    "equipment": [], "lootTable": "corpse_turret", "xp": 100, "sight": 9
+  },
+  {
+    "id": "security_bot", "name": "Охранный робот", "sprite": "enemy-security-bot", "level": 4,
+    "faction": "hostile", "ai": "aggressive", "mechanical": true,
+    "attributes": { "str": 7, "agi": 4, "end": 7, "per": 6 }, "skills": { "lightGuns": 40, "melee": 45 },
+    "maxHp": 38, "naturalAttack": { "name": "Шоковый разрядник", "damage": { "min": 4, "max": 8 }, "damageType": "electric", "apCost": 4, "range": 4 },
+    "onHit": { "status": "stunned", "chance": 0.15, "turns": 1 },
+    "armor": { "threshold": 3, "resist": { "normal": 0.25, "fire": 0.2, "poison": 1, "electric": -0.3 } },
+    "equipment": [], "lootTable": "corpse_turret", "xp": 140, "sight": 9
+  },
+  {
+    "id": "boss_signal_warden", "name": "Страж Сигнала", "sprite": "enemy-signal-warden", "level": 6,
+    "faction": "hostile", "ai": "tactical", "mechanical": true,
+    "attributes": { "str": 9, "agi": 8, "end": 9, "per": 8 }, "skills": { "lightGuns": 60, "melee": 55 },
+    "maxHp": 150, "naturalAttack": { "name": "Роторный пулемёт", "damage": { "min": 6, "max": 12 }, "damageType": "normal", "apCost": 3, "range": 10 },
+    "armor": { "threshold": 4, "resist": { "normal": 0.25, "explosive": 0.1, "poison": 1, "electric": -0.3 } },
+    "equipment": [], "lootTable": "corpse_turret", "xp": 600, "sight": 12
   }
 ]

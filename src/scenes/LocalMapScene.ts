@@ -1,5 +1,7 @@
 import Phaser from 'phaser';
+import { t } from '../core/i18n';
 import { pushBackHandler } from '../platform/back';
+import { containerName } from '../world/names';
 import { cssSize, fitCamera, getDpr } from '../platform/display';
 import { newCharacter } from '../model/character';
 import { findItemDef } from '../model/content';
@@ -34,6 +36,10 @@ import { isEncounterId } from '../world/travel';
 import { WORLD_STRINGS } from '../world/strings';
 import type { GenerateParams } from '../worldgen/types';
 import { MapInput } from './map/MapInput';
+import { loadHandmade, type HandmadeMap } from '../maps/handmade';
+import { locationSpawnsEnemies, placeLocationPois, poiContainers } from '../world/pois';
+import { MapPois, MapSigns } from './map/Pois';
+import type { LocationDef } from '../model/gameState';
 import { GROUND_DESCRIPTIONS, MAP_STRINGS, PROP_DESCRIPTIONS, fmt } from './map/strings';
 import {
   CAR_H_KEYS,
@@ -77,7 +83,7 @@ interface Step {
   duration: number;
 }
 
-const DEPTH = { ground: 0, props: 1, cars: 1.5, corpses: 1.75, marks: 1.8, enemies: 1.95, player: 2, fog: 3, marker: 4 } as const;
+const DEPTH = { ground: 0, props: 1, cars: 1.5, corpses: 1.75, marks: 1.8, enemies: 1.95, player: 2, fog: 3, signs: 3.5, marker: 4 } as const;
 
 /** Раз в столько мс один из врагов может сделать шаг (брожение вне боя). */
 const WANDER_TICK_MS = 600;
@@ -125,6 +131,13 @@ export class LocalMapScene extends Phaser.Scene {
   private spawnCount = 0;
   /** Выход, к которому идём: по прибытии спрашиваем «Покинуть локацию?». */
   private pendingExit?: Point;
+  /** Ручная карта локации (хаб M6) — вместо генератора. */
+  private handmade?: HandmadeMap;
+  /** Квестовые объекты (проверки навыка) и вывески ручной карты (M6). */
+  private pois?: MapPois;
+  private signs?: MapSigns;
+  /** Объект, к которому идём: по прибытии — проверка навыка. */
+  private pendingPoi?: Point;
 
   constructor() {
     super('LocalMap');
@@ -138,6 +151,10 @@ export class LocalMapScene extends Phaser.Scene {
     this.fromWorld = !!data.fromWorld;
     this.spawnCount = 0;
     this.pendingExit = undefined;
+    this.handmade = undefined;
+    this.pois = undefined;
+    this.signs = undefined;
+    this.pendingPoi = undefined;
     this.containers = [];
     this.containerAt = new Map();
     this.marks = undefined;
@@ -170,7 +187,7 @@ export class LocalMapScene extends Phaser.Scene {
     this.scale.on(Phaser.Scale.Events.RESIZE, this.layout, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.scale.off(Phaser.Scale.Events.RESIZE, this.layout, this));
 
-    this.loading = this.add.text(0, 0, 'Генерация местности…', {
+    this.loading = this.add.text(0, 0, t('map.generating'), {
       fontFamily: 'system-ui, sans-serif',
       fontSize: '18px',
       color: '#e8d8b8',
@@ -180,7 +197,7 @@ export class LocalMapScene extends Phaser.Scene {
 
     const params = this.resolveLocation();
     const seed = this.seed;
-    generateLocationAsync(params)
+    (this.handmade ? Promise.resolve(this.handmade.map) : generateLocationAsync(params))
       .then((map) => {
         // Сцену могли закрыть («Назад») или перезапустить, пока карта генерировалась.
         if (!this.sys.isActive() || this.seed !== seed || this.map) return;
@@ -188,12 +205,16 @@ export class LocalMapScene extends Phaser.Scene {
       })
       .catch((e: unknown) => {
         console.error('Генерация карты не удалась', e);
-        this.loading?.setText('Не удалось создать карту');
+        this.loading?.setText(t('map.genFailed'));
       });
   }
 
   private build(map: MapData): void {
     this.map = map;
+    // Квестовые POI (M6): координаты при первом входе, тайники — ящики на карте (до отрисовки).
+    const def = this.locationDef();
+    if (def) placeLocationPois(def, map);
+    const poiBoxes = def ? poiContainers(def, map) : [];
     this.loading?.destroy();
     this.loading = undefined;
     ensureMapTextures(this);
@@ -234,10 +255,15 @@ export class LocalMapScene extends Phaser.Scene {
     this.tweens.add({ targets: this.marker, alpha: 0.35, duration: 500, yoyo: true, repeat: -1 });
 
     this.fog = new FogOfWar(map, fogLayer);
-    this.containers = applyContainerDiff(locationContainers(map, this.danger), this.savedDiff());
+    const boxCells = new Set(poiBoxes.map((c) => idx(map, c.x, c.y)));
+    const base = [...locationContainers(map, this.danger).filter((c) => !boxCells.has(idx(map, c.x, c.y))), ...poiBoxes];
+    this.containers = applyContainerDiff(base, this.savedDiff());
     this.containerAt = indexContainers(map, this.containers);
     this.marks = new ContainerMarks(this, map, this.containers, DEPTH.marks);
-    this.enemies = new MapEnemies(this, map, locationSpawns(map, this.danger, map.seed), DEPTH.enemies, DEPTH.corpses);
+    const spawns = locationSpawnsEnemies(def, this.handmade?.spawns) ? locationSpawns(map, this.danger, map.seed) : [];
+    this.enemies = new MapEnemies(this, map, spawns, DEPTH.enemies, DEPTH.corpses);
+    this.pois = new MapPois(this, def, map, DEPTH.marks);
+    if (this.handmade) this.signs = new MapSigns(this, this.handmade.signs, DEPTH.signs);
     this.restoreLocation(map, this.enemies);
     this.npcs = this.createNpcs(map, this.enemies);
     this.combat = this.createCombat(map, this.enemies);
@@ -376,6 +402,10 @@ export class LocalMapScene extends Phaser.Scene {
       this.pendingExit = undefined;
       if (exit && exit.x === this.cell.x && exit.y === this.cell.y) this.askLeave();
       if (npcAct && this.npcs?.list.includes(npcAct.npc) && this.npcs.isNear(npcAct.npc, this.cell)) this.actOnNpc(npcAct.npc, npcAct.run);
+      const poiAt = this.pendingPoi;
+      this.pendingPoi = undefined;
+      const poi = poiAt && this.pois?.at(poiAt);
+      if (poi && Math.max(Math.abs(poi.x - this.cell.x), Math.abs(poi.y - this.cell.y)) <= 1) this.pois!.check(poi);
     }
   }
 
@@ -385,6 +415,8 @@ export class LocalMapScene extends Phaser.Scene {
     this.marks?.redraw(this.fog);
     this.enemies?.updateVisibility(this.fog);
     this.npcs?.updateVisibility(this.fog, origin);
+    this.pois?.updateVisibility(this.fog);
+    if (this.map) this.signs?.updateVisibility(this.fog.explored, this.map.width);
   }
 
   /** Клетка занята врагом или NPC (для пути игрока). */
@@ -413,6 +445,7 @@ export class LocalMapScene extends Phaser.Scene {
 
   private onTap(screenX: number, screenY: number): void {
     if (this.overlayOpen()) return;
+    this.pendingPoi = undefined;
     const at = this.cellAt(screenX, screenY);
     if (!at) return;
     const map = this.map!;
@@ -443,6 +476,12 @@ export class LocalMapScene extends Phaser.Scene {
       this.approachNpc(npc, (n) => this.npcs?.interact(n));
       return;
     }
+    // Квестовый объект (M6): тап, как и долгий тап, — подойти и взаимодействовать.
+    const poi = this.fog?.explored[idx(map, at.x, at.y)] ? this.pois?.at(at) : undefined;
+    if (poi) {
+      this.approachPoi(poi);
+      return;
+    }
     this.pendingExit = undefined;
     if (this.isExit(at)) {
       this.approachExit(at);
@@ -470,6 +509,12 @@ export class LocalMapScene extends Phaser.Scene {
     const npc = this.npcs?.at(at);
     if (npc && this.fog?.isVisible(at.x, at.y) && !this.combat?.active) {
       this.npcs!.openMenu(npc, (run) => this.approachNpc(npc, run));
+      return;
+    }
+    const poi = this.fog?.explored[idx(this.map!, at.x, at.y)] ? this.pois?.at(at) : undefined;
+    if (poi && !this.combat?.active) {
+      log(this.pois!.describe(poi));
+      this.approachPoi(poi);
       return;
     }
     log(this.describe(at));
@@ -577,14 +622,14 @@ export class LocalMapScene extends Phaser.Scene {
       openContainer(c, this.map!.seed, this.danger);
     } catch (e) {
       console.warn('Не удалось сгенерировать лут', c.lootTable, e);
-      return fmt(MAP_STRINGS.searchFailed, { name: c.name });
+      return fmt(MAP_STRINGS.searchFailed, { name: containerName(c.name) });
     }
     const parts = (c.items ?? []).map((s) => {
       const name = findItemDef(s.defId)?.name ?? s.defId;
       return s.count > 1 ? `${name} ×${s.count}` : name;
     });
     if (c.money) parts.push(fmt(MAP_STRINGS.money, { n: c.money }));
-    return parts.length ? fmt(MAP_STRINGS.found, { name: c.name, list: parts.join(', ') }) : fmt(MAP_STRINGS.foundEmpty, { name: c.name });
+    return parts.length ? fmt(MAP_STRINGS.found, { name: containerName(c.name), list: parts.join(', ') }) : fmt(MAP_STRINGS.foundEmpty, { name: containerName(c.name) });
   }
 
   /** Строит путь к клетке (или к ближайшей достижимой рядом) от клетки, где персонаж окажется после шага. */
@@ -592,6 +637,7 @@ export class LocalMapScene extends Phaser.Scene {
     const map = this.map!;
     this.pendingOpen = undefined;
     this.pendingNpc = undefined;
+    this.pendingPoi = undefined;
     const from = this.step ? this.step.to : this.cell;
     if (from.x === goal.x && from.y === goal.y) {
       this.clearPath();
@@ -622,6 +668,20 @@ export class LocalMapScene extends Phaser.Scene {
     this.time.delayedCall(350, () => {
       if (!this.target) this.marker.setVisible(false);
     });
+  }
+
+  /** Подойти к квестовому объекту и проверить навык (рядом — сразу). */
+  private approachPoi(at: Point): void {
+    const from = this.step ? this.step.to : this.cell;
+    if (!this.step && Math.max(Math.abs(at.x - from.x), Math.abs(at.y - from.y)) <= 1) {
+      this.clearPath();
+      const poi = this.pois?.at(at);
+      if (poi) this.pois!.check(poi);
+      return;
+    }
+    this.goTo(at);
+    if (this.target) this.pendingPoi = { ...at };
+    else log(MAP_STRINGS.noPath);
   }
 
   /** Связка карты с контроллером боя. */
@@ -777,13 +837,26 @@ export class LocalMapScene extends Phaser.Scene {
       return { kind: 'wasteland', seed: this.seed, width: NEW_GAME_MAP_SIZE, height: NEW_GAME_MAP_SIZE, danger: this.danger };
     }
     this.locationId = def.id;
+    if (def.handmadeMap) {
+      try {
+        this.handmade = loadHandmade(def.handmadeMap);
+      } catch (e) {
+        console.error('Ручная карта не загрузилась, генерируем', def.handmadeMap, e);
+      }
+    }
     def.discovered = true;
     def.visited = true;
     if (g.currentLocation !== def.id) setCurrentLocation(def.id);
     this.seed = def.seed;
     this.danger = def.danger;
-    // def.pois генератор пока не принимает (GenerateParams без них) — они хранятся в LocationDef для M6.
+    // def.pois размещаются после генерации (build → placeLocationPois), ручная карта — this.handmade.
     return { kind: def.kind, seed: def.seed, width: def.width, height: def.height, danger: def.danger };
+  }
+
+  /** LocationDef текущей локации мира (undefined — dev-карта без мира). */
+  private locationDef(): LocationDef | undefined {
+    if (!this.locationId || !hasGame()) return undefined;
+    return getGame().world.locations[this.locationId];
   }
 
   /** Сохранённые изменения локации (у временных встреч их нет). */
@@ -899,7 +972,7 @@ export class LocalMapScene extends Phaser.Scene {
 function ensurePlayer(): void {
   if (hasPlayer()) return;
   try {
-    const character = newCharacter('Странник');
+    const character = newCharacter(t('create.defaultName'));
     setPlayer({ character, inventory: startingKit(character) });
   } catch (e) {
     console.warn('Не удалось создать игрока по умолчанию', e);

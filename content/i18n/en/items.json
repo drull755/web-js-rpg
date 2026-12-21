@@ -1,0 +1,188 @@
+{
+  "tire_jacket": {
+    "name": "Tire Jacket",
+    "description": "Rubber strips stitched onto canvas. Smells like a garage, stops a knife."
+  },
+  "leather_armor": {
+    "name": "Leather Armor",
+    "description": "Sewn from things that used to run around. Light and quiet."
+  },
+  "sign_plate": {
+    "name": "Road Sign Chestplate",
+    "description": "“STOP” on the front, “DETOUR” on the back. Rattles, but bullets bounce."
+  },
+  "hard_hat": {
+    "name": "Hard Hat",
+    "description": "A builder’s helmet. The crack on the side is somebody’s story."
+  },
+  "gas_mask": {
+    "name": "Gas Mask",
+    "description": "Cracked rubber, a filter from another era. You can breathe. Mostly."
+  },
+  "stim": {
+    "name": "Stim Shot",
+    "description": "A syringe of cloudy yellow mix. Closes wounds. Opens habits."
+  },
+  "bandage": {
+    "name": "Bandage",
+    "description": "A rag washed thin and rolled up tight. Nearly sterile."
+  },
+  "antirad": {
+    "name": "Antirad",
+    "description": "Bitter pills in foil. Flush out whatever’s glowing inside you."
+  },
+  "canned_food": {
+    "name": "Canned Food",
+    "description": "A can with no label. The surprise inside is edible. Probably."
+  },
+  "water": {
+    "name": "Water",
+    "description": "A plastic bottle of water. Boiled, honest."
+  },
+  "serum": {
+    "name": "“Serum”",
+    "description": "An ampoule from someone’s lab. The world gets sharper, your hands steadier."
+  },
+  "ammo_scrap": {
+    "name": "Scrap Shot",
+    "description": "Chopped wire and buckshot in paper hulls. For zip guns."
+  },
+  "ammo_9mm": {
+    "name": "9mm Rounds",
+    "description": "Pistol caliber. The most common small change in the wastes after tokens."
+  },
+  "ammo_shell": {
+    "name": "12-Gauge Shells",
+    "description": "Buckshot in brass hulls, reloaded more times than anyone counted."
+  },
+  "ammo_rifle": {
+    "name": "Rifle Rounds",
+    "description": "Long, heavy, hoarded. Every one counts."
+  },
+  "ammo_nails": {
+    "name": "Nail Strip",
+    "description": "Framing nails taped into a strip. For the nailgun."
+  },
+  "wires": {
+    "name": "Wire",
+    "description": "A coil of copper wire. Copper always sells."
+  },
+  "duct_tape": {
+    "name": "Duct Tape",
+    "description": "Holds the world together. Literally."
+  },
+  "gears": {
+    "name": "Gears",
+    "description": "A handful of cogs out of clocks and machines."
+  },
+  "battery": {
+    "name": "Battery",
+    "description": "Still holds a charge. Mechanics fight over these."
+  },
+  "scrap_metal": {
+    "name": "Scrap Metal",
+    "description": "Bent plates and pipe ends. Heavy, but it comes in handy."
+  },
+  "lockpicks": {
+    "name": "Lockpicks",
+    "description": "A set of bent pins and hooks. They snap at the worst possible moment."
+  },
+  "note_mentor": {
+    "name": "Mentor’s Note",
+    "description": "A sheet folded in four, slipped into your pocket before you left.",
+    "text": "Head east, along the power lines. Boil your water. Don’t trust strangers, and trust your own every other time. If you meet Grey by the Well, tell him I sent you. He owes me."
+  },
+  "note_raider": {
+    "name": "Crumpled List",
+    "description": "A scrap of paper. Crooked writing, brown stains.",
+    "text": "Warehouse by the bridge — empty. Gas station — two, one shotgun. Farm — dogs. Gimp has the garage key. Don’t need Gimp anymore."
+  },
+  "garage_key": {
+    "name": "Garage Key",
+    "description": "A rusty key on a pottery-shard fob. The tag reads: “Gar. 7”."
+  },
+  "pump_parts": {
+    "name": "Pump Parts",
+    "description": "A drive belt and a set of gears in an oily rag. Pre-war factory packing."
+  },
+  "filin_locket": {
+    "name": "Owl’s Locket",
+    "description": "A dented locket on a cord. Inside, a faded photo of a woman and a child."
+  },
+  "scav_tags": {
+    "name": "Scav Tag",
+    "description": "A homemade tag cut from a can lid, a name scratched into it."
+  },
+  "cargo_crate": {
+    "name": "Sealed Crate",
+    "description": "A heavy crate bound with wire and sealed with wax. Not to be opened."
+  },
+  "knife": {
+    "name": "Knife",
+    "description": "A kitchen knife that outlived the kitchen. Sharpened on a curb."
+  },
+  "crowbar": {
+    "name": "Crowbar",
+    "description": "Opens doors, crates and skulls. The master key of the wastes."
+  },
+  "nail_bat": {
+    "name": "Nail Bat",
+    "description": "A wooden bat studded with rusty nails. Tetanus included free."
+  },
+  "zip_gun": {
+    "name": "Zip Gun",
+    "description": "A pipe, a spring and blind faith. Fires scrap. Sometimes."
+  },
+  "pistol": {
+    "name": "“Watchman” Pistol",
+    "description": "Pre-war service pistol. Reliable, if you keep it clean."
+  },
+  "sawed_off": {
+    "name": "Sawed-Off",
+    "description": "A double-barrel cut down with a hacksaw. Point-blank, it settles arguments."
+  },
+  "hunting_rifle": {
+    "name": "Hunting Rifle",
+    "description": "The bolt’s stiff, but the bullet goes where you look."
+  },
+  "smg": {
+    "name": "“Hornet” SMG",
+    "description": "A submachine gun out of an army depot. Eats ammo like locusts."
+  },
+  "nailgun": {
+    "name": "Nailgun",
+    "description": "A construction tool with the safety filed off."
+  },
+  "molotov": {
+    "name": "Firebottle",
+    "description": "A bottle, a rag, the last of the fuel. Throw it and back off."
+  },
+  "grenade": {
+    "name": "Can Grenade",
+    "description": "A tin can packed with powder and nuts. Short fuse."
+  },
+  "med_supplies": {
+    "name": "Medical Crate",
+    "description": "A peeling crate with a red cross. Bandages, ampoules and a couple of boxes that haven’t expired yet. Almost."
+  },
+  "cactus_pulp": {
+    "name": "Cactus Pulp",
+    "description": "A fleshy slab of prickly cactus. Bitter raw — distilled, it hits you right in the head."
+  },
+  "zoya_moonshine": {
+    "name": "Zoya’s Moonshine",
+    "description": "Cloudy liquid in an old oil bottle. Zoya swears it won’t blind you. Usually."
+  },
+  "antenna_coil": {
+    "name": "Vik’s Coil",
+    "description": "A copper coil Vik wound by hand over three evenings. Wrapped in a rag. He asked you not to lose it."
+  },
+  "bunker_keycard": {
+    "name": "Springhead Keycard",
+    "description": "A plastic service card, the word “SPRINGHEAD” worn faint beside a water drop in a circle."
+  },
+  "maintenance_log": {
+    "name": "Relay Maintenance Log",
+    "description": "A swollen logbook in oilcloth. Every season, the same entry: “Relay power cells replaced. M.”"
+  }
+}

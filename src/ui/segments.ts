@@ -18,3 +18,17 @@ export function segmentStates(current: number, max: number, segments: number): S
     return 'off';
   });
 }
+
+/** Порог «мало ОЗ» для сегментной полосы (как у игрока в HUD): ≤ 30 %. */
+export const LOW_HP_RATIO = 0.3;
+
+export function isLowHp(current: number, max: number): boolean {
+  return max > 0 && current / max <= LOW_HP_RATIO;
+}
+
+/** Строка ОЗ цели: «ОЗ 12/20» (значения округляются и зажимаются в 0..max). */
+export function hpLine(label: string, current: number, max: number): string {
+  const m = Math.max(0, Math.round(max));
+  const c = Math.min(m, Math.max(0, Math.round(current)));
+  return `${label} ${c}/${m}`;
+}

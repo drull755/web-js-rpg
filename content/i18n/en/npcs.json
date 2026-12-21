@@ -1,0 +1,146 @@
+{
+  "mentor_rusty": {
+    "name": "Old Rusty",
+    "title": "mentor",
+    "lines": [
+      "Don’t just stand there. The wastes don’t feed the lazy.",
+      "That radio of yours still crackling? Look after it."
+    ]
+  },
+  "trader_jay": {
+    "name": "Jay",
+    "title": "trader",
+    "lines": [
+      "Tokens first, questions later.",
+      "Got something to sell? Let’s see it."
+    ]
+  },
+  "board_camp": {
+    "name": "Job Board",
+    "title": "postings"
+  },
+  "raider_gate": {
+    "name": "Cord",
+    "title": "gate raider",
+    "lines": [
+      "Toll road. Pay or get lost.",
+      "What are you staring at?"
+    ]
+  },
+  "villager_mila": {
+    "name": "Mila",
+    "title": "settler",
+    "lines": [
+      "Water’s cloudy today. Again.",
+      "Raiders hang around the old gas station. Don’t go alone."
+    ]
+  },
+  "villager_bors": {
+    "name": "Bors",
+    "title": "settler",
+    "lines": [
+      "I fix anything here that still breathes.",
+      "Find any gears, bring them over. We’ll trade."
+    ]
+  },
+  "villager_kesha": {
+    "name": "Kesha",
+    "title": "lookout",
+    "lines": [
+      "Watching the horizon. Quiet, for now.",
+      "Something was howling past the hill again last night."
+    ]
+  },
+  "villager_tonya": {
+    "name": "Tonya",
+    "title": "forager",
+    "lines": [
+      "Cactus is food too, if you know which.",
+      "They say something’s whispering on the radio again."
+    ]
+  },
+  "elder_marta": {
+    "name": "Elder Marta",
+    "title": "elder",
+    "lines": [
+      "The Well is all we’ve got. Look after it, and it’ll look after you.",
+      "Business later. Look around first, meet people."
+    ]
+  },
+  "radio_vik": {
+    "name": "Vik",
+    "title": "mechanic",
+    "lines": [
+      "Quiet! Hear that? That whisper on the air again.",
+      "Built the antenna myself. Out of three beds and a fence."
+    ]
+  },
+  "scribe_ilya": {
+    "name": "Ilya the Scribe",
+    "title": "Order of the Letter",
+    "lines": [
+      "All written down, nothing forgotten. That’s the Order’s rule.",
+      "Bring a book, and the Order won’t forget it."
+    ]
+  },
+  "broker_kos": {
+    "name": "Kos",
+    "title": "Rust broker",
+    "lines": [
+      "The back gate is mine. Whoever goes through it pays.",
+      "The Rust don’t haggle. The Rust make arrangements."
+    ]
+  },
+  "guard_bogdan": {
+    "name": "Bogdan",
+    "title": "guard",
+    "lines": [
+      "Keep your iron holstered. It’s peaceful here.",
+      "Past the gate after dark — only on business."
+    ]
+  },
+  "medic_lena": {
+    "name": "Lena",
+    "title": "medic",
+    "lines": [
+      "Wash the bandages and back in service. There aren’t any others.",
+      "Show me the wound. Hm. You’ll live, if you don’t do anything stupid."
+    ]
+  },
+  "farmer_gleb": {
+    "name": "Gleb",
+    "title": "farmer",
+    "lines": [
+      "Cactus isn’t meat, but your belly stops growling.",
+      "Rats dug under the beds by the fence again."
+    ]
+  },
+  "kid_sanya": {
+    "name": "Sanya",
+    "title": "kid",
+    "lines": [
+      "You really from past the wall? Is it scary out there?",
+      "I dropped a pebble down the well — it’s still falling!"
+    ]
+  },
+  "barkeep_zoya": {
+    "name": "Zoya",
+    "title": "diner owner",
+    "lines": [
+      "Today’s stew is whatever Gleb didn’t finish. Want some?",
+      "Work? Check the board by the door, there’s always something up."
+    ]
+  },
+  "board_well": {
+    "name": "Job Board",
+    "title": "postings"
+  },
+  "road_trader": {
+    "name": "Wandering Trader",
+    "title": "trader",
+    "lines": [
+      "Long road, short stock. Buy while it lasts.",
+      "I won’t stick around — don’t like that dust on the horizon."
+    ]
+  }
+}

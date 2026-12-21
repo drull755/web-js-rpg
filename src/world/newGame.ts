@@ -7,10 +7,12 @@ import type { GameState } from '../model/gameState';
 import { setPlayer } from '../model/session';
 import type { PlayerState } from '../model/types';
 import { generateWorld, START_ID } from './generate';
+import { installStoryReveals } from './story';
 
 /** Подключить генератор мира к newGame (зовётся при старте приложения). */
 export function installWorldGenerator(): void {
   setWorldGenerator(generateWorld);
+  installStoryReveals();
   // Отладка в dev-сборке: состояние игры из консоли браузера.
   if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__getGame = getGame;
 }

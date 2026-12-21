@@ -24,6 +24,9 @@ export interface CombatTurnInfo {
 export interface CombatTargetInfo {
   targetId: CombatantId;
   name: string;
+  /** Текущие и максимальные ОЗ цели — для карточки цели. */
+  hp: number;
+  maxHp: number;
   preview: AttackPreview;
   /** Силуэт для прицельного выстрела: звери (естественная атака / профиль beast) — 'beast'. */
   creature?: 'human' | 'beast';

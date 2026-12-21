@@ -29,5 +29,17 @@
     "faction": "hostile", "ai": "coward",
     "attributes": { "str": 5, "agi": 6 }, "skills": { "melee": 35 },
     "maxHp": 14, "equipment": ["crowbar"], "lootTable": "corpse_scavenger", "xp": 25, "sight": 9
+  },
+  {
+    "id": "raider_sniper", "name": "Рейдер-снайпер", "sprite": "enemy-raider-sniper", "level": 3,
+    "faction": "hostile", "ai": "sniper",
+    "attributes": { "agi": 5, "per": 6 }, "skills": { "lightGuns": 8, "melee": 30 },
+    "maxHp": 15, "equipment": ["hunting_rifle", "knife", "ammo_rifle*3"], "lootTable": "corpse_raider", "xp": 85, "sight": 14
+  },
+  {
+    "id": "raider_brute", "name": "Рейдер-громила", "sprite": "enemy-raider-brute", "level": 3,
+    "faction": "hostile", "ai": "brute",
+    "attributes": { "str": 9, "agi": 4, "end": 8, "per": 4 }, "skills": { "melee": 50 },
+    "maxHp": 36, "equipment": ["nail_bat", "tire_jacket"], "lootTable": "corpse_raider", "xp": 95, "sight": 9
   }
 ]

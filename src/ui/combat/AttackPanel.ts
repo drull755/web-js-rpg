@@ -6,6 +6,7 @@ import { glowShadow } from '../crt';
 import type { Rect } from '../metal';
 import { TermButton } from '../termkit';
 import { charsFit } from '../textwrap';
+import { hpLine, isLowHp, segmentStates } from '../segments';
 import { FONT_SIZE, METAL, theme } from '../theme';
 import { makeTermText } from '../widgets';
 import { chanceText, coverLine, damageLine } from './state';
@@ -14,6 +15,8 @@ export const ATTACK_PANEL_W = 264;
 const DEPTH = 20;
 const PAD = 10;
 const BTN_H = 44;
+const HP_ROW_H = 18;
+const HP_SEGMENTS = 10;
 
 export interface AttackPanelOptions {
   /** Оружие ближнего боя или кулаки: «УДАР» вместо «ОГОНЬ». */
@@ -33,7 +36,7 @@ export interface AttackPanelHandlers {
 
 /** Высота панели: с причиной «нельзя» на строку больше. */
 export function attackPanelHeight(withReason: boolean): number {
-  return 6 + 36 + 52 + 18 + (withReason ? 18 : 0) + 8 + BTN_H + PAD;
+  return 6 + 32 + HP_ROW_H + 52 + 18 + (withReason ? 18 : 0) + 4 + BTN_H + PAD;
 }
 
 /**
@@ -86,16 +89,34 @@ export class AttackPanel {
     // шапка: имя цели и «×»
     const closeW = 40;
     let cy = y + 6;
-    const name = makeTermText(s, x + PAD, cy + 18, clip(info.name.toUpperCase(), charsFit(w - PAD * 2 - closeW - 6, FONT_SIZE.body)), {
+    const name = makeTermText(s, x + PAD, cy + 16, clip(info.name.toUpperCase(), charsFit(w - PAD * 2 - closeW - 6, FONT_SIZE.body)), {
       fontSize: `${FONT_SIZE.body}px`,
       fontStyle: 'bold',
       color: p.bright.css,
     }).setOrigin(0, 0.5);
     add(glowShadow(name, p.main.css));
-    const close = new TermButton(s, x + w - closeW - 6, cy + 2, closeW, 32, '×', () => this.on.close(), FONT_SIZE.large);
+    const close = new TermButton(s, x + w - closeW - 6, cy + 1, closeW, 30, '×', () => this.on.close(), FONT_SIZE.large);
     add(close);
-    g.lineStyle(1, p.dark.num, 1).lineBetween(x + PAD, cy + 36, x + w - PAD, cy + 36);
-    cy += 36 + 4;
+    g.lineStyle(1, p.dark.num, 1).lineBetween(x + PAD, cy + 32, x + w - PAD, cy + 32);
+    cy += 32 + 2;
+
+    // ОЗ цели: подпись и значение слева, сегментная полоса справа; ≤ 30 % — предупреждающий цвет
+    const low = isLowHp(info.hp, info.maxHp);
+    const hpText = makeTermText(s, x + PAD, cy + 8, hpLine(t('hud.hp'), info.hp, info.maxHp), {
+      fontSize: `${FONT_SIZE.small}px`,
+      fontStyle: 'bold',
+      color: low ? METAL.warning.css : p.main.css,
+    }).setOrigin(0, 0.5);
+    add(hpText);
+    const hpBx = x + 112;
+    const hpBw = x + w - PAD - hpBx;
+    const segGap = 2;
+    const sw = (hpBw - segGap * (HP_SEGMENTS - 1)) / HP_SEGMENTS;
+    segmentStates(info.hp, info.maxHp, HP_SEGMENTS).forEach((st, k) => {
+      const color = st === 'on' ? (low ? METAL.warning.num : p.main.num) : st === 'half' ? p.dim.num : p.dark.num;
+      g.fillStyle(color, 1).fillRect(hpBx + k * (sw + segGap), cy + 2, sw, 12);
+    });
+    cy += HP_ROW_H;
 
     // крупный шанс слева, цифры справа
     add(makeTermText(s, x + PAD, cy, t('combat.chance'), { fontSize: `${FONT_SIZE.small}px`, color: p.dim.css }));

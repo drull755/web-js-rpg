@@ -10,6 +10,7 @@ import { getItemDef } from '../model/content';
 import type { GameState, NpcDef } from '../model/gameState';
 import { addItem, removeItem } from '../model/inventory';
 import { rollLoot } from '../model/loot';
+import { perkTradeBonus } from '../model/perks';
 import type { Inventory, ItemStack, PlayerState } from '../model/types';
 import { buyPrice, sellPrice, sellable, type PriceContext } from './prices';
 
@@ -70,6 +71,7 @@ export function priceContext(player: PlayerState, rep: number): PriceContext {
     barter: skillValue(player.character, 'barter'),
     cha: effectiveAttributes(player.character).cha,
     rep,
+    bonus: perkTradeBonus(player.character),
   };
 }
 

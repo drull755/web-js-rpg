@@ -10,6 +10,8 @@ import { totalWeight } from '../../model/inventory';
 import { getPlayer, hasPlayer, notifyPlayerChanged } from '../../model/session';
 import { ATTRIBUTES, SKILLS, type DerivedStats, type SkillId } from '../../model/types';
 import { log } from '../events';
+import { levelUpPending } from '../../model/leveling';
+import { openLevelUp } from '../levelup/notify';
 import { attrName, derivedShort, dotted, formatWeight, skillName, tf } from '../format';
 import { TermButton } from '../termkit';
 import { charsFit, wrapText } from '../textwrap';
@@ -38,7 +40,8 @@ export function buildStatTab(ctx: TabCtx): void {
 
   // шапка: имя, уровень, опыт; кнопка распределения очков
   const next = xpForLevel(c.level + 1);
-  const hasPoints = c.unspentSkillPoints > 0;
+  // Есть нераспределённые очки или невыбранный перк — кнопка экрана прокачки (M6).
+  const hasPoints = levelUpPending(c);
   const headH = hasPoints ? MIN_TOUCH : LINE;
   termText(ctx, r.x, r.y + headH / 2, tf('stat.header', { name: c.name.toUpperCase(), level: c.level, xp: c.xp, next }), {
     color: p.bright.css,
@@ -53,10 +56,7 @@ export function buildStatTab(ctx: TabCtx): void {
   if (hasPoints) {
     const bw = 220;
     ctx.own(
-      new TermButton(ctx.scene, r.x + r.w - bw, r.y, bw, MIN_TOUCH, tf('stat.spend', { n: c.unspentSkillPoints }), () => {
-        statState.spending = true;
-        ctx.redraw();
-      }),
+      new TermButton(ctx.scene, r.x + r.w - bw, r.y, bw, MIN_TOUCH, t('levelup.open'), () => openLevelUp(ctx.scene)),
     ).setSelected(true);
   }
 

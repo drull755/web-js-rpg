@@ -62,7 +62,7 @@ export function stubWorld(seed: number): WorldMap {
     locations: {
       start: {
         id: 'start',
-        name: 'Пустошь',
+        name: 'Пустошь', // данные (как в генераторе); переводится при показе — src/world/names.ts
         wx: 0,
         wy: 0,
         kind: 'wasteland',

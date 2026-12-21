@@ -27,6 +27,15 @@
 | Торговка Джей (Ржавые) | `trader_jay` | `trader_jay` | `trader_jay.ink` |
 | Шнур, рейдер у ворот | `raider_gate` | `raider_gate` | `raider_gate.ink` |
 | Жители (Мила, Борс, Кеша, Тоня и любые другие) | `villager_*` | `generic_villager` | `villagers.ink` |
+| Старейшина Марта (акт 1) | `elder_marta` | `elder_marta` | `act1/elder_marta.ink` |
+| Вик, механик с приёмником (акт 1) | `radio_vik` | `radio_vik` | `act1/radio_vik.ink` |
+| Писарь Илья, Орден Литеры (акт 1) | `scribe_ilya` | `scribe_ilya` | `act1/scribe_ilya.ink` |
+| Кос, Ржавые (акт 1) | `broker_kos` | `broker_kos` | `act1/broker_kos.ink` |
+
+Объекты сюжетных локаций акта 1 — тоже узлы ink, имя узла = id POI (`act1/locations.ink`):
+`act1_tower_antenna` (radio_tower), `act1_bunker_door`, `act1_bunker_note`, `act1_bunker_core`
+(signal_bunker), `act1_archive_plan` (order_archive). Карта запускает их как разговор без `npcId`.
+Тесты прохождения — `tests/story-act1.test.ts`.
 
 Общий узел узнаёт собеседника по служебной переменной `npc_id`: игра ставит её перед каждым
 разговором, флагом она не становится. Если в узле нет `# speaker:`, окно берёт имя из `NpcDef.name`.

@@ -20,10 +20,11 @@ import { npcSprite } from '../../npcs/sprites';
 import { tradeRefused } from '../../npcs/prices';
 import { findPath } from '../../rules/pathfinding';
 import { storyEvents } from '../../story/events';
+import { hasKnot } from '../../story';
 import { combatEvents } from '../../ui/combatEvents';
 import { log } from '../../ui/events';
 import type { NpcMenuAction, NpcMenuData } from '../../ui/trade/NpcMenuScene';
-import { t } from '../../core/i18n';
+import { t, tRecord } from '../../core/i18n';
 import { isWalkable, type MapData, type Point } from '../../worldgen/types';
 import { cellCenter } from './CombatFx';
 import { enemyFromSpawn } from './combatApi';
@@ -210,7 +211,8 @@ export class MapNpcs {
 
   talk(n: MapNpc): void {
     const knot = n.def.dialogue;
-    if (knot && this.scene.scene.manager.getScene(DIALOGUE_SCENE)) {
+    // Узла ещё нет в ink (сюжет пишется) — реплика в лог, как без диалога.
+    if (knot && hasKnot(knot) && this.scene.scene.manager.getScene(DIALOGUE_SCENE)) {
       this.talkingTo = n.def.id;
       this.scene.scene.launch(DIALOGUE_SCENE, { npcId: n.def.id, knot });
       return;
@@ -223,7 +225,7 @@ export class MapNpcs {
   say(n: MapNpc): void {
     const lines = n.def.lines ?? [];
     if (lines.length === 0) {
-      log(`${n.def.name} молчит.`);
+      log(t('npc.log.silent', { name: n.def.name }));
       return;
     }
     const key = `npcLine:${n.def.id}`;
@@ -255,7 +257,7 @@ export class MapNpcs {
     if (!n.def.trader) return;
     const rep = getGame().factions[n.def.faction] ?? 0;
     if (tradeRefused(rep)) {
-      log(`${n.def.name}: «С тобой дел не веду».`);
+      log(t('npc.log.refuseTrade', { name: n.def.name }));
       return;
     }
     if (!this.scene.scene.manager.getScene(TRADE_SCENE)) return;
@@ -264,7 +266,7 @@ export class MapNpcs {
 
   openBoard(n: MapNpc): void {
     if (!this.scene.scene.manager.getScene(BOARD_SCENE)) {
-      log('На доске пусто.');
+      log(t('npc.log.boardEmpty'));
       return;
     }
     this.scene.scene.launch(BOARD_SCENE, { npcId: n.def.id });
@@ -280,7 +282,7 @@ export class MapNpcs {
    */
   attack(n: MapNpc, fromDialogue = false): void {
     if (!this.canAttack(n)) {
-      log(n.def.essential ? `${n.def.name} — не враг вам. Рука не поднимается.` : `На ${n.def.name} нападать бессмысленно.`);
+      log(t(n.def.essential ? 'npc.log.essential' : 'npc.log.pointless', { name: n.def.name }));
       return;
     }
     this.list.splice(this.list.indexOf(n), 1);
@@ -288,8 +290,8 @@ export class MapNpcs {
     n.label.destroy();
     setFlag(hostileFlag(n.def.id), true);
     const rep = addRep(n.def.faction, -ATTACK_REP_PENALTY);
-    if (!fromDialogue) log(`${n.def.name} хватается за оружие!`);
-    if (rep <= -50) log(`Фракция ${factionName(n.def.faction)} теперь враждебна.`);
+    if (!fromDialogue) log(t('npc.log.hostile', { name: n.def.name }));
+    if (rep <= -50) log(t('npc.log.factionHostile', { faction: factionName(n.def.faction) }));
     const enemy = this.toEnemy(n.def, n.place, false);
     this.host.refreshFov();
     if (enemy && !this.host.inCombat()) this.host.attack(enemy);
@@ -339,12 +341,12 @@ export class MapNpcs {
   }
 }
 
-const FACTION_NAMES: Record<string, string> = {
-  settlers: 'Поселенцы Колодца',
-  order: 'Орден Литеры',
-  rust: 'Ржавые',
-  voice: 'Голос',
-};
+const FACTION_NAMES: Readonly<Record<string, string>> = tRecord({
+  settlers: 'quest.faction.settlers',
+  order: 'quest.faction.order',
+  rust: 'quest.faction.rust',
+  voice: 'quest.faction.voice',
+});
 
 export function factionName(id: string): string {
   return FACTION_NAMES[id] ?? id;

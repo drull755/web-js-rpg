@@ -1,0 +1,8 @@
+[
+  {
+    "id": "road_trader", "name": "Мирон", "title": "бродячий торговец",
+    "sprite": "npc-road-trader", "faction": "rust", "combatAs": "scavenger",
+    "trader": { "lootTable": "shop_road", "money": 150 },
+    "lines": ["Дорога длинная, товар короткий. Бери, пока есть.", "Я тут не задержусь — пыль на горизонте мне не нравится."]
+  }
+]

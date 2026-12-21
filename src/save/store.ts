@@ -4,6 +4,7 @@
  * IndexedDB асинхронна и копирует объект при записи — UI не ждёт диска.
  */
 import { createStore, del, get, getMany, set } from 'idb-keyval';
+import { t as tr } from '../core/i18n';
 import type { UseStore } from 'idb-keyval';
 import { getGame, hasGame, setGame } from '../model/game';
 import type { GameState } from '../model/gameState';
@@ -85,7 +86,7 @@ export function restoreState(raw: unknown): GameState {
 }
 
 function validSlot(slot: SaveSlot): void {
-  if (!SAVE_SLOTS.includes(slot)) throw new SaveError(`Нет такого слота: ${String(slot)}`);
+  if (!SAVE_SLOTS.includes(slot)) throw new SaveError(tr('save.err.noSlot', { slot: String(slot) }));
 }
 
 // ── Блокировка (бой) ────────────────────────────────────────────────
@@ -120,9 +121,9 @@ function enqueue<T>(job: () => Promise<T>): Promise<T> {
 /** Сохранить текущую игру в слот. Бросает SaveError, если игры нет или сохранение заблокировано. */
 export function saveGame(slot: SaveSlot): Promise<SaveMeta> {
   validSlot(slot);
-  if (!hasGame()) return Promise.reject(new SaveError('Нет начатой игры'));
+  if (!hasGame()) return Promise.reject(new SaveError(tr('save.err.noGame')));
   if (blockedReason) {
-    return Promise.reject(new SaveError(`Сейчас нельзя сохраниться: ${blockedReason}`));
+    return Promise.reject(new SaveError(tr('save.err.blocked', { reason: blockedReason })));
   }
   const state = snapshot(getGame());
   const record: SaveRecord = { meta: makeMeta(state), state };
@@ -136,9 +137,9 @@ export function saveGame(slot: SaveSlot): Promise<SaveMeta> {
 export async function readSave(slot: SaveSlot): Promise<GameState> {
   validSlot(slot);
   const rec: unknown = await get(slotKey(slot), db());
-  if (rec === undefined) throw new SaveError('Слот пуст');
+  if (rec === undefined) throw new SaveError(tr('save.err.empty'));
   if (typeof rec !== 'object' || rec === null || !('state' in rec)) {
-    throw new SaveError('Сохранение повреждено: нет состояния игры');
+    throw new SaveError(tr('save.err.noState'));
   }
   return restoreState((rec as { state: unknown }).state);
 }
@@ -222,7 +223,7 @@ const GZIP_MAGIC = [0x1f, 0x8b];
 export async function exportSave(slot: SaveSlot): Promise<Blob> {
   validSlot(slot);
   const rec: unknown = await get(slotKey(slot), db());
-  if (rec === undefined) throw new SaveError('Слот пуст');
+  if (rec === undefined) throw new SaveError(tr('save.err.empty'));
   const json = new Blob([JSON.stringify(rec)], { type: 'application/json' });
   if (typeof CompressionStream === 'undefined') return json;
   const gz = json.stream().pipeThrough(new CompressionStream('gzip'));
@@ -241,13 +242,13 @@ async function blobText(file: Blob): Promise<string> {
   const gzipped = head[0] === GZIP_MAGIC[0] && head[1] === GZIP_MAGIC[1];
   if (!gzipped) return file.text();
   if (typeof DecompressionStream === 'undefined') {
-    throw new SaveError('Браузер не умеет распаковывать сжатые сохранения');
+    throw new SaveError(tr('save.err.noDecompress'));
   }
   try {
     const plain = file.stream().pipeThrough(new DecompressionStream('gzip'));
     return await new Response(plain).text();
   } catch {
-    throw new SaveError('Файл сохранения повреждён: не удалось распаковать');
+    throw new SaveError(tr('save.err.unpack'));
   }
 }
 
@@ -258,7 +259,7 @@ export async function parseSaveFile(file: Blob): Promise<GameState> {
   try {
     data = JSON.parse(text);
   } catch {
-    throw new SaveError('Это не файл сохранения: не JSON');
+    throw new SaveError(tr('save.err.notJson'));
   }
   const raw =
     typeof data === 'object' && data !== null && 'state' in data

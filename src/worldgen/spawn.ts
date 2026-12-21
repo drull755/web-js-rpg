@@ -20,7 +20,18 @@ export interface SpawnGroupDef {
   minDanger?: number;
   maxDanger?: number;
   weight?: number;
+  /** Только в локациях этих типов (`map.kind`: bunker, cave…). Нет поля — везде. */
+  kinds?: string[];
+  /** Не появляется в локациях этих типов. */
+  notKinds?: string[];
   members: SpawnMember[];
+}
+
+/** Подходит ли группа для типа локации. */
+export function groupFitsKind(g: { kinds?: string[]; notKinds?: string[] }, kind: string): boolean {
+  if (g.kinds && !g.kinds.includes(kind)) return false;
+  if (g.notKinds && g.notKinds.includes(kind)) return false;
+  return true;
 }
 
 export interface SpawnTable {
@@ -84,6 +95,8 @@ export function parseSpawnTable(raw: unknown): SpawnTable {
       minDanger: g.minDanger as number | undefined,
       maxDanger: g.maxDanger as number | undefined,
       weight: g.weight as number | undefined,
+      kinds: Array.isArray(g.kinds) ? (g.kinds as string[]) : undefined,
+      notKinds: Array.isArray(g.notKinds) ? (g.notKinds as string[]) : undefined,
       members,
     });
   });
@@ -151,7 +164,7 @@ function pickGroup(rng: Rng, entries: SpawnGroupDef[]): SpawnGroupDef | undefine
  */
 export function locationSpawns(map: MapData, danger: number, seed: number, table: SpawnTable = defaultSpawnTable()): EnemySpawn[] {
   const d = Math.max(0, Math.min(10, danger));
-  const entries = table.entries.filter((e) => (e.minDanger ?? 0) <= d && d <= (e.maxDanger ?? 10));
+  const entries = table.entries.filter((e) => (e.minDanger ?? 0) <= d && d <= (e.maxDanger ?? 10) && groupFitsKind(e, map.kind));
   if (entries.length === 0) return [];
   const rng = new Rng(hashSeed(seed, 'spawn', d));
   const cfg = table.groups ?? { base: 1, perDanger: 0.5, max: 7 };

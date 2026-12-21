@@ -9,9 +9,12 @@
  */
 import { Story } from 'inkjs';
 import mainStory from '../../content/story/main.ink';
+import mainStoryEn, { fallbacks as enFallbacks } from '../../content/story/main.ink?locale=en';
+import { getLocale, i18nEvents, type Locale } from '../core/i18n';
 import { gameEvents, getGame, hasGame, type FlagValue } from '../model/game';
 import type { GameState } from '../model/gameState';
 import type { AttributeId, SkillId } from '../model/types';
+import { skillCheckXp } from '../model/leveling';
 import { getStoryBridge, type StoryBridge } from './bridge';
 import { storyEvents, type DialogueRef } from './events';
 import { checkLabel, isAttributeId, parseTags } from './tags';
@@ -55,7 +58,21 @@ export interface DialogueView {
 
 type PendingAction = { type: 'trade'; npcId: string } | { type: 'combat' };
 
-let source: string | Record<string, unknown> = mainStory;
+/** Скомпилированная история по языку: en собрана из content/story/en/*, без зеркала — русские файлы. */
+const SOURCES: Record<Locale, Record<string, unknown>> = { ru: mainStory, en: mainStoryEn };
+/** Подмена истории в тестах (setStorySource); null — история текущего языка. */
+let override: string | Record<string, unknown> | null = null;
+const warnedFallback = new Set<Locale>();
+
+function currentSource(): string | Record<string, unknown> {
+  if (override) return override;
+  const l = getLocale();
+  if (l === 'en' && enFallbacks.length && import.meta.env?.DEV && !warnedFallback.has(l)) {
+    warnedFallback.add(l);
+    console.warn(`[i18n] ink без перевода (${l}), показан русский: ${enFallbacks.join(', ')}`);
+  }
+  return SOURCES[l];
+}
 let story: Story | null = null;
 let view: DialogueView | null = null;
 let pending: PendingAction[] = [];
@@ -154,7 +171,7 @@ function syncFlagsIn(s: Story): void {
 }
 
 function createStory(): Story {
-  const s = new Story(source as never);
+  const s = new Story(currentSource() as never);
   s.allowExternalFunctionFallbacks = false;
   s.onError = (message: string, type: number) => {
     // ErrorType: 1 — предупреждение, 2 — ошибка
@@ -172,8 +189,8 @@ function getStory(): Story {
 }
 
 /** Подменить скомпилированную историю (тесты) и начать её заново. */
-export function setStorySource(json: string | Record<string, unknown>): void {
-  source = json;
+export function setStorySource(json: string | Record<string, unknown> | null): void {
+  override = json;
   resetStory();
 }
 
@@ -240,8 +257,26 @@ export function choose(index: number): DialogueView {
   const c = view.choices.find((ch) => ch.index === index);
   if (!c) throw new Error(`Нет варианта ${index}`);
   if (c.disabled) throw new Error(`Вариант ${index} недоступен`);
+  // Пройденная проверка навыка — опыт (spec 5.4), один раз за реплику (флаг xpcheck:…).
+  if (c.check?.ok) {
+    const b = getStoryBridge();
+    const key = `xpcheck:${view.knot}:${c.check.skill}:${c.check.value}:${c.text.slice(0, 24)}`;
+    if (!b.getFlag(key)) {
+      b.setFlag(key, true);
+      b.addXp(skillCheckXp(c.check.value));
+    }
+  }
   s.ChooseChoiceIndex(index);
   return advance(s);
+}
+
+/** Есть ли в истории узел (knot) с таким именем — например, пока сюжет M6 не написан. */
+export function hasKnot(name: string): boolean {
+  try {
+    return !!getStory().KnotContainerWithName(name);
+  } catch {
+    return false;
+  }
 }
 
 /** Текущее состояние разговора; null — разговора нет. */
@@ -300,6 +335,24 @@ export function inkVariable(name: string): unknown {
 // ── Связь с игрой ───────────────────────────────────────────────────
 
 let boundGame: GameState | null = null;
+
+/**
+ * Смена языка: та же история на другом языке. Состояние (переменные, посещения) переносится — зеркала
+ * совпадают по структуре; если не загрузилось, история начинается заново, а переменные берутся из флагов.
+ * Текущий разговор не переносится: язык меняют только вне диалога.
+ */
+i18nEvents.on('changed', () => {
+  if (override || !story) return;
+  const json = story.state.ToJson();
+  view = null;
+  pending = [];
+  try {
+    loadInkState(json);
+  } catch (e) {
+    console.warn('[i18n] состояние ink не перенеслось, история заново', e);
+    resetStory();
+  }
+});
 
 /** Новая игра или загрузка: история из её inkState (или чистая). */
 gameEvents.on('changed', (g) => {

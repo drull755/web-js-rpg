@@ -7,6 +7,7 @@
  * Ввод блокируется (busy), пока проигрываются анимации и пока ходит ИИ.
  */
 import Phaser from 'phaser';
+import { t as tr, tRecord } from '../../core/i18n';
 import { hashSeed, Rng } from '../../core/rng';
 import { getPlayer, notifyPlayerChanged } from '../../model/session';
 import { findPath } from '../../rules/pathfinding';
@@ -36,15 +37,15 @@ export interface CombatHost {
   addCorpse(enemy: MapEnemy, loot: api.CorpseLoot | undefined): void;
 }
 
-const STATUS_NAMES: Record<StatusId, string> = {
-  bleeding: 'КРОВОТЕЧЕНИЕ',
-  poisoned: 'ОТРАВЛЕН',
-  stunned: 'ОГЛУШЁН',
-  crippledArm: 'РУКА!',
-  crippledLeg: 'НОГА!',
-  crippledHead: 'ГОЛОВА!',
-  prone: 'УПАЛ',
-};
+const STATUS_NAMES: Readonly<Record<StatusId, string>> = tRecord({
+  bleeding: 'combat.fx.bleeding',
+  poisoned: 'combat.fx.poisoned',
+  stunned: 'combat.fx.stunned',
+  crippledArm: 'combat.fx.crippledArm',
+  crippledLeg: 'combat.fx.crippledLeg',
+  crippledHead: 'combat.fx.crippledHead',
+  prone: 'combat.fx.prone',
+});
 
 /** Пауза между действиями ИИ, мс (при 1×). */
 const AI_PAUSE = 260;
@@ -134,7 +135,7 @@ export class CombatController {
     if (noticed.length === 0) return false;
     for (const e of noticed) e.c.aware = true;
     const first = noticed[0]!;
-    log(`${first.c.name} замечает вас!`);
+    log(tr('combat.log.spotted', { name: first.c.name }));
     void this.begin(noticed, false);
     return true;
   }
@@ -143,7 +144,7 @@ export class CombatController {
   attackFromPeace(enemy: MapEnemy): void {
     if (this.active || this.dead) return;
     const surprise = !enemy.c.aware;
-    log(surprise ? `Нападение врасплох: ${enemy.c.name}!` : `Нападение: ${enemy.c.name}.`);
+    log(tr(surprise ? 'combat.log.attackSurprise' : 'combat.log.attackOpen', { name: enemy.c.name }));
     void this.begin([enemy], surprise, enemy.c.id);
   }
 
@@ -203,7 +204,7 @@ export class CombatController {
     if (p) api.syncPlayer(getPlayer(), p);
     if (rewards.xp > 0 && outcome === 'victory') {
       const gained = api.grantXp(getPlayer(), rewards.xp);
-      if (gained > 0) log(`Новый уровень! Уровень ${getPlayer().character.level}.`);
+      if (gained > 0) log(tr('combat.log.levelUp', { level: getPlayer().character.level }));
     }
     notifyPlayerChanged();
     combatEvents.emit('combatEnd', { outcome, xp: outcome === 'victory' ? rewards.xp : 0 });
@@ -356,7 +357,7 @@ export class CombatController {
     g.lineStyle(1, affordable ? 0xffd060 : 0xc04030, 0.9);
     g.strokeRect(end.x - 7.5, end.y - 7.5, 15, 15);
     this.pathText
-      .setText(`${cost} ОД`)
+      .setText(tr('combat.apCost', { ap: cost }))
       .setColor(affordable ? '#ffe080' : '#ff7060')
       .setPosition(end.x, end.y - 8)
       .setVisible(true);
@@ -380,7 +381,7 @@ export class CombatController {
     this.target = t.id;
     this.highlightTarget();
     const creature = t.ai === 'beast' || (t.naturalAttack && !t.inventory.equipped.weapon1) ? 'beast' : 'human';
-    combatEvents.emit('targetSelected', { targetId: t.id, name: t.name, preview: api.preview(s, this.cmap, api.PLAYER_ID, t.id), creature });
+    combatEvents.emit('targetSelected', { targetId: t.id, name: t.name, hp: t.hp, maxHp: t.maxHp, preview: api.preview(s, this.cmap, api.PLAYER_ID, t.id), creature });
   }
 
   private highlightTarget(): void {
@@ -402,7 +403,7 @@ export class CombatController {
     const key = (['belt1', 'belt2', 'belt3'] as const)[slot] ?? (['belt1', 'belt2', 'belt3'] as const)[slot - 1];
     const uid = key ? p.inventory.equipped[key] : undefined;
     if (!uid) {
-      log('Слот пояса пуст.');
+      log(tr('combat.log.beltEmpty'));
       return;
     }
     await this.playerAction({ type: 'useItem', itemUid: uid });
@@ -413,7 +414,7 @@ export class CombatController {
     if (!s || this.inputLocked) return;
     const r = api.canFlee(s, this.cmap);
     if (!r.allowed) {
-      log(r.reason ?? 'Сбежать не выйдет: враги рядом.');
+      log(r.reason ?? tr('combat.log.cantFlee'));
       return;
     }
     await this.playerAction({ type: 'flee' });
@@ -450,7 +451,7 @@ export class CombatController {
       events = api.apply(s, this.cmap, action, this.rng);
     } catch (err) {
       console.error('Движок боя упал', action, err);
-      events = [{ type: 'error', log: 'Не получилось.' }];
+      events = [{ type: 'error', log: tr('combat.log.failed') }];
     }
     await this.play(events);
     if (!s.over) this.pullIn();
@@ -479,7 +480,7 @@ export class CombatController {
       s.combatants[e.c.id] = e.c;
       s.order.push(e.c.id);
       fighting.add(e.groupId);
-      log(`${e.c.name} вступает в бой!`);
+      log(tr('combat.log.joins', { name: e.c.name }));
     }
     this.emitOrder();
   }
@@ -563,6 +564,7 @@ export class CombatController {
       }
       case 'hpChanged':
         if (ev.who === api.PLAYER_ID) uiEvents.emit('hp', { current: ev.hp, max: ev.maxHp });
+        else if (ev.who === this.target) this.selectTarget(this.target); // карточка цели покажет новые ОЗ
         this.emitOrder();
         break;
       case 'apChanged':

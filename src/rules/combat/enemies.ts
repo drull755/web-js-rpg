@@ -9,6 +9,7 @@
  * В `equipment` можно указать количество: `"ammo_scrap*5"`.
  * Навыки (`skills`) задают итоговое значение навыка; атрибуты, которых нет, равны 5.
  */
+import { localize } from '../../core/i18n';
 import { Rng } from '../../core/rng';
 import { derivedStats, skillBase } from '../../model/character';
 import { findItemDef, getItemDef, isArmor, isConsumable, isWeapon } from '../../model/content';
@@ -49,6 +50,10 @@ export interface EnemyDefExt extends EnemyDef {
 
 export interface SpawnGroup {
   weight: number;
+  /** Только в локациях этих типов (bunker, cave…); нет поля — везде. */
+  kinds?: string[];
+  /** Не появляется в локациях этих типов. */
+  notKinds?: string[];
   enemies: { id: string; count: { min: number; max: number } }[];
 }
 export interface SpawnTable {
@@ -59,7 +64,7 @@ export interface SpawnTable {
 const enemyFiles = import.meta.glob('../../../content/enemies/*.json', { eager: true, import: 'default' });
 
 const FACTIONS: readonly Faction[] = ['player', 'hostile', 'neutral'];
-const AI_PROFILES: readonly AiProfile[] = ['aggressive', 'tactical', 'coward', 'beast', 'support'];
+const AI_PROFILES: readonly AiProfile[] = ['aggressive', 'tactical', 'coward', 'beast', 'support', 'sniper', 'brute', 'turret'];
 const DAMAGE_TYPES: readonly DamageType[] = ['normal', 'fire', 'explosive', 'electric', 'poison'];
 const ON_HIT: readonly string[] = ['bleeding', 'poisoned', 'stunned'];
 
@@ -124,13 +129,15 @@ function load(): { enemies: Map<string, EnemyDefExt>; spawns: SpawnTable[]; erro
       const e = checkEnemy(obj, where);
       if (enemies.has(obj.id as string)) e.push(`${where}: повторный id`);
       errors.push(...e);
-      if (e.length === 0) enemies.set(obj.id as string, obj as unknown as EnemyDefExt);
+      if (e.length === 0) enemies.set(obj.id as string, localize('enemies', obj.id as string, obj, ['name', 'naturalAttack.name']) as unknown as EnemyDefExt);
     }
   }
   spawns.sort((a, b) => a.danger - b.danger);
   for (const t of spawns)
     for (const g of t.groups) {
       if (!isNum(g.weight) || g.weight <= 0) errors.push(`spawns danger ${t.danger}: weight > 0`);
+      for (const k of ['kinds', 'notKinds'] as const)
+        if (g[k] !== undefined && (!Array.isArray(g[k]) || g[k].some((x) => !isStr(x)))) errors.push(`spawns danger ${t.danger}: ${k} — список строк`);
       let max = 0;
       for (const en of g.enemies) {
         if (!enemies.has(en.id)) errors.push(`spawns danger ${t.danger}: нет врага «${en.id}»`);
@@ -166,14 +173,19 @@ export function spawnTableFor(danger: number): SpawnTable | undefined {
   return best;
 }
 
-/** Состав группы врагов (id EnemyDef, 1..4 шт.) для опасности локации. */
-export function rollSpawnGroup(danger: number, rng: Rng): string[] {
+/**
+ * Состав группы врагов (id EnemyDef, 1..4 шт.) для опасности локации. `kind` — тип локации (bunker, cave…):
+ * группы с `kinds`/`notKinds` фильтруются; без kind берутся только группы без ограничения `kinds`.
+ */
+export function rollSpawnGroup(danger: number, rng: Rng, kind?: string): string[] {
   const t = spawnTableFor(danger);
   if (!t || t.groups.length === 0) return [];
-  const total = t.groups.reduce((s, g) => s + g.weight, 0);
+  const groups = t.groups.filter((g) => (kind === undefined ? !g.kinds : (!g.kinds || g.kinds.includes(kind)) && !g.notKinds?.includes(kind)));
+  if (groups.length === 0) return [];
+  const total = groups.reduce((s, g) => s + g.weight, 0);
   let r = rng.next() * total;
-  let group = t.groups[t.groups.length - 1] as SpawnGroup;
-  for (const g of t.groups) {
+  let group = groups[groups.length - 1] as SpawnGroup;
+  for (const g of groups) {
     r -= g.weight;
     if (r < 0) {
       group = g;

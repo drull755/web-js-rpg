@@ -1,0 +1,228 @@
+{
+  "id": "side_sanya_runaway",
+  "title": "Сбежать за Голосом",
+  "giver": "kid_sanya",
+  "giverName": "Саня",
+  "summary": "Саня слушает приёмник ночами и собрался уходить за Голосом. Его надо остановить — или хотя бы проводить.",
+  "stages": [
+    {
+      "id": "choose",
+      "description": "Саня решил уйти ночью туда, откуда идёт сигнал. Отговорить, проводить на холм с антенной или отпустить.",
+      "mode": "anyOf",
+      "onEnter": [
+        {
+          "type": "note",
+          "text": "Саня: «Он зовёт меня по имени. Тебе не понять»."
+        }
+      ],
+      "objectives": [
+        {
+          "id": "persuade",
+          "type": "flag",
+          "text": "Отговорить Саню",
+          "flag": "sanya_persuaded",
+          "value": true
+        },
+        {
+          "id": "escort",
+          "type": "flag",
+          "text": "Или показать ему холм с антенной",
+          "flag": "sanya_escort",
+          "value": true
+        },
+        {
+          "id": "release",
+          "type": "flag",
+          "text": "Или отпустить с рацией и харчами",
+          "flag": "sanya_released",
+          "value": true
+        }
+      ],
+      "next": [
+        {
+          "when": {
+            "objective": "persuade"
+          },
+          "complete": "stayed"
+        },
+        {
+          "when": {
+            "objective": "escort"
+          },
+          "stage": "hill"
+        },
+        {
+          "complete": "released"
+        }
+      ]
+    },
+    {
+      "id": "hill",
+      "description": "Саня ждёт у ворот. Сначала сходи на холм с антенной и послушай сам: что там на самом деле.",
+      "objectives": [
+        {
+          "id": "reach",
+          "type": "goto",
+          "text": "Подняться на холм с антенной",
+          "location": "side_antenna_hill"
+        },
+        {
+          "id": "listen",
+          "type": "skill",
+          "text": "Настроить приёмник на мачте",
+          "skill": "electronics",
+          "target": "hill_mast",
+          "min": 40
+        }
+      ],
+      "next": [
+        {
+          "stage": "back"
+        }
+      ]
+    },
+    {
+      "id": "back",
+      "description": "Вернуться к Сане и рассказать, что слышно на холме.",
+      "objectives": [
+        {
+          "id": "report",
+          "type": "flag",
+          "text": "Рассказать Сане, что ты услышал",
+          "flag": "sanya_reported",
+          "value": true
+        }
+      ],
+      "next": [
+        {
+          "when": {
+            "flag": "sanya_truth",
+            "value": true
+          },
+          "complete": "told_truth"
+        },
+        {
+          "complete": "told_lie"
+        }
+      ],
+      "onEnter": [
+        {
+          "type": "flag",
+          "flag": "sanya_back",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "outcomes": {
+    "stayed": {
+      "title": "Саня остался в Колодце",
+      "effects": [
+        {
+          "type": "xp",
+          "amount": 250
+        },
+        {
+          "type": "rep",
+          "faction": "settlers",
+          "delta": 10
+        },
+        {
+          "type": "flag",
+          "flag": "sanya_stays",
+          "value": true
+        }
+      ]
+    },
+    "released": {
+      "title": "Саня ушёл за Голосом",
+      "effects": [
+        {
+          "type": "xp",
+          "amount": 150
+        },
+        {
+          "type": "rep",
+          "faction": "settlers",
+          "delta": -10
+        },
+        {
+          "type": "rep",
+          "faction": "voice",
+          "delta": 10
+        },
+        {
+          "type": "flag",
+          "flag": "sanya_gone",
+          "value": true
+        },
+        {
+          "type": "item",
+          "item": "ammo_scrap",
+          "count": 20
+        }
+      ]
+    },
+    "told_truth": {
+      "title": "Саня знает правду о сигнале",
+      "effects": [
+        {
+          "type": "xp",
+          "amount": 350
+        },
+        {
+          "type": "rep",
+          "faction": "settlers",
+          "delta": 10
+        },
+        {
+          "type": "rep",
+          "faction": "voice",
+          "delta": -5
+        },
+        {
+          "type": "flag",
+          "flag": "sanya_stays",
+          "value": true
+        }
+      ]
+    },
+    "told_lie": {
+      "title": "Саня поверил тебе",
+      "effects": [
+        {
+          "type": "xp",
+          "amount": 250
+        },
+        {
+          "type": "rep",
+          "faction": "settlers",
+          "delta": 5
+        },
+        {
+          "type": "flag",
+          "flag": "sanya_stays",
+          "value": true
+        },
+        {
+          "type": "flag",
+          "flag": "sanya_lied_to",
+          "value": true
+        }
+      ]
+    }
+  },
+  "locations": {
+    "side_antenna_hill": {
+      "name": "Холм с антенной",
+      "kind": "wasteland",
+      "danger": 2,
+      "pois": [
+        {
+          "id": "hill_mast",
+          "type": "object"
+        }
+      ]
+    }
+  }
+}

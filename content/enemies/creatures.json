@@ -30,5 +30,23 @@
     "onHit": { "status": "poisoned", "chance": 0.6, "tickDamage": 2, "turns": 3 },
     "armor": { "threshold": 2, "resist": { "normal": 0.25, "poison": 0.9 } },
     "equipment": [], "xp": 80, "sight": 7
+  },
+  {
+    "id": "dog_alpha", "name": "Пёс-вожак", "sprite": "enemy-dog-alpha", "level": 3,
+    "faction": "hostile", "ai": "beast",
+    "attributes": { "str": 6, "agi": 8, "end": 6, "per": 7 }, "skills": { "melee": 55 },
+    "maxHp": 22, "naturalAttack": { "name": "Рвущий укус", "damage": { "min": 3, "max": 7 }, "damageType": "normal", "apCost": 3, "range": 1 },
+    "onHit": { "status": "bleeding", "chance": 0.2, "tickDamage": 1, "turns": 2 },
+    "armor": { "threshold": 1, "resist": { "normal": 0.1 } },
+    "equipment": [], "xp": 90, "sight": 11
+  },
+  {
+    "id": "acid_slug", "name": "Кислотный слизень", "sprite": "enemy-acid-slug", "level": 2,
+    "faction": "hostile", "ai": "beast",
+    "attributes": { "str": 3, "agi": 3, "end": 7, "per": 4 }, "skills": { "melee": 45 },
+    "maxHp": 22, "naturalAttack": { "name": "Кислотный ожог", "damage": { "min": 2, "max": 5 }, "damageType": "poison", "apCost": 3, "range": 1 },
+    "onHit": { "status": "poisoned", "chance": 0.5, "tickDamage": 2, "turns": 3 },
+    "armor": { "threshold": 0, "resist": { "normal": 0.3, "poison": 0.9 } },
+    "equipment": [], "xp": 45, "sight": 6
   }
 ]

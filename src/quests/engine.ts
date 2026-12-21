@@ -14,7 +14,9 @@ import { addItem, countItem, emptyInventory, removeItem } from '../model/invento
 import { notifyPlayerChanged } from '../model/session';
 import type { Inventory } from '../model/types';
 import { log } from '../ui/events';
+import { locName } from '../world/names';
 import { attachQuestPois } from './procedural';
+import { ensureQuestLocations } from '../world/questLocations';
 import { getQuestDef, persistQuestDef } from './registry';
 import type { Condition, Effect, Objective, QuestDef, QuestEvent, QuestStage, QuestStatusName } from './types';
 
@@ -325,6 +327,8 @@ export function startQuest(id: string): boolean {
   if (!def || def.stages.length === 0) return false;
   return batch(() => {
     persistQuestDef(def);
+    // квестовые локации: создать недостающие на глобальной карте и открыть
+    if (def.locations) ensureQuestLocations(getGame().world, getGame().worldSeed, def.locations);
     attachQuestPois(def);
     const q: QuestState = { id, status: 'active', stage: '', progress: {}, notes: [], startedDay: today() };
     store().push(q);
@@ -525,7 +529,8 @@ export function trackQuest(id: string | undefined): void {
 
 export function locationName(id: string, def?: QuestDef): string {
   const w = hasGame() ? getGame().world.locations[id] : undefined;
-  return w?.name ?? def?.locations?.[id]?.name ?? id;
+  const name = w?.name ?? def?.locations?.[id]?.name;
+  return name ? locName({ id, name }) : id;
 }
 
 export interface QuestTarget {

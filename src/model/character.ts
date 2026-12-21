@@ -2,8 +2,11 @@
  * Правила персонажа (spec 5): атрибуты с модификаторами, производные характеристики, навыки, уровни,
  * проверка созданного персонажа. Чистые функции над Character, без Phaser.
  */
+import { EventBus } from '../core/events';
+import { t as tr } from '../core/i18n';
 import { getTrait, sumModifiers } from './content';
 import { totalWeight } from './inventory';
+import { perkModifiers, perkXpMult } from './perks';
 import {
   ATTR_BASE,
   ATTR_CREATION_POOL,
@@ -33,12 +36,19 @@ function zeroSkills(): Record<SkillId, number> {
   return Object.fromEntries(SKILLS.map((s) => [s, 0])) as Record<SkillId, number>;
 }
 
-/** Все постоянные модификаторы персонажа: черты (перки появятся позже). */
+/** Все постоянные модификаторы персонажа: черты и эффекты `mod` взятых перков. */
 export function characterModifiers(c: Character): Modifier[] {
   const out: Modifier[] = [];
   for (const id of c.traits) out.push(...getTrait(id).modifiers);
+  out.push(...perkModifiers(c));
   return out;
 }
+
+/** События прокачки: кто бы ни начислил опыт (бой, квест, ink, проверка навыка), HUD узнаёт о новом уровне. */
+export type LevelEvents = {
+  levelUp: { character: Character; level: number; levelsGained: number };
+};
+export const levelEvents = new EventBus<LevelEvents>();
 
 export function newCharacter(name: string): Character {
   const c: Character = {
@@ -131,9 +141,13 @@ export function xpForLevel(n: number): number {
   return (500 * n * (n - 1)) / 2;
 }
 
-/** Начисляет опыт; за каждый уровень — очки навыков и прибавка HP (текущее и максимум). */
+/**
+ * Начисляет опыт (с множителем перков); за каждый уровень — очки навыков и прибавка HP (текущее и максимум).
+ * Перк — каждые PERK_EVERY уровней (leveling.ts считает свободные выборы по уровню). При новом уровне —
+ * событие `levelEvents.levelUp`.
+ */
 export function addXp(c: Character, amount: number): { levelsGained: number } {
-  c.xp += Math.max(0, Math.floor(amount));
+  c.xp += Math.max(0, Math.floor(amount * perkXpMult(c) + 1e-6));
   let levelsGained = 0;
   while (c.xp >= xpForLevel(c.level + 1)) {
     const gain = hpPerLevel(c);
@@ -142,6 +156,7 @@ export function addXp(c: Character, amount: number): { levelsGained: number } {
     c.hp += gain;
     levelsGained += 1;
   }
+  if (levelsGained > 0) levelEvents.emit('levelUp', { character: c, level: c.level, levelsGained });
   return { levelsGained };
 }
 
@@ -166,25 +181,25 @@ export function creationPointsLeft(c: Character): number {
 /** Ошибки созданного персонажа (пустой массив — всё верно). Тексты для показа игроку. */
 export function validateCreation(c: Character): string[] {
   const e: string[] = [];
-  if (c.name.trim().length === 0) e.push('Не задано имя');
+  if (c.name.trim().length === 0) e.push(tr('create.err.noName'));
   for (const a of ATTRIBUTES) {
     const v = c.attributes[a];
-    if (!Number.isInteger(v) || v < ATTR_MIN || v > ATTR_MAX) e.push(`Атрибут ${a} вне диапазона ${ATTR_MIN}–${ATTR_MAX}`);
+    if (!Number.isInteger(v) || v < ATTR_MIN || v > ATTR_MAX) e.push(tr('create.err.attrRange', { attr: tr(`attr.${a}`), min: ATTR_MIN, max: ATTR_MAX }));
   }
   const left = creationPointsLeft(c);
-  if (left > 0) e.push(`Осталось нераспределённых очков атрибутов: ${left}`);
-  if (left < 0) e.push(`Распределено лишних очков атрибутов: ${-left}`);
+  if (left > 0) e.push(tr('create.err.pointsLeft', { n: left }));
+  if (left < 0) e.push(tr('create.err.pointsOver', { n: -left }));
   const tags = new Set(c.tagSkills);
-  if (tags.size !== c.tagSkills.length) e.push('Профильные навыки повторяются');
-  if (c.tagSkills.some((s) => !SKILLS.includes(s))) e.push('Неизвестный профильный навык');
-  if (c.tagSkills.length !== TAG_SKILL_COUNT) e.push(`Нужно выбрать ${TAG_SKILL_COUNT} профильных навыка (выбрано ${c.tagSkills.length})`);
-  if (c.traits.length > 2) e.push(`Черт может быть не больше 2 (выбрано ${c.traits.length})`);
-  if (new Set(c.traits).size !== c.traits.length) e.push('Черты повторяются');
+  if (tags.size !== c.tagSkills.length) e.push(tr('create.err.tagsDup'));
+  if (c.tagSkills.some((s) => !SKILLS.includes(s))) e.push(tr('create.err.tagUnknown'));
+  if (c.tagSkills.length !== TAG_SKILL_COUNT) e.push(tr('create.err.tagCount', { n: TAG_SKILL_COUNT, picked: c.tagSkills.length }));
+  if (c.traits.length > 2) e.push(tr('create.err.traitCount', { n: 2, picked: c.traits.length }));
+  if (new Set(c.traits).size !== c.traits.length) e.push(tr('create.err.traitsDup'));
   for (const t of c.traits) {
     try {
       getTrait(t);
     } catch {
-      e.push(`Неизвестная черта: ${t}`);
+      e.push(tr('create.err.traitUnknown', { id: t }));
     }
   }
   return e;

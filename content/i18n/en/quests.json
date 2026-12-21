@@ -1,0 +1,433 @@
+{
+  "q_missing_scav": {
+    "title": "The Missing Scav",
+    "giverName": "Mila",
+    "summary": "Owl the scavenger went into the old mall and never came back.",
+    "stages": {
+      "search": {
+        "description": "Three days ago Owl went digging in the collapsed mall and vanished. Mila wants him found.",
+        "objectives": {
+          "arrive": "Reach the mall"
+        }
+      },
+      "find": {
+        "description": "Inside it stinks of soot and rats. Owl’s in here somewhere — alive or not.",
+        "objectives": {
+          "alive": "Find Owl",
+          "dead": "Find a trace of him"
+        }
+      },
+      "return_alive": {
+        "description": "Owl’s alive, just a twisted ankle. He’ll limp home on his own — someone needs to tell Mila.",
+        "objectives": {
+          "report": "Tell Mila that Owl’s alive"
+        }
+      },
+      "return_dead": {
+        "description": "Owl’s gone. All that’s left is his locket. Bring it to Mila.",
+        "objectives": {
+          "report": "Give the locket to Mila"
+        }
+      }
+    },
+    "outcomes": {
+      "alive": "Owl made it home",
+      "dead": "Owl died in the mall"
+    },
+    "locations": {
+      "collapsed_mall": "Collapsed Mall"
+    },
+    "actors": {
+      "scav_filin": "Owl"
+    },
+    "notes": {
+      "Мила: «Он говорил про подвал, где ещё никто не был».": "Mila: “He kept talking about a basement nobody’s been in yet.”",
+      "Филин: «В подвале не крысы. Там кто-то ходит. Со светом».": "Owl: “It’s not rats down there. Something walks around. With a light.”"
+    }
+  },
+  "q_rat_nest": {
+    "title": "Rat Nest",
+    "giverName": "Bors",
+    "summary": "Giant rats are breeding in the cellar under the Well’s pump house.",
+    "stages": {
+      "clear": {
+        "description": "Giant rats have chewed through the pipes in the cellar under the pump house. Bors wants them dead before they reach the storeroom. He can wait five days, tops.",
+        "objectives": {
+          "rats": "Kill the giant rats in the cellar"
+        }
+      },
+      "return": {
+        "description": "The cellar’s quiet. Time to head back to Bors.",
+        "objectives": {
+          "report": "Report to Bors"
+        }
+      }
+    },
+    "outcomes": {
+      "done": "Cellar cleared of rats"
+    },
+    "locations": {
+      "rat_cellar": "Pump House Cellar"
+    }
+  },
+  "q_water_pump": {
+    "title": "A Pump for the Well",
+    "giverName": "Old Rusty",
+    "summary": "The pump at the water tower quit. Without water the Well won’t last a week.",
+    "stages": {
+      "choose": {
+        "description": "The pump at the water tower quit: gears worn smooth, belt snapped. Word is there are parts in the old garage past the gully. You could trade the Rust for them — or try to rebuild the pump with your own hands.",
+        "objectives": {
+          "parts": "Find parts in the old garage",
+          "trade": "Or trade Jay for the parts (the Rust)",
+          "repair": "Or rebuild the pump at the water tower"
+        }
+      },
+      "install": {
+        "description": "You’ve got the garage parts. Take them to Bors — he’ll fit them.",
+        "objectives": {
+          "deliver": "Give the parts to Bors"
+        }
+      },
+      "install_rust": {
+        "description": "The Rust handed over the parts — but now the Well owes them a cut of its water. Take the parts to Bors.",
+        "objectives": {
+          "deliver": "Give the parts to Bors"
+        }
+      }
+    },
+    "outcomes": {
+      "garage": "Parts found in the old garage",
+      "rust_deal": "Parts traded from the Rust — the Well pays them in water",
+      "repaired": "Pump rebuilt without new parts"
+    },
+    "locations": {
+      "old_garage": "Old Garage past the Gully",
+      "start": "The Well"
+    },
+    "notes": {
+      "Расти: «Шестерни и ремень — в гараже за оврагом. Ключ я тебе дал».": "Rusty: “Gears and belt — in the garage past the gully. I gave you the key.”",
+      "Джей из Ржавых достанет что угодно. Вопрос только в цене.": "Jay of the Rust can get anything. Only question is the price.",
+      "Борс: «Если руки откуда надо — насос можно перебрать и без новых деталей».": "Bors: “If your hands are any good, you can rebuild that pump without new parts.”",
+      "Джей: «Каждая десятая бочка — наша. И не вздумайте забыть».": "Jay: “Every tenth barrel is ours. And don’t you dare forget.”"
+    }
+  },
+  "side_bogdan_night": {
+    "title": "Night at the Gate",
+    "giverName": "Bogdan",
+    "summary": "Somebody’s letting strangers into the Well at night. Bogdan can’t leave the gate.",
+    "stages": {
+      "choose": {
+        "description": "The gate bolt creaked again last night. You could meet the raiders on the north trail — or first find out who’s opening the gate.",
+        "objectives": {
+          "fight": "Beat back the raiders on the north trail",
+          "trace": "Find tracks of whoever opens the gate"
+        }
+      },
+      "culprit": {
+        "description": "The tracks lead from the bolt to the lookout tower: one of our own goes there at night. Tell Bogdan and decide what to do.",
+        "objectives": {
+          "verdict": "Decide the culprit’s fate with Bogdan"
+        }
+      }
+    },
+    "outcomes": {
+      "raid_repelled": "Raid beaten back",
+      "culprit_exposed": "Kesha exiled, gate under watch",
+      "culprit_spared": "Kesha forgiven, and in your debt"
+    },
+    "locations": {
+      "side_north_pass": "North Trail"
+    },
+    "notes": {
+      "Богдан: «Ворота я запираю сам. А утром они открыты. Либо у меня склероз, либо кто-то свой»": "Bogdan: “I lock that gate myself. Come morning, it’s open. Either my memory’s going, or it’s one of ours.”",
+      "Свежие следы у засова — подошва стоптана набок. Такие же у вышки Кеши.": "Fresh tracks by the bolt — sole worn down on one side. Same ones by Kesha’s tower."
+    }
+  },
+  "side_gleb_crops": {
+    "title": "Dying Crops",
+    "giverName": "Gleb",
+    "summary": "Gleb’s beds are wilting. He thinks someone poisoned the irrigation creek upstream.",
+    "stages": {
+      "trace": {
+        "description": "Gleb’s creek starts in an old washout to the northwest. Walk up to the source.",
+        "objectives": {
+          "reach": "Reach the creek’s source"
+        }
+      },
+      "source": {
+        "description": "The spring is murky and smells sour. Find out what’s poisoning it and how to deal with it.",
+        "objectives": {
+          "analyze": "Test the water and find the poison",
+          "dig": "Divert the poisoned seam into a new channel",
+          "clear": "Kill the acid beetles at the spring"
+        }
+      },
+      "report_filter": {
+        "description": "It’s beetle acid from the pipes underground. Tell Gleb how to build a filter.",
+        "objectives": {
+          "tell": "Tell Gleb about the filter"
+        }
+      },
+      "report_channel": {
+        "description": "The seam’s diverted. Tell Gleb the water will clear soon.",
+        "objectives": {
+          "tell": "Tell Gleb about the new channel"
+        }
+      },
+      "report_beetles": {
+        "description": "The beetles are dead, but the seam’s still there. Tell Gleb.",
+        "objectives": {
+          "tell": "Tell Gleb about the beetles"
+        }
+      }
+    },
+    "outcomes": {
+      "filter": "A filter on the creek",
+      "channel": "Creek diverted",
+      "cleared": "Beetles dead, poison remains"
+    },
+    "locations": {
+      "side_poison_spring": "Spring Washout"
+    },
+    "notes": {
+      "Глеб: «Ручей пахнет как больная зубная боль. Дальше по течению всё жёлтое».": "Gleb: “The creek smells like a bad toothache. Everything downstream’s gone yellow.”",
+      "Под источником проходит старая труба — она идёт на запад, в сторону бункера. Что-то в ней гниёт.": "An old pipe runs under the spring — west, toward the bunker. Something’s rotting in it."
+    }
+  },
+  "side_lena_meds": {
+    "title": "Pharmacy Run",
+    "giverName": "Lena",
+    "summary": "Lena’s running out of bandages and antibiotics. There’s an abandoned pharmacy in the ruins across the road.",
+    "stages": {
+      "choose": {
+        "description": "Lena needs a medical crate from the abandoned pharmacy. Go yourself — or pay the Rust for a delivery, they’ve got connections.",
+        "objectives": {
+          "find": "Find the medical crate in the abandoned pharmacy",
+          "buy": "Or haggle a delivery out of the Rust"
+        }
+      },
+      "deliver": {
+        "description": "You’ve got the crate. Take it to Lena.",
+        "objectives": {
+          "give": "Give the crate to Lena"
+        }
+      }
+    },
+    "outcomes": {
+      "found": "Pharmacy picked clean, fair and square",
+      "bought": "Delivery bought from the Rust"
+    },
+    "locations": {
+      "side_pharmacy": "Abandoned Pharmacy"
+    },
+    "notes": {
+      "Лена: «В аптеке под прилавком был сейф с ящиком. Если мародёры не добрались».": "Lena: “There was a safe under the counter with a crate in it. If the looters didn’t get there first.”"
+    }
+  },
+  "side_sanya_runaway": {
+    "title": "Chasing the Voice",
+    "giverName": "Sanya",
+    "summary": "Sanya listens to the radio at night and means to go after the Voice. Stop him — or at least see him off.",
+    "stages": {
+      "choose": {
+        "description": "Sanya’s set on leaving tonight for wherever the signal comes from. Talk him out of it, walk him up the antenna hill, or let him go.",
+        "objectives": {
+          "persuade": "Talk Sanya out of it",
+          "escort": "Or show him the antenna hill",
+          "release": "Or let him go with a radio and food"
+        }
+      },
+      "hill": {
+        "description": "Sanya’s waiting at the gate. First climb the antenna hill and listen for yourself: what’s really out there.",
+        "objectives": {
+          "reach": "Climb the antenna hill",
+          "listen": "Tune the receiver on the mast"
+        }
+      },
+      "back": {
+        "description": "Go back to Sanya and tell him what you heard on the hill.",
+        "objectives": {
+          "report": "Tell Sanya what you heard"
+        }
+      }
+    },
+    "outcomes": {
+      "stayed": "Sanya stayed at the Well",
+      "released": "Sanya left after the Voice",
+      "told_truth": "Sanya knows the truth about the signal",
+      "told_lie": "Sanya believed you"
+    },
+    "locations": {
+      "side_antenna_hill": "Antenna Hill"
+    },
+    "notes": {
+      "Саня: «Он зовёт меня по имени. Тебе не понять».": "Sanya: “It calls me by name. You wouldn’t get it.”"
+    }
+  },
+  "side_zoya_debt": {
+    "title": "Owed to the Rust",
+    "giverName": "Zoya",
+    "summary": "Zoya owes the Rust 150 tokens, and the collector is already sitting at her table.",
+    "stages": {
+      "choose": {
+        "description": "The Rust collector wants 150 tokens from Zoya. Pay for her, talk the debt down, scare the collector, or deal with his crew on the road.",
+        "objectives": {
+          "pay": "Pay off Zoya’s debt",
+          "haggle": "Talk the collector into cutting the debt",
+          "scare": "Scare off the collector",
+          "beat": "Deal with the collector’s crew on the road"
+        }
+      }
+    },
+    "outcomes": {
+      "paid": "Debt paid",
+      "haggled": "Debt cut down",
+      "scared": "Collector left empty-handed",
+      "beaten": "Collector’s crew wiped out"
+    },
+    "locations": {
+      "side_toll_road": "Collectors’ Road"
+    },
+    "notes": {
+      "Зоя: «Он сидит там с утра и ничего не пьёт. Это хуже всего»": "Zoya: “He’s been sitting there since morning and hasn’t touched a drink. That’s the worst part.”"
+    }
+  },
+  "side_zoya_still": {
+    "title": "Cactus Hooch",
+    "giverName": "Zoya",
+    "summary": "Zoya wants hard liquor back behind her counter. She needs cactus pulp from the wastes.",
+    "stages": {
+      "collect": {
+        "description": "Zoya needs three slabs of cactus pulp. Gather them in the wastes and bring them over — or distill them on the spot, if you know how.",
+        "objectives": {
+          "gather": "Gather three slabs of pulp on the cactus flats",
+          "brew": "Or distill the pulp on the spot"
+        }
+      },
+      "deliver": {
+        "description": "Pulp gathered. Take it to Zoya.",
+        "objectives": {
+          "give": "Give the pulp to Zoya"
+        }
+      }
+    },
+    "outcomes": {
+      "delivered": "Zoya’s brewing moonshine",
+      "brewed": "Moonshine made right out in the wastes"
+    },
+    "locations": {
+      "side_cactus_flats": "Cactus Flats"
+    }
+  },
+  "main_01_signal": {
+    "title": "Voice on the Air",
+    "giverName": "Vik",
+    "summary": "For three years Vik’s been catching a signal that promises clean water and safety. To find where it comes from, someone has to raise the antenna on the old tower.",
+    "stages": {
+      "approach": {
+        "description": "The relay tower north of the Well. Scavengers camp at its foot. You need to reach the antenna.",
+        "objectives": {
+          "fight": "Drive off the scavengers at the tower",
+          "sneak": "Or sneak to the back ladder (Sneak)",
+          "talk": "Or cut a deal with the scavengers (Speech or tokens)"
+        }
+      },
+      "fix": {
+        "description": "The way up is clear. On top: a directional antenna with a smashed socket and a humming relay box.",
+        "objectives": {
+          "antenna": "Fix the antenna (Vik’s coil, Repair or Electronics)",
+          "log": "Inspect the relay box"
+        }
+      },
+      "report": {
+        "description": "The antenna is turned northeast. Vik’s waiting to take a bearing.",
+        "objectives": {
+          "vik": "Return to Vik at the Well"
+        }
+      }
+    },
+    "outcomes": {
+      "traced": "Bearing taken: the signal comes from the Springhead bunker"
+    },
+    "locations": {
+      "radio_tower": "Relay Tower",
+      "order_archive": "Order Archive"
+    },
+    "notes": {
+      "Вик: «Поставь катушку в разъём на антенне — и я возьму пеленг».": "Vik: “Put the coil in the antenna socket — and I’ll take a bearing.”",
+      "Под вышкой живут падальщики. Разогнать, обойти или договориться — решать тебе.": "Scavengers live under the tower. Scatter them, slip past, or make a deal — your call."
+    }
+  },
+  "main_02_bunker": {
+    "title": "Springhead’s Door",
+    "giverName": "Vik",
+    "summary": "The Voice comes from Springhead, a pre-war bunker to the northeast. Its blast door has a card lock.",
+    "stages": {
+      "card": {
+        "description": "Springhead’s blast door has a card lock. You need a keycard — or skilled hands.",
+        "objectives": {
+          "order": "Get the keycard from Ilya the Scribe (Order of the Letter)",
+          "rust": "Or buy the card from Kos (the Rust)",
+          "hack": "Or crack the bunker lock (Electronics 60 or Repair 55)",
+          "found": "Get hold of a keycard"
+        }
+      },
+      "door": {
+        "description": "You’ve got the keycard. Now reach the Springhead bunker and open the blast door.",
+        "objectives": {
+          "open": "Open Springhead’s blast door with the card"
+        }
+      }
+    },
+    "outcomes": {
+      "order": "Door opened with the Order’s card",
+      "rust": "Door opened with the Rust’s card",
+      "hack": "Lock cracked, no card needed",
+      "card": "Door opened with a found card"
+    },
+    "locations": {
+      "signal_bunker": "Springhead Bunker"
+    },
+    "notes": {
+      "Вик: «Карта есть у Ордена — Писарь Илья. Карта есть у Коса — у Коса есть всё, у чего есть цена».": "Vik: “The Order has a card — Ilya the Scribe. Kos has one — Kos has everything that has a price.”",
+      "Вик: «Или руками: вскрыть панель (Электроника) или отжать привод ломом (Ремонт). Только не перепутай — сирену слышно до Колодца».": "Vik: “Or by hand: crack the panel (Electronics) or pry the drive with a crowbar (Repair). Just don’t mess it up — they’ll hear the siren back at the Well.”",
+      "Сигнал: «Говорит убежище „Родник“. Чистая вода. Безопасность. Крыша и врач для каждого. Идите на сигнал».": "Signal: “This is Springhead shelter. Clean water. Safety. A roof and a doctor for everyone. Follow the signal.”"
+    }
+  },
+  "main_03_truth": {
+    "title": "Water and the Price",
+    "giverName": "Vik",
+    "summary": "The blast door is open. Somewhere deep inside Springhead is the thing that speaks with a voice.",
+    "stages": {
+      "core": {
+        "description": "Find the source of the Voice deep in the bunker.",
+        "objectives": {
+          "core": "Reach the reception hall and the station terminal",
+          "defenders": "Fight off the bunker’s guards",
+          "note": "Find the note behind the airlock console"
+        }
+      },
+      "confront": {
+        "description": "The Voice is a pre-war lure: the station gathers people into pods and pays out water to site Well-1 in return. For twenty years someone from the Well has kept the tower relay fed with batteries. Time to talk to the elder.",
+        "objectives": {
+          "expose": "Talk to Elder Marta",
+          "blackmail": "Blackmail Marta",
+          "conspire": "Conspire with Marta"
+        }
+      }
+    },
+    "outcomes": {
+      "expose": "The truth about Springhead told to the whole Well",
+      "blackmail": "Marta pays for your silence",
+      "conspire": "The Voice goes on — now by your hand too"
+    },
+    "locations": {
+      "signal_bunker": "Springhead Bunker"
+    },
+    "notes": {
+      "Динамик у входа: «Добро пожаловать в убежище „Родник“. Пройдите в зону приёма».": "Speaker by the entrance: “Welcome to Springhead shelter. Proceed to the reception area.”",
+      "Терминал: «Квота водоснабжения для пункта „Колодец-1“: выполняется. Последнее обслуживание ретранслятора: оператор „Колодец-1“, 41 сутки назад».": "Terminal: “Water supply quota for site Well-1: being met. Last relay maintenance: operator Well-1, 41 days ago.”"
+    }
+  }
+}

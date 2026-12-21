@@ -38,6 +38,8 @@ export const BOARD_SIZE = 4;
 /** Заказчики объявлений на доске лагеря — жители стартовой локации. */
 export const BOARD_GIVERS: Record<string, readonly string[]> = {
   board_camp: ['mentor_rusty', 'villager_bors', 'villager_mila', 'trader_jay'],
+  /** Доска у забегаловки Зои в хабе «Колодец» (M6). */
+  board_well: ['barkeep_zoya', 'farmer_gleb', 'medic_lena', 'guard_bogdan', 'elder_marta'],
 };
 
 /** Событие для квестов. */

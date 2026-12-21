@@ -3,6 +3,7 @@
  * При повышении GAME_STATE_VERSION добавьте сюда шаг и тест на него.
  */
 import { GAME_STATE_VERSION } from '../model/gameState';
+import { t as tr } from '../core/i18n';
 import { SaveError } from './schema';
 
 export type RawState = Record<string, unknown>;
@@ -35,14 +36,14 @@ export function migrate(
   target: number = GAME_STATE_VERSION,
 ): RawState {
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
-    throw new SaveError('Сохранение повреждено: внутри нет состояния игры');
+    throw new SaveError(tr('save.err.noState'));
   }
   let s = raw as RawState;
   let v = typeof s.version === 'number' ? s.version : 0;
-  if (!Number.isInteger(v) || v < 0) throw new SaveError(`Неизвестная версия сохранения: ${v}`);
+  if (!Number.isInteger(v) || v < 0) throw new SaveError(tr('save.err.badVersion', { v }));
   while (v < target) {
     const step = table[v];
-    if (!step) throw new SaveError(`Нет миграции сохранения с версии ${v}`);
+    if (!step) throw new SaveError(tr('save.err.noMigration', { v }));
     s = step(s);
     v += 1;
     s.version = v;

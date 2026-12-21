@@ -1,0 +1,134 @@
+{
+  "id": "side_lena_meds",
+  "title": "Аптечный запас",
+  "giver": "medic_lena",
+  "giverName": "Лена",
+  "summary": "У Лены кончаются бинты и антибиотики. В руинах за дорогой есть заброшенная аптека.",
+  "stages": [
+    {
+      "id": "choose",
+      "description": "Лене нужен ящик медикаментов из заброшенной аптеки. Можно сходить самому — или оплатить поставку Ржавым, у них связи.",
+      "mode": "anyOf",
+      "onEnter": [
+        {
+          "type": "note",
+          "text": "Лена: «В аптеке под прилавком был сейф с ящиком. Если мародёры не добрались»."
+        }
+      ],
+      "objectives": [
+        {
+          "id": "find",
+          "type": "fetch",
+          "text": "Найти ящик медикаментов в заброшенной аптеке",
+          "item": "med_supplies",
+          "count": 1
+        },
+        {
+          "id": "buy",
+          "type": "flag",
+          "text": "Или выторговать поставку у Ржавых",
+          "flag": "lena_meds_bought",
+          "value": true
+        }
+      ],
+      "next": [
+        {
+          "when": {
+            "objective": "buy"
+          },
+          "complete": "bought"
+        },
+        {
+          "stage": "deliver"
+        }
+      ]
+    },
+    {
+      "id": "deliver",
+      "description": "Ящик у тебя. Отнести его Лене.",
+      "objectives": [
+        {
+          "id": "give",
+          "type": "fetch",
+          "text": "Отдать ящик Лене",
+          "item": "med_supplies",
+          "count": 1,
+          "deliverTo": "medic_lena"
+        }
+      ],
+      "next": [
+        {
+          "complete": "found"
+        }
+      ]
+    }
+  ],
+  "outcomes": {
+    "found": {
+      "title": "Аптека обчищена честно",
+      "effects": [
+        {
+          "type": "xp",
+          "amount": 300
+        },
+        {
+          "type": "money",
+          "amount": 70
+        },
+        {
+          "type": "rep",
+          "faction": "settlers",
+          "delta": 15
+        },
+        {
+          "type": "item",
+          "item": "stim",
+          "count": 2
+        },
+        {
+          "type": "flag",
+          "flag": "lena_grateful",
+          "value": true
+        }
+      ]
+    },
+    "bought": {
+      "title": "Поставка куплена у Ржавых",
+      "effects": [
+        {
+          "type": "xp",
+          "amount": 200
+        },
+        {
+          "type": "rep",
+          "faction": "settlers",
+          "delta": 5
+        },
+        {
+          "type": "rep",
+          "faction": "rust",
+          "delta": 10
+        },
+        {
+          "type": "flag",
+          "flag": "lena_rust_supply",
+          "value": true
+        }
+      ]
+    }
+  },
+  "locations": {
+    "side_pharmacy": {
+      "name": "Заброшенная аптека",
+      "kind": "ruins",
+      "danger": 3,
+      "pois": [
+        {
+          "id": "pharmacy_safe",
+          "type": "container",
+          "itemId": "med_supplies"
+        }
+      ]
+    }
+  }
+}

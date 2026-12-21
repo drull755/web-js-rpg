@@ -148,10 +148,24 @@ export interface QuestDef {
   locations?: Record<string, QuestLocation>;
   actors?: QuestActor[];
   /** Процедурный квест (шаблон), для журнала и доски. */
-  procedural?: { template: ProceduralTemplate; danger: number; reward: number };
+  procedural?: { template: ProceduralTemplate; danger: number; reward: number; args?: ProceduralArgs };
 }
 
 export type ProceduralTemplate = 'clear' | 'missing' | 'delivery' | 'salvage';
+
+/** Параметры процедурного квеста, из которых тексты собираются на текущем языке (src/quests/procedural.ts). */
+export interface ProceduralArgs {
+  /** Локация-цель: id и название (по-русски, как в мире). */
+  loc: string;
+  locName: string;
+  giver: string;
+  giverName: string;
+  money: number;
+  /** Индекс имени в `quest.proc.people`. */
+  person?: number;
+  count?: number;
+  days?: number;
+}
 
 // ── События от других систем ────────────────────────────────────────
 

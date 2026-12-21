@@ -211,7 +211,7 @@ export class SaveMenu {
         loadGame(slot)
           .then(
             this.live((g: GameState) => {
-              this.view = null;
+              this.reset();
               this.host.enterGame(g);
             }),
           )

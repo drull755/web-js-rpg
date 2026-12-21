@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { t } from '../core/i18n';
+import { getLocale, localeName, nextLocale, setLocale, t } from '../core/i18n';
 import { exitApp, pushBackHandler } from '../platform/back';
 import { cssSize, fitCamera, getSafeArea } from '../platform/display';
 import { clearGame } from '../model/game';
@@ -54,13 +54,17 @@ export class MainMenuScene extends Phaser.Scene {
   }
 
   init(data: MenuData): void {
-    this.screenId = data.screen ?? 'main';
+    // Phaser отдаёт данные прошлого запуска, если start('MainMenu') вызван без данных;
+    // экран загрузки без открытого SaveMenu пуст — ни пунктов, ни выхода.
+    this.screenId = data.screen === 'load' && !this.saveMenu.active ? 'main' : (data.screen ?? 'main');
   }
 
   create(data: MenuData): void {
     fitCamera(this);
     const intro = data.intro ?? !data.screen;
     const instant = data.instant ?? false;
+    // следующий start('MainMenu') без данных — свежий главный экран, а не повтор последнего restart
+    this.sys.settings.data = {};
     // «ПРОДОЛЖИТЬ» зависит от наличия сохранений — дочитываем их до первой отрисовки (миллисекунды)
     if (this.screenId === 'main' && cachedLatest() === undefined) {
       void refreshLatest().then(() => {
@@ -117,6 +121,13 @@ export class MainMenuScene extends Phaser.Scene {
         return [
           { label: `${t('term.phosphor')}: ${phosphor}`, action: () => theme.togglePhosphor() },
           { label: `${t('term.crt')}: ${s.crtEffects ? t('term.on') : t('term.off')}`, action: () => theme.toggleCrt() },
+          {
+            label: `${t('term.language')}: ${localeName(getLocale())}`,
+            action: () => {
+              setLocale(nextLocale());
+              this.go('settings', true);
+            },
+          },
           { label: t('term.back'), action: () => this.go('main') },
         ];
       }

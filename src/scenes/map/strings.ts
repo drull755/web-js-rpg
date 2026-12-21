@@ -1,47 +1,35 @@
 /**
  * Строки карты: осмотр (долгий тап) и сообщения взаимодействия с контейнерами.
- * Временно здесь; в content/i18n их перенесёт сессия экранов.
+ * Тексты — в content/i18n (ключи map.*), здесь только таблицы с переводом при обращении.
  */
+import { tRecord, tTable } from '../../core/i18n';
 import { Ground, Prop } from '../../worldgen/types';
 
-export const GROUND_DESCRIPTIONS: Record<Ground, string> = {
-  [Ground.Sand]: 'Сухой песок, ветер гоняет по нему мусор.',
-  [Ground.Dirt]: 'Утоптанная земля.',
-  [Ground.CrackedEarth]: 'Потрескавшаяся земля.',
-  [Ground.Asphalt]: 'Старый асфальт, весь в выбоинах.',
-  [Ground.Rubble]: 'Битый бетон и щебень.',
-  [Ground.ToxicPuddle]: 'Лужа с радужной плёнкой. Лучше не наступать.',
-  [Ground.Chasm]: 'Провал. Дна не видно.',
-};
+export const GROUND_DESCRIPTIONS: Readonly<Record<Ground, string>> = tRecord({
+  [Ground.Sand]: 'map.ground.sand',
+  [Ground.Dirt]: 'map.ground.dirt',
+  [Ground.CrackedEarth]: 'map.ground.crackedEarth',
+  [Ground.Asphalt]: 'map.ground.asphalt',
+  [Ground.Rubble]: 'map.ground.rubble',
+  [Ground.ToxicPuddle]: 'map.ground.toxicPuddle',
+  [Ground.Chasm]: 'map.ground.chasm',
+});
 
-export const PROP_DESCRIPTIONS: Record<Exclude<Prop, Prop.None>, string> = {
-  [Prop.Rock]: 'Камень.',
-  [Prop.BigRock]: 'Большой валун, за ним можно укрыться.',
-  [Prop.DeadTree]: 'Мёртвое дерево. Кора облезла давным-давно.',
-  [Prop.Bush]: 'Сухой колючий кустарник.',
-  [Prop.CarWreck]: 'Ржавый остов машины.',
-  [Prop.Barrel]: 'Ржавая бочка. Внутри что-то плещется.',
-  [Prop.ConcreteWall]: 'Обломок бетонной стены.',
-  [Prop.Debris]: 'Мусор и обломки.',
-  [Prop.Bones]: 'Чьи-то кости, обглоданные дочиста.',
-  [Prop.Crate]: 'Деревянный ящик.',
-};
+export const PROP_DESCRIPTIONS: Readonly<Record<Exclude<Prop, Prop.None>, string>> = tRecord({
+  [Prop.Rock]: 'map.prop.rock',
+  [Prop.BigRock]: 'map.prop.bigRock',
+  [Prop.DeadTree]: 'map.prop.deadTree',
+  [Prop.Bush]: 'map.prop.bush',
+  [Prop.CarWreck]: 'map.prop.carWreck',
+  [Prop.Barrel]: 'map.prop.barrel',
+  [Prop.ConcreteWall]: 'map.prop.concreteWall',
+  [Prop.Debris]: 'map.prop.debris',
+  [Prop.Bones]: 'map.prop.bones',
+  [Prop.Crate]: 'map.prop.crate',
+});
 
-export const MAP_STRINGS = {
-  /** Клетка ещё не исследована. */
-  unexplored: 'Не видно, что там.',
-  /** Добавка к осмотру контейнера, который уже обыскали и опустошили. */
-  emptied: 'Обыскано, пусто.',
-  /** Добавка к осмотру запертого контейнера. */
-  lockedHint: 'Заперто.',
-  locked: 'Заперто. Нужен навык Взлом.',
-  noPath: 'Не подойти.',
-  /** `{name}: {list}.` — что нашлось (запасной вариант без окна контейнера). */
-  found: '{name}: {list}.',
-  foundEmpty: '{name}: пусто.',
-  money: 'жетоны ×{n}',
-  searchFailed: '{name}: не удалось обыскать.',
-} as const;
+/** Сообщения карты: unexplored, emptied, lockedHint, locked, noPath, found, foundEmpty, money, searchFailed. */
+export const MAP_STRINGS = tTable('map', ['unexplored', 'emptied', 'lockedHint', 'locked', 'noPath', 'found', 'foundEmpty', 'money', 'searchFailed'] as const);
 
 /** Подстановка `{key}` в строку. */
 export function fmt(s: string, vars: Record<string, string | number>): string {

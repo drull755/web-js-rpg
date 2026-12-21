@@ -7,6 +7,7 @@ import { theme } from '../theme';
 import { drawPlayer, drawWorld, fitWorld } from '../../world/render';
 import { BIOME_NAMES, WORLD_STRINGS, formatTime } from '../../world/strings';
 import { termText, type TabCtx } from './tab';
+import { locName } from '../../world/names';
 
 /** Рисует вкладку; false — игры нет (сцена показывает свою заглушку «нет сигнала»). */
 export function buildMapTab(ctx: TabCtx): boolean {
@@ -17,7 +18,7 @@ export function buildMapTab(ctx: TabCtx): boolean {
   const w = g.world;
   const here = g.currentLocation ? w.locations[g.currentLocation] : undefined;
   const cell = w.cells[w.py * w.width + w.px];
-  const where = here ? here.name : cell ? BIOME_NAMES[cell.biome] : WORLD_STRINGS.unknown;
+  const where = here ? locName(here) : cell ? BIOME_NAMES[cell.biome] : WORLD_STRINGS.unknown;
   termText(ctx, r.x, r.y, `> ${where}`, { color: p.bright.css });
   termText(ctx, r.x + r.w, r.y, formatTime(g.time), { color: p.dim.css }).setOrigin(1, 0);
 

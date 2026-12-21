@@ -19,6 +19,7 @@ import {
 } from '../src/story';
 import { checkLabel, parseTags } from '../src/story/tags';
 import mainStory from '../content/story/main.ink';
+import { skillCheckXp } from '../src/model/leveling';
 
 // ── Файлы ink с диска (в Node, без @types/node) ─────────────────────
 
@@ -78,8 +79,10 @@ describe('компиляция ink', () => {
   it('main.ink собирается со всеми INCLUDE без ошибок и предупреждений', () => {
     const res = compileFile('main.ink');
     expect(res.warnings).toEqual([]);
-    const included = res.includes.map((p) => p.slice(p.lastIndexOf('/') + 1)).sort();
-    const onDisk = fs.readdirSync(STORY_DIR).filter((f) => f.endsWith('.ink') && f !== 'main.ink').sort();
+    const rel = (p: string) => p.slice(p.indexOf('/story/') + '/story/'.length);
+    const included = res.includes.map(rel).sort();
+    const sub = (dir: string) => fs.readdirSync(STORY_DIR + dir + '/').filter((f) => f.endsWith('.ink')).map((f) => `${dir}/${f}`);
+    const onDisk = [...fs.readdirSync(STORY_DIR).filter((f) => f.endsWith('.ink') && f !== 'main.ink'), ...sub('side'), ...sub('act1')].sort();
     expect(included).toEqual(onDisk);
     expect(JSON.parse(res.json)).toHaveProperty('inkVersion');
   });
@@ -165,7 +168,8 @@ describe('Старик Расти', () => {
     const after = choose(c?.index ?? -1);
     expect(after.lines.join(' ')).toMatch(/приёмником/);
     expect(getFlag('clue_rusty_radio')).toBe(true);
-    expect(getGame().player.character.xp).toBe(xp0 + 25);
+    // 25 из ink (add_xp) + опыт за пройденную проверку навыка (leveling.skillCheckXp, один раз за реплику).
+    expect(getGame().player.character.xp).toBe(xp0 + 25 + skillCheckXp(60));
   });
 
   it('уникальная реплика при низком Интеллекте', () => {

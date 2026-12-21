@@ -8,11 +8,13 @@
  * карты должен разместить, лежат в def.locations[locationId].pois; при startQuest движок
  * добавляет их в LocationDef.pois (без дублей).
  */
+import { t, tc, type StringKey } from '../core/i18n';
 import { hashSeed, Rng } from '../core/rng';
+import { locName } from '../world/names';
 import { getGame, hasGame } from '../model/game';
 import type { LocationDef, QuestPoi } from '../model/gameState';
 import { manualQuestDefs, registerQuestDef } from './registry';
-import type { ProceduralTemplate, QuestActor, QuestDef, QuestLocation } from './types';
+import type { ProceduralArgs, ProceduralTemplate, QuestActor, QuestDef, QuestLocation } from './types';
 
 /** Заказчики по умолчанию — жители стартового лагеря (content/npcs/camp_start.json, villagers.json). */
 export const DEFAULT_GIVERS: { id: string; name: string }[] = [
@@ -29,7 +31,8 @@ export const SALVAGE_ITEMS = ['gears', 'battery', 'wires', 'scrap_metal', 'duct_
 export const CARGO_ITEM = 'cargo_crate';
 export const TAGS_ITEM = 'scav_tags';
 
-const PEOPLE = ['Лис', 'Сухарь', 'Вера', 'Тихон', 'Гайка', 'Рыжая', 'Сыч', 'Дед Пахом', 'Кнопка', 'Борзый', 'Ирка', 'Кочерга'];
+/** Сколько имён в `quest.proc.people` (ru и en — одинаково, проверяет тест i18n). */
+export const PEOPLE_COUNT = 12;
 const ACTOR_SPRITES = ['scavenger', 'raider_medic'];
 
 export interface BoardOptions {
@@ -88,77 +91,78 @@ function build(template: ProceduralTemplate, id: string, loc: LocationDef, giver
     { type: 'xp' as const, amount: reward.xp },
     { type: 'money' as const, amount: reward.money },
   ];
+  const args: ProceduralArgs = { loc: loc.id, locName: loc.name, giver: giver.id, giverName: giver.name, money: reward.money };
   const base = {
     id,
     giver: giver.id,
     giverName: giver.name,
-    procedural: { template, danger: loc.danger, reward: reward.money },
+    procedural: { template, danger: loc.danger, reward: reward.money, args },
   };
-  const returnStage = (stageId: string, description: string, complete = 'done') => ({
+  const returnStage = (stageId: string, complete = 'done') => ({
     id: stageId,
-    description,
-    objectives: [{ id: 'report', type: 'talk' as const, npc: giver.id, text: `Вернуться к заказчику (${giver.name})` }],
+    description: '',
+    objectives: [{ id: 'report', type: 'talk' as const, npc: giver.id, text: '' }],
     next: [{ complete }],
   });
   const location = (pois: QuestPoi[] = []): Record<string, QuestLocation> => ({
     [loc.id]: { name: loc.name, kind: loc.kind, danger: loc.danger, pois },
   });
 
+  let def: QuestDef;
   switch (template) {
     case 'clear': {
       const count = Math.min(8, 3 + Math.floor(loc.danger / 3) + rng.int(0, 1));
-      return {
+      def = {
         ...base,
-        title: `Зачистка: ${loc.name}`,
-        summary: `${giver.name} платит ${reward.money} жет. за зачистку места «${loc.name}».`,
+        title: '',
         stages: [
           {
             id: 'clear',
-            description: `В месте «${loc.name}» завелись твари. Перебить их, чтобы дорога снова стала безопасной.`,
-            objectives: [{ id: 'kill', type: 'kill', count, location: loc.id, text: `Убить врагов: ${loc.name}` }],
+            description: '',
+            objectives: [{ id: 'kill', type: 'kill', count, location: loc.id, text: '' }],
             next: [{ stage: 'return' }],
           },
-          returnStage('return', 'Место зачищено. Пора за наградой.'),
+          returnStage('return'),
         ],
         onComplete: pay,
-        outcomes: { done: { title: 'Награда получена' } },
+        outcomes: { done: { title: '' } },
         locations: location(),
       };
+      break;
     }
     case 'missing': {
-      const name = rng.pick(PEOPLE);
-      const actor: QuestActor = { id: `${id}_lost`, name, sprite: rng.pick(ACTOR_SPRITES), faction: 'settlers' };
-      return {
+      args.person = rng.int(0, PEOPLE_COUNT - 1);
+      const actor: QuestActor = { id: `${id}_lost`, name: '', sprite: rng.pick(ACTOR_SPRITES), faction: 'settlers' };
+      def = {
         ...base,
-        title: `Пропал: ${name}`,
-        summary: `${name} ушёл к месту «${loc.name}» и не вернулся. ${giver.name} просит найти.`,
+        title: '',
         stages: [
           {
             id: 'travel',
-            description: `${name} ушёл в сторону «${loc.name}» и пропал. Добраться туда.`,
-            objectives: [{ id: 'arrive', type: 'goto', location: loc.id, text: `Добраться: ${loc.name}` }],
+            description: '',
+            objectives: [{ id: 'arrive', type: 'goto', location: loc.id, text: '' }],
             next: [{ stage: 'search' }],
           },
           {
             id: 'search',
-            description: `Где-то здесь должен быть ${name} — или то, что от него осталось.`,
+            description: '',
             mode: 'anyOf',
             objectives: [
-              { id: 'alive', type: 'talk', npc: actor.id, text: `Найти и поговорить: ${name}` },
-              { id: 'dead', type: 'fetch', item: TAGS_ITEM, count: 1, text: `Найти жетон: ${name}` },
+              { id: 'alive', type: 'talk', npc: actor.id, text: '' },
+              { id: 'dead', type: 'fetch', item: TAGS_ITEM, count: 1, text: '' },
             ],
             next: [
               { when: { objective: 'alive' }, stage: 'return_alive' },
               { stage: 'return_dead' },
             ],
           },
-          returnStage('return_alive', `${name} жив и идёт домой. Рассказать заказчику.`, 'alive'),
-          returnStage('return_dead', `${name} мёртв. Отнести жетон заказчику.`, 'dead'),
+          returnStage('return_alive', 'alive'),
+          returnStage('return_dead', 'dead'),
         ],
         outcomes: {
-          alive: { title: `${name} вернулся живым`, effects: pay },
+          alive: { title: '', effects: pay },
           dead: {
-            title: `${name} погиб`,
+            title: '',
             effects: [
               { type: 'xp', amount: Math.round(reward.xp * 0.6) },
               { type: 'money', amount: Math.round(reward.money * 0.5) },
@@ -172,55 +176,123 @@ function build(template: ProceduralTemplate, id: string, loc: LocationDef, giver
           { id: `${id}_remains`, type: 'container', itemId: TAGS_ITEM },
         ]),
       };
+      break;
     }
     case 'delivery': {
-      const name = rng.pick(PEOPLE);
-      const actor: QuestActor = { id: `${id}_recipient`, name, sprite: rng.pick(ACTOR_SPRITES), faction: 'settlers' };
+      args.person = rng.int(0, PEOPLE_COUNT - 1);
+      const actor: QuestActor = { id: `${id}_recipient`, name: '', sprite: rng.pick(ACTOR_SPRITES), faction: 'settlers' };
       const days = 3 + Math.floor(loc.danger / 2);
-      return {
+      args.days = days;
+      def = {
         ...base,
-        title: `Груз для: ${name}`,
-        summary: `Доставить ящик в «${loc.name}» за ${days} дн. Оплата ${reward.money} жет.`,
+        title: '',
         timeLimitDays: days,
         onStart: [{ type: 'item', item: CARGO_ITEM, count: 1 }],
         stages: [
           {
             id: 'deliver',
-            description: `${giver.name} передал запечатанный ящик. Получатель — ${name}, ждёт в «${loc.name}». Не открывать.`,
-            objectives: [
-              { id: 'deliver', type: 'fetch', item: CARGO_ITEM, count: 1, deliverTo: actor.id, text: `Отдать ящик: ${name}` },
-            ],
+            description: '',
+            objectives: [{ id: 'deliver', type: 'fetch', item: CARGO_ITEM, count: 1, deliverTo: actor.id, text: '' }],
             next: [{ complete: 'done' }],
           },
         ],
         onComplete: pay,
-        outcomes: { done: { title: 'Награда получена' } },
+        outcomes: { done: { title: '' } },
         onFail: [{ type: 'item', item: CARGO_ITEM, count: -1 }],
         actors: [actor],
         locations: location([{ id: `${id}_recipient`, type: 'npc', npcId: actor.id }]),
       };
+      break;
     }
     case 'salvage': {
       const item = rng.pick(SALVAGE_ITEMS);
       const count = rng.int(2, 4);
-      return {
+      args.count = count;
+      def = {
         ...base,
-        title: `Добыть детали: ${loc.name}`,
-        summary: `${giver.name} ищет детали (${count} шт.). Говорят, в «${loc.name}» есть.`,
+        title: '',
         stages: [
           {
             id: 'salvage',
-            description: `${giver.name} просит детали. В «${loc.name}», по слухам, остался тайник.`,
-            objectives: [{ id: 'parts', type: 'fetch', item, count, deliverTo: giver.id, text: `Принести заказчику (${giver.name})` }],
+            description: '',
+            objectives: [{ id: 'parts', type: 'fetch', item, count, deliverTo: giver.id, text: '' }],
             next: [{ complete: 'done' }],
           },
         ],
         onComplete: pay,
-        outcomes: { done: { title: 'Награда получена' } },
+        outcomes: { done: { title: '' } },
         locations: location([{ id: `${id}_cache`, type: 'container', itemId: item }]),
       };
+      break;
     }
   }
+  return renderProceduralTexts(def);
+}
+
+/** Имя из списка людей процедурных квестов на текущем языке (строка `quest.proc.people`, через «|»). */
+function personName(i: number | undefined): string {
+  const list = t('quest.proc.people').split('|');
+  return list[(i ?? 0) % list.length] ?? '';
+}
+
+/**
+ * Записать в процедурный квест тексты на текущем языке (по `procedural.args`). Зовётся при создании
+ * и при чтении определения (src/quests/i18n.ts), поэтому принятые квесты переводятся при смене языка.
+ * Определение без args (старое сохранение) не меняется. Мутирует и возвращает def.
+ */
+export function renderProceduralTexts(def: QuestDef): QuestDef {
+  const a = def.procedural?.args;
+  if (!a) return def;
+  const giver = tc('npcs', a.giver, 'name', a.giverName);
+  const p = { giver, loc: locName({ id: a.loc, name: a.locName }), name: personName(a.person), money: a.money, n: a.count ?? 0, days: a.days ?? 0 };
+  const stage = (id: string) => def.stages.find((s) => s.id === id);
+  const setStage = (id: string, descKey: StringKey, objectives: Record<string, StringKey> = {}): void => {
+    const st = stage(id);
+    if (!st) return;
+    st.description = t(descKey, p);
+    for (const o of st.objectives) {
+      const key = objectives[o.id] ?? (o.id === 'report' ? 'quest.proc.report' : undefined);
+      if (key) o.text = t(key, p);
+    }
+  };
+  const outcome = (id: string, key: StringKey): void => {
+    const o = def.outcomes?.[id];
+    if (o) o.title = t(key, p);
+  };
+  def.giverName = giver;
+  for (const actor of def.actors ?? []) actor.name = p.name;
+  switch (def.procedural?.template) {
+    case 'clear':
+      def.title = t('quest.proc.clear.title', p);
+      def.summary = t('quest.proc.clear.summary', p);
+      setStage('clear', 'quest.proc.clear.stage', { kill: 'quest.proc.clear.kill' });
+      setStage('return', 'quest.proc.clear.return');
+      outcome('done', 'quest.proc.rewarded');
+      break;
+    case 'missing':
+      def.title = t('quest.proc.missing.title', p);
+      def.summary = t('quest.proc.missing.summary', p);
+      setStage('travel', 'quest.proc.missing.travel', { arrive: 'quest.proc.missing.arrive' });
+      setStage('search', 'quest.proc.missing.search', { alive: 'quest.proc.missing.alive', dead: 'quest.proc.missing.dead' });
+      setStage('return_alive', 'quest.proc.missing.returnAlive');
+      setStage('return_dead', 'quest.proc.missing.returnDead');
+      outcome('alive', 'quest.proc.missing.outAlive');
+      outcome('dead', 'quest.proc.missing.outDead');
+      break;
+    case 'delivery':
+      def.title = t('quest.proc.delivery.title', p);
+      def.summary = t('quest.proc.delivery.summary', p);
+      setStage('deliver', 'quest.proc.delivery.stage', { deliver: 'quest.proc.delivery.give' });
+      outcome('done', 'quest.proc.rewarded');
+      break;
+    case 'salvage':
+      def.title = t('quest.proc.salvage.title', p);
+      def.summary = t('quest.proc.salvage.summary', p);
+      setStage('salvage', 'quest.proc.salvage.stage', { parts: 'quest.proc.salvage.bring' });
+      outcome('done', 'quest.proc.rewarded');
+      break;
+  }
+  return def;
 }
 
 export interface LocationRequest {

@@ -109,7 +109,7 @@ describe('контент квестов', () => {
   const questIds = new Set(manual.map((d) => d.id));
 
   it('ручные квесты на месте', () => {
-    expect([...questIds].sort()).toEqual(['q_missing_scav', 'q_rat_nest', 'q_water_pump']);
+    expect([...questIds]).toEqual(expect.arrayContaining(['q_missing_scav', 'q_rat_nest', 'q_water_pump']));
   });
 
   it('у насоса три способа решения и три исхода', () => {

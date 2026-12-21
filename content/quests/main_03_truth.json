@@ -1,0 +1,206 @@
+{
+  "id": "main_03_truth",
+  "title": "Вода и цена",
+  "giverName": "Вик",
+  "summary": "Гермодверь открыта. Где-то в глубине «Родника» — то, что говорит голосом.",
+  "onStart": [
+    {
+      "type": "note",
+      "text": "Динамик у входа: «Добро пожаловать в убежище „Родник“. Пройдите в зону приёма»."
+    }
+  ],
+  "stages": [
+    {
+      "id": "core",
+      "description": "Найти источник Голоса в глубине бункера.",
+      "objectives": [
+        {
+          "id": "core",
+          "type": "flag",
+          "flag": "act1_core_seen",
+          "value": true,
+          "text": "Добраться до зала приёма и терминала станции"
+        },
+        {
+          "id": "defenders",
+          "type": "kill",
+          "location": "signal_bunker",
+          "count": 3,
+          "optional": true,
+          "hidden": true,
+          "text": "Отбиться от охраны бункера"
+        },
+        {
+          "id": "note",
+          "type": "flag",
+          "flag": "clue_bunker_note",
+          "value": true,
+          "optional": true,
+          "hidden": true,
+          "text": "Найти записку за пультом шлюза"
+        }
+      ],
+      "next": [
+        {
+          "stage": "confront"
+        }
+      ]
+    },
+    {
+      "id": "confront",
+      "description": "Голос — довоенная приманка: станция собирает людей в капсулы, а взамен даёт воду пункту «Колодец-1». Ретранслятор на вышке двадцать лет кормит батареями кто-то из Колодца. Пора поговорить со старейшиной.",
+      "mode": "anyOf",
+      "onEnter": [
+        {
+          "type": "note",
+          "text": "Терминал: «Квота водоснабжения для пункта „Колодец-1“: выполняется. Последнее обслуживание ретранслятора: оператор „Колодец-1“, 41 сутки назад»."
+        }
+      ],
+      "objectives": [
+        {
+          "id": "expose",
+          "type": "flag",
+          "flag": "act1_choice",
+          "value": "expose",
+          "text": "Поговорить со Старейшиной Мартой"
+        },
+        {
+          "id": "blackmail",
+          "type": "flag",
+          "flag": "act1_choice",
+          "value": "blackmail",
+          "hidden": true,
+          "text": "Шантажировать Марту"
+        },
+        {
+          "id": "conspire",
+          "type": "flag",
+          "flag": "act1_choice",
+          "value": "conspire",
+          "hidden": true,
+          "text": "Вступить в сговор с Мартой"
+        }
+      ],
+      "next": [
+        {
+          "when": {
+            "objective": "expose"
+          },
+          "complete": "expose"
+        },
+        {
+          "when": {
+            "objective": "blackmail"
+          },
+          "complete": "blackmail"
+        },
+        {
+          "complete": "conspire"
+        }
+      ]
+    }
+  ],
+  "outcomes": {
+    "expose": {
+      "title": "Правда о «Роднике» рассказана всему Колодцу",
+      "effects": [
+        {
+          "type": "rep",
+          "faction": "settlers",
+          "delta": 15
+        },
+        {
+          "type": "rep",
+          "faction": "voice",
+          "delta": -30
+        },
+        {
+          "type": "rep",
+          "faction": "rust",
+          "delta": -5
+        },
+        {
+          "type": "rep",
+          "faction": "order",
+          "delta": 5
+        },
+        {
+          "type": "xp",
+          "amount": 200
+        }
+      ]
+    },
+    "blackmail": {
+      "title": "Марта платит за молчание",
+      "effects": [
+        {
+          "type": "money",
+          "amount": 150
+        },
+        {
+          "type": "rep",
+          "faction": "settlers",
+          "delta": -5
+        },
+        {
+          "type": "rep",
+          "faction": "voice",
+          "delta": 5
+        }
+      ]
+    },
+    "conspire": {
+      "title": "Голос звучит дальше — теперь и твоими руками",
+      "effects": [
+        {
+          "type": "rep",
+          "faction": "voice",
+          "delta": 30
+        },
+        {
+          "type": "rep",
+          "faction": "settlers",
+          "delta": 5
+        },
+        {
+          "type": "rep",
+          "faction": "order",
+          "delta": -10
+        },
+        {
+          "type": "rep",
+          "faction": "rust",
+          "delta": 10
+        }
+      ]
+    }
+  },
+  "onComplete": [
+    {
+      "type": "xp",
+      "amount": 500
+    },
+    {
+      "type": "flag",
+      "flag": "act1_done",
+      "value": true
+    }
+  ],
+  "locations": {
+    "signal_bunker": {
+      "name": "Бункер «Родник»",
+      "kind": "bunker",
+      "danger": 3,
+      "pois": [
+        {
+          "id": "act1_bunker_note",
+          "type": "object"
+        },
+        {
+          "id": "act1_bunker_core",
+          "type": "object"
+        }
+      ]
+    }
+  }
+}

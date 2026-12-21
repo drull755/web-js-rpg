@@ -117,10 +117,17 @@ export function revealAround(w: Grid, x: number, y: number, radius: number): boo
 }
 
 /** Локации в радиусе 1 от клетки, ещё не открытые: открыть. Возвращает открытые. */
-export function discoverNear(w: WorldMap, x: number, y: number, radius = 1): LocationDef[] {
+export function discoverNear(
+  w: WorldMap,
+  x: number,
+  y: number,
+  radius = 1,
+  /** Локации, которые нельзя заметить (скрытые сюжетные, M6). */
+  hidden?: (def: LocationDef) => boolean,
+): LocationDef[] {
   const found: LocationDef[] = [];
   for (const def of Object.values(w.locations)) {
-    if (def.discovered) continue;
+    if (def.discovered || hidden?.(def)) continue;
     if (Math.max(Math.abs(def.wx - x), Math.abs(def.wy - y)) > radius) continue;
     def.discovered = true;
     w.cells[cellIndex(w, def.wx, def.wy)]!.revealed = true;

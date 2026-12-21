@@ -2,6 +2,7 @@
  * Проверка схемы GameState при загрузке (spec 11): битый или чужой файл даёт понятную ошибку
  * с путём к полю, а не падение где-то в сцене.
  */
+import { t as tr } from '../core/i18n';
 import { GAME_STATE_VERSION } from '../model/gameState';
 import type { GameState } from '../model/gameState';
 
@@ -19,26 +20,26 @@ function isObj(v: unknown): v is Obj {
 }
 
 function fail(path: string, expected: string): never {
-  throw new SaveError(`Сохранение повреждено: поле «${path}» — ожидается ${expected}`);
+  throw new SaveError(tr('save.err.field', { path, expected }));
 }
 
 function obj(v: unknown, path: string): Obj {
-  if (!isObj(v)) fail(path, 'объект');
+  if (!isObj(v)) fail(path, tr('save.err.type.object'));
   return v;
 }
 
 function arr(v: unknown, path: string): unknown[] {
-  if (!Array.isArray(v)) fail(path, 'список');
+  if (!Array.isArray(v)) fail(path, tr('save.err.type.list'));
   return v;
 }
 
 function num(v: unknown, path: string): number {
-  if (typeof v !== 'number' || !Number.isFinite(v)) fail(path, 'число');
+  if (typeof v !== 'number' || !Number.isFinite(v)) fail(path, tr('save.err.type.number'));
   return v;
 }
 
 function str(v: unknown, path: string): string {
-  if (typeof v !== 'string') fail(path, 'строка');
+  if (typeof v !== 'string') fail(path, tr('save.err.type.string'));
   return v;
 }
 
@@ -48,15 +49,15 @@ function optStr(v: unknown, path: string): void {
 
 /** Проверить, что `raw` — GameState текущей версии. Возвращает его же с нужным типом. */
 export function validateGameState(raw: unknown): GameState {
-  const s = obj(raw, 'состояние');
+  const s = obj(raw, tr('save.err.type.state'));
 
   const version = num(s.version, 'version');
   if (version > GAME_STATE_VERSION) {
     throw new SaveError(
-      `Сохранение из более новой версии игры (формат ${version}, поддерживается до ${GAME_STATE_VERSION})`,
+      tr('save.err.newer', { v: version, max: GAME_STATE_VERSION }),
     );
   }
-  if (version !== GAME_STATE_VERSION) fail('version', `версия ${GAME_STATE_VERSION}`);
+  if (version !== GAME_STATE_VERSION) fail('version', tr('save.err.type.version', { v: GAME_STATE_VERSION }));
   num(s.worldSeed, 'worldSeed');
 
   const time = obj(s.time, 'time');
@@ -89,7 +90,7 @@ export function validateGameState(raw: unknown): GameState {
   const w = num(world.width, 'world.width');
   const h = num(world.height, 'world.height');
   const cells = arr(world.cells, 'world.cells');
-  if (cells.length !== w * h) fail('world.cells', `${w * h} клеток`);
+  if (cells.length !== w * h) fail('world.cells', tr('save.err.type.cells', { n: w * h }));
   num(world.px, 'world.px');
   num(world.py, 'world.py');
   const locs = obj(world.locations, 'world.locations');
@@ -103,7 +104,7 @@ export function validateGameState(raw: unknown): GameState {
 
   optStr(s.currentLocation, 'currentLocation');
   if (typeof s.currentLocation === 'string' && !locs[s.currentLocation]) {
-    fail('currentLocation', 'id локации из world.locations');
+    fail('currentLocation', tr('save.err.type.locationId'));
   }
 
   for (const [id, d] of Object.entries(obj(s.locations, 'locations'))) {

@@ -1,0 +1,143 @@
+[
+  {
+    "id": "steady_hand", "name": "Твёрдая рука", "category": "combat",
+    "description": "Ствол не пляшет, даже когда вокруг свистят пули. +10 к шансу попадания из дальнобойного оружия.",
+    "requires": { "level": 3, "attributes": { "per": 6 } },
+    "effects": [{ "type": "hit", "add": 10, "when": { "melee": false } }]
+  },
+  {
+    "id": "cold_math", "name": "Холодный расчёт", "category": "combat",
+    "description": "Прицеливаешься на выдохе, без суеты. Прицельный выстрел стоит на 1 ОД меньше.",
+    "requires": { "level": 3, "attributes": { "per": 6 }, "skills": { "lightGuns": 45 } },
+    "effects": [{ "type": "apCost", "add": -1, "when": { "aimed": true, "melee": false } }]
+  },
+  {
+    "id": "quick_fingers", "name": "Быстрые пальцы", "category": "combat",
+    "description": "Спуск, затвор, спуск. Одиночный выстрел из лёгкого оружия стоит на 1 ОД меньше.",
+    "requires": { "level": 6, "attributes": { "agi": 7 }, "skills": { "lightGuns": 60 } },
+    "effects": [{ "type": "apCost", "add": -1, "when": { "skill": ["lightGuns"], "burst": false } }]
+  },
+  {
+    "id": "scrap_gunsmith", "name": "Мастер самопала", "category": "combat",
+    "description": "Знаешь, как уговорить кривую трубу выстрелить ровно. +10 к попаданию и +2 к урону самодельным оружием.",
+    "requires": { "level": 3, "skills": { "improvised": 40 } },
+    "effects": [
+      { "type": "hit", "add": 10, "when": { "skill": ["improvised"] } },
+      { "type": "damage", "add": 2, "when": { "skill": ["improvised"] } }
+    ]
+  },
+  {
+    "id": "brawler", "name": "Кабацкий боец", "category": "combat",
+    "description": "Драки за водокачкой не прошли даром. +10 к попаданию и +3 к урону в ближнем бою.",
+    "requires": { "level": 3, "attributes": { "str": 6 }, "skills": { "melee": 45 } },
+    "effects": [
+      { "type": "hit", "add": 10, "when": { "melee": true } },
+      { "type": "damage", "add": 3, "when": { "melee": true } }
+    ]
+  },
+  {
+    "id": "butcher", "name": "Мясник", "category": "combat",
+    "description": "Короткий замах, точный удар. Удар в ближнем бою стоит на 1 ОД меньше.",
+    "requires": { "level": 6, "attributes": { "str": 7 }, "skills": { "melee": 65 } },
+    "effects": [{ "type": "apCost", "add": -1, "when": { "melee": true } }]
+  },
+  {
+    "id": "weak_spot", "name": "Слабое место", "category": "combat",
+    "description": "Видишь, где у брони шов, а у зверя — мягкое брюхо. +5 % к шансу крита.",
+    "requires": { "level": 3, "attributes": { "per": 7 } },
+    "effects": [{ "type": "crit", "add": 5 }]
+  },
+  {
+    "id": "finisher", "name": "Добивающий", "category": "combat",
+    "description": "Если уж попал куда надо — то наверняка. Множитель критического урона +0,5.",
+    "requires": { "level": 6, "attributes": { "per": 7, "agi": 6 } },
+    "effects": [{ "type": "critMult", "add": 0.5 }]
+  },
+  {
+    "id": "long_sight", "name": "Дальнозоркий", "category": "combat",
+    "description": "Пустошь плоская, а глаз намётан. +15 к попаданию по целям в 6 клетках и дальше.",
+    "requires": { "level": 6, "attributes": { "per": 8 } },
+    "effects": [{ "type": "hit", "add": 15, "when": { "melee": false, "minDistance": 6 } }]
+  },
+  {
+    "id": "slippery", "name": "Вёрткий", "category": "combat",
+    "description": "Никогда не стоишь там, куда целятся. +8 к уклонению от любых атак.",
+    "requires": { "level": 6, "attributes": { "agi": 7 } },
+    "effects": [{ "type": "dodge", "add": 8 }]
+  },
+  {
+    "id": "tough", "name": "Живучий", "category": "survival",
+    "description": "Тебя уже хоронили дважды. +12 к максимальному здоровью.",
+    "requires": { "level": 3, "attributes": { "end": 5 } },
+    "effects": [{ "type": "mod", "target": "maxHp", "add": 12 }]
+  },
+  {
+    "id": "tanned_hide", "name": "Дублёная шкура", "category": "survival",
+    "description": "Песок и солнце выдубили кожу до состояния сапога. +1 к порогу урона, +10 % сопротивления обычному урону.",
+    "requires": { "level": 3, "attributes": { "end": 6 } },
+    "effects": [
+      { "type": "threshold", "add": 1 },
+      { "type": "resist", "damageType": "normal", "add": 0.1 }
+    ]
+  },
+  {
+    "id": "iron_gut", "name": "Лужёный желудок", "category": "survival",
+    "description": "Пил из луж и ел то, что шевелилось. +40 % сопротивления яду, 50 % шанс вовсе не отравиться.",
+    "requires": { "level": 3, "attributes": { "end": 5 }, "skills": { "survival": 30 } },
+    "effects": [
+      { "type": "resist", "damageType": "poison", "add": 0.4 },
+      { "type": "statusResist", "status": "poisoned", "chance": 0.5 }
+    ]
+  },
+  {
+    "id": "field_medic", "name": "Полевой медик", "category": "survival",
+    "description": "Перевязываешь на бегу и не дрожащими руками. Аптечки и бинты лечат на 30 % больше, кровотечение схватывается в 50 % случаев.",
+    "requires": { "level": 3, "skills": { "medicine": 45 } },
+    "effects": [
+      { "type": "heal", "mult": 0.3 },
+      { "type": "statusResist", "status": "bleeding", "chance": 0.5 }
+    ]
+  },
+  {
+    "id": "haggler", "name": "Торгаш", "category": "social",
+    "description": "Сбиваешь цену, даже не повышая голоса. Покупка дешевле, продажа дороже (как +30 к Торговле).",
+    "requires": { "level": 3, "attributes": { "cha": 5 }, "skills": { "barter": 35 } },
+    "effects": [{ "type": "trade", "add": 0.15 }]
+  },
+  {
+    "id": "honey_tongue", "name": "Медовый язык", "category": "social",
+    "description": "Слова сами складываются в нужном порядке. +15 к Красноречию.",
+    "requires": { "level": 3, "attributes": { "cha": 6 } },
+    "effects": [{ "type": "mod", "target": "speech", "add": 15 }]
+  },
+  {
+    "id": "quick_study", "name": "Схватывает на лету", "category": "social",
+    "description": "Учишься на чужих ошибках, а на своих — вдвойне. +15 % ко всему получаемому опыту.",
+    "requires": { "level": 3, "attributes": { "int": 6 } },
+    "effects": [{ "type": "xp", "mult": 0.15 }]
+  },
+  {
+    "id": "rummager", "name": "Барахольщик", "category": "explore",
+    "description": "Нюх на полезный хлам. В каждом контейнере — ещё одна находка.",
+    "requires": { "level": 3, "attributes": { "per": 5 } },
+    "effects": [{ "type": "loot", "rolls": 1 }]
+  },
+  {
+    "id": "trailblazer", "name": "Следопыт", "category": "explore",
+    "description": "Читаешь следы на песке, как газету. +15 к Выживанию, +2 к инициативе.",
+    "requires": { "level": 3, "skills": { "survival": 35 } },
+    "effects": [
+      { "type": "mod", "target": "survival", "add": 15 },
+      { "type": "mod", "target": "initiative", "add": 2 }
+    ]
+  },
+  {
+    "id": "nimble_fingers", "name": "Чуткие пальцы", "category": "explore",
+    "description": "Замки и платы поддаются тебе охотнее, чем люди. +15 к Взлому и +10 к Электронике.",
+    "requires": { "level": 3, "attributes": { "agi": 6 }, "skills": { "lockpick": 35 } },
+    "effects": [
+      { "type": "mod", "target": "lockpick", "add": 15 },
+      { "type": "mod", "target": "electronics", "add": 10 }
+    ]
+  }
+]

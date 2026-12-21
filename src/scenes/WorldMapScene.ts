@@ -16,6 +16,7 @@ import { drawPlayer, drawWorld, fitWorld, type WorldView } from '../world/render
 import { BIOME_NAMES, KIND_NAMES, WORLD_STRINGS as S, formatHours, formatTime } from '../world/strings';
 import { createEncounterLocation, SIGHT_RADIUS, travelStep, type Encounter } from '../world/travel';
 import { enterLocation } from './map/Transitions';
+import { locName } from '../world/names';
 
 const FRAME_TEXTURE = 'ui-world-bezel';
 /** Пауза между шагами по клеткам, мс. */
@@ -140,7 +141,7 @@ export class WorldMapScene extends Phaser.Scene {
       if (!def.discovered || def.id.includes(':')) continue;
       const isSel = this.selected && this.selected.x === def.wx && this.selected.y === def.wy;
       const color = isSel ? p.bright.css : p.main.css;
-      const t = makeTermText(this, 0, 0, def.name, { fontSize: `${FONT_SIZE.small}px`, color, backgroundColor: p.screen.css });
+      const t = makeTermText(this, 0, 0, locName(def), { fontSize: `${FONT_SIZE.small}px`, color, backgroundColor: p.screen.css });
       // Подпись справа от значка; если не влезает — слева.
       let x = this.view.x + (def.wx + 1) * s + 2;
       if (x + t.width > right) x = this.view.x + def.wx * s - 2 - t.width;
@@ -175,7 +176,7 @@ export class WorldMapScene extends Phaser.Scene {
     if (!cell.revealed) push(S.unknown);
     else {
       if (loc) {
-        push(loc.name, p.bright.css);
+        push(locName(loc), p.bright.css);
         push(`${KIND_NAMES[loc.kind]}, ${loc.visited ? S.visited : S.notVisited}`, p.dim.css);
       }
       push(`${BIOME_NAMES[cell.biome]} · ${S.danger} ${cell.danger}`);
@@ -285,7 +286,7 @@ export class WorldMapScene extends Phaser.Scene {
     const g = getGame();
     const res = travelStep(g, next);
     notifyGameChanged();
-    if (res.discovered.length) this.message = `${S.discovered}: ${res.discovered.map((d) => d.name).join(', ')}`;
+    if (res.discovered.length) this.message = `${S.discovered}: ${res.discovered.map((d) => locName(d)).join(', ')}`;
     if (res.encounter) {
       this.stopTravelKeepPath();
       this.redraw();
@@ -309,7 +310,7 @@ export class WorldMapScene extends Phaser.Scene {
     const loc = locationAt(w, w.px, w.py);
     if (loc) {
       this.selected = { x: w.px, y: w.py };
-      this.message = `${S.arrived}: ${loc.name}`;
+      this.message = `${S.arrived}: ${locName(loc)}`;
     } else if (this.message === S.traveling) this.message = undefined;
     this.path = [];
     this.redraw();

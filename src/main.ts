@@ -17,6 +17,9 @@ import { BoardScene } from './scenes/BoardScene';
 import { TradeScene } from './scenes/TradeScene';
 import { NpcMenuScene } from './ui/trade/NpcMenuScene';
 import { WorldMapScene } from './scenes/WorldMapScene';
+import { LevelUpScene } from './scenes/LevelUpScene';
+import { installLevelUpNotifier, LEVEL_UP_SCENE } from './ui/levelup/notify';
+import { installDebugConsole } from './ui/levelup/debug';
 import { CONFIRM_SCENE, ConfirmScene } from './scenes/map/Transitions';
 import { installWorldGenerator } from './world/newGame';
 import { COLORS } from './ui/widgets';
@@ -47,6 +50,11 @@ game.scene.add('NpcMenu', NpcMenuScene, false);
 installWorldGenerator();
 game.scene.add('WorldMap', WorldMapScene, false);
 game.scene.add(CONFIRM_SCENE, ConfirmScene, false);
+
+// Экран повышения уровня (M6): модальный, поверх КПК; уведомление «НОВЫЙ УРОВЕНЬ» в HUD-лог.
+game.scene.add(LEVEL_UP_SCENE, LevelUpScene, false);
+installLevelUpNotifier();
+installDebugConsole(game);
 
 game.events.once(Phaser.Core.Events.READY, () => {
   initDisplay(game);

@@ -1,5 +1,6 @@
 /** Строки слотов сохранений для терминальных меню. Чистые функции — без Phaser. */
 import { t } from '../../core/i18n';
+import { locName } from '../../world/names';
 import type { SaveMeta, SaveSlot } from '../../save';
 
 function pad2(n: number): string {
@@ -33,7 +34,7 @@ export function formatSlotLine(slot: SaveSlot, meta: SaveMeta | undefined, maxCh
   const day = `${t('save.day')} ${meta.day}`;
   const date = formatSavedAt(meta.savedAt);
   let name = meta.name.toUpperCase();
-  let loc = meta.location.toUpperCase();
+  let loc = locName({ name: meta.location }).toUpperCase();
   const fixed = [head, level, day, date].join(sep).length + sep.length * 2;
   let room = maxChars - fixed;
   if (name.length + loc.length > room) {

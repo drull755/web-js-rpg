@@ -1,0 +1,52 @@
+[
+  {
+    "id": "elder_marta", "name": "Старейшина Марта", "title": "старейшина",
+    "sprite": "npc-elder", "faction": "settlers", "dialogue": "elder_marta", "essential": true,
+    "lines": ["Колодец — это всё, что у нас есть. Береги его, и он сбережёт тебя.", "Дела потом. Сперва осмотрись, познакомься с людьми."]
+  },
+  {
+    "id": "radio_vik", "name": "Вик", "title": "механик",
+    "sprite": "npc-mechanic", "faction": "settlers", "dialogue": "radio_vik", "essential": true,
+    "lines": ["Тише! Слышишь? Опять этот шёпот в эфире.", "Антенну я сам собирал. Из трёх кроватей и одного забора."]
+  },
+  {
+    "id": "scribe_ilya", "name": "Писарь Илья", "title": "Орден Литеры",
+    "sprite": "npc-scribe", "faction": "order", "dialogue": "scribe_ilya", "essential": true,
+    "lines": ["Всё записано, ничего не забыто. Таков устав Ордена.", "Принесёшь книгу — Орден не останется в долгу."]
+  },
+  {
+    "id": "broker_kos", "name": "Кос", "title": "посредник Ржавых",
+    "sprite": "npc-broker", "faction": "rust", "dialogue": "broker_kos", "essential": true,
+    "lines": ["Задние ворота — мои. Кто через них ходит, тот платит.", "Ржавые не торгуются. Ржавые договариваются."]
+  },
+  {
+    "id": "guard_bogdan", "name": "Богдан", "title": "стражник",
+    "sprite": "npc-guard", "faction": "settlers", "dialogue": "guard_bogdan", "combatAs": "raider_gunner",
+    "lines": ["Оружие держи при себе, у нас тут мирно.", "За ворота после темноты — только по делу."]
+  },
+  {
+    "id": "medic_lena", "name": "Лена", "title": "медик",
+    "sprite": "npc-medic", "faction": "settlers", "dialogue": "medic_lena", "combatAs": "scavenger",
+    "trader": { "lootTable": "shop_lena", "money": 180 },
+    "lines": ["Бинты стирать и снова в дело. Других нет.", "Покажи рану. Хм. Жить будешь, если не будешь глупить."]
+  },
+  {
+    "id": "farmer_gleb", "name": "Глеб", "title": "фермер",
+    "sprite": "npc-farmer", "faction": "settlers", "dialogue": "farmer_gleb", "combatAs": "scavenger",
+    "lines": ["Кактус не мясо, но живот не урчит.", "Крысы опять подрыли грядки у забора."]
+  },
+  {
+    "id": "kid_sanya", "name": "Саня", "title": "подросток",
+    "sprite": "npc-villager-3", "faction": "settlers", "dialogue": "kid_sanya", "essential": true,
+    "lines": ["А ты правда из-за стены? Там страшно?", "Я в колодец камушек кинул — он до сих пор летит!"]
+  },
+  {
+    "id": "barkeep_zoya", "name": "Зоя", "title": "хозяйка забегаловки",
+    "sprite": "npc-barkeep", "faction": "settlers", "dialogue": "barkeep_zoya", "combatAs": "scavenger",
+    "lines": ["Похлёбка сегодня из того, что Глеб не доел. Будешь?", "Работа? Глянь доску у входа, там всегда что-нибудь висит."]
+  },
+  {
+    "id": "board_well", "name": "Доска объявлений", "title": "объявления",
+    "kind": "board", "sprite": "npc-board", "faction": "settlers", "essential": true
+  }
+]

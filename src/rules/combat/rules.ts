@@ -3,10 +3,12 @@
  * Чистые функции; бросают кости только rollDamage/rollHitPart/critEffects (через переданный Rng).
  * Движок (engine.ts), ИИ и UI считают одинаково — через эти функции.
  */
+import { t as tr } from '../../core/i18n';
 import type { Rng } from '../../core/rng';
 import { derivedStats, effectiveAttributes, skillValue } from '../../model/character';
 import { getItemDef, isArmor, isWeapon } from '../../model/content';
 import { activeWeapon, findStack, overloadState, slotOf } from '../../model/inventory';
+import { perkAttackBonus, perkDodge, perkResist, perkThreshold, type PerkAttackBonus } from '../../model/perks';
 import type { DamageType, SkillId, WeaponDef } from '../../model/types';
 import type { Point } from '../../worldgen/types';
 import { chebyshev, lineOfFire } from '../los';
@@ -164,7 +166,7 @@ export function attackOf(c: Combatant, itemUid?: string): AttackProfile | null {
     };
   }
   return {
-    name: 'Кулаки', kind: 'unarmed', skill: 'melee', damage: { min: 1, max: 3 }, damageType: 'normal',
+    name: tr('combat.fists'), kind: 'unarmed', skill: 'melee', damage: { min: 1, max: 3 }, damageType: 'normal',
     apCost: AP_UNARMED, range: 1, accuracy: 0, melee: true, usesAmmo: false, loaded: 0, magazine: 0,
     damageBonus: meleeDamageBonus(effectiveAttributes(c.character).str),
   };
@@ -226,9 +228,9 @@ export function hitChance(p: HitParams): number {
   return clamp(Math.floor(raw), 5, 95);
 }
 
-/** Уклонение цели против данной атаки. */
+/** Уклонение цели против данной атаки (с перками цели). */
 export function targetDodge(target: Combatant, melee: boolean): number {
-  let d = target.dodgeBonus;
+  let d = target.dodgeBonus + perkDodge(target.character);
   if (hasStatus(target, 'prone')) d += melee ? -PRONE_MELEE_BONUS : PRONE_RANGED_DODGE;
   return d;
 }
@@ -242,9 +244,33 @@ export function attackerModifier(state: CombatState, attacker: Combatant, burst:
   return m;
 }
 
-/** Шанс крита: Восп + Лов/2 (spec 5.2) + бонус прицела по части тела + внезапность, кламп 0..95. */
-export function critChance(state: CombatState, attacker: Combatant, aimed?: BodyPart): number {
-  let c = derivedStats(attacker.character).critChance;
+/**
+ * Бонусы перков атакующего для атаки этим профилем (spec 5.4): попадание, крит, урон, ОД, множитель крита.
+ * Условия перков (`when`) сравниваются с навыком оружия, ближним боем, прицелом, очередью и дистанцией.
+ */
+export function attackPerks(
+  attacker: Combatant,
+  profile: Pick<AttackProfile, 'skill' | 'melee'>,
+  opts: { aimed?: BodyPart; burst?: boolean; distance: number },
+): PerkAttackBonus {
+  return perkAttackBonus(attacker.character, {
+    skill: profile.skill,
+    melee: profile.melee,
+    aimed: opts.aimed !== undefined,
+    burst: opts.burst === true,
+    distance: opts.distance,
+  });
+}
+
+/** Стоимость атаки в ОД: база (очередь или одиночный + прицел) + перки, не меньше 1. */
+export function attackApCost(profile: AttackProfile, aimed: boolean, burst: boolean, perkAp = 0): number {
+  const base = burst && profile.burst ? profile.burst.apCost : profile.apCost + (aimed ? AP_AIMED_EXTRA : 0);
+  return Math.max(1, base + perkAp);
+}
+
+/** Шанс крита: Восп + Лов/2 (spec 5.2) + бонус прицела по части тела + внезапность + перки, кламп 0..95. */
+export function critChance(state: CombatState, attacker: Combatant, aimed?: BodyPart, perkCrit = 0): number {
+  let c = derivedStats(attacker.character).critChance + perkCrit;
   if (aimed) c += CRIT_TABLE[aimed].aimedBonus;
   if (surpriseActive(state, attacker)) c += SURPRISE_CRIT_BONUS;
   return clamp(c, 0, 95);
@@ -276,6 +302,9 @@ export function armorFor(target: Combatant, part: BodyPart, type: DamageType): A
     threshold += target.naturalArmor.threshold;
     resist += target.naturalArmor.resist[type] ?? 0;
   }
+  // Перки цели (дублёная шкура, лужёный желудок).
+  threshold += perkThreshold(target.character);
+  resist += perkResist(target.character, type);
   return { threshold, resist: clamp(resist, -1, 0.9) };
 }
 
@@ -361,16 +390,17 @@ export function previewAttack(
   const empty: AttackPreview = {
     allowed: false, apCost: 0, hitChance: 0, aimedChances: zeroChances(), expectedDamage: { min: 0, max: 0 }, cover: 0, distance: 0,
   };
-  if (!a || !t) return { ...empty, reason: 'Нет цели' };
+  if (!a || !t) return { ...empty, reason: tr('combat.err.noTarget') };
   const profile = attackOf(a, opts.itemUid);
-  if (!profile) return { ...empty, reason: 'Этим не атаковать' };
+  if (!profile) return { ...empty, reason: tr('combat.err.cantAttackWith') };
 
   const from = opts.from ?? a.pos;
   const distance = chebyshev(from, t.pos);
   const lof = lineOfFire(map, from, t.pos);
   const cover = profile.melee ? 0 : lof.cover;
   const burst = opts.burst === true;
-  const apCost = burst && profile.burst ? profile.burst.apCost : profile.apCost + (opts.aimed ? AP_AIMED_EXTRA : 0);
+  const perks = attackPerks(a, profile, { aimed: opts.aimed, burst, distance });
+  const apCost = attackApCost(profile, opts.aimed !== undefined, burst, perks.apCost);
   const shots = burst && profile.burst ? Math.min(profile.burst.shots, profile.loaded) : 1;
 
   const params: HitParams = {
@@ -381,7 +411,7 @@ export function previewAttack(
     range: profile.range,
     cover,
     dodge: targetDodge(t, profile.melee),
-    modifier: attackerModifier(state, a, burst),
+    modifier: attackerModifier(state, a, burst) + perks.hit,
   };
   const aimedChances = zeroChances();
   for (const p of BODY_PARTS) aimedChances[p] = hitChance({ ...params, part: p });
@@ -389,8 +419,9 @@ export function previewAttack(
 
   const part = opts.aimed ?? 'torso';
   const armor = armorFor(t, part, profile.damageType);
-  const dmin = applyArmor(profile.damage.min + profile.damageBonus, armor.threshold, armor.resist);
-  const dmax = applyArmor(profile.damage.max + profile.damageBonus, armor.threshold, armor.resist);
+  const bonus = profile.damageBonus + perks.damage;
+  const dmin = applyArmor(profile.damage.min + bonus, armor.threshold, armor.resist);
+  const dmax = applyArmor(profile.damage.max + bonus, armor.threshold, armor.resist);
 
   const result: AttackPreview = {
     allowed: true, apCost, hitChance: chance, aimedChances,
@@ -398,15 +429,15 @@ export function previewAttack(
   };
   const deny = (reason: string): AttackPreview => ({ ...result, allowed: false, reason });
 
-  if (!a.alive) return deny('Атакующий мёртв');
-  if (!t.alive) return deny('Цель мертва');
-  if (a.id === t.id) return deny('Нельзя атаковать себя');
-  if (burst && !profile.burst) return deny('Оружие не стреляет очередями');
-  if (burst && opts.aimed) return deny('Очередью не прицелиться');
-  if (profile.melee && distance > profile.range) return deny('Слишком далеко');
-  if (!lof.clear) return deny('Нет линии огня');
-  if (profile.usesAmmo && profile.loaded <= 0) return deny('Нет патронов');
-  if (a.ap < apCost) return deny('Не хватает ОД');
+  if (!a.alive) return deny(tr('combat.err.attackerDead'));
+  if (!t.alive) return deny(tr('combat.err.targetDead'));
+  if (a.id === t.id) return deny(tr('combat.err.self'));
+  if (burst && !profile.burst) return deny(tr('combat.err.noBurst'));
+  if (burst && opts.aimed) return deny(tr('combat.err.burstAim'));
+  if (profile.melee && distance > profile.range) return deny(tr('combat.err.outOfReach'));
+  if (!lof.clear) return deny(tr('combat.err.noLof'));
+  if (profile.usesAmmo && profile.loaded <= 0) return deny(tr('combat.err.noAmmo'));
+  if (a.ap < apCost) return deny(tr('combat.err.noAp'));
   return result;
 }
 
@@ -456,11 +487,11 @@ export function affordablePath(state: CombatState, who: CombatantId, path: reado
 /** Можно ли перезарядить активное оружие: есть магазин, он не полон и патроны в рюкзаке. */
 export function canReload(c: Combatant): string | null {
   const w = activeWeapon(c.inventory);
-  if (!w) return 'Нечего перезаряжать';
+  if (!w) return tr('combat.err.nothingToReload');
   const def = getItemDef(w.defId);
-  if (!isWeapon(def) || def.magazine <= 0 || !def.ammo) return 'Нечего перезаряжать';
-  if ((w.loaded ?? 0) >= def.magazine) return 'Магазин полон';
+  if (!isWeapon(def) || def.magazine <= 0 || !def.ammo) return tr('combat.err.nothingToReload');
+  if ((w.loaded ?? 0) >= def.magazine) return tr('combat.err.magFull');
   const ammo = def.ammo;
-  if (!c.inventory.items.some((s) => s.defId === ammo && s.count > 0)) return 'Нет патронов';
+  if (!c.inventory.items.some((s) => s.defId === ammo && s.count > 0)) return tr('combat.err.noAmmo');
   return null;
 }

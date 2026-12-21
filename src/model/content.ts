@@ -16,6 +16,7 @@ import {
   type TraitDef,
   type WeaponDef,
 } from './types';
+import { localize } from '../core/i18n';
 
 const itemFiles = import.meta.glob('../../content/items/*.json', { eager: true, import: 'default' });
 const traitFiles = import.meta.glob('../../content/traits/*.json', { eager: true, import: 'default' });
@@ -126,7 +127,7 @@ function load(): {
     const e = checkItem(obj, where);
     if (items.has(obj.id as string)) e.push(`${where}: повторный id`);
     errors.push(...e);
-    if (e.length === 0) items.set(obj.id as string, obj as unknown as ItemDef);
+    if (e.length === 0) items.set(obj.id as string, localize('items', obj.id as string, obj, ['name', 'description', 'text']) as unknown as ItemDef);
   }
 
   for (const { file, obj } of flatten(traitFiles)) {
@@ -135,7 +136,7 @@ function load(): {
     if (!Array.isArray(obj.modifiers)) errors.push(`${where}: нет modifiers`);
     checkModifiers(obj.modifiers, where, errors);
     if (traits.has(obj.id as string)) errors.push(`${where}: повторный id`);
-    traits.set(obj.id as string, obj as unknown as TraitDef);
+    traits.set(obj.id as string, localize('traits', obj.id as string, obj, ['name', 'description']) as unknown as TraitDef);
   }
 
   for (const { file, obj } of flatten(lootFiles)) {

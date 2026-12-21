@@ -9,6 +9,7 @@ import type { GameState, NpcPlacement } from '../model/gameState';
 import type { CampSpot, CampSpotRole } from '../worldgen/camp';
 import { idx, inBounds, isWalkable, type MapData, type Point } from '../worldgen/types';
 import { findNpcDef } from './content';
+import { handmadeNpcSpots } from '../maps/handmade';
 
 export const START_LOCATION = 'start';
 
@@ -42,6 +43,8 @@ export function rosterFor(game: Pick<GameState, 'world'>, locationId: string): r
 function baseRoster(game: Pick<GameState, 'world'>, locationId: string): readonly string[] {
   if (locationId === START_LOCATION) return START_ROSTER;
   const loc = game.world.locations[locationId];
+  // Ручная карта (хаб M6): состав — NPC, отмеченные на карте (`@npcId`).
+  if (loc?.handmadeMap) return Object.keys(handmadeNpcSpots(loc.handmadeMap));
   if (loc?.kind !== 'camp' || loc.story) return [];
   const camps = Object.values(game.world.locations)
     .filter((l) => l.kind === 'camp' && !l.story && l.id !== START_LOCATION)
@@ -166,12 +169,14 @@ export function ensurePlacements(
     if (inBounds(map, p.x, p.y) && free(map, p, ok, blocked)) ok.push({ x: p.x, y: p.y });
     else broken.push(p);
   }
-  // Квестовый POI с координатами от генератора — NPC встаёт ровно туда, если клетка свободна.
-  const pois = game.world.locations[locationId]?.pois ?? [];
+  // Квестовый POI с координатами от генератора или метка ручной карты — NPC встаёт ровно туда, если клетка свободна.
+  const loc = game.world.locations[locationId];
+  const pois = loc?.pois ?? [];
+  const marked = loc?.handmadeMap ? handmadeNpcSpots(loc.handmadeMap) : {};
   const missing: string[] = [];
   for (const npcId of wanted) {
     const poi = pois.find((q) => q.type === 'npc' && q.npcId === npcId && q.x !== undefined && q.y !== undefined);
-    const at = poi ? { x: poi.x!, y: poi.y! } : undefined;
+    const at = poi ? { x: poi.x!, y: poi.y! } : marked[npcId];
     if (at && inBounds(map, at.x, at.y) && free(map, at, ok, blocked)) {
       game.npcs.push({ npcId, locationId, x: at.x, y: at.y });
       ok.push(at);

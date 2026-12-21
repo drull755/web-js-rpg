@@ -25,7 +25,8 @@ export interface StatusEffect {
   modifiers?: Modifier[];
 }
 
-export type AiProfile = 'aggressive' | 'tactical' | 'coward' | 'beast' | 'support';
+/** Профили ИИ (spec 6.6) + M6: `sniper` держит дальнюю дистанцию, `brute` прёт врукопашную, `turret` только стреляет. */
+export type AiProfile = 'aggressive' | 'tactical' | 'coward' | 'beast' | 'support' | 'sniper' | 'brute' | 'turret';
 
 /** Описание типа врага в content/enemies/*.json. */
 export interface EnemyDef {

@@ -17,6 +17,8 @@ export interface PriceContext {
   cha: number;
   /** Репутация игрока у фракции торговца (−100..100). */
   rep: number;
+  /** Прибавка к преимуществу от перков (Торгаш), до зажима. */
+  bonus?: number;
 }
 
 export const TRADE_REFUSE_REP = -50;
@@ -32,7 +34,7 @@ export function tradeAdvantage(ctx: PriceContext): number {
   const skill = clamp(ctx.barter, 0, 100) / 100;
   const cha = (clamp(ctx.cha, 1, 10) - 5) / 5;
   const rep = clamp(ctx.rep, -100, 100) / 100;
-  return clamp(0.5 * skill + 0.25 * cha + 0.25 * rep, -0.5, 1);
+  return clamp(0.5 * skill + 0.25 * cha + 0.25 * rep + (ctx.bonus ?? 0), -0.5, 1);
 }
 
 export function buyMultiplier(ctx: PriceContext): number {

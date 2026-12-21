@@ -17,6 +17,7 @@ import {
   beltLabel,
   resetCombatUi,
 } from '../src/ui/combat/state';
+import { hpLine, isLowHp } from '../src/ui/segments';
 import { addItem, emptyInventory, equip } from '../src/model/inventory';
 
 const preview = (patch: Partial<AttackPreview> = {}): AttackPreview => ({
@@ -38,7 +39,7 @@ describe('ui/combat state', () => {
     expect(isPlayerTurn(s)).toBe(false); // до первого хода кнопки погашены
     applyCombatInput(s, { type: 'turn', info: { who: 'p', isPlayer: true, round: 1 } });
     expect(isPlayerTurn(s)).toBe(true);
-    applyCombatInput(s, { type: 'targetSelected', target: { targetId: 'r', name: 'Крыса', preview: preview() } });
+    applyCombatInput(s, { type: 'targetSelected', target: { targetId: 'r', name: 'Крыса', hp: 12, maxHp: 20, preview: preview() } });
     expect(s.target?.name).toBe('Крыса');
     // чужой ход закрывает панель атаки
     applyCombatInput(s, { type: 'turn', info: { who: 'r', isPlayer: false, round: 1 } });
@@ -177,5 +178,21 @@ describe('ui/combat layout', () => {
     expect(beltLabel(inv, 1, 10)).toEqual({ text: 'ПУСТО', empty: true });
     expect(beltLabel(inv, 2, 6).text).toHaveLength(6);
     expect(beltLabel(undefined, 0, 6).empty).toBe(true);
+  });
+});
+
+describe('ОЗ в карточке цели', () => {
+  it('hpLine: «ОЗ 12/20», округление и зажим', () => {
+    expect(hpLine('ОЗ', 12, 20)).toBe('ОЗ 12/20');
+    expect(hpLine('ОЗ', 12.6, 20)).toBe('ОЗ 13/20');
+    expect(hpLine('ОЗ', -3, 20)).toBe('ОЗ 0/20');
+    expect(hpLine('ОЗ', 25, 20)).toBe('ОЗ 20/20');
+  });
+
+  it('isLowHp: порог ≤ 30 %', () => {
+    expect(isLowHp(6, 20)).toBe(true);
+    expect(isLowHp(7, 20)).toBe(false);
+    expect(isLowHp(0, 20)).toBe(true);
+    expect(isLowHp(5, 0)).toBe(false);
   });
 });

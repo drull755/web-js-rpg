@@ -10,6 +10,7 @@ import { hashSeed, Rng } from '../core/rng';
 import type { Biome, LocationDef, WorldCell, WorldMap } from '../model/gameState';
 import type { LocationKind } from '../worldgen/types';
 import { cellIndex, isPassable, neighbors, revealAround } from './grid';
+import { HUB_DIST, HUB_ID, HUB_MAP, HUB_NAME, HUB_SIZE, RESERVED_NAMES, STORY_LOCATIONS } from './story';
 
 export const WORLD_W = 24;
 export const WORLD_H = 16;
@@ -30,7 +31,7 @@ export const KIND_SIZE: Record<LocationKind, { w: number; h: number }> = {
 };
 
 /** Названия по типу локации; берутся без повторов, при нехватке — с номером. */
-const NAMES: Record<LocationKind, readonly string[]> = {
+export const NAMES: Record<LocationKind, readonly string[]> = {
   wasteland: [
     'Заправка Пыль-7',
     'Кладбище машин',
@@ -65,7 +66,7 @@ const NAMES: Record<LocationKind, readonly string[]> = {
   ],
 };
 
-const START_NAME = 'Пустошь у Колодца';
+export const START_NAME = 'Пустошь у Колодца';
 
 /** Многооктавный шум в [-1, 1]. */
 function fbm(noise: NoiseFunction2D, x: number, y: number, octaves = 3): number {
@@ -227,7 +228,7 @@ export function generateWorld(seed: number): WorldMap {
   // Порядок названий внутри типа — свой для каждого мира.
   const names = new Map<LocationKind, string[]>();
   for (const kind of Object.keys(NAMES) as LocationKind[]) {
-    const arr = [...NAMES[kind]];
+    const arr = NAMES[kind].filter((n) => !RESERVED_NAMES.has(n));
     for (let i = arr.length - 1; i > 0; i--) {
       const j = rng.int(0, i);
       [arr[i], arr[j]] = [arr[j]!, arr[i]!];
@@ -275,6 +276,23 @@ export function generateWorld(seed: number): WorldMap {
   }
   const target = rng.int(MIN_LOCATIONS, MAX_LOCATIONS) - 1;
   const placed: { x: number; y: number }[] = [{ ...START_POS }];
+
+  // Хаб и сюжетные локации (M6) — до процедурных, чтобы те держали дистанцию от них.
+  const story = placeStoryLocations(world, candidates, placed, rng);
+  const hub = addLocation(HUB_ID, story.hub.x, story.hub.y, 'camp', HUB_NAME, 1);
+  hub.width = HUB_SIZE.w;
+  hub.height = HUB_SIZE.h;
+  hub.handmadeMap = HUB_MAP;
+  hub.story = true;
+  hub.discovered = true;
+  world.cells[cellIndex(world, hub.wx, hub.wy)]!.danger = 1;
+  STORY_LOCATIONS.forEach((spec, i) => {
+    const p = story.locations[i]!;
+    const def = addLocation(spec.id, p.x, p.y, spec.kind, spec.name, world.cells[cellIndex(world, p.x, p.y)]!.danger);
+    def.story = true;
+  });
+  const procedural = placed.length;
+
   for (const gap of [3, 2]) {
     for (const c of candidates) {
       if (placed.length > target) break;
@@ -284,7 +302,7 @@ export function generateWorld(seed: number): WorldMap {
   }
 
   const defs: LocationDef[] = [];
-  placed.slice(1).forEach((p, n) => {
+  placed.slice(procedural).forEach((p, n) => {
     const cell = world.cells[cellIndex(world, p.x, p.y)]!;
     const nearMountains = [...Array(9).keys()].some((k) => {
       const nx = p.x + (k % 3) - 1;
@@ -309,15 +327,50 @@ export function generateWorld(seed: number): WorldMap {
   }
   for (const d of defs) d.name = nameFor(d.kind);
 
-  // Старт открыт с окрестностями; 2–3 ближайшие локации известны заранее (слухи, карта наставника).
+  // Старт открыт с окрестностями; хаб и 1–2 ближайшие локации известны заранее (слухи, карта наставника).
   revealAround(world, START_POS.x, START_POS.y, 1);
+  world.cells[cellIndex(world, hub.wx, hub.wy)]!.revealed = true;
   const nearest = [...defs].sort(
     (a, b) => Math.hypot(a.wx - START_POS.x, a.wy - START_POS.y) - Math.hypot(b.wx - START_POS.x, b.wy - START_POS.y),
   );
-  const known = rng.int(2, 3);
+  const known = rng.int(1, 2);
   for (const d of nearest.slice(0, known)) {
     d.discovered = true;
     world.cells[cellIndex(world, d.wx, d.wy)]!.revealed = true;
   }
   return world;
+}
+
+/**
+ * Клетки хаба и сюжетных локаций: хаб — в HUB_DIST от старта, сюжетные — в своём кольце расстояний,
+ * не ближе 3 (при нехватке 2, затем 1) к уже поставленным. Если кольцо пусто, оно расширяется.
+ * Кандидаты — достижимые клетки в перемешанном порядке; выбранные добавляются в `placed`.
+ */
+function placeStoryLocations(
+  world: WorldMap,
+  candidates: readonly { x: number; y: number }[],
+  placed: { x: number; y: number }[],
+  rng: Rng,
+): { hub: { x: number; y: number }; locations: { x: number; y: number }[] } {
+  const pick = (min: number, max: number, preferWaste: boolean): { x: number; y: number } => {
+    for (let grow = 0; grow < WORLD_W; grow++) {
+      for (const gap of [3, 2, 1]) {
+        const ok = candidates.filter((c) => {
+          const d = chebyshev(c.x, c.y, START_POS.x, START_POS.y);
+          if (d < Math.max(1, min - grow) || d > max + grow) return false;
+          return placed.every((p) => chebyshev(p.x, p.y, c.x, c.y) >= gap);
+        });
+        if (ok.length === 0) continue;
+        const waste = preferWaste ? ok.filter((c) => world.cells[cellIndex(world, c.x, c.y)]!.biome === 'wasteland') : [];
+        const list = waste.length > 0 ? waste : ok;
+        const c = list[rng.int(0, list.length - 1)]!;
+        placed.push(c);
+        return c;
+      }
+    }
+    throw new Error('Нет места для сюжетной локации');
+  };
+  const hub = pick(HUB_DIST.min, HUB_DIST.max, true);
+  const locations = STORY_LOCATIONS.map((s) => pick(s.dist.min, s.dist.max, false));
+  return { hub, locations };
 }

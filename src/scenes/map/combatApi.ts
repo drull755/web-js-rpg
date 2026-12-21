@@ -2,6 +2,7 @@
  * Адаптер карты к движку боя (src/rules/combat) и ИИ (src/ai). Все вызовы правил из сцены — здесь,
  * чтобы контроллер боя не зависел от точных сигнатур модулей других сессий.
  */
+import { t as tr } from '../../core/i18n';
 import type { Rng } from '../../core/rng';
 import { addXp, effectiveAttributes, skillValue } from '../../model/character';
 import type { ContainerState, PlayerState } from '../../model/types';
@@ -104,7 +105,7 @@ export function moveCost(s: CombatState, who: CombatantId, path: readonly Point[
 }
 
 export function canFlee(s: CombatState, map: CombatMap): { allowed: boolean; reason?: string } {
-  return fleeAllowed(s, map) ? { allowed: true } : { allowed: false, reason: 'Сбежать можно только с края карты или с выхода.' };
+  return fleeAllowed(s, map) ? { allowed: true } : { allowed: false, reason: tr('combat.log.fleeEdge') };
 }
 
 /** Опыт и трупы-контейнеры (по id врага). Лут детерминирован от сида локации и id врага. */

@@ -1,47 +1,67 @@
 {
   "id": "spawns",
-  "comment": "Группы врагов по опасности локации (0..10). Берётся последняя таблица с danger <= опасности, группа — по весу.",
+  "comment": "Группы врагов по опасности локации (0..10). Берётся последняя таблица с danger <= опасности, группа — по весу. kinds — только в этих типах локаций (bunker, cave…), notKinds — кроме них. Турели и роботы — только bunker, жуки и слизни — только cave.",
   "tables": [
     { "danger": 0, "groups": [
       { "weight": 30, "enemies": [{ "id": "giant_rat", "count": { "min": 1, "max": 2 } }] },
-      { "weight": 20, "enemies": [{ "id": "scavenger", "count": { "min": 1, "max": 1 } }] },
-      { "weight": 15, "enemies": [{ "id": "mad_dog", "count": { "min": 1, "max": 1 } }] }
+      { "weight": 20, "enemies": [{ "id": "scavenger", "count": { "min": 1, "max": 1 } }], "notKinds": ["cave"] },
+      { "weight": 15, "enemies": [{ "id": "mad_dog", "count": { "min": 1, "max": 1 } }], "notKinds": ["bunker"] }
     ] },
     { "danger": 1, "groups": [
       { "weight": 25, "enemies": [{ "id": "giant_rat", "count": { "min": 2, "max": 3 } }] },
-      { "weight": 20, "enemies": [{ "id": "mad_dog", "count": { "min": 1, "max": 2 } }] },
-      { "weight": 20, "enemies": [{ "id": "scavenger", "count": { "min": 1, "max": 2 } }] },
-      { "weight": 20, "enemies": [{ "id": "raider_knife", "count": { "min": 1, "max": 1 } }] }
+      { "weight": 20, "enemies": [{ "id": "mad_dog", "count": { "min": 1, "max": 2 } }], "notKinds": ["bunker"] },
+      { "weight": 20, "enemies": [{ "id": "scavenger", "count": { "min": 1, "max": 2 } }], "notKinds": ["cave"] },
+      { "weight": 20, "enemies": [{ "id": "raider_knife", "count": { "min": 1, "max": 1 } }], "notKinds": ["cave"] },
+      { "weight": 25, "enemies": [{ "id": "acid_slug", "count": { "min": 1, "max": 1 } }], "kinds": ["cave"] },
+      { "weight": 25, "enemies": [{ "id": "bunker_turret", "count": { "min": 1, "max": 1 } }], "kinds": ["bunker"] }
     ] },
     { "danger": 2, "groups": [
-      { "weight": 20, "enemies": [{ "id": "mad_dog", "count": { "min": 2, "max": 2 } }] },
-      { "weight": 25, "enemies": [{ "id": "raider_knife", "count": { "min": 1, "max": 1 } }, { "id": "scavenger", "count": { "min": 0, "max": 1 } }] },
-      { "weight": 20, "enemies": [{ "id": "raider_gunner", "count": { "min": 1, "max": 1 } }] },
-      { "weight": 15, "enemies": [{ "id": "giant_rat", "count": { "min": 3, "max": 4 } }] }
+      { "weight": 20, "enemies": [{ "id": "mad_dog", "count": { "min": 2, "max": 2 } }], "notKinds": ["bunker"] },
+      { "weight": 25, "enemies": [{ "id": "raider_knife", "count": { "min": 1, "max": 1 } }, { "id": "scavenger", "count": { "min": 0, "max": 1 } }], "notKinds": ["cave"] },
+      { "weight": 20, "enemies": [{ "id": "raider_gunner", "count": { "min": 1, "max": 1 } }], "notKinds": ["cave"] },
+      { "weight": 15, "enemies": [{ "id": "giant_rat", "count": { "min": 3, "max": 4 } }] },
+      { "weight": 30, "enemies": [{ "id": "acid_slug", "count": { "min": 1, "max": 1 } }, { "id": "giant_rat", "count": { "min": 0, "max": 1 } }], "kinds": ["cave"] },
+      { "weight": 30, "enemies": [{ "id": "bunker_turret", "count": { "min": 1, "max": 1 } }, { "id": "giant_rat", "count": { "min": 0, "max": 1 } }], "kinds": ["bunker"] }
     ] },
     { "danger": 3, "groups": [
-      { "weight": 25, "enemies": [{ "id": "raider_knife", "count": { "min": 1, "max": 1 } }, { "id": "raider_gunner", "count": { "min": 1, "max": 1 } }] },
-      { "weight": 20, "enemies": [{ "id": "mad_dog", "count": { "min": 2, "max": 3 } }] },
-      { "weight": 20, "enemies": [{ "id": "acid_beetle", "count": { "min": 1, "max": 1 } }] },
-      { "weight": 15, "enemies": [{ "id": "raider_knife", "count": { "min": 2, "max": 2 } }] }
+      { "weight": 25, "enemies": [{ "id": "raider_knife", "count": { "min": 1, "max": 1 } }, { "id": "raider_gunner", "count": { "min": 1, "max": 1 } }], "notKinds": ["cave"] },
+      { "weight": 20, "enemies": [{ "id": "mad_dog", "count": { "min": 2, "max": 2 } }], "notKinds": ["bunker"] },
+      { "weight": 15, "enemies": [{ "id": "raider_knife", "count": { "min": 1, "max": 1 } }, { "id": "scavenger", "count": { "min": 1, "max": 1 } }], "notKinds": ["cave"] },
+      { "weight": 10, "enemies": [{ "id": "dog_alpha", "count": { "min": 1, "max": 1 } }], "notKinds": ["bunker"] },
+      { "weight": 12, "enemies": [{ "id": "raider_brute", "count": { "min": 1, "max": 1 } }], "notKinds": ["cave"] },
+      { "weight": 25, "enemies": [{ "id": "acid_beetle", "count": { "min": 1, "max": 1 } }], "kinds": ["cave"] },
+      { "weight": 25, "enemies": [{ "id": "acid_slug", "count": { "min": 1, "max": 2 } }, { "id": "giant_rat", "count": { "min": 0, "max": 1 } }], "kinds": ["cave"] },
+      { "weight": 30, "enemies": [{ "id": "bunker_turret", "count": { "min": 1, "max": 2 } }], "kinds": ["bunker"] }
     ] },
     { "danger": 4, "groups": [
-      { "weight": 25, "enemies": [{ "id": "raider_knife", "count": { "min": 1, "max": 2 } }, { "id": "raider_gunner", "count": { "min": 1, "max": 1 } }, { "id": "raider_medic", "count": { "min": 0, "max": 1 } }] },
-      { "weight": 20, "enemies": [{ "id": "acid_beetle", "count": { "min": 1, "max": 2 } }] },
-      { "weight": 15, "enemies": [{ "id": "auto_turret", "count": { "min": 1, "max": 1 } }] },
-      { "weight": 15, "enemies": [{ "id": "mad_dog", "count": { "min": 3, "max": 4 } }] }
+      { "weight": 25, "enemies": [{ "id": "raider_knife", "count": { "min": 1, "max": 2 } }, { "id": "raider_gunner", "count": { "min": 1, "max": 1 } }, { "id": "raider_medic", "count": { "min": 0, "max": 1 } }], "notKinds": ["cave"] },
+      { "weight": 15, "enemies": [{ "id": "mad_dog", "count": { "min": 3, "max": 4 } }], "notKinds": ["bunker"] },
+      { "weight": 15, "enemies": [{ "id": "dog_alpha", "count": { "min": 1, "max": 1 } }, { "id": "mad_dog", "count": { "min": 1, "max": 2 } }], "notKinds": ["bunker"] },
+      { "weight": 15, "enemies": [{ "id": "raider_sniper", "count": { "min": 1, "max": 1 } }, { "id": "raider_knife", "count": { "min": 1, "max": 1 } }], "notKinds": ["cave", "bunker"] },
+      { "weight": 15, "enemies": [{ "id": "raider_brute", "count": { "min": 1, "max": 1 } }, { "id": "scavenger", "count": { "min": 1, "max": 1 } }], "notKinds": ["cave"] },
+      { "weight": 25, "enemies": [{ "id": "acid_beetle", "count": { "min": 1, "max": 2 } }], "kinds": ["cave"] },
+      { "weight": 20, "enemies": [{ "id": "acid_slug", "count": { "min": 2, "max": 3 } }], "kinds": ["cave"] },
+      { "weight": 25, "enemies": [{ "id": "security_bot", "count": { "min": 1, "max": 1 } }], "kinds": ["bunker"] },
+      { "weight": 20, "enemies": [{ "id": "auto_turret", "count": { "min": 1, "max": 1 } }], "kinds": ["bunker"] }
     ] },
     { "danger": 5, "groups": [
-      { "weight": 25, "enemies": [{ "id": "raider_boss", "count": { "min": 1, "max": 1 } }, { "id": "raider_knife", "count": { "min": 1, "max": 2 } }] },
+      { "weight": 25, "enemies": [{ "id": "raider_boss", "count": { "min": 1, "max": 1 } }, { "id": "raider_knife", "count": { "min": 1, "max": 2 } }], "notKinds": ["cave"] },
       { "weight": 20, "enemies": [{ "id": "mutant_brute", "count": { "min": 1, "max": 1 } }] },
-      { "weight": 20, "enemies": [{ "id": "raider_gunner", "count": { "min": 2, "max": 2 } }, { "id": "raider_medic", "count": { "min": 1, "max": 1 } }] },
-      { "weight": 15, "enemies": [{ "id": "auto_turret", "count": { "min": 1, "max": 1 } }, { "id": "raider_gunner", "count": { "min": 1, "max": 1 } }] }
+      { "weight": 20, "enemies": [{ "id": "raider_gunner", "count": { "min": 2, "max": 2 } }, { "id": "raider_medic", "count": { "min": 1, "max": 1 } }], "notKinds": ["cave"] },
+      { "weight": 15, "enemies": [{ "id": "raider_brute", "count": { "min": 1, "max": 1 } }, { "id": "raider_sniper", "count": { "min": 1, "max": 1 } }], "notKinds": ["cave", "bunker"] },
+      { "weight": 15, "enemies": [{ "id": "dog_alpha", "count": { "min": 1, "max": 1 } }, { "id": "mad_dog", "count": { "min": 2, "max": 2 } }], "notKinds": ["bunker"] },
+      { "weight": 25, "enemies": [{ "id": "acid_beetle", "count": { "min": 1, "max": 2 } }, { "id": "acid_slug", "count": { "min": 1, "max": 1 } }], "kinds": ["cave"] },
+      { "weight": 25, "enemies": [{ "id": "auto_turret", "count": { "min": 1, "max": 1 } }, { "id": "raider_gunner", "count": { "min": 1, "max": 1 } }], "kinds": ["bunker"] },
+      { "weight": 25, "enemies": [{ "id": "security_bot", "count": { "min": 1, "max": 1 } }, { "id": "bunker_turret", "count": { "min": 1, "max": 1 } }], "kinds": ["bunker"] }
     ] },
     { "danger": 7, "groups": [
-      { "weight": 25, "enemies": [{ "id": "raider_boss", "count": { "min": 1, "max": 1 } }, { "id": "raider_gunner", "count": { "min": 1, "max": 2 } }, { "id": "raider_medic", "count": { "min": 1, "max": 1 } }] },
+      { "weight": 25, "enemies": [{ "id": "raider_boss", "count": { "min": 1, "max": 1 } }, { "id": "raider_gunner", "count": { "min": 1, "max": 2 } }, { "id": "raider_medic", "count": { "min": 1, "max": 1 } }], "notKinds": ["cave"] },
       { "weight": 20, "enemies": [{ "id": "mutant_brute", "count": { "min": 1, "max": 2 } }] },
-      { "weight": 20, "enemies": [{ "id": "acid_beetle", "count": { "min": 2, "max": 3 } }, { "id": "mad_dog", "count": { "min": 1, "max": 1 } }] },
-      { "weight": 15, "enemies": [{ "id": "auto_turret", "count": { "min": 2, "max": 2 } }, { "id": "raider_knife", "count": { "min": 1, "max": 2 } }] }
+      { "weight": 15, "enemies": [{ "id": "raider_brute", "count": { "min": 2, "max": 2 } }, { "id": "raider_sniper", "count": { "min": 1, "max": 1 } }], "notKinds": ["cave", "bunker"] },
+      { "weight": 15, "enemies": [{ "id": "dog_alpha", "count": { "min": 1, "max": 1 } }, { "id": "mad_dog", "count": { "min": 2, "max": 3 } }], "notKinds": ["bunker"] },
+      { "weight": 25, "enemies": [{ "id": "acid_beetle", "count": { "min": 2, "max": 3 } }, { "id": "acid_slug", "count": { "min": 1, "max": 1 } }], "kinds": ["cave"] },
+      { "weight": 20, "enemies": [{ "id": "auto_turret", "count": { "min": 2, "max": 2 } }, { "id": "raider_knife", "count": { "min": 1, "max": 2 } }], "kinds": ["bunker"] },
+      { "weight": 25, "enemies": [{ "id": "security_bot", "count": { "min": 2, "max": 2 } }, { "id": "auto_turret", "count": { "min": 0, "max": 1 } }], "kinds": ["bunker"] }
     ] }
   ]
 }

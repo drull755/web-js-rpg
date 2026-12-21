@@ -1,0 +1,83 @@
+{
+  "mad_dog": {
+    "name": "Mad Dog",
+    "naturalAttack": {
+      "name": "Bite"
+    }
+  },
+  "giant_rat": {
+    "name": "Giant Rat",
+    "naturalAttack": {
+      "name": "Bite"
+    }
+  },
+  "mutant_brute": {
+    "name": "Mutant Brute",
+    "naturalAttack": {
+      "name": "Ham Fists"
+    }
+  },
+  "acid_beetle": {
+    "name": "Acid Beetle",
+    "naturalAttack": {
+      "name": "Acid Spit"
+    }
+  },
+  "auto_turret": {
+    "name": "Auto-Turret",
+    "naturalAttack": {
+      "name": "Machine Gun"
+    }
+  },
+  "raider_knife": {
+    "name": "Raider Cutter"
+  },
+  "raider_gunner": {
+    "name": "Raider Gunner"
+  },
+  "raider_boss": {
+    "name": "Gang Boss"
+  },
+  "raider_medic": {
+    "name": "Gang Sawbones"
+  },
+  "scavenger": {
+    "name": "Scavenger"
+  },
+  "dog_alpha": {
+    "name": "Alpha Dog",
+    "naturalAttack": {
+      "name": "Rending Bite"
+    }
+  },
+  "acid_slug": {
+    "name": "Acid Slug",
+    "naturalAttack": {
+      "name": "Acid Burn"
+    }
+  },
+  "bunker_turret": {
+    "name": "Fixed Turret",
+    "naturalAttack": {
+      "name": "Twin Barrel"
+    }
+  },
+  "security_bot": {
+    "name": "Security Bot",
+    "naturalAttack": {
+      "name": "Shock Prod"
+    }
+  },
+  "boss_signal_warden": {
+    "name": "Signal Warden",
+    "naturalAttack": {
+      "name": "Rotary Gun"
+    }
+  },
+  "raider_sniper": {
+    "name": "Raider Sniper"
+  },
+  "raider_brute": {
+    "name": "Raider Brute"
+  }
+}

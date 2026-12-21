@@ -1,0 +1,22 @@
+{
+  "steady_hand": { "name": "Steady Hand", "description": "Your barrel doesn’t dance, even with bullets whistling past. +10 to hit with ranged weapons." },
+  "cold_math": { "name": "Cold Math", "description": "You aim on the exhale, no fuss. Aimed shots cost 1 AP less." },
+  "quick_fingers": { "name": "Quick Fingers", "description": "Trigger, bolt, trigger. Single shots with light guns cost 1 AP less." },
+  "scrap_gunsmith": { "name": "Scrap Gunsmith", "description": "You know how to sweet-talk a bent pipe into shooting straight. +10 to hit and +2 damage with improvised weapons." },
+  "brawler": { "name": "Bar Brawler", "description": "All those fights behind the water tower paid off. +10 to hit and +3 damage in melee." },
+  "butcher": { "name": "Butcher", "description": "Short swing, clean hit. Melee strikes cost 1 AP less." },
+  "weak_spot": { "name": "Weak Spot", "description": "You see where armor has a seam and a beast has a soft belly. +5% crit chance." },
+  "finisher": { "name": "Finisher", "description": "When you hit the right spot, you make it count. Crit damage multiplier +0.5." },
+  "long_sight": { "name": "Long Sight", "description": "The wastes are flat and your eye is trained. +15 to hit targets 6 or more cells away." },
+  "slippery": { "name": "Slippery", "description": "You’re never where they’re aiming. +8 to dodge any attack." },
+  "tough": { "name": "Tough", "description": "They’ve buried you twice already. +12 max Health." },
+  "tanned_hide": { "name": "Tanned Hide", "description": "Sand and sun cured your skin like boot leather. +1 damage threshold, +10% resistance to normal damage." },
+  "iron_gut": { "name": "Iron Gut", "description": "You’ve drunk from puddles and eaten things that wriggled. +40% poison resistance, 50% chance not to get poisoned at all." },
+  "field_medic": { "name": "Field Medic", "description": "You bandage on the run with steady hands. Meds and bandages heal 30% more; bleeding stops half the time." },
+  "haggler": { "name": "Haggler", "description": "You knock the price down without raising your voice. Buy cheaper, sell higher (like +30 Barter)." },
+  "honey_tongue": { "name": "Honey Tongue", "description": "Words just fall into the right order. +15 Speech." },
+  "quick_study": { "name": "Quick Study", "description": "You learn from others’ mistakes, and twice as much from your own. +15% to all XP gained." },
+  "rummager": { "name": "Rummager", "description": "A nose for useful junk. One extra find in every container." },
+  "trailblazer": { "name": "Trailblazer", "description": "You read tracks in the sand like a newspaper. +15 Survival, +2 Initiative." },
+  "nimble_fingers": { "name": "Nimble Fingers", "description": "Locks and circuit boards give in to you easier than people. +15 Lockpick and +10 Electronics." }
+}

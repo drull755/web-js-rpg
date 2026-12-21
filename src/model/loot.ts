@@ -84,10 +84,15 @@ export function rollLoot(tableId: string, rng: Rng, danger = 0): { items: ItemSt
 /**
  * Заполняет контейнер при первом открытии: сид — `hashSeed(locationSeed, container.id)`, поэтому одна и та же
  * локация даёт тот же лут. Повторный вызов ничего не меняет.
+ * `extraRolls` — дополнительные находки (перк «Барахольщик»): по первому предмету из отдельных бросков таблицы.
  */
-export function openContainer(container: ContainerState, locationSeed: number | string, danger: number): ContainerState {
+export function openContainer(container: ContainerState, locationSeed: number | string, danger: number, extraRolls = 0): ContainerState {
   if (container.items !== undefined) return container;
   const { items, money } = rollLoot(container.lootTable, new Rng(hashSeed(locationSeed, container.id)), danger);
+  for (let k = 0; k < extraRolls; k++) {
+    const extra = rollLoot(container.lootTable, new Rng(hashSeed(locationSeed, container.id, 'extra', k)), danger).items[0];
+    if (extra) addStacks(items, [extra]);
+  }
   container.items = items;
   container.money = (container.money ?? 0) + money;
   return container;

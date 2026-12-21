@@ -1,0 +1,162 @@
+{
+  "id": "main_02_bunker",
+  "title": "Дверь «Родника»",
+  "giverName": "Вик",
+  "summary": "Голос идёт из довоенного бункера «Родник» на северо-востоке. Гермодверь заперта на карточный замок.",
+  "onStart": [
+    {
+      "type": "flag",
+      "flag": "reveal_signal_bunker",
+      "value": true
+    },
+    {
+      "type": "note",
+      "text": "Вик: «Карта есть у Ордена — Писарь Илья. Карта есть у Коса — у Коса есть всё, у чего есть цена»."
+    },
+    {
+      "type": "note",
+      "text": "Вик: «Или руками: вскрыть панель (Электроника) или отжать привод ломом (Ремонт). Только не перепутай — сирену слышно до Колодца»."
+    },
+    {
+      "type": "note",
+      "text": "Сигнал: «Говорит убежище „Родник“. Чистая вода. Безопасность. Крыша и врач для каждого. Идите на сигнал»."
+    }
+  ],
+  "stages": [
+    {
+      "id": "card",
+      "description": "Гермодверь «Родника» заперта на карточный замок. Нужна ключ-карта — или умелые руки.",
+      "mode": "anyOf",
+      "objectives": [
+        {
+          "id": "order",
+          "type": "flag",
+          "flag": "act1_card_order",
+          "value": true,
+          "text": "Получить ключ-карту у Писаря Ильи (Орден Литеры)"
+        },
+        {
+          "id": "rust",
+          "type": "flag",
+          "flag": "act1_card_rust",
+          "value": true,
+          "text": "Или купить карту у Коса (Ржавые)"
+        },
+        {
+          "id": "hack",
+          "type": "flag",
+          "flag": "act1_door_hacked",
+          "value": true,
+          "text": "Или вскрыть замок бункера (Электроника 60 или Ремонт 55)"
+        },
+        {
+          "id": "found",
+          "type": "fetch",
+          "item": "bunker_keycard",
+          "count": 1,
+          "consume": false,
+          "hidden": true,
+          "text": "Раздобыть ключ-карту"
+        }
+      ],
+      "next": [
+        {
+          "when": {
+            "objective": "hack"
+          },
+          "complete": "hack"
+        },
+        {
+          "stage": "door"
+        }
+      ]
+    },
+    {
+      "id": "door",
+      "description": "Ключ-карта у тебя. Осталось дойти до бункера «Родник» и открыть гермодверь.",
+      "objectives": [
+        {
+          "id": "open",
+          "type": "flag",
+          "flag": "act1_bunker_open",
+          "value": true,
+          "text": "Открыть гермодверь «Родника» картой"
+        }
+      ],
+      "next": [
+        {
+          "when": {
+            "flag": "act1_card_order"
+          },
+          "complete": "order"
+        },
+        {
+          "when": {
+            "flag": "act1_card_rust"
+          },
+          "complete": "rust"
+        },
+        {
+          "complete": "card"
+        }
+      ]
+    }
+  ],
+  "outcomes": {
+    "order": {
+      "title": "Дверь открыта картой Ордена",
+      "effects": [
+        {
+          "type": "rep",
+          "faction": "order",
+          "delta": 5
+        }
+      ]
+    },
+    "rust": {
+      "title": "Дверь открыта картой Ржавых",
+      "effects": [
+        {
+          "type": "rep",
+          "faction": "rust",
+          "delta": 5
+        }
+      ]
+    },
+    "hack": {
+      "title": "Замок вскрыт без всякой карты",
+      "effects": [
+        {
+          "type": "xp",
+          "amount": 150
+        }
+      ]
+    },
+    "card": {
+      "title": "Дверь открыта найденной картой"
+    }
+  },
+  "onComplete": [
+    {
+      "type": "xp",
+      "amount": 400
+    },
+    {
+      "type": "startQuest",
+      "quest": "main_03_truth"
+    }
+  ],
+  "locations": {
+    "signal_bunker": {
+      "name": "Бункер «Родник»",
+      "kind": "bunker",
+      "danger": 3,
+      "pois": [
+        {
+          "id": "act1_bunker_door",
+          "type": "object"
+        }
+      ]
+    }
+  }
+}

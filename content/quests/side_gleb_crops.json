@@ -1,0 +1,226 @@
+{
+  "id": "side_gleb_crops",
+  "title": "Гибнущие посевы",
+  "giver": "farmer_gleb",
+  "giverName": "Глеб",
+  "summary": "У Глеба вянут грядки. Он думает, что кто-то отравил оросительный ручей выше по течению.",
+  "stages": [
+    {
+      "id": "trace",
+      "description": "Ручей Глеба берёт начало в старой промоине к северо-западу. Дойти до источника.",
+      "onEnter": [
+        {
+          "type": "note",
+          "text": "Глеб: «Ручей пахнет как больная зубная боль. Дальше по течению всё жёлтое»."
+        }
+      ],
+      "objectives": [
+        {
+          "id": "reach",
+          "type": "goto",
+          "text": "Дойти до источника ручья",
+          "location": "side_poison_spring"
+        }
+      ],
+      "next": [
+        {
+          "stage": "source"
+        }
+      ]
+    },
+    {
+      "id": "source",
+      "description": "Источник мутный и пахнет кислым. Выяснить, что его травит, и как с этим справиться.",
+      "mode": "anyOf",
+      "objectives": [
+        {
+          "id": "analyze",
+          "type": "skill",
+          "text": "Разобрать пробы воды и найти яд",
+          "skill": "medicine",
+          "target": "spring_source",
+          "min": 50
+        },
+        {
+          "id": "dig",
+          "type": "skill",
+          "text": "Отвести отравленную жилу в другое русло",
+          "skill": "survival",
+          "target": "spring_source",
+          "min": 45
+        },
+        {
+          "id": "clear",
+          "type": "kill",
+          "text": "Перебить кислотных жуков у источника",
+          "enemyType": "acid_beetle",
+          "count": 2,
+          "location": "side_poison_spring"
+        }
+      ],
+      "next": [
+        {
+          "when": {
+            "objective": "analyze"
+          },
+          "stage": "report_filter"
+        },
+        {
+          "when": {
+            "objective": "dig"
+          },
+          "stage": "report_channel"
+        },
+        {
+          "stage": "report_beetles"
+        }
+      ]
+    },
+    {
+      "id": "report_filter",
+      "description": "Это кислота жуков из подземных труб. Рассказать Глебу, как сделать фильтр.",
+      "onEnter": [
+        {
+          "type": "note",
+          "text": "Под источником проходит старая труба — она идёт на запад, в сторону бункера. Что-то в ней гниёт."
+        }
+      ],
+      "objectives": [
+        {
+          "id": "tell",
+          "type": "talk",
+          "text": "Рассказать Глебу про фильтр",
+          "npc": "farmer_gleb"
+        }
+      ],
+      "next": [
+        {
+          "complete": "filter"
+        }
+      ]
+    },
+    {
+      "id": "report_channel",
+      "description": "Жила отведена. Сказать Глебу, что вода скоро очистится.",
+      "objectives": [
+        {
+          "id": "tell",
+          "type": "talk",
+          "text": "Рассказать Глебу про новое русло",
+          "npc": "farmer_gleb"
+        }
+      ],
+      "next": [
+        {
+          "complete": "channel"
+        }
+      ]
+    },
+    {
+      "id": "report_beetles",
+      "description": "Жуки перебиты, но сама жила осталась. Рассказать Глебу.",
+      "objectives": [
+        {
+          "id": "tell",
+          "type": "talk",
+          "text": "Рассказать Глебу про жуков",
+          "npc": "farmer_gleb"
+        }
+      ],
+      "next": [
+        {
+          "complete": "cleared"
+        }
+      ]
+    }
+  ],
+  "outcomes": {
+    "filter": {
+      "title": "Фильтр у ручья",
+      "effects": [
+        {
+          "type": "xp",
+          "amount": 300
+        },
+        {
+          "type": "money",
+          "amount": 60
+        },
+        {
+          "type": "rep",
+          "faction": "settlers",
+          "delta": 15
+        },
+        {
+          "type": "flag",
+          "flag": "gleb_filter",
+          "value": true
+        },
+        {
+          "type": "item",
+          "item": "antirad",
+          "count": 1
+        }
+      ]
+    },
+    "channel": {
+      "title": "Ручей отведён",
+      "effects": [
+        {
+          "type": "xp",
+          "amount": 260
+        },
+        {
+          "type": "money",
+          "amount": 40
+        },
+        {
+          "type": "rep",
+          "faction": "settlers",
+          "delta": 10
+        },
+        {
+          "type": "flag",
+          "flag": "gleb_channel",
+          "value": true
+        }
+      ]
+    },
+    "cleared": {
+      "title": "Жуки перебиты, яд остался",
+      "effects": [
+        {
+          "type": "xp",
+          "amount": 280
+        },
+        {
+          "type": "money",
+          "amount": 30
+        },
+        {
+          "type": "rep",
+          "faction": "settlers",
+          "delta": 8
+        },
+        {
+          "type": "flag",
+          "flag": "gleb_beetles",
+          "value": true
+        }
+      ]
+    }
+  },
+  "locations": {
+    "side_poison_spring": {
+      "name": "Промоина с источником",
+      "kind": "cave",
+      "danger": 3,
+      "pois": [
+        {
+          "id": "spring_source",
+          "type": "object"
+        }
+      ]
+    }
+  }
+}

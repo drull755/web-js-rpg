@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
-import { t, type StringKey } from '../core/i18n';
-import { clearGame } from '../model/game';
+import { getLocale, localeName, nextLocale, setLocale, t, type StringKey } from '../core/i18n';
+import { combatUi } from '../ui/combat/state';
+import { clearGame, getGame, hasGame } from '../model/game';
 import { playerEvents } from '../model/session';
 import { pushBackHandler } from '../platform/back';
 import { cssSize, fitCamera, getSafeArea } from '../platform/display';
@@ -127,6 +128,17 @@ export class PdaScene extends Phaser.Scene {
   /** Закрыть КПК и вернуть управление карте. */
   close(): void {
     this.scene.stop();
+  }
+
+  /**
+   * Сменить язык посреди игры: игровые сцены пересоздаются из текущего состояния (как после загрузки),
+   * изменения локации записываются при её остановке. Сохранения не трогаются. В бою недоступно.
+   */
+  private switchLanguage(): void {
+    setLocale(nextLocale());
+    if (!hasGame()) return this.rebuild();
+    this.paused = []; // сцены под нами останавливает enterLoadedGame
+    enterLoadedGame(this, getGame());
   }
 
   private toMainMenu(): void {
@@ -336,6 +348,9 @@ export class PdaScene extends Phaser.Scene {
       items = [
         { label: `${t('term.phosphor')}: ${phosphor}`, action: () => theme.togglePhosphor() },
         { label: `${t('term.crt')}: ${s.crtEffects ? t('term.on') : t('term.off')}`, action: () => theme.toggleCrt() },
+        combatUi.active
+          ? { label: t('term.languageBlocked'), disabled: true }
+          : { label: `${t('term.language')}: ${localeName(getLocale())}`, action: () => this.switchLanguage() },
         {
           label: t('term.back'),
           action: () => {

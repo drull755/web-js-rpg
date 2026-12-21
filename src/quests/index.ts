@@ -26,5 +26,6 @@ export {
   type QuestTarget,
 } from './engine';
 export { getQuestDef, manualQuestDefs, registerQuestDef } from './registry';
+export { questNoteText } from './i18n';
 export { generateBoardQuests, questLocationRequests, type BoardOptions, type LocationRequest } from './procedural';
 export type * from './types';

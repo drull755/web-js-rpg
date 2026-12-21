@@ -4,6 +4,8 @@
  */
 import { derivedStats, effectiveAttributes } from './character';
 import { getItemDef, isArmor, isConsumable, isWeapon } from './content';
+import { perkHealMult } from './perks';
+import { hasKey, t as tr, tk } from '../core/i18n';
 import { EQUIP_SLOTS, type Character, type ContainerState, type EquipSlot, type Inventory, type ItemStack } from './types';
 
 // ── uid ────────────────────────────────────────────────────────────
@@ -145,29 +147,29 @@ const BELT_SLOTS: readonly EquipSlot[] = ['belt1', 'belt2', 'belt3'];
 /** null — можно надеть, иначе причина для игрока. */
 export function canEquip(c: Character, inv: Inventory, uid: string, slot: EquipSlot): string | null {
   const stack = findStack(inv, uid);
-  if (!stack) return 'Предмета нет в инвентаре';
+  if (!stack) return tr('inv.err.noItem');
   const def = getItemDef(stack.defId);
   const str = effectiveAttributes(c).str;
 
   if (slot === 'weapon1' || slot === 'weapon2') {
-    if (!isWeapon(def)) return 'Это не оружие';
-    if (str < def.strRequired) return `Нужна Сила ${def.strRequired}`;
+    if (!isWeapon(def)) return tr('inv.err.notWeapon');
+    if (str < def.strRequired) return tr('inv.err.needStr', { n: def.strRequired });
     if (def.twoHanded) {
       const other = inv.equipped[slot === 'weapon1' ? 'weapon2' : 'weapon1'];
       const otherStack = other !== undefined && other !== uid ? findStack(inv, other) : undefined;
       const otherDef = otherStack ? getItemDef(otherStack.defId) : undefined;
-      if (otherDef && isWeapon(otherDef) && otherDef.twoHanded) return 'Два двуручных не унести: второе уже за спиной';
+      if (otherDef && isWeapon(otherDef) && otherDef.twoHanded) return tr('inv.err.twoTwoHanded');
     }
     return null;
   }
   if (slot === 'body' || slot === 'head') {
-    if (!isArmor(def)) return 'Это не броня';
-    if (def.slot !== slot) return slot === 'head' ? 'Это не надевается на голову' : 'Это надевается на голову';
+    if (!isArmor(def)) return tr('inv.err.notArmor');
+    if (def.slot !== slot) return tr(slot === 'head' ? 'inv.err.notHead' : 'inv.err.isHead');
     return null;
   }
   // Пояс: расходники и метательное.
   if (isConsumable(def) || (isWeapon(def) && def.skill === 'explosives')) return null;
-  return 'На пояс вешаются только расходники и метательное';
+  return tr('inv.err.beltOnly');
 }
 
 /** Надевает без проверок (сначала canEquip). Предмет перемещается из другого слота, если был там. */
@@ -214,25 +216,26 @@ export function suggestSlot(c: Character, inv: Inventory, uid: string): EquipSlo
 /** Использует одну штуку расходника. Возвращает строки для лога. */
 export function useConsumable(c: Character, inv: Inventory, uid: string): string[] {
   const stack = findStack(inv, uid);
-  if (!stack) return ['Предмета нет'];
+  if (!stack) return [tr('inv.err.gone')];
   const def = getItemDef(stack.defId);
-  if (!isConsumable(def)) return [`${def.name}: это нельзя использовать`];
-  const log: string[] = [`Использовано: ${def.name}`];
+  if (!isConsumable(def)) return [tr('inv.err.cantUse', { item: def.name })];
+  const log: string[] = [tr('inv.log.use', { item: def.name })];
   const maxHp = derivedStats(c).maxHp;
   for (const eff of def.effects) {
     if (eff.heal !== undefined && eff.heal !== 0) {
       const before = c.hp;
-      c.hp = Math.max(0, Math.min(maxHp, c.hp + eff.heal));
+      const heal = eff.heal > 0 ? Math.floor(eff.heal * perkHealMult(c)) : eff.heal;
+      c.hp = Math.max(0, Math.min(maxHp, c.hp + heal));
       const d = c.hp - before;
-      log.push(d >= 0 ? `Здоровье +${d} (${c.hp}/${maxHp})` : `Здоровье ${d} (${c.hp}/${maxHp})`);
+      log.push(tr('inv.log.health', { d: d >= 0 ? `+${d}` : String(d), hp: c.hp, max: maxHp }));
     }
     if (eff.radiation !== undefined && eff.radiation !== 0) {
       // Облучение появится вместе с состояниями (spec 5.5); пока только сообщаем.
-      log.push(eff.radiation < 0 ? `Радиация выводится (${eff.radiation})` : `Облучение +${eff.radiation}`);
+      log.push(tr(eff.radiation < 0 ? 'inv.log.radOut' : 'inv.log.radIn', { n: eff.radiation }));
     }
     if (eff.modifiers && eff.modifiers.length > 0) {
-      const parts = eff.modifiers.map((m) => `${m.target} ${m.add >= 0 ? '+' : ''}${m.add}`).join(', ');
-      log.push(eff.durationTurns ? `Эффект на ${eff.durationTurns} ходов: ${parts}` : `Эффект: ${parts}`);
+      const parts = eff.modifiers.map((m) => `${modifierName(m.target)} ${m.add >= 0 ? '+' : ''}${m.add}`).join(', ');
+      log.push(eff.durationTurns ? tr('inv.log.effectFor', { n: eff.durationTurns, list: parts }) : tr('inv.log.effect', { list: parts }));
     }
   }
   removeItem(inv, uid, 1);
@@ -244,8 +247,8 @@ export function useConsumable(c: Character, inv: Inventory, uid: string): string
 /** null — можно выбросить/положить в контейнер, иначе причина. */
 export function canDrop(inv: Inventory, uid: string): string | null {
   const stack = findStack(inv, uid);
-  if (!stack) return 'Предмета нет в инвентаре';
-  if (getItemDef(stack.defId).kind === 'quest') return 'Это не выбросить — пригодится';
+  if (!stack) return tr('inv.err.noItem');
+  if (getItemDef(stack.defId).kind === 'quest') return tr('inv.err.questDrop');
   return null;
 }
 
@@ -290,4 +293,10 @@ export function dropToContainer(inv: Inventory, container: ContainerState, uid: 
   container.items ??= [];
   putStack(container.items, part);
   return true;
+}
+
+/** Короткое имя цели модификатора для лога: атрибут, навык или производная характеристика. */
+function modifierName(target: string): string {
+  for (const key of [`attr.short.${target}`, `skill.${target}`, `derived.short.${target}`]) if (hasKey(key)) return tk(key);
+  return target;
 }

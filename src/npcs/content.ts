@@ -4,6 +4,7 @@
  * Файл может содержать один объект или массив. Ошибки контента бросаются при загрузке модуля.
  * Чистый TS, без Phaser.
  */
+import { localize, t } from '../core/i18n';
 import type { NpcDef } from '../model/gameState';
 import { allLootTables } from '../model/content';
 import { allEnemyDefs } from '../rules/combat/enemies';
@@ -59,7 +60,7 @@ export function parseNpcFiles(
         errors.push(`${where}: нет врага «${String(obj.combatAs)}» для combatAs`);
       if (isStr(obj.id)) {
         if (defs.has(obj.id)) errors.push(`${where}: повторный id`);
-        defs.set(obj.id, { ...(obj as unknown as NpcContentDef), kind });
+        defs.set(obj.id, localize('npcs', obj.id, { ...(obj as unknown as NpcContentDef), kind }, ['name', 'title', 'lines']));
       }
     }
   }
@@ -103,7 +104,7 @@ export function actorNpcDef(a: { id: string; name: string; sprite: string; facti
     faction: a.faction,
     kind: 'person',
     combatAs: enemyIds.has(a.sprite) ? a.sprite : 'scavenger',
-    lines: ['Наконец-то кто-то пришёл.'],
+    lines: [t('npc.actor.line')],
   };
 }
 

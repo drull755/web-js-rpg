@@ -1,9 +1,11 @@
 import Phaser from 'phaser';
 import { t } from '../core/i18n';
+import { containerName } from '../world/names';
 import { getItemDef } from '../model/content';
 import { canDrop, dropToContainer, slotOf, takeMoney, totalWeight, transfer } from '../model/inventory';
 import { derivedStats } from '../model/character';
 import { openContainer } from '../model/loot';
+import { perkLootRolls } from '../model/perks';
 import { getPlayer, hasPlayer, notifyPlayerChanged } from '../model/session';
 import type { ContainerState, ItemStack } from '../model/types';
 import { pushBackHandler } from '../platform/back';
@@ -63,7 +65,7 @@ export class ContainerScene extends Phaser.Scene {
     }
     uiEvents.emit('pdaVisible', true);
     const { container, locationSeed, danger } = this.data_;
-    openContainer(container, locationSeed, danger);
+    openContainer(container, locationSeed, danger, hasPlayer() ? perkLootRolls(getPlayer().character) : 0);
 
     const removeBack = pushBackHandler(() => this.close());
     const offTheme = theme.events.on('changed', () => this.rebuild());
@@ -108,7 +110,7 @@ export class ContainerScene extends Phaser.Scene {
     // шапка: имя контейнера и «Взять всё»
     const headY = s.y + 6;
     glowShadow(
-      makeTermText(this, x0, headY + MIN_TOUCH / 2, c.name.toUpperCase(), {
+      makeTermText(this, x0, headY + MIN_TOUCH / 2, containerName(c.name).toUpperCase(), {
         fontSize: `${FONT_SIZE.large}px`,
         color: p.bright.css,
       }).setOrigin(0, 0.5),

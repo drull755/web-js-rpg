@@ -326,6 +326,8 @@ describe('отслеживание и цель на карте', () => {
 
   it('неоткрытая локация — known=false', () => {
     startQuest('q_missing_scav');
+    // старт квеста открывает его локации на карте (заказчик говорит, куда идти) — скрываем вручную
+    getGame().world.locations['collapsed_mall']!.discovered = false;
     expect(questTarget('q_missing_scav')).toEqual({ locationId: 'collapsed_mall', poi: undefined, known: false });
   });
 });

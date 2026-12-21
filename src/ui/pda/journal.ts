@@ -152,7 +152,7 @@ export function questCardRows(q: QuestState, def: QuestDef, chars: number): List
   if (q.notes.length) {
     rows.push({ text: '' });
     push(t('journal.notes'));
-    for (const n of q.notes) push(`· ${n}`);
+    for (const n of q.notes) push(`· ${quests.questNoteText(q.id, n)}`);
   }
   return rows;
 }

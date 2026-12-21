@@ -1,0 +1,170 @@
+{
+  "id": "side_bogdan_night",
+  "title": "Ночь у ворот",
+  "giver": "guard_bogdan",
+  "giverName": "Богдан",
+  "summary": "Кто-то по ночам впускает чужих в Колодец. Богдан не может отлучиться от ворот.",
+  "stages": [
+    {
+      "id": "choose",
+      "description": "Ночью у ворот снова скрипнул засов. Можно встретить налётчиков на северной тропе — или сначала выяснить, кто открывает ворота.",
+      "mode": "anyOf",
+      "onEnter": [
+        {
+          "type": "note",
+          "text": "Богдан: «Ворота я запираю сам. А утром они открыты. Либо у меня склероз, либо кто-то свой»"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "fight",
+          "type": "kill",
+          "text": "Отбить налётчиков на северной тропе",
+          "enemyType": "raider_knife",
+          "count": 3,
+          "location": "side_north_pass"
+        },
+        {
+          "id": "trace",
+          "type": "skill",
+          "text": "Найти следы того, кто открывает ворота",
+          "skill": "survival",
+          "target": "gate_tracks",
+          "min": 45
+        }
+      ],
+      "next": [
+        {
+          "when": {
+            "objective": "fight"
+          },
+          "complete": "raid_repelled"
+        },
+        {
+          "stage": "culprit"
+        }
+      ]
+    },
+    {
+      "id": "culprit",
+      "description": "Следы ведут от засова к дозорной вышке: кто-то из своих ходит туда по ночам. Рассказать Богдану и решить, что с этим делать.",
+      "onEnter": [
+        {
+          "type": "flag",
+          "flag": "bogdan_tracks_found",
+          "value": true
+        },
+        {
+          "type": "note",
+          "text": "Свежие следы у засова — подошва стоптана набок. Такие же у вышки Кеши."
+        }
+      ],
+      "objectives": [
+        {
+          "id": "verdict",
+          "type": "flag",
+          "text": "Решить вместе с Богданом судьбу виновного",
+          "flag": "bogdan_verdict_given",
+          "value": true
+        }
+      ],
+      "next": [
+        {
+          "when": {
+            "flag": "bogdan_spared",
+            "value": true
+          },
+          "complete": "culprit_spared"
+        },
+        {
+          "complete": "culprit_exposed"
+        }
+      ]
+    }
+  ],
+  "outcomes": {
+    "raid_repelled": {
+      "title": "Налёт отбит",
+      "effects": [
+        {
+          "type": "xp",
+          "amount": 250
+        },
+        {
+          "type": "money",
+          "amount": 60
+        },
+        {
+          "type": "rep",
+          "faction": "settlers",
+          "delta": 10
+        },
+        {
+          "type": "item",
+          "item": "stim",
+          "count": 1
+        }
+      ]
+    },
+    "culprit_exposed": {
+      "title": "Кеша изгнан, ворота под присмотром",
+      "effects": [
+        {
+          "type": "xp",
+          "amount": 300
+        },
+        {
+          "type": "money",
+          "amount": 30
+        },
+        {
+          "type": "rep",
+          "faction": "settlers",
+          "delta": 10
+        },
+        {
+          "type": "flag",
+          "flag": "gate_traitor_exposed",
+          "value": true
+        }
+      ]
+    },
+    "culprit_spared": {
+      "title": "Кеша прощён и должен тебе",
+      "effects": [
+        {
+          "type": "xp",
+          "amount": 300
+        },
+        {
+          "type": "rep",
+          "faction": "settlers",
+          "delta": -5
+        },
+        {
+          "type": "flag",
+          "flag": "gate_traitor_spared",
+          "value": true
+        },
+        {
+          "type": "item",
+          "item": "ammo_9mm",
+          "count": 12
+        }
+      ]
+    }
+  },
+  "locations": {
+    "side_north_pass": {
+      "name": "Северная тропа",
+      "kind": "wasteland",
+      "danger": 3,
+      "pois": [
+        {
+          "id": "gate_tracks",
+          "type": "object"
+        }
+      ]
+    }
+  }
+}

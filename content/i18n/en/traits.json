@@ -1,0 +1,34 @@
+{
+  "heavy_hand": {
+    "name": "Heavy Hand",
+    "description": "You hit with heart, not finesse. +15 Melee, -5% crit chance."
+  },
+  "jumpy": {
+    "name": "Jumpy",
+    "description": "Every rustle makes you twitch. +2 Initiative, -10 Light Guns."
+  },
+  "pack_mule": {
+    "name": "Pack Mule",
+    "description": "You haul whatever they hand you, but you’re slow. +25 kg carry weight, -1 AP."
+  },
+  "bookworm": {
+    "name": "Bookworm",
+    "description": "Pre-war books were your playground. +1 Intelligence, -1 Strength."
+  },
+  "wasteland_born": {
+    "name": "Wasteland Born",
+    "description": "Raised on sand and rust. +15 Survival, -10 Speech."
+  },
+  "glass_cannon": {
+    "name": "Glass Cannon",
+    "description": "You see weak spots, but you break easy. +5% crit chance, -8 Health."
+  },
+  "tinkerer": {
+    "name": "Tinkerer",
+    "description": "Your hands know every screw. +10 Improvised and Repair, -10 Barter."
+  },
+  "silver_tongue": {
+    "name": "Silver Tongue",
+    "description": "You can talk anyone round, just don’t ask you to lift. +1 Charisma, -1 Endurance."
+  }
+}

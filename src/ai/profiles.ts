@@ -62,7 +62,25 @@ export const PROFILES: Record<AiProfile, ProfileWeights> = {
     healSelfBelow: 0.5, healAlly: 1.6, fleeBelow: 0, fleeWhenAlone: false, meleeOnly: false,
     grenade: 0.6, backline: 5, dodgeValue: 0.4, crouch: true,
   },
+  /** Снайпер (M6): стоит на всю дальность винтовки, отступает от подходящих, пригибается. */
+  sniper: {
+    attack: 1.1, danger: 1.2, approach: 0, keepRange: 0.9, rangeFraction: 1,
+    healSelfBelow: 0.4, healAlly: 0, fleeBelow: 0, fleeWhenAlone: false, meleeOnly: false,
+    grenade: 0, backline: 6, dodgeValue: 0.3, crouch: true,
+  },
+  /** Громила (M6): только ближний бой, идёт в лоб, на угрозы не смотрит. */
+  brute: {
+    attack: 1.4, danger: 0.05, approach: 1.2, keepRange: 0, rangeFraction: 0,
+    healSelfBelow: 0, healAlly: 0, fleeBelow: 0, fleeWhenAlone: false, meleeOnly: true,
+    grenade: 0, backline: 0, dodgeValue: 0, crouch: false,
+  },
+  /** Турель (M6): неподвижна, только стреляет; без предметов и уклонения. */
+  turret: {
+    attack: 1.0, danger: 0, approach: 0, keepRange: 0, rangeFraction: 1,
+    healSelfBelow: 0, healAlly: 0, fleeBelow: 0, fleeWhenAlone: false, meleeOnly: false,
+    grenade: 0, backline: 0, dodgeValue: 0, crouch: false,
+  },
 };
 
 /** Запасной список неподвижных врагов, если в EnemyDef нет `immobile` (основной признак — isImmobile движка). */
-export const STATIONARY_ENEMY_IDS = new Set<string>(['auto_turret']);
+export const STATIONARY_ENEMY_IDS = new Set<string>(['auto_turret', 'bunker_turret']);

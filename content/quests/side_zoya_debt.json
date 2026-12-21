@@ -1,0 +1,194 @@
+{
+  "id": "side_zoya_debt",
+  "title": "Долг перед Ржавыми",
+  "giver": "barkeep_zoya",
+  "giverName": "Зоя",
+  "summary": "Зоя задолжала Ржавым 150 жетонов, и сборщик уже сидит у неё за столом.",
+  "stages": [
+    {
+      "id": "choose",
+      "description": "Сборщик Ржавых требует у Зои 150 жетонов. Заплатить за неё, сбить долг уговорами, припугнуть сборщика или разобраться с его людьми на дороге.",
+      "mode": "anyOf",
+      "onEnter": [
+        {
+          "type": "note",
+          "text": "Зоя: «Он сидит там с утра и ничего не пьёт. Это хуже всего»"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "pay",
+          "type": "flag",
+          "text": "Заплатить долг Зои",
+          "flag": "zoya_debt_paid",
+          "value": true
+        },
+        {
+          "id": "haggle",
+          "type": "flag",
+          "text": "Уговорить сборщика скостить долг",
+          "flag": "zoya_debt_haggled",
+          "value": true
+        },
+        {
+          "id": "scare",
+          "type": "flag",
+          "text": "Припугнуть сборщика",
+          "flag": "zoya_debt_scared",
+          "value": true
+        },
+        {
+          "id": "beat",
+          "type": "kill",
+          "text": "Разобраться с людьми сборщика на дороге",
+          "enemyType": "raider_gunner",
+          "count": 2,
+          "location": "side_toll_road"
+        }
+      ],
+      "next": [
+        {
+          "when": {
+            "objective": "pay"
+          },
+          "complete": "paid"
+        },
+        {
+          "when": {
+            "objective": "haggle"
+          },
+          "complete": "haggled"
+        },
+        {
+          "when": {
+            "objective": "scare"
+          },
+          "complete": "scared"
+        },
+        {
+          "complete": "beaten"
+        }
+      ]
+    }
+  ],
+  "outcomes": {
+    "paid": {
+      "title": "Долг выплачен",
+      "effects": [
+        {
+          "type": "xp",
+          "amount": 200
+        },
+        {
+          "type": "rep",
+          "faction": "settlers",
+          "delta": 10
+        },
+        {
+          "type": "rep",
+          "faction": "rust",
+          "delta": 5
+        },
+        {
+          "type": "flag",
+          "flag": "zoya_free_drinks",
+          "value": true
+        }
+      ]
+    },
+    "haggled": {
+      "title": "Долг сбит",
+      "effects": [
+        {
+          "type": "xp",
+          "amount": 300
+        },
+        {
+          "type": "rep",
+          "faction": "settlers",
+          "delta": 8
+        },
+        {
+          "type": "rep",
+          "faction": "rust",
+          "delta": 2
+        },
+        {
+          "type": "flag",
+          "flag": "zoya_free_drinks",
+          "value": true
+        }
+      ]
+    },
+    "scared": {
+      "title": "Сборщик ушёл ни с чем",
+      "effects": [
+        {
+          "type": "xp",
+          "amount": 280
+        },
+        {
+          "type": "rep",
+          "faction": "settlers",
+          "delta": 8
+        },
+        {
+          "type": "rep",
+          "faction": "rust",
+          "delta": -15
+        },
+        {
+          "type": "flag",
+          "flag": "zoya_free_drinks",
+          "value": true
+        },
+        {
+          "type": "flag",
+          "flag": "rust_grudge",
+          "value": true
+        }
+      ]
+    },
+    "beaten": {
+      "title": "Люди сборщика перебиты",
+      "effects": [
+        {
+          "type": "xp",
+          "amount": 350
+        },
+        {
+          "type": "money",
+          "amount": 80
+        },
+        {
+          "type": "rep",
+          "faction": "settlers",
+          "delta": 10
+        },
+        {
+          "type": "rep",
+          "faction": "rust",
+          "delta": -25
+        },
+        {
+          "type": "flag",
+          "flag": "zoya_free_drinks",
+          "value": true
+        },
+        {
+          "type": "flag",
+          "flag": "rust_grudge",
+          "value": true
+        }
+      ]
+    }
+  },
+  "locations": {
+    "side_toll_road": {
+      "name": "Дорога сборщиков",
+      "kind": "wasteland",
+      "danger": 4,
+      "pois": []
+    }
+  }
+}

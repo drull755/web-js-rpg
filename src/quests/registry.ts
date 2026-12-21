@@ -4,6 +4,7 @@
  * игры (`qdef_<id>` — JSON-строка), чтобы пережить сохранение и загрузку.
  */
 import { getGame, hasGame } from '../model/game';
+import { localizeQuestDef } from './i18n';
 import type { QuestDef } from './types';
 
 const files = import.meta.glob('../../content/quests/*.json', { eager: true, import: 'default' });
@@ -34,7 +35,14 @@ export function persistQuestDef(def: QuestDef): void {
   getGame().flags[QDEF_FLAG + def.id] = JSON.stringify(def);
 }
 
+/** Определение квеста на текущем языке (см. src/quests/i18n.ts). */
 export function getQuestDef(id: string): QuestDef | undefined {
+  const d = rawQuestDef(id);
+  return d ? localizeQuestDef(d) : undefined;
+}
+
+/** Исходное определение (русский текст, как в content/quests или в сохранении). */
+export function rawQuestDef(id: string): QuestDef | undefined {
   const d = manual.get(id) ?? runtime.get(id);
   if (d) return d;
   if (!hasGame()) return undefined;

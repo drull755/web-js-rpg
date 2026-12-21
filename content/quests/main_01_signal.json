@@ -1,0 +1,162 @@
+{
+  "id": "main_01_signal",
+  "title": "Голос в эфире",
+  "giverName": "Вик",
+  "summary": "Вик третий год ловит сигнал, который обещает чистую воду и безопасность. Чтобы понять, откуда он идёт, нужно поднять антенну на старой вышке.",
+  "onStart": [
+    {
+      "type": "flag",
+      "flag": "reveal_radio_tower",
+      "value": true
+    },
+    {
+      "type": "note",
+      "text": "Вик: «Поставь катушку в разъём на антенне — и я возьму пеленг»."
+    },
+    {
+      "type": "note",
+      "text": "Под вышкой живут падальщики. Разогнать, обойти или договориться — решать тебе."
+    }
+  ],
+  "stages": [
+    {
+      "id": "approach",
+      "description": "Ретрансляционная вышка к северу от Колодца. У подножия — лагерь падальщиков. Нужно добраться до антенны.",
+      "mode": "anyOf",
+      "objectives": [
+        {
+          "id": "fight",
+          "type": "kill",
+          "location": "radio_tower",
+          "count": 3,
+          "text": "Разогнать падальщиков у вышки"
+        },
+        {
+          "id": "sneak",
+          "type": "flag",
+          "flag": "act1_tower_sneak",
+          "value": true,
+          "text": "Или прокрасться к задней лестнице (Скрытность)"
+        },
+        {
+          "id": "talk",
+          "type": "flag",
+          "flag": "act1_tower_talked",
+          "value": true,
+          "text": "Или договориться с падальщиками (Красноречие или жетоны)"
+        }
+      ],
+      "next": [
+        {
+          "stage": "fix"
+        }
+      ]
+    },
+    {
+      "id": "fix",
+      "description": "Путь наверх свободен. На вышке — направленная антенна с выбитым разъёмом и гудящий ящик ретранслятора.",
+      "onEnter": [
+        {
+          "type": "flag",
+          "flag": "act1_tower_clear",
+          "value": true
+        }
+      ],
+      "objectives": [
+        {
+          "id": "antenna",
+          "type": "flag",
+          "flag": "act1_antenna_fixed",
+          "value": true,
+          "text": "Починить антенну (катушка Вика, Ремонт или Электроника)"
+        },
+        {
+          "id": "log",
+          "type": "fetch",
+          "item": "maintenance_log",
+          "count": 1,
+          "consume": false,
+          "optional": true,
+          "hidden": true,
+          "text": "Осмотреть ящик ретранслятора"
+        }
+      ],
+      "next": [
+        {
+          "stage": "report"
+        }
+      ]
+    },
+    {
+      "id": "report",
+      "description": "Антенна развёрнута на северо-восток. Вик ждёт, чтобы взять пеленг.",
+      "objectives": [
+        {
+          "id": "vik",
+          "type": "flag",
+          "flag": "act1_signal_traced",
+          "value": true,
+          "text": "Вернуться к Вику в Колодец"
+        }
+      ],
+      "next": [
+        {
+          "complete": "traced"
+        }
+      ]
+    }
+  ],
+  "outcomes": {
+    "traced": {
+      "title": "Пеленг взят: сигнал идёт из бункера «Родник»"
+    }
+  },
+  "onComplete": [
+    {
+      "type": "xp",
+      "amount": 300
+    },
+    {
+      "type": "money",
+      "amount": 50
+    },
+    {
+      "type": "rep",
+      "faction": "settlers",
+      "delta": 5
+    },
+    {
+      "type": "flag",
+      "flag": "reveal_signal_bunker",
+      "value": true
+    },
+    {
+      "type": "startQuest",
+      "quest": "main_02_bunker"
+    }
+  ],
+  "locations": {
+    "radio_tower": {
+      "name": "Ретрансляционная вышка",
+      "kind": "ruins",
+      "danger": 2,
+      "pois": [
+        {
+          "id": "act1_tower_antenna",
+          "type": "object"
+        }
+      ]
+    },
+    "order_archive": {
+      "name": "Архив Ордена",
+      "kind": "ruins",
+      "danger": 1,
+      "pois": [
+        {
+          "id": "act1_archive_plan",
+          "type": "object"
+        }
+      ]
+    }
+  }
+}

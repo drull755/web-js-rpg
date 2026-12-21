@@ -5,6 +5,7 @@
  * Запуск: `scene.launch('NpcMenu', { title, actions: [{ label, run, danger? }] })`.
  */
 import Phaser from 'phaser';
+import { t } from '../../core/i18n';
 import { pushBackHandler } from '../../platform/back';
 import { cssSize, fitCamera } from '../../platform/display';
 import { glowShadow } from '../crt';
@@ -61,7 +62,7 @@ export class NpcMenuScene extends Phaser.Scene {
     fitCamera(this);
     const { width: W, height: H } = cssSize(this);
     const p = theme.phosphor;
-    const acts = [...this.data_.actions, { label: 'ОТМЕНА', run: () => undefined }];
+    const acts = [...this.data_.actions, { label: t('inv.btn.cancel'), run: () => undefined }];
     // Тап мимо меню закрывает его.
     this.add.rectangle(0, 0, W, H, 0x000000, 0.35).setOrigin(0).setInteractive().on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.close());
 

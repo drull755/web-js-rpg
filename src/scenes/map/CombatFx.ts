@@ -5,6 +5,7 @@
  * Скорость — множитель `combatSpeed` (1×, 2× или мгновенно); при «мгновенно» анимации пропускаются.
  */
 import Phaser from 'phaser';
+import { t as tr } from '../../core/i18n';
 import { getDpr } from '../../platform/display';
 import { TILE_SIZE, type Point } from '../../worldgen/types';
 
@@ -153,7 +154,7 @@ export class CombatFx {
   }
 
   miss(at: Point): Promise<void> {
-    return this.floatText(at, 'ПРОМАХ', '#d8d0b8', 6);
+    return this.floatText(at, tr('combat.fx.miss'), '#d8d0b8', 6);
   }
 
   /** Короткая подпись статуса. */

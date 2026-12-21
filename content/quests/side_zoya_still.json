@@ -1,0 +1,138 @@
+{
+  "id": "side_zoya_still",
+  "title": "Крепкое из кактуса",
+  "giver": "barkeep_zoya",
+  "giverName": "Зоя",
+  "summary": "Зоя хочет вернуть в забегаловку крепкое. Нужна мякоть кактусов с пустошей.",
+  "stages": [
+    {
+      "id": "collect",
+      "description": "Зое нужно три ломтя кактусовой мякоти. Можно собрать их на пустоши и отнести — или перегнать на месте, если знаешь как.",
+      "mode": "anyOf",
+      "objectives": [
+        {
+          "id": "gather",
+          "type": "fetch",
+          "text": "Собрать три ломтя мякоти на кактусовых отмелях",
+          "item": "cactus_pulp",
+          "count": 3
+        },
+        {
+          "id": "brew",
+          "type": "skill",
+          "text": "Или перегнать мякоть на месте",
+          "skill": "survival",
+          "target": "cactus_patch",
+          "min": 40
+        }
+      ],
+      "next": [
+        {
+          "when": {
+            "objective": "brew"
+          },
+          "complete": "brewed"
+        },
+        {
+          "stage": "deliver"
+        }
+      ]
+    },
+    {
+      "id": "deliver",
+      "description": "Мякоть собрана. Отнести её Зое.",
+      "objectives": [
+        {
+          "id": "give",
+          "type": "fetch",
+          "text": "Отдать мякоть Зое",
+          "item": "cactus_pulp",
+          "count": 3,
+          "deliverTo": "barkeep_zoya"
+        }
+      ],
+      "next": [
+        {
+          "complete": "delivered"
+        }
+      ]
+    }
+  ],
+  "outcomes": {
+    "delivered": {
+      "title": "Зоя варит самогон",
+      "effects": [
+        {
+          "type": "xp",
+          "amount": 200
+        },
+        {
+          "type": "money",
+          "amount": 40
+        },
+        {
+          "type": "rep",
+          "faction": "settlers",
+          "delta": 5
+        },
+        {
+          "type": "item",
+          "item": "zoya_moonshine",
+          "count": 2
+        }
+      ]
+    },
+    "brewed": {
+      "title": "Самогон готов прямо на пустоши",
+      "effects": [
+        {
+          "type": "xp",
+          "amount": 260
+        },
+        {
+          "type": "rep",
+          "faction": "settlers",
+          "delta": 5
+        },
+        {
+          "type": "item",
+          "item": "zoya_moonshine",
+          "count": 4
+        },
+        {
+          "type": "flag",
+          "flag": "zoya_recipe_master",
+          "value": true
+        }
+      ]
+    }
+  },
+  "locations": {
+    "side_cactus_flats": {
+      "name": "Кактусовые отмели",
+      "kind": "wasteland",
+      "danger": 1,
+      "pois": [
+        {
+          "id": "cactus_1",
+          "type": "container",
+          "itemId": "cactus_pulp"
+        },
+        {
+          "id": "cactus_2",
+          "type": "container",
+          "itemId": "cactus_pulp"
+        },
+        {
+          "id": "cactus_3",
+          "type": "container",
+          "itemId": "cactus_pulp"
+        },
+        {
+          "id": "cactus_patch",
+          "type": "object"
+        }
+      ]
+    }
+  }
+}
