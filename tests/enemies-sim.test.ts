@@ -188,6 +188,8 @@ describe('баланс M6: симуляция с настоящим ИИ', () =>
     const cases: [string, () => PlayerState][] = [
       ['стартовый (ур. 1)', starter],
       ['ур. 4, пистолет', () => veteran(4, 'pistol')],
+      ['ур. 4, охотн. винтовка', () => veteran(4, 'hunting_rifle')],
+      ['ур. 4, ПП', () => veteran(4, 'smg')],
       ['ур. 5, пистолет', () => veteran(5, 'pistol')],
       ['ур. 5, ПП', () => veteran(5, 'smg')],
       ['ур. 5, охотн. винтовка', () => veteran(5, 'hunting_rifle')],

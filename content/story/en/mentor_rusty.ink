@@ -24,7 +24,7 @@ A grey-haired man in a jacket stitched from an old tire squints at you over a ti
     “With the crates by the fence. Whatever you find is yours, I said so. Long tap on a thing to look it over.”
     “Anybody comes at you with iron — hit first. Nobody asks twice out here.”
     -> hub
-* {quest_status("q_water_pump") == "none"} [How can I help the settlement?]
++ {quest_status("q_water_pump") == "none"} [How can I help the settlement?]
     -> pump_offer
 + {quest_status("q_water_pump") == "active"} [Remind me about the pump.]
     “Gears worn down, belt snapped. Parts are in the old garage past the gully. I gave you the key.”
@@ -49,7 +49,7 @@ A grey-haired man in a jacket stitched from an old tire squints at you over a ti
     He pulls a rusty key on a string from inside his coat and presses it into your palm.
     “Gears and a belt. Don’t touch anything else — there could be something nasty under every scrap of iron.”
     -> hub
-* [Not now.]
++ [Not now.]
     “Sure, sure. Thirst won’t wait, though.”
     -> hub
 

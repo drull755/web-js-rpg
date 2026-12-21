@@ -27,7 +27,7 @@ VAR clue_vik_marta = false      // Vik realized Marta knows the end of the messa
     -> about_voice
 * {vik_voice_heard} [Does it always sound the same?]
     -> dips
-* {quest_status("main_01_signal") == "none"} [Need a hand?]
++ {quest_status("main_01_signal") == "none"} [Need a hand?]
     -> offer
 + {quest_status("main_01_signal") == "active" && not get_flag("act1_antenna_fixed")} [Remind me about the tower.]
     “The relay tower north of here. Rusted, crooked, but the only thing taller around here is the clouds.”
@@ -87,7 +87,7 @@ Vik slips off one earpiece and hands it over. Crackle, howl, crackle. Then an ev
     “Because if there really is clean water and a roof, everyone should go. And if there isn’t, people need to stop going.”
     “Six people left the Well to follow the signal. Not one came back. That’s either a very good place or a very bad one.”
     -> offer
-* [Not now.]
++ [Not now.]
     “Sure, sure. The Voice isn’t going anywhere. It never goes anywhere. That’s the problem.”
     -> hub
 
@@ -99,6 +99,10 @@ Vik jumps up, knocking over his mug, and starts twisting knobs. The direction fi
 For the first time the full message comes through the headphones clean. Vik goes silent and listens to it twice.
 “'A roof and a doctor for everyone.' Doctor. Three years listening and that’s the first time I’ve heard the word. The end always got eaten.”
 “It’s a bunker. 'Springhead.' With a blast door, locked for sure. Keycard, hacking, or a miracle. Pick whichever suits you.”
+Vik digs under the workbench and drags out a long bundle in oily sacking.
+“Here. My father’s. I only ever shot cans with it. Where you’re going, the cans shoot back.”
+~ give_item("hunting_rifle", 1)
+~ give_item("ammo_rifle", 15)
 -> hub
 
 = bunker_advice

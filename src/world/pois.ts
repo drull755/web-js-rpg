@@ -25,6 +25,7 @@ import { activeQuests, currentStage } from '../quests/engine';
 import { placePois } from '../worldgen/common';
 import { Prop, idx, inBounds, type MapData, type Point } from '../worldgen/types';
 import { isEncounterId } from './travel';
+import { PEACEFUL_LOCATIONS } from './story';
 
 export const POI_CONTAINER_PREFIX = 'poi:';
 export const POI_CONTAINER_NAME_KEY = 'poi.container.name' as const;
@@ -120,26 +121,53 @@ export function pendingObjects(def: LocationDef, map: MapData): (QuestPoi & Poin
   );
 }
 
+export interface PoiCheck {
+  skill: SkillId;
+  min: number;
+  questId: string;
+}
+
 /**
- * Какой навык и порог у объекта: цель `skill` с target = id POI — сначала в текущих стадиях
- * активных квестов, затем во всех стадиях известных квестов. undefined — объект ни к чему не привязан.
+ * Какие проверки навыка есть у объекта: цели `skill` с target = id POI — сначала в текущих стадиях
+ * активных квестов (у одного объекта их может быть несколько: «Медицина 50 или Выживание 45»), затем,
+ * если таких нет, во всех стадиях известных квестов. Пусто — объект ни к чему не привязан.
  */
-export function poiSkill(poiId: string): { skill: SkillId; min: number; questId: string } | undefined {
+export function poiSkills(poiId: string): PoiCheck[] {
+  const out: PoiCheck[] = [];
+  const add = (o: { skill: SkillId; min?: number }, questId: string): void => {
+    if (!out.some((c) => c.skill === o.skill)) out.push({ skill: o.skill, min: o.min ?? DEFAULT_SKILL_MIN, questId });
+  };
   try {
-    for (const q of activeQuests()) {
-      const o = currentStage(q)?.objectives.find((x) => x.type === 'skill' && x.target === poiId);
-      if (o?.type === 'skill') return { skill: o.skill, min: o.min ?? DEFAULT_SKILL_MIN, questId: q.id };
-    }
+    for (const q of activeQuests())
+      for (const o of currentStage(q)?.objectives ?? []) if (o.type === 'skill' && o.target === poiId) add(o, q.id);
+    if (out.length) return out;
     const defs = [...(hasGame() ? getGame().quests.map((q) => getQuestDef(q.id)) : []), ...manualQuestDefs()];
-    for (const d of defs)
-      for (const st of d?.stages ?? []) {
-        const o = st.objectives.find((x) => x.type === 'skill' && x.target === poiId);
-        if (o?.type === 'skill') return { skill: o.skill, min: o.min ?? DEFAULT_SKILL_MIN, questId: d!.id };
-      }
+    for (const d of defs) {
+      for (const st of d?.stages ?? []) for (const o of st.objectives) if (o.type === 'skill' && o.target === poiId) add(o, d!.id);
+      if (out.length) return out;
+    }
   } catch (e) {
-    console.warn('poiSkill', poiId, e);
+    console.warn('poiSkills', poiId, e);
   }
-  return undefined;
+  return out;
+}
+
+/** Первая проверка объекта (для подсказки), undefined — объект ни к чему не привязан. */
+export function poiSkill(poiId: string): PoiCheck | undefined {
+  return poiSkills(poiId)[0];
+}
+
+/**
+ * Проверка, которую делает игрок у объекта: из нескольких — та, что проходит с наибольшим запасом,
+ * а если не проходит ни одна — ближайшая к порогу (её и покажем в логе).
+ */
+export function pickPoiCheck(poiId: string, valueOf: (skill: SkillId) => number): (PoiCheck & { value: number; ok: boolean }) | undefined {
+  const all = poiSkills(poiId).map((c) => {
+    const value = valueOf(c.skill);
+    return { ...c, value, ok: skillCheckPasses(value, c.min) };
+  });
+  all.sort((a, b) => b.value - b.min - (a.value - a.min));
+  return all[0];
 }
 
 /** Проверка навыка: как в диалогах — порог, без броска. */
@@ -149,6 +177,7 @@ export const skillCheckPasses = (value: number, min: number): boolean => value >
 export function locationSpawnsEnemies(def: LocationDef | undefined, handmadeSpawns?: boolean): boolean {
   if (!def) return true;
   if (def.handmadeMap) return !!handmadeSpawns;
+  if (PEACEFUL_LOCATIONS.has(def.id)) return false;
   if (isEncounterId(def.id) && (def.pois ?? []).some((p) => p.type === 'npc' && p.npcId === 'road_trader')) return false;
   return true;
 }

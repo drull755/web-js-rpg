@@ -288,7 +288,7 @@ export function generateWorld(seed: number): WorldMap {
   world.cells[cellIndex(world, hub.wx, hub.wy)]!.danger = 1;
   STORY_LOCATIONS.forEach((spec, i) => {
     const p = story.locations[i]!;
-    const def = addLocation(spec.id, p.x, p.y, spec.kind, spec.name, world.cells[cellIndex(world, p.x, p.y)]!.danger);
+    const def = addLocation(spec.id, p.x, p.y, spec.kind, spec.name, spec.danger);
     def.story = true;
   });
   const procedural = placed.length;

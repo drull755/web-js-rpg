@@ -142,5 +142,13 @@
       "Long road, short stock. Buy while it lasts.",
       "I won’t stick around — don’t like that dust on the horizon."
     ]
+  },
+  "rust_gunsmith": {
+    "name": "Clamp",
+    "title": "Rust gunsmith",
+    "lines": [
+      "Guns, ammo, armor. All clean, barely stolen.",
+      "No shooting at the market. Past the market, shoot all you like."
+    ]
   }
 }

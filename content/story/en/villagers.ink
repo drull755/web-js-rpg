@@ -23,6 +23,38 @@ VAR npc_id = ""
       - else: “Same as always. Dust, heat, and no news.”
     }
     -> hub
++ {npc_id == "villager_mila" && quest_status("q_missing_scav") == "none"} [Waiting for someone?]
+    -> mila_offer
++ {npc_id == "villager_mila" && quest_status("q_missing_scav") == "active"} [Any word on Filin?]
+    “Nothing. The collapsed mall, the basement. He went in and never came out.”
+    -> hub
++ {npc_id == "villager_bors" && quest_status("q_rat_nest") == "none"} [Need a hand?]
+    -> bors_offer
++ {npc_id == "villager_bors" && quest_status("q_rat_nest") == "active"} [How are the rats?]
+    “Breeding, while you stand here.”
+    -> hub
 + [See you. #exit]
     “See you.”
     -> END
+
+= mila_offer
+“I am. Filin, our scavenger, went into the old mall three days ago. Said he’d be back by dark.”
+“Talked about a basement nobody’s been down yet. Find him, will you? Alive, or… whatever you find.”
++ [I’ll find him.]
+    ~ start_quest("q_missing_scav")
+    “Thank you. I’ll be here. I’m always here.”
+    -> hub
++ [Not now.]
+    “Sure. Everyone’s busy.”
+    -> hub
+
+= bors_offer
+“Rats in the pump house cellar. Big ones, dog-sized. Chewing the wiring, soon they’ll get to the pipes.”
+“Kill six or so and the rest will scatter. I’ll pay, fair and square.”
++ [I’m on it.]
+    ~ start_quest("q_rat_nest")
+    “Don’t drag it out: in five days they’ll chew through everything I fixed.”
+    -> hub
++ [Not now.]
+    “Rats don’t care when it suits you.”
+    -> hub

@@ -23,17 +23,30 @@ export interface StoryLocationSpec {
   kind: LocationKind;
   /** Расстояние от старта (Чебышёв): ближе — раньше по сюжету. */
   dist: { min: number; max: number };
+  /**
+   * Опасность локальной карты — по сюжету, а не по клетке мира: иначе первая миссия выпадает
+   * с рейдер-боссами и мутантами, а бункер — с опасностью 8–10.
+   */
+  danger: number;
 }
 
 /** Сюжетные локации акта 1. */
 export const STORY_LOCATIONS: readonly StoryLocationSpec[] = [
-  { id: 'radio_tower', name: 'Радиовышка', kind: 'ruins', dist: { min: 4, max: 8 } },
-  { id: 'order_archive', name: 'Архив Ордена', kind: 'ruins', dist: { min: 5, max: 11 } },
-  { id: 'rust_market', name: 'Ржавый рынок', kind: 'camp', dist: { min: 5, max: 11 } },
-  { id: 'signal_bunker', name: 'Бункер Сигнал', kind: 'bunker', dist: { min: 8, max: 20 } },
+  { id: 'radio_tower', name: 'Радиовышка', kind: 'ruins', dist: { min: 4, max: 8 }, danger: 2 },
+  { id: 'order_archive', name: 'Архив Ордена', kind: 'ruins', dist: { min: 5, max: 11 }, danger: 2 },
+  { id: 'rust_market', name: 'Ржавый рынок', kind: 'camp', dist: { min: 5, max: 11 }, danger: 2 },
+  { id: 'signal_bunker', name: 'Бункер Сигнал', kind: 'bunker', dist: { min: 8, max: 20 }, danger: 3 },
 ];
 
 export const STORY_LOCATION_IDS: readonly string[] = STORY_LOCATIONS.map((s) => s.id);
+
+/** Жители сюжетных локаций (не ручных карт): встают у входа, как в лагере. */
+export const STORY_ROSTERS: Readonly<Record<string, readonly string[]>> = {
+  rust_market: ['rust_gunsmith'],
+};
+
+/** Мирные сюжетные локации: обычный спавн врагов там не появляется (рынок Ржавых). */
+export const PEACEFUL_LOCATIONS: ReadonlySet<string> = new Set(['rust_market']);
 /** Названия, занятые сюжетом: процедурные локации их не берут. */
 export const RESERVED_NAMES: ReadonlySet<string> = new Set([HUB_NAME, ...STORY_LOCATIONS.map((s) => s.name)]);
 

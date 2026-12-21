@@ -179,7 +179,7 @@ export class WorldMapScene extends Phaser.Scene {
         push(locName(loc), p.bright.css);
         push(`${KIND_NAMES[loc.kind]}, ${loc.visited ? S.visited : S.notVisited}`, p.dim.css);
       }
-      push(`${BIOME_NAMES[cell.biome]} · ${S.danger} ${cell.danger}`);
+      push(`${BIOME_NAMES[cell.biome]} · ${S.danger} ${loc?.danger ?? cell.danger}`);
     }
     if (!atPlayer) {
       if (this.path.length) push(`${S.path}: ${this.path.length} ${S.cells} ${formatHours(pathMinutes(w, { x: w.px, y: w.py }, this.path))}`);

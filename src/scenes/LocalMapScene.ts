@@ -38,6 +38,8 @@ import type { GenerateParams } from '../worldgen/types';
 import { MapInput } from './map/MapInput';
 import { loadHandmade, type HandmadeMap } from '../maps/handmade';
 import { locationSpawnsEnemies, placeLocationPois, poiContainers } from '../world/pois';
+import { knownQuestDefs, storySpawns } from '../world/storySpawns';
+import { questEvents } from '../quests/engine';
 import { MapPois, MapSigns } from './map/Pois';
 import type { LocationDef } from '../model/gameState';
 import { GROUND_DESCRIPTIONS, MAP_STRINGS, PROP_DESCRIPTIONS, fmt } from './map/strings';
@@ -138,6 +140,8 @@ export class LocalMapScene extends Phaser.Scene {
   private signs?: MapSigns;
   /** Объект, к которому идём: по прибытии — проверка навыка. */
   private pendingPoi?: Point;
+  /** Слой объектов карты: сюда ставятся тайники квестов, взятых прямо на карте. */
+  private propsLayer?: Phaser.Tilemaps.TilemapLayer;
 
   constructor() {
     super('LocalMap');
@@ -155,6 +159,7 @@ export class LocalMapScene extends Phaser.Scene {
     this.pois = undefined;
     this.signs = undefined;
     this.pendingPoi = undefined;
+    this.propsLayer = undefined;
     this.containers = [];
     this.containerAt = new Map();
     this.marks = undefined;
@@ -224,6 +229,7 @@ export class LocalMapScene extends Phaser.Scene {
     if (!tiles) throw new Error('Тайлсет не создан');
     const ground = tilemap.createBlankLayer('ground', tiles)!.setDepth(DEPTH.ground);
     const props = tilemap.createBlankLayer('props', tiles)!.setDepth(DEPTH.props);
+    this.propsLayer = props;
     const fogLayer = tilemap.createBlankLayer('fog', tiles)!.setDepth(DEPTH.fog);
 
     const carSprites = hasCarSprites(this);
@@ -260,7 +266,13 @@ export class LocalMapScene extends Phaser.Scene {
     this.containers = applyContainerDiff(base, this.savedDiff());
     this.containerAt = indexContainers(map, this.containers);
     this.marks = new ContainerMarks(this, map, this.containers, DEPTH.marks);
-    const spawns = locationSpawnsEnemies(def, this.handmade?.spawns) ? locationSpawns(map, this.danger, map.seed) : [];
+    const ordinary = locationSpawnsEnemies(def, this.handmade?.spawns) ? locationSpawns(map, this.danger, map.seed) : [];
+    // Сюжетный босс и враги под цели kill квестов (если обычный спавн их не дал) — в конце списка.
+    const extra =
+      def && locationSpawnsEnemies(def, this.handmade?.spawns)
+        ? storySpawns(def, map, ordinary, knownQuestDefs(), (x, y) => this.containerAt.has(idx(map, x, y)) || !!def.pois?.some((p) => p.x === x && p.y === y))
+        : [];
+    const spawns = [...ordinary, ...extra];
     this.enemies = new MapEnemies(this, map, spawns, DEPTH.enemies, DEPTH.corpses);
     this.pois = new MapPois(this, def, map, DEPTH.marks);
     if (this.handmade) this.signs = new MapSigns(this, this.handmade.signs, DEPTH.signs);
@@ -272,6 +284,9 @@ export class LocalMapScene extends Phaser.Scene {
     // Окно контейнера забирает предметы и сообщает об этом — обновляем пометки «пусто».
     const offPlayer = playerEvents.on('changed', () => this.refreshMarks());
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, offPlayer);
+    // Квест, взятый прямо здесь (дверь бункера → терминал, Расти → насос), сразу ставит свои POI.
+    const offQuest = questEvents.on('started', () => this.syncQuestPois());
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, offQuest);
 
     this.mapInput = new MapInput(this, {
       onTap: (sx, sy) => this.onTap(sx, sy),
@@ -419,6 +434,31 @@ export class LocalMapScene extends Phaser.Scene {
     if (this.map) this.signs?.updateVisibility(this.fog.explored, this.map.width);
   }
 
+  /**
+   * Новые POI текущей локации (квест взят, пока игрок на карте): координаты, тайники на карту,
+   * маркеры объектов. NPC из таких POI встанут при следующем входе.
+   */
+  private syncQuestPois(): void {
+    const def = this.locationDef();
+    const map = this.map;
+    // Сцена может стоять на паузе под окном диалога — это не мешает: рисуем сразу, увидим после.
+    if (!def || !map || !this.fog) return;
+    const placed = placeLocationPois(
+      def,
+      map,
+      (x, y) => this.containerAt.has(idx(map, x, y)) || this.occupiedAt(x, y) || (x === this.cell.x && y === this.cell.y),
+    );
+    if (placed.length === 0) return;
+    for (const box of poiContainers({ ...def, pois: placed }, map)) {
+      if (this.containers.some((c) => c.id === box.id)) continue;
+      this.propsLayer?.putTileAt(propFrame(Prop.Crate), box.x, box.y);
+      this.containers.push(box);
+      this.containerAt.set(idx(map, box.x, box.y), box);
+    }
+    this.pois?.sync(map);
+    this.updateFov(this.step ? this.step.to : this.cell);
+  }
+
   /** Клетка занята врагом или NPC (для пути игрока). */
   private occupiedAt(x: number, y: number): boolean {
     return !!this.enemies?.occupied(x, y) || !!this.npcs?.occupied(x, y);
@@ -443,11 +483,43 @@ export class LocalMapScene extends Phaser.Scene {
     return inBounds(map, x, y) ? { x, y } : null;
   }
 
+  /** Только dev: перехватчик тапа по клетке (телепорт из debug-меню); true — тап поглощён. */
+  debugTapHook?: (cell: Point) => boolean;
+
+  /** Только dev: доступ к внутренностям сцены для src/debug (карта, туман, враги, бой, телепорт). */
+  debugApi() {
+    if (!import.meta.env.DEV) return undefined;
+    return {
+      map: this.map,
+      fog: this.fog,
+      enemies: this.enemies,
+      combat: this.combat,
+      locationId: this.locationId,
+      cell: () => ({ ...this.cell }),
+      /** Мгновенно переставить игрока в клетку и пересчитать туман. */
+      teleport: (p: Point): boolean => {
+        const map = this.map;
+        if (!map || !inBounds(map, p.x, p.y) || !isWalkable(map, p.x, p.y)) return false;
+        this.step = undefined;
+        this.clearPath();
+        this.pendingOpen = undefined;
+        this.cell = { ...p };
+        this.placePlayer(p.x, p.y);
+        this.updateFov(p);
+        this.resumeFollow();
+        return true;
+      },
+      refreshFov: () => this.updateFov(this.step ? this.step.to : this.cell),
+      saveLocation: () => this.saveLocation(),
+    };
+  }
+
   private onTap(screenX: number, screenY: number): void {
     if (this.overlayOpen()) return;
     this.pendingPoi = undefined;
     const at = this.cellAt(screenX, screenY);
     if (!at) return;
+    if (import.meta.env.DEV && this.debugTapHook?.(at)) return;
     const map = this.map!;
     if (this.combat?.active || this.combat?.inputLocked) {
       // Тап по NPC в бою — нападение на него (essential — отказ в лог).

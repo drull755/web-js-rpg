@@ -55,6 +55,8 @@ game.scene.add(CONFIRM_SCENE, ConfirmScene, false);
 game.scene.add(LEVEL_UP_SCENE, LevelUpScene, false);
 installLevelUpNotifier();
 installDebugConsole(game);
+// Debug-меню (spec 16): только dev, отдельным чанком — в продакшен-бандл не попадает.
+if (import.meta.env.DEV) void import('./debug').then((m) => m.installDebug(game));
 
 game.events.once(Phaser.Core.Events.READY, () => {
   initDisplay(game);

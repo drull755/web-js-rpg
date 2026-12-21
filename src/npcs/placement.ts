@@ -10,6 +10,7 @@ import type { CampSpot, CampSpotRole } from '../worldgen/camp';
 import { idx, inBounds, isWalkable, type MapData, type Point } from '../worldgen/types';
 import { findNpcDef } from './content';
 import { handmadeNpcSpots } from '../maps/handmade';
+import { STORY_ROSTERS } from '../world/story';
 
 export const START_LOCATION = 'start';
 
@@ -45,6 +46,8 @@ function baseRoster(game: Pick<GameState, 'world'>, locationId: string): readonl
   const loc = game.world.locations[locationId];
   // Ручная карта (хаб M6): состав — NPC, отмеченные на карте (`@npcId`).
   if (loc?.handmadeMap) return Object.keys(handmadeNpcSpots(loc.handmadeMap));
+  // Сюжетная локация со своими жителями (рынок Ржавых).
+  if (STORY_ROSTERS[locationId]) return STORY_ROSTERS[locationId];
   if (loc?.kind !== 'camp' || loc.story) return [];
   const camps = Object.values(game.world.locations)
     .filter((l) => l.kind === 'camp' && !l.story && l.id !== START_LOCATION)

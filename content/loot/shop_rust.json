@@ -1,0 +1,16 @@
+{
+  "id": "shop_rust", "rolls": { "min": 7, "max": 10 }, "money": { "min": 20, "max": 80 },
+  "entries": [
+    { "item": "hunting_rifle", "weight": 9 },
+    { "item": "smg", "weight": 5 },
+    { "item": "pistol", "weight": 6 },
+    { "item": "sawed_off", "weight": 5 },
+    { "item": "ammo_rifle", "weight": 12, "count": { "min": 5, "max": 15 } },
+    { "item": "ammo_9mm", "weight": 12, "count": { "min": 12, "max": 30 } },
+    { "item": "ammo_shell", "weight": 8, "count": { "min": 4, "max": 12 } },
+    { "item": "grenade", "weight": 4, "count": { "min": 1, "max": 2 } },
+    { "item": "leather_armor", "weight": 5 },
+    { "item": "hard_hat", "weight": 4 },
+    { "item": "stim", "weight": 6, "count": { "min": 1, "max": 2 } }
+  ]
+}

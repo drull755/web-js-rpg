@@ -53,7 +53,15 @@ const AI_PAUSE = 260;
 const MAX_AI_ACTIONS = 24;
 const PATH_DEPTH = 1.9;
 
+/** Debug-хуки (только dev): god mode, ускорение; ставятся модулем src/debug. */
+export interface CombatDebugHooks {
+  beforeApply?(s: CombatState): void;
+  afterFinish?(player: Combatant): void;
+}
+
 export class CombatController {
+  /** Только dev: см. src/debug. */
+  static debug?: CombatDebugHooks;
   private state?: CombatState;
   private cmap: CombatMap;
   private rng: Rng;
@@ -201,6 +209,7 @@ export class CombatController {
     }
     // Состояние игрока обратно в модель.
     const p = s.combatants[api.PLAYER_ID];
+    if (import.meta.env.DEV && p) CombatController.debug?.afterFinish?.(p);
     if (p) api.syncPlayer(getPlayer(), p);
     if (rewards.xp > 0 && outcome === 'victory') {
       const gained = api.grantXp(getPlayer(), rewards.xp);
@@ -447,6 +456,7 @@ export class CombatController {
   private async apply(action: Action): Promise<CombatEvent[]> {
     const s = this.state!;
     let events: CombatEvent[];
+    if (import.meta.env.DEV) CombatController.debug?.beforeApply?.(s);
     try {
       events = api.apply(s, this.cmap, action, this.rng);
     } catch (err) {
@@ -621,6 +631,23 @@ export class CombatController {
     const d = dur(ms);
     if (d <= 0) cam.centerOn(c.x, c.y);
     else cam.pan(c.x, c.y, d, 'Sine.easeInOut', true);
+  }
+
+  /** Только dev: текущее состояние боя и карта боя (для src/debug). */
+  debugInfo(): { state?: CombatState; cmap: CombatMap } {
+    return { state: this.state, cmap: this.cmap };
+  }
+
+  /** Только dev: убить всех врагов и закончить ход — бой завершится победой. */
+  debugKillAll(): void {
+    const s = this.state;
+    if (!import.meta.env.DEV || !s || s.over) return;
+    for (const c of Object.values(s.combatants)) {
+      if (c.id === api.PLAYER_ID || !c.alive) continue;
+      c.hp = 0;
+      c.alive = false;
+    }
+    if (this.isPlayerTurn()) void this.playerAction({ type: 'endTurn' });
   }
 
   destroy(): void {

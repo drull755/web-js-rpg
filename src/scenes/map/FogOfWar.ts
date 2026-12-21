@@ -20,6 +20,8 @@ export class FogOfWar {
   /** 1 — клетка когда-либо была видна (для сохранения, spec 4.4). */
   readonly explored: Uint8Array;
   private readonly state: Uint8Array;
+  /** Debug (только dev): показать всю карту, туман снят. */
+  debugRevealAll = false;
 
   constructor(
     private readonly map: MapData,
@@ -41,6 +43,7 @@ export class FogOfWar {
   update(origin: Point): void {
     const { map, layer, explored, state } = this;
     const visible = (this.visible = computeFov(map, origin, this.radius, this.visible));
+    if (import.meta.env.DEV && this.debugRevealAll) visible.fill(1);
     const w = map.width;
     for (let i = 0; i < visible.length; i++) {
       let next: FogState;
