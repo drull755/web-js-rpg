@@ -92,8 +92,11 @@ export interface MapData {
   exits: Point[];
 }
 
+/** Генераторы локальных карт (spec 4.3). 'camp' и прочие добавляются по мере реализации. */
+export type LocationKind = 'wasteland' | 'ruins' | 'bunker' | 'cave' | 'camp';
+
 export interface GenerateParams {
-  kind: 'wasteland';
+  kind: LocationKind;
   seed: number;
   width: number;
   height: number;

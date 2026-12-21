@@ -6,6 +6,12 @@ export function generateLocation(params: GenerateParams): MapData {
   switch (params.kind) {
     case 'wasteland':
       return generateWasteland(params);
+    // Пока генераторы M5 не готовы — временно пустошь (сессия генераторов заменит эти ветки).
+    case 'ruins':
+    case 'bunker':
+    case 'cave':
+    case 'camp':
+      return { ...generateWasteland({ ...params, kind: 'wasteland' }), kind: params.kind };
     default: {
       const never: never = params.kind;
       throw new Error(`Unknown location kind: ${String(never)}`);
