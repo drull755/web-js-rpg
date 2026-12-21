@@ -1,0 +1,71 @@
+import Phaser from 'phaser';
+
+/**
+ * Экран: canvas подстраивается под реальный размер окна и devicePixelRatio (DPR ≤ 2 ради производительности).
+ *
+ * Схема: внутренний размер canvas = CSS-размер × DPR, а Phaser-зум = 1/DPR, так что на экране canvas
+ * ровно во всё окно и чёткий на hi-dpi. Камеры сцен получают zoom = DPR через `fitCamera`,
+ * поэтому сцены верстают в CSS-пикселях и не думают о DPR.
+ */
+export const MAX_DPR = 2;
+
+export function getDpr(): number {
+  return Math.min(window.devicePixelRatio || 1, MAX_DPR);
+}
+
+export function getViewportSize(): { width: number; height: number } {
+  return { width: window.innerWidth, height: window.innerHeight };
+}
+
+export interface SafeArea {
+  top: number;
+  right: number;
+  bottom: number;
+  left: number;
+}
+
+/** Отступы от вырезов экрана в CSS-пикселях (env(safe-area-inset-*) из index.html). */
+export function getSafeArea(): SafeArea {
+  const style = getComputedStyle(document.documentElement);
+  const read = (name: string) => parseFloat(style.getPropertyValue(name)) || 0;
+  return {
+    top: read('--safe-top'),
+    right: read('--safe-right'),
+    bottom: read('--safe-bottom'),
+    left: read('--safe-left'),
+  };
+}
+
+/** Размер сцены в CSS-пикселях. */
+export function cssSize(scene: Phaser.Scene): { width: number; height: number } {
+  const dpr = getDpr();
+  return { width: scene.scale.width / dpr, height: scene.scale.height / dpr };
+}
+
+/** Камера сцены: начало координат в левом верхнем углу, единица = CSS-пиксель. */
+export function fitCamera(scene: Phaser.Scene): void {
+  const cam = scene.cameras.main;
+  cam.setOrigin(0, 0);
+  cam.setSize(scene.scale.width, scene.scale.height);
+  cam.setZoom(getDpr());
+}
+
+/** Подгоняет canvas под окно при повороте, смене размера и DPR (перенос окна на другой монитор). */
+export function initDisplay(game: Phaser.Game): void {
+  let pending = false;
+  const apply = () => {
+    pending = false;
+    const dpr = getDpr();
+    const { width, height } = getViewportSize();
+    game.scale.setZoom(1 / dpr);
+    game.scale.resize(Math.round(width * dpr), Math.round(height * dpr));
+  };
+  const schedule = () => {
+    if (pending) return;
+    pending = true;
+    requestAnimationFrame(apply);
+  };
+  window.addEventListener('resize', schedule);
+  window.visualViewport?.addEventListener('resize', schedule);
+  screen.orientation?.addEventListener('change', schedule);
+}
