@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Пыльный пояс</string>
+    <string name="offline_title">Нет связи с пустошью</string>
+    <string name="offline_text">Не удалось загрузить игру. Проверьте подключение к интернету.</string>
+    <string name="retry">Повторить</string>
+</resources>

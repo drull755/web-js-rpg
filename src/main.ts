@@ -7,6 +7,7 @@ import { initPwa } from './platform/pwa';
 import { BootScene } from './scenes/BootScene';
 import { LocalMapScene } from './scenes/LocalMapScene';
 import { MainMenuScene } from './scenes/MainMenuScene';
+import { PdaScene } from './scenes/PdaScene';
 import { UIScene } from './scenes/UIScene';
 import { COLORS } from './ui/widgets';
 
@@ -24,7 +25,7 @@ const game = new Phaser.Game({
   height: Math.round(height * dpr),
   scale: { mode: Phaser.Scale.NONE, zoom: 1 / dpr },
   input: { activePointers: 3 },
-  scene: [BootScene, MainMenuScene, LocalMapScene, UIScene],
+  scene: [BootScene, MainMenuScene, LocalMapScene, UIScene, PdaScene],
 });
 
 game.events.once(Phaser.Core.Events.READY, () => {

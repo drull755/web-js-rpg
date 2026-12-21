@@ -1,8 +1,13 @@
 import Phaser from 'phaser';
 import { cssSize, fitCamera } from '../platform/display';
+import { ensureCrtTextures } from '../ui/crt';
+import { loadUiFonts } from '../ui/fonts';
 import { COLORS } from '../ui/widgets';
 
-/** Загрузка минимальных ассетов с полосой прогресса. Ассетов пока нет — полоса проскакивает сразу. */
+/**
+ * Загрузка минимальных ассетов с полосой прогресса. UI-шрифт грузится через CSS @font-face:
+ * сцены стартуют только после него, иначе тексты Phaser останутся в запасном шрифте.
+ */
 export class BootScene extends Phaser.Scene {
   constructor() {
     super('Boot');
@@ -22,6 +27,7 @@ export class BootScene extends Phaser.Scene {
   }
 
   create(): void {
-    this.scene.start('MainMenu');
+    ensureCrtTextures(this);
+    void loadUiFonts().then(() => this.scene.start('MainMenu'));
   }
 }

@@ -1,59 +1,192 @@
 import Phaser from 'phaser';
 import { t } from '../core/i18n';
 import { exitApp, pushBackHandler } from '../platform/back';
-import { cssSize, fitCamera } from '../platform/display';
-import { COLORS, makeButton, makeText } from '../ui/widgets';
+import { cssSize, fitCamera, getSafeArea } from '../platform/display';
+import { CrtOverlay, glowShadow } from '../ui/crt';
+import { makeMetalTexture, type Rect } from '../ui/metal';
+import { drawWasteland } from '../ui/screen';
+import { BlinkCursor, TermMenu, Typewriter, type TermMenuItem } from '../ui/terminal';
+import { charsFit } from '../ui/textwrap';
+import { FONT_SIZE, MIN_TOUCH, theme } from '../ui/theme';
+import { makeTermText } from '../ui/widgets';
 
+type Screen = 'main' | 'settings' | 'exit';
+
+interface MenuData {
+  screen?: Screen;
+  /** Первый показ: печатаем весь экран, включая загрузочные строки. */
+  intro?: boolean;
+  /** Ничего не печатать (перерисовка после смены настроек или поворота). */
+  instant?: boolean;
+}
+
+const BEZEL_TEXTURE = 'ui-menu-bezel';
+const BEZEL = 12;
+const LINE = 20;
+
+/**
+ * Главное меню — ЭЛТ-терминал (spec 10.3): металлическая рамка, люминофорный экран со статичной пустошью,
+ * загрузочные строки, заголовок и пункты в стиле командной строки с мигающим курсором.
+ * Смена экрана (настройки, выход) перезапускает сцену с новыми данными — так проще держать вёрстку в одном месте.
+ */
 export class MainMenuScene extends Phaser.Scene {
-  private title!: Phaser.GameObjects.Text;
-  private subtitle!: Phaser.GameObjects.Text;
-  private newGame!: Phaser.GameObjects.Container;
-  private confirm?: Phaser.GameObjects.Container;
-  private shade?: Phaser.GameObjects.Rectangle;
+  private screenId: Screen = 'main';
+  private typer?: Typewriter;
+  private menu?: TermMenu;
+  private freeCursor?: BlinkCursor;
+  private crt?: CrtOverlay;
 
   constructor() {
     super('MainMenu');
   }
 
-  create(): void {
-    this.title = makeText(this, 0, 0, t('title'), { fontSize: '44px', fontStyle: 'bold' }).setOrigin(0.5);
-    this.subtitle = makeText(this, 0, 0, t('subtitle'), { fontSize: '18px', color: '#a89878' }).setOrigin(0.5);
-    this.newGame = makeButton(this, t('menu.newGame'), () => this.scene.start('LocalMap'));
-
-    // «Назад» на главном экране: спросить «Выйти?», повторное «Назад» закрывает вопрос.
-    const removeBack = pushBackHandler(() => (this.confirm ? this.closeConfirm() : this.openConfirm()));
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, removeBack);
-
-    this.layout();
-    this.scale.on(Phaser.Scale.Events.RESIZE, this.layout, this);
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () =>
-      this.scale.off(Phaser.Scale.Events.RESIZE, this.layout, this),
-    );
+  init(data: MenuData): void {
+    this.screenId = data.screen ?? 'main';
   }
 
-  private layout(): void {
+  create(data: MenuData): void {
     fitCamera(this);
-    const { width, height } = cssSize(this);
-    this.title.setPosition(width / 2, height * 0.32);
-    this.subtitle.setPosition(width / 2, height * 0.32 + 40);
-    this.newGame.setPosition(width / 2, height * 0.62);
-    this.confirm?.setPosition(width / 2, height / 2);
-    this.shade?.setScale(width, height); // затемнение во весь экран
+    const intro = data.intro ?? !data.screen;
+    const instant = data.instant ?? false;
+    this.build(intro, instant);
+
+    // «Назад»: из настроек и вопроса о выходе — на главный экран, с главного — вопрос «Выйти?».
+    const removeBack = pushBackHandler(() => this.go(this.screenId === 'main' ? 'exit' : 'main'));
+    const offTheme = theme.events.on('changed', () => this.go(this.screenId, true));
+    const onResize = () => this.go(this.screenId, true);
+    this.scale.on(Phaser.Scale.Events.RESIZE, onResize);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      removeBack();
+      offTheme();
+      this.scale.off(Phaser.Scale.Events.RESIZE, onResize);
+      this.typer?.destroy();
+      this.menu?.destroy();
+      this.freeCursor?.destroy();
+      this.crt?.destroy();
+      this.typer = this.menu = this.freeCursor = this.crt = undefined;
+    });
   }
 
-  private openConfirm(): void {
-    const shade = (this.shade = this.add.rectangle(0, 0, 1, 1, 0x000000, 0.6).setInteractive()); // ловит тапы мимо окна
-    const panel = this.add.rectangle(0, 0, 360, 180, COLORS.panel).setStrokeStyle(2, COLORS.accent);
-    const question = makeText(this, 0, -45, t('exit.confirm'), { fontSize: '24px' }).setOrigin(0.5);
-    const yes = makeButton(this, t('exit.yes'), () => exitApp(), 150).setPosition(-85, 35);
-    const no = makeButton(this, t('exit.no'), () => this.closeConfirm(), 150).setPosition(85, 35);
-    this.confirm = this.add.container(0, 0, [shade, panel, question, yes, no]).setDepth(100);
-    this.layout();
+  private go(screen: Screen, instant = false): void {
+    this.scene.restart({ screen, intro: false, instant } satisfies MenuData);
   }
 
-  private closeConfirm(): void {
-    this.confirm?.destroy();
-    this.confirm = undefined;
-    this.shade = undefined;
+  private items(): TermMenuItem[] {
+    switch (this.screenId) {
+      case 'main':
+        return [
+          { label: t('term.newGame'), action: () => this.scene.start('LocalMap') },
+          { label: t('term.continue'), disabled: true, note: t('term.noData') },
+          { label: t('term.settings'), action: () => this.go('settings') },
+          { label: t('term.exit'), action: () => this.go('exit') },
+        ];
+      case 'settings': {
+        const s = theme.settings;
+        const phosphor = s.phosphor === 'green' ? t('term.phosphor.green') : t('term.phosphor.amber');
+        return [
+          { label: `${t('term.phosphor')}: ${phosphor}`, action: () => theme.togglePhosphor() },
+          { label: `${t('term.crt')}: ${s.crtEffects ? t('term.on') : t('term.off')}`, action: () => theme.toggleCrt() },
+          { label: t('term.back'), action: () => this.go('main') },
+        ];
+      }
+      case 'exit':
+        return [
+          { label: t('term.no'), action: () => this.go('main') },
+          { label: t('term.yes'), action: () => exitApp() },
+        ];
+    }
+  }
+
+  private build(intro: boolean, instant: boolean): void {
+    const { width: W, height: H } = cssSize(this);
+    const safe = getSafeArea();
+    const p = theme.phosphor;
+    const screen: Rect = {
+      x: safe.left + BEZEL,
+      y: safe.top + BEZEL,
+      w: W - safe.left - safe.right - BEZEL * 2,
+      h: H - safe.top - safe.bottom - BEZEL * 2,
+    };
+
+    makeMetalTexture(this, BEZEL_TEXTURE, W, H, { seed: 2077, rivets: true, rust: 0.7, wells: [screen] });
+    this.add.image(0, 0, BEZEL_TEXTURE).setOrigin(0).setDisplaySize(W, H);
+    this.add.rectangle(screen.x, screen.y, screen.w, screen.h, p.screen.num).setOrigin(0);
+    drawWasteland(this.add.graphics(), screen, p.dark.num);
+
+    // вертикальная вёрстка колонки текста
+    const items = this.items();
+    const x = screen.x + 20;
+    const colW = Math.min(screen.w - 40, 560);
+    const rowH = MIN_TOUCH;
+    const titleH = FONT_SIZE.title + 6;
+    const fixed = 14 + titleH + LINE * 2 + items.length * rowH + 22 + 8;
+    const bootCount = Phaser.Math.Clamp(Math.floor((screen.h - fixed) / LINE), 0, 3);
+
+    let y = screen.y + 14;
+    const boot = ['term.boot1', 'term.boot2', 'term.boot3'] as const;
+    const bootTexts = boot.slice(0, bootCount).map((key) => {
+      const txt = makeTermText(this, x, y, t(key), { color: p.dim.css }).setOrigin(0, 0);
+      y += LINE;
+      return glowShadow(txt, p.dim.css);
+    });
+    if (bootCount) y += 4;
+
+    const title = makeTermText(this, x, y, t('term.title'), {
+      fontSize: `${FONT_SIZE.title}px`,
+      fontStyle: 'bold',
+      color: p.bright.css,
+    }).setOrigin(0, 0);
+    if (theme.settings.crtEffects) title.setShadow(0, 0, p.main.css, 12, false, true);
+    y += titleH;
+
+    const header =
+      this.screenId === 'settings' ? t('term.settingsTitle') : this.screenId === 'exit' ? t('term.exitConfirm') : t('term.subtitle');
+    const sub = glowShadow(makeTermText(this, x, y, header).setOrigin(0, 0), p.main.css);
+    y += LINE;
+    const sep = glowShadow(
+      makeTermText(this, x, y, '─'.repeat(charsFit(colW, FONT_SIZE.body)), { color: p.dim.css }).setOrigin(0, 0),
+      p.dim.css,
+    );
+    y += LINE + 4;
+
+    this.menu = new TermMenu(this, items, FONT_SIZE.large);
+    this.menu.layout(x - 6, y + rowH / 2, colW + 6, rowH);
+
+    const hint = glowShadow(
+      makeTermText(this, x, screen.y + screen.h - 10, t('term.hint'), { fontSize: `${FONT_SIZE.small}px`, color: p.dim.css }).setOrigin(0, 1),
+      p.dim.css,
+    );
+
+    this.crt = new CrtOverlay(this);
+    this.crt.layout(screen);
+
+    if (instant) return;
+
+    // печать: при первом показе — всё, при смене экрана — заголовок раздела и пункты
+    this.menu.setInputEnabled(false);
+    this.freeCursor = new BlinkCursor(this, FONT_SIZE.body);
+    const typer = (this.typer = new Typewriter(this, intro ? 140 : 260, () => {
+      this.freeCursor?.destroy();
+      this.freeCursor = undefined;
+      this.menu?.setInputEnabled(true);
+    }));
+    if (intro) {
+      bootTexts.forEach((b) => typer.add(b));
+      typer.add(title);
+    }
+    typer.add(sub).add(sep);
+    this.menu.texts.forEach((txt) => typer.add(txt));
+    typer.add(hint);
+    typer.start();
+
+    const follow = () => {
+      const cur = this.typer?.current;
+      if (this.freeCursor && cur && !this.typer?.done) this.freeCursor.placeAfter(cur);
+    };
+    this.events.on(Phaser.Scenes.Events.UPDATE, follow);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.events.off(Phaser.Scenes.Events.UPDATE, follow));
+    // тап по экрану во время печати — допечатать сразу
+    this.input.once(Phaser.Input.Events.POINTER_DOWN, () => this.typer?.skip());
+    this.input.keyboard?.once('keydown', () => this.typer?.skip());
   }
 }
