@@ -1,0 +1,41 @@
+/**
+ * Кадры врагов в листе CobraLad (`public/assets/tiles/cobralad-apocalypse.png`, в сцене — текстура `src-cobralad`),
+ * координаты в пикселях листа. Ключ — поле `sprite` в content/enemies/*.json. Сцена карты нарезает кадры по этой таблице.
+ * Кадр игрока (32,16) здесь не используется, чтобы враги не были похожи на него.
+ */
+export interface SpriteFrame {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+const f = (x: number, y: number): SpriteFrame => ({ x, y, w: 16, h: 16 });
+
+export const ENEMY_SPRITES: Record<string, SpriteFrame> = {
+  /** Смуглый в красной повязке, без ствола. */
+  'enemy-raider-knife': f(48, 32),
+  /** Зелёная кепка, со стволом. */
+  'enemy-raider-gunner': f(64, 16),
+  /** Ковбойская шляпа, обрез. */
+  'enemy-raider-boss': f(144, 48),
+  /** Человек в капюшоне. */
+  'enemy-scavenger': f(112, 80),
+  /** Красно-белая фигура — знахарь. */
+  'enemy-raider-medic': f(96, 80),
+  /** Бурый зверь. */
+  'enemy-mad-dog': f(112, 128),
+  /** Серая тварь с ушами. */
+  'enemy-giant-rat': f(96, 128),
+  /** Зелёный громила. */
+  'enemy-mutant-brute': f(64, 48),
+  /** Бурый жук-краб. */
+  'enemy-acid-beetle': f(144, 112),
+  /** Ящик с двумя стволами. */
+  'enemy-auto-turret': f(48, 112),
+};
+
+/** Кадр для ключа; неизвестный ключ — undefined (сцена рисует заглушку). */
+export function enemySprite(key: string): SpriteFrame | undefined {
+  return ENEMY_SPRITES[key];
+}

@@ -1,0 +1,9 @@
+{
+  "id": "corpse_raider_boss", "rolls": { "min": 1, "max": 3 }, "money": { "min": 20, "max": 60 },
+  "entries": [
+    { "item": "table:ammo_any", "weight": 30 },
+    { "item": "table:meds", "weight": 25 },
+    { "item": "table:weapons_any", "weight": 15 },
+    { "item": "note_raider", "weight": 8 }
+  ]
+}

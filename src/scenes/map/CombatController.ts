@@ -1,0 +1,610 @@
+/**
+ * Пошаговый бой на локальной карте (spec 6.1, 6.2, 6.7). Владеет CombatState, гоняет движок
+ * (через combatApi), проигрывает CombatEvent анимациями (CombatFx) и общается с UI боя через шину
+ * `combatEvents`. Сцена карты отдаёт сюда тапы, пока бой идёт, и получает обратно позицию игрока,
+ * пересчёт поля зрения и трупы-контейнеры.
+ *
+ * Ввод блокируется (busy), пока проигрываются анимации и пока ходит ИИ.
+ */
+import Phaser from 'phaser';
+import { hashSeed, Rng } from '../../core/rng';
+import { getPlayer, notifyPlayerChanged } from '../../model/session';
+import { findPath } from '../../rules/pathfinding';
+import type { Action, BodyPart, CombatEvent, CombatMap, CombatState, Combatant, CombatantId, StatusId } from '../../rules/combat/types';
+import { combatEvents } from '../../ui/combatEvents';
+import { log, uiEvents } from '../../ui/events';
+import { type MapData, type Point } from '../../worldgen/types';
+import { CombatFx, cellCenter, dur } from './CombatFx';
+import type { MapEnemies, MapEnemy } from './Enemies';
+import * as api from './combatApi';
+
+/** Что контроллеру нужно от сцены карты. */
+export interface CombatHost {
+  readonly map: MapData;
+  readonly danger: number;
+  readonly enemies: MapEnemies;
+  readonly playerSprite: Phaser.GameObjects.Image;
+  playerCell(): Point;
+  setPlayerCell(p: Point): void;
+  /** Пересчитать туман и видимость врагов из клетки игрока. */
+  updateFov(origin: Point): void;
+  isVisible(p: Point): boolean;
+  /** Камера карты: false — бой забирает камеру (плавные панорамы), true — вернуть слежение за игроком. */
+  followPlayer(on: boolean): void;
+  /** Тело врага стало контейнером. */
+  addCorpse(enemy: MapEnemy, loot: api.CorpseLoot | undefined): void;
+}
+
+const STATUS_NAMES: Record<StatusId, string> = {
+  bleeding: 'КРОВОТЕЧЕНИЕ',
+  poisoned: 'ОТРАВЛЕН',
+  stunned: 'ОГЛУШЁН',
+  crippledArm: 'РУКА!',
+  crippledLeg: 'НОГА!',
+  crippledHead: 'ГОЛОВА!',
+  prone: 'УПАЛ',
+};
+
+/** Пауза между действиями ИИ, мс (при 1×). */
+const AI_PAUSE = 260;
+/** Страховка от бесконечного цикла ИИ: действий за один ход. */
+const MAX_AI_ACTIONS = 24;
+const PATH_DEPTH = 1.9;
+
+export class CombatController {
+  private state?: CombatState;
+  private cmap: CombatMap;
+  private rng: Rng;
+  private readonly fx: CombatFx;
+  /** Идёт анимация или ход ИИ — тапы и кнопки игнорируются. */
+  private busy = false;
+  private target?: CombatantId;
+  private preview?: { goal: Point; path: Point[] };
+  private readonly pathGfx: Phaser.GameObjects.Graphics;
+  private readonly pathText: Phaser.GameObjects.Text;
+  private readonly offs: (() => void)[] = [];
+  private combatCount = 0;
+  private dead = false;
+
+  constructor(
+    private readonly scene: Phaser.Scene,
+    private readonly host: CombatHost,
+  ) {
+    this.cmap = api.combatMap(host.map);
+    this.rng = new Rng(hashSeed(host.map.seed, 'combat'));
+    this.fx = new CombatFx(scene);
+    this.pathGfx = scene.add.graphics().setDepth(PATH_DEPTH);
+    this.pathText = scene.add
+      .text(0, 0, '', {
+        fontFamily: 'system-ui, sans-serif',
+        fontSize: '7px',
+        fontStyle: 'bold',
+        color: '#ffe080',
+        stroke: '#000000',
+        strokeThickness: 2,
+      })
+      .setOrigin(0.5, 1)
+      .setDepth(PATH_DEPTH + 0.05)
+      .setResolution(8)
+      .setVisible(false);
+
+    const on = <K extends Parameters<typeof combatEvents.on>[0]>(k: K, fn: Parameters<typeof combatEvents.on<K>>[1]) =>
+      this.offs.push(combatEvents.on(k, fn));
+    on('attack', (p) => this.playerAttack(p.aimed, p.burst));
+    on('endTurn', () => this.playerAction({ type: 'endTurn' }));
+    on('reload', () => this.playerAction({ type: 'reload' }));
+    on('switchWeapon', () => this.playerAction({ type: 'switchWeapon' }));
+    on('crouch', () => this.playerAction({ type: 'crouch' }));
+    on('useBelt', (slot) => this.useBelt(slot));
+    on('flee', () => this.flee());
+    on('cancelTarget', () => this.selectTarget(undefined));
+    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.destroy());
+  }
+
+  get active(): boolean {
+    return !!this.state && !this.state.over;
+  }
+
+  /** Ввод карты заблокирован (бой идёт и сейчас не ход игрока, или проигрывается анимация, или игрок мёртв). */
+  get inputLocked(): boolean {
+    return this.dead || (this.active && (this.busy || !this.isPlayerTurn()));
+  }
+
+  private get player(): Combatant | undefined {
+    return this.state?.combatants[api.PLAYER_ID];
+  }
+
+  private isPlayerTurn(): boolean {
+    const s = this.state;
+    return !!s && !s.over && api.currentCombatant(s)?.id === api.PLAYER_ID;
+  }
+
+  // ── Вне боя: кто заметил игрока ─────────────────────────────────
+
+  /**
+   * Проверка, заметил ли кто-то игрока (после шага игрока или врага). Если да — бой.
+   * `only` — проверить одного врага (он только что сдвинулся).
+   */
+  checkNoticed(only?: MapEnemy): boolean {
+    if (this.active || this.dead) return false;
+    const me = this.playerSnapshot();
+    const list = only ? [only] : this.host.enemies.alive();
+    const noticed = list.filter((e) => e.c.alive && api.checkAwareness(e.c, me, this.cmap, this.rng));
+    if (noticed.length === 0) return false;
+    for (const e of noticed) e.c.aware = true;
+    const first = noticed[0]!;
+    log(`${first.c.name} замечает вас!`);
+    void this.begin(noticed, false);
+    return true;
+  }
+
+  /** Игрок тапнул по врагу вне боя: атака, внезапная, если враг не знает об игроке. */
+  attackFromPeace(enemy: MapEnemy): void {
+    if (this.active || this.dead) return;
+    const surprise = !enemy.c.aware;
+    log(surprise ? `Нападение врасплох: ${enemy.c.name}!` : `Нападение: ${enemy.c.name}.`);
+    void this.begin([enemy], surprise, enemy.c.id);
+  }
+
+  /** Игрок вне боя, для проверок (позиция — текущая клетка). */
+  private playerSnapshot(): Combatant {
+    return api.playerCombatant(getPlayer(), this.host.playerCell());
+  }
+
+  // ── Начало и конец ─────────────────────────────────────────────
+
+  private async begin(initiators: MapEnemy[], surprise: boolean, attackTarget?: CombatantId): Promise<void> {
+    this.busy = true;
+    this.dead = false;
+    this.combatCount++;
+    const me = this.playerSnapshot();
+    // Втягиваются группы инициаторов и все, кто видит игрока.
+    const groups = new Set(initiators.map((e) => e.groupId));
+    const joined = this.host.enemies
+      .alive()
+      .filter((e) => groups.has(e.groupId) || initiators.includes(e) || api.canSee(e.c, me.pos, this.cmap));
+    for (const e of joined) {
+      // При внезапной атаке враги узнают об игроке только после внезапного хода (это решает движок).
+      if (!surprise) e.c.aware = true;
+      this.host.enemies.snap(e);
+    }
+    this.host.followPlayer(false);
+    combatEvents.emit('combatMode', true);
+    const { state, events } = api.start(me, joined.map((e) => e.c), this.cmap, this.rng, surprise);
+    this.state = state;
+    await this.play(events);
+    this.busy = false;
+    if (attackTarget && this.isPlayerTurn()) {
+      this.selectTarget(attackTarget);
+      const pv = this.target ? api.preview(this.state, this.cmap, api.PLAYER_ID, this.target) : undefined;
+      if (pv?.allowed) await this.playerAttack();
+    }
+    await this.loop();
+  }
+
+  private async finish(): Promise<void> {
+    const s = this.state;
+    if (!s) return;
+    this.clearPreview();
+    this.selectTarget(undefined);
+    const outcome = s.outcome ?? 'victory';
+    const rewards = api.rewards(s, this.host.map.seed, this.host.danger);
+    // Трупы — контейнеры.
+    for (const c of Object.values(s.combatants)) {
+      if (c.id === api.PLAYER_ID || c.alive) continue;
+      const e = this.host.enemies.byId(c.id);
+      if (e) this.host.addCorpse(e, rewards.corpses[c.id]);
+    }
+    // Состояние игрока обратно в модель.
+    const p = s.combatants[api.PLAYER_ID];
+    if (p) api.syncPlayer(getPlayer(), p);
+    if (rewards.xp > 0 && outcome === 'victory') {
+      const gained = api.grantXp(getPlayer(), rewards.xp);
+      if (gained > 0) log(`Новый уровень! Уровень ${getPlayer().character.level}.`);
+    }
+    notifyPlayerChanged();
+    combatEvents.emit('combatEnd', { outcome, xp: outcome === 'victory' ? rewards.xp : 0 });
+    if (outcome === 'defeat') {
+      this.dead = true;
+      combatEvents.emit('combatMode', false);
+      combatEvents.emit('playerDied', undefined);
+      return;
+    }
+    // Выжившие враги, если игрок сбежал, остаются настороже.
+    for (const e of this.host.enemies.alive()) this.host.enemies.snap(e);
+    this.state = undefined;
+    combatEvents.emit('combatMode', false);
+    this.host.followPlayer(true);
+    this.host.updateFov(this.host.playerCell());
+  }
+
+  // ── Цикл ходов ─────────────────────────────────────────────────
+
+  /** Крутит ходы ИИ, пока не дойдёт до игрока или бой не кончится. */
+  private async loop(): Promise<void> {
+    const s = this.state;
+    if (!s) return;
+    this.busy = true;
+    let guard = 0;
+    while (!s.over && !this.isPlayerTurn() && guard++ < 500) {
+      const cur = api.currentCombatant(s);
+      if (!cur) break;
+      if (!cur.alive) {
+        await this.apply({ type: 'endTurn' });
+        continue;
+      }
+      await this.aiTurn(cur);
+    }
+    if (s.over) {
+      this.busy = false;
+      await this.finish();
+      return;
+    }
+    this.busy = false;
+    this.emitPlayerTurn();
+  }
+
+  private async aiTurn(self: Combatant): Promise<void> {
+    const s = this.state!;
+    const turnRound = s.round;
+    const e = this.host.enemies.byId(self.id);
+    if (e && this.host.isVisible(self.pos)) this.panTo(self.pos);
+    for (let n = 0; n < MAX_AI_ACTIONS; n++) {
+      if (s.over || api.currentCombatant(s)?.id !== self.id || s.round !== turnRound) return;
+      let action: Action;
+      try {
+        action = api.decide(s, this.cmap, self, this.rng);
+      } catch (err) {
+        console.warn('ИИ упал, конец хода', err);
+        action = { type: 'endTurn' };
+      }
+      const before = api.currentCombatant(s)?.id;
+      const events = await this.apply(action);
+      // Действие не прошло (ошибка) — не крутимся, завершаем ход.
+      if (action.type !== 'endTurn' && events.every((ev) => ev.type === 'error')) {
+        await this.apply({ type: 'endTurn' });
+        return;
+      }
+      if (action.type === 'endTurn' || api.currentCombatant(s)?.id !== before) return;
+      await this.fx.wait(AI_PAUSE);
+    }
+    await this.apply({ type: 'endTurn' });
+  }
+
+  private emitPlayerTurn(): void {
+    const s = this.state;
+    const p = this.player;
+    if (!s || !p) return;
+    this.panTo(p.pos);
+    combatEvents.emit('turn', { who: p.id, isPlayer: true, round: s.round });
+    combatEvents.emit('playerAp', { ap: p.ap, maxAp: p.maxAp });
+    this.emitOrder();
+    // Цель могла уйти из вида или умереть; превью — пересчитать (ОД изменились).
+    if (this.target) this.selectTarget(this.target);
+  }
+
+  private emitOrder(): void {
+    const s = this.state;
+    if (!s) return;
+    const curId = s.over ? undefined : api.currentCombatant(s)?.id;
+    combatEvents.emit(
+      'order',
+      s.order
+        .map((id) => s.combatants[id])
+        .filter((c): c is Combatant => !!c && c.alive)
+        .map((c) => ({ id: c.id, name: c.name, hp: c.hp, maxHp: c.maxHp, isPlayer: c.id === api.PLAYER_ID, current: c.id === curId })),
+    );
+  }
+
+  // ── Действия игрока ────────────────────────────────────────────
+
+  /** Тап по клетке в бою: враг — цель, клетка — путь (второй тап — идти). */
+  onTap(cell: Point): void {
+    if (!this.active || this.inputLocked) return;
+    const s = this.state!;
+    const enemy = Object.values(s.combatants).find(
+      (c) => c.alive && c.id !== api.PLAYER_ID && c.pos.x === cell.x && c.pos.y === cell.y,
+    );
+    if (enemy && this.host.isVisible(enemy.pos)) {
+      this.clearPreview();
+      if (this.target === enemy.id) void this.playerAttack();
+      else this.selectTarget(enemy.id);
+      return;
+    }
+    const pv = this.preview;
+    if (pv && pv.goal.x === cell.x && pv.goal.y === cell.y) {
+      this.clearPreview();
+      void this.playerAction({ type: 'move', path: pv.path });
+      return;
+    }
+    this.showPath(cell);
+  }
+
+  private showPath(goal: Point): void {
+    const s = this.state!;
+    const p = this.player!;
+    this.clearPreview();
+    const occupied = (x: number, y: number) =>
+      Object.values(s.combatants).some((c) => c.alive && c.id !== p.id && c.pos.x === x && c.pos.y === y);
+    const path = findPath(this.host.map, p.pos, goal, { passable: (x, y) => !occupied(x, y), maxNodes: 4000 });
+    if (!path || path.length === 0) return;
+    const cost = api.moveCost(s, p.id, path);
+    const affordable = cost <= p.ap;
+    this.preview = { goal, path };
+    const g = this.pathGfx;
+    let spent = 0;
+    for (let i = 0; i < path.length; i++) {
+      spent = api.moveCost(s, p.id, path.slice(0, i + 1));
+      const ok = spent <= p.ap;
+      const c = cellCenter(path[i]!);
+      g.fillStyle(ok ? 0xffd060 : 0xc04030, i === path.length - 1 ? 0.55 : 0.35);
+      g.fillRect(c.x - 3, c.y - 3, 6, 6);
+    }
+    const end = cellCenter(goal);
+    g.lineStyle(1, affordable ? 0xffd060 : 0xc04030, 0.9);
+    g.strokeRect(end.x - 7.5, end.y - 7.5, 15, 15);
+    this.pathText
+      .setText(`${cost} ОД`)
+      .setColor(affordable ? '#ffe080' : '#ff7060')
+      .setPosition(end.x, end.y - 8)
+      .setVisible(true);
+  }
+
+  private clearPreview(): void {
+    this.preview = undefined;
+    this.pathGfx.clear();
+    this.pathText.setVisible(false);
+  }
+
+  private selectTarget(id: CombatantId | undefined): void {
+    const s = this.state;
+    const t = id && s ? s.combatants[id] : undefined;
+    if (!s || !t || !t.alive || !this.host.isVisible(t.pos)) {
+      if (this.target !== undefined) combatEvents.emit('targetSelected', null);
+      this.target = undefined;
+      this.highlightTarget();
+      return;
+    }
+    this.target = t.id;
+    this.highlightTarget();
+    const creature = t.ai === 'beast' || (t.naturalAttack && !t.inventory.equipped.weapon1) ? 'beast' : 'human';
+    combatEvents.emit('targetSelected', { targetId: t.id, name: t.name, preview: api.preview(s, this.cmap, api.PLAYER_ID, t.id), creature });
+  }
+
+  private highlightTarget(): void {
+    for (const e of this.host.enemies.list) {
+      if (!e.c.alive) continue;
+      if (e.c.id === this.target) e.sprite.setTint(0xffb0a0);
+      else e.sprite.clearTint();
+    }
+  }
+
+  private async playerAttack(aimed?: BodyPart, burst?: boolean): Promise<void> {
+    if (!this.target) return;
+    await this.playerAction({ type: 'attack', target: this.target, aimed, burst });
+  }
+
+  private async useBelt(slot: number): Promise<void> {
+    const p = this.player;
+    if (!p) return;
+    const key = (['belt1', 'belt2', 'belt3'] as const)[slot] ?? (['belt1', 'belt2', 'belt3'] as const)[slot - 1];
+    const uid = key ? p.inventory.equipped[key] : undefined;
+    if (!uid) {
+      log('Слот пояса пуст.');
+      return;
+    }
+    await this.playerAction({ type: 'useItem', itemUid: uid });
+  }
+
+  private async flee(): Promise<void> {
+    const s = this.state;
+    if (!s || this.inputLocked) return;
+    const r = api.canFlee(s, this.cmap);
+    if (!r.allowed) {
+      log(r.reason ?? 'Сбежать не выйдет: враги рядом.');
+      return;
+    }
+    await this.playerAction({ type: 'flee' });
+  }
+
+  private async playerAction(action: Action): Promise<void> {
+    if (!this.active || this.inputLocked) return;
+    this.busy = true;
+    this.clearPreview();
+    await this.apply(action);
+    this.busy = false;
+    const s = this.state;
+    if (!s) return;
+    if (s.over) {
+      await this.finish();
+      return;
+    }
+    if (this.isPlayerTurn()) {
+      const p = this.player!;
+      combatEvents.emit('playerAp', { ap: p.ap, maxAp: p.maxAp });
+      if (this.target) this.selectTarget(this.target);
+      return;
+    }
+    this.selectTarget(this.target); // снимет, если цель умерла
+    await this.loop();
+  }
+
+  // ── Движок и проигрывание событий ──────────────────────────────
+
+  private async apply(action: Action): Promise<CombatEvent[]> {
+    const s = this.state!;
+    let events: CombatEvent[];
+    try {
+      events = api.apply(s, this.cmap, action, this.rng);
+    } catch (err) {
+      console.error('Движок боя упал', action, err);
+      events = [{ type: 'error', log: 'Не получилось.' }];
+    }
+    await this.play(events);
+    if (!s.over) this.pullIn();
+    return events;
+  }
+
+  /**
+   * Враги вне боя, которые заметили игрока (видят его и прошли проверку), или чья группа уже дерётся
+   * и видит игрока, вступают в бой: в конец очереди, ходят со следующего круга.
+   */
+  private pullIn(): void {
+    const s = this.state;
+    const p = this.player;
+    if (!s || !p || !p.alive || s.round === 0) return;
+    const fighting = new Set(
+      this.host.enemies.list.filter((e) => s.combatants[e.c.id]?.alive).map((e) => e.groupId),
+    );
+    for (const e of this.host.enemies.alive()) {
+      if (s.combatants[e.c.id]) continue;
+      const sees = api.canSee(e.c, p.pos, this.cmap);
+      if (!sees) continue;
+      if (!fighting.has(e.groupId) && !api.checkAwareness(e.c, p, this.cmap, this.rng)) continue;
+      e.c.aware = true;
+      e.c.dodgeBonus = 0;
+      this.host.enemies.snap(e);
+      s.combatants[e.c.id] = e.c;
+      s.order.push(e.c.id);
+      fighting.add(e.groupId);
+      log(`${e.c.name} вступает в бой!`);
+    }
+    this.emitOrder();
+  }
+
+  private async play(events: readonly CombatEvent[]): Promise<void> {
+    for (const ev of events) await this.playOne(ev);
+  }
+
+  private sprite(id: CombatantId): Phaser.GameObjects.Image | undefined {
+    if (id === api.PLAYER_ID) return this.host.playerSprite;
+    return this.host.enemies.byId(id)?.sprite;
+  }
+
+  private posOf(id: CombatantId): Point | undefined {
+    return this.state?.combatants[id]?.pos;
+  }
+
+  /** Событие видно игроку: участник в поле зрения (или это сам игрок). */
+  private seen(id: CombatantId): boolean {
+    const p = this.posOf(id);
+    return id === api.PLAYER_ID || (!!p && this.host.isVisible(p));
+  }
+
+  private async playOne(ev: CombatEvent): Promise<void> {
+    if ('log' in ev && ev.log) log(ev.log);
+    const s = this.state;
+    switch (ev.type) {
+      case 'combatStart':
+        await this.fx.wait(300);
+        break;
+      case 'turnStart': {
+        const c = s?.combatants[ev.who];
+        if (c) combatEvents.emit('turn', { who: c.id, isPlayer: c.id === api.PLAYER_ID, round: ev.round });
+        this.emitOrder();
+        break;
+      }
+      case 'moved': {
+        const spr = this.sprite(ev.who);
+        if (!spr) break;
+        if (ev.who === api.PLAYER_ID) {
+          await this.fx.walk(spr, ev.path, (p) => {
+            this.host.setPlayerCell(p);
+            this.host.updateFov(p);
+            this.panTo(p, 120);
+          });
+        } else {
+          const e = this.host.enemies.byId(ev.who);
+          const visibleAny = ev.path.some((p) => this.host.isVisible(p));
+          if (visibleAny && e) {
+            await this.fx.walk(spr, ev.path, (p) => {
+              spr.setVisible(this.host.isVisible(p));
+              if (this.host.isVisible(p)) this.panTo(p, 120);
+            });
+          }
+          if (e) this.host.enemies.snap(e);
+          this.host.updateFov(this.host.playerCell());
+        }
+        break;
+      }
+      case 'attack': {
+        if (ev.who === api.PLAYER_ID) notifyPlayerChanged(); // патроны в магазине — HUD оружия
+        const from = this.posOf(ev.who);
+        const to = this.posOf(ev.target);
+        const spr = this.sprite(ev.who);
+        if (!from || !to || !spr || !(this.seen(ev.who) || this.seen(ev.target))) break;
+        const dist = Math.max(Math.abs(from.x - to.x), Math.abs(from.y - to.y));
+        if (dist <= 1) await this.fx.lunge(spr, to);
+        else await this.fx.shot(from, to, ev.shots, false);
+        break;
+      }
+      case 'miss': {
+        const to = this.posOf(ev.target);
+        if (to && this.seen(ev.target)) await this.fx.miss(to);
+        break;
+      }
+      case 'hit': {
+        const to = this.posOf(ev.target);
+        if (to && this.seen(ev.target)) await this.fx.damage(to, ev.damage, ev.crit, this.sprite(ev.target));
+        this.highlightTarget(); // вспышка попадания сбросила тинт цели
+        break;
+      }
+      case 'hpChanged':
+        if (ev.who === api.PLAYER_ID) uiEvents.emit('hp', { current: ev.hp, max: ev.maxHp });
+        this.emitOrder();
+        break;
+      case 'apChanged':
+        if (ev.who === api.PLAYER_ID) {
+          combatEvents.emit('playerAp', { ap: ev.ap, maxAp: ev.maxAp });
+        }
+        break;
+      case 'status': {
+        const at = this.posOf(ev.target);
+        if (at && ev.added && this.seen(ev.target)) void this.fx.status(at, STATUS_NAMES[ev.status], ev.target === api.PLAYER_ID);
+        break;
+      }
+      case 'death': {
+        const spr = this.sprite(ev.who);
+        if (ev.who === this.target) this.selectTarget(undefined);
+        if (spr) {
+          spr.clearTint();
+          if (this.seen(ev.who)) await this.fx.death(spr);
+          else {
+            spr.setAngle(90).setTint(0x40362e);
+          }
+        }
+        this.emitOrder();
+        break;
+      }
+      case 'weaponSwitched':
+      case 'reload':
+      case 'itemUsed':
+        if (ev.who === api.PLAYER_ID) {
+          const p = this.player;
+          if (p) api.syncPlayer(getPlayer(), p);
+          notifyPlayerChanged();
+        }
+        await this.fx.wait(150);
+        break;
+      case 'turnEnd':
+      case 'combatEnd':
+      case 'error':
+        break;
+    }
+  }
+
+  // ── Камера ─────────────────────────────────────────────────────
+
+  private panTo(p: Point, ms = 380): void {
+    const cam = this.scene.cameras.main;
+    const c = cellCenter(p);
+    const d = dur(ms);
+    if (d <= 0) cam.centerOn(c.x, c.y);
+    else cam.pan(c.x, c.y, d, 'Sine.easeInOut', true);
+  }
+
+  destroy(): void {
+    for (const off of this.offs) off();
+    this.offs.length = 0;
+  }
+}

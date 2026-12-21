@@ -1,0 +1,130 @@
+/**
+ * Враги на карте вне боя и их спрайты (spec 4.5, 6.1). Состояние каждого врага — Combatant движка:
+ * HP и статусы переживают бой (раненый, но сбежавший враг остаётся раненым).
+ * Спрайт виден только в поле зрения игрока; трупы — на исследованных клетках.
+ * Вне боя враги стоят у точки появления и иногда делают шаг-другой (бродят).
+ */
+import Phaser from 'phaser';
+import { hashSeed, Rng } from '../../core/rng';
+import type { Combatant } from '../../rules/combat/types';
+import type { EnemySpawn } from '../../worldgen/spawn';
+import { idx, isWalkable, type MapData, type Point } from '../../worldgen/types';
+import { cellCenter } from './CombatFx';
+import type { FogOfWar } from './FogOfWar';
+import { enemyFromSpawn, enemySpriteCrop } from './combatApi';
+import { ensureSheetSprite } from './tileset';
+
+export interface MapEnemy {
+  c: Combatant;
+  groupId: string;
+  home: Point;
+  sprite: Phaser.GameObjects.Image;
+  /** Идёт шаг брожения (твин). */
+  moving: boolean;
+}
+
+/** Как далеко от точки появления может уйти бродящий враг. */
+const WANDER_RADIUS = 2;
+const WANDER_MS = 420;
+
+export class MapEnemies {
+  readonly list: MapEnemy[] = [];
+  private readonly rng: Rng;
+
+  constructor(
+    private readonly scene: Phaser.Scene,
+    private readonly map: MapData,
+    spawns: readonly EnemySpawn[],
+    depth: number,
+    /** Глубина трупов: ниже пометок контейнеров. */
+    private readonly corpseDepth = depth - 0.2,
+  ) {
+    this.rng = new Rng(hashSeed(map.seed, 'wander'));
+    spawns.forEach((s, i) => {
+      let c: Combatant;
+      try {
+        c = enemyFromSpawn(s.enemyDefId, s.pos, `e${i}`);
+      } catch (e) {
+        console.warn('Не удалось создать врага', s.enemyDefId, e);
+        return;
+      }
+      const { key, crop, color } = enemySpriteCrop(c);
+      const tex = ensureSheetSprite(scene, key, crop, color);
+      const p = cellCenter(s.pos);
+      const sprite = scene.add.image(p.x, p.y, tex).setDepth(depth).setVisible(false);
+      this.list.push({ c, groupId: s.groupId, home: { ...s.pos }, sprite, moving: false });
+    });
+  }
+
+  alive(): MapEnemy[] {
+    return this.list.filter((e) => e.c.alive);
+  }
+
+  byId(id: string): MapEnemy | undefined {
+    return this.list.find((e) => e.c.id === id);
+  }
+
+  /** Живой враг в клетке. */
+  at(p: Point): MapEnemy | undefined {
+    return this.list.find((e) => e.c.alive && e.c.pos.x === p.x && e.c.pos.y === p.y);
+  }
+
+  /** Клетка занята живым врагом (для пути игрока). */
+  occupied(x: number, y: number): boolean {
+    return this.list.some((e) => e.c.alive && e.c.pos.x === x && e.c.pos.y === y);
+  }
+
+  /** Видимость спрайтов по туману. */
+  updateVisibility(fog: FogOfWar): void {
+    for (const e of this.list) {
+      const { x, y } = e.c.pos;
+      const vis = e.c.alive ? fog.isVisible(x, y) : fog.explored[idx(this.map, x, y)] === 1;
+      e.sprite.setVisible(vis);
+      // Труп — под пометками контейнеров (уголки рисуются по краям клетки и иначе скрыты спрайтом).
+      if (!e.c.alive) e.sprite.setDepth(this.corpseDepth);
+    }
+  }
+
+  /** Поставить спрайт точно в клетку врага (после боя, после мгновенных анимаций). */
+  snap(e: MapEnemy): void {
+    const p = cellCenter(e.c.pos);
+    e.sprite.setPosition(p.x, p.y);
+  }
+
+  /**
+   * Брожение вне боя: случайный враг делает шаг в соседнюю свободную клетку недалеко от дома.
+   * `blocked` — клетки, куда нельзя (игрок). Возвращает true, если кто-то пошёл.
+   */
+  wanderStep(blocked: (x: number, y: number) => boolean, onMoved: (e: MapEnemy) => void): void {
+    const idle = this.list.filter((e) => e.c.alive && !e.moving);
+    if (idle.length === 0) return;
+    const e = this.rng.pick(idle);
+    if (!this.rng.chance(0.5)) return;
+    const dx = this.rng.int(-1, 1);
+    const dy = this.rng.int(-1, 1);
+    if (!dx && !dy) return;
+    const to = { x: e.c.pos.x + dx, y: e.c.pos.y + dy };
+    if (Math.max(Math.abs(to.x - e.home.x), Math.abs(to.y - e.home.y)) > WANDER_RADIUS) return;
+    if (!isWalkable(this.map, to.x, to.y) || this.occupied(to.x, to.y) || blocked(to.x, to.y)) return;
+    if (dx && dy && (!isWalkable(this.map, to.x, e.c.pos.y) || !isWalkable(this.map, e.c.pos.x, to.y))) return;
+    e.c.pos = to;
+    e.moving = true;
+    const p = cellCenter(to);
+    if (dx) e.sprite.setFlipX(dx < 0);
+    onMoved(e);
+    this.scene.tweens.add({
+      targets: e.sprite,
+      x: p.x,
+      y: p.y,
+      duration: WANDER_MS,
+      onComplete: () => {
+        e.moving = false;
+      },
+    });
+  }
+
+  destroy(): void {
+    for (const e of this.list) e.sprite.destroy();
+    this.list.length = 0;
+  }
+}

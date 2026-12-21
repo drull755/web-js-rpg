@@ -1,0 +1,33 @@
+[
+  {
+    "id": "raider_knife", "name": "Рейдер-поножовщик", "sprite": "enemy-raider-knife", "level": 1,
+    "faction": "hostile", "ai": "aggressive",
+    "attributes": { "str": 6, "agi": 6, "per": 4 }, "skills": { "melee": 45 },
+    "maxHp": 18, "equipment": ["knife"], "lootTable": "corpse_raider", "xp": 40, "sight": 9
+  },
+  {
+    "id": "raider_gunner", "name": "Рейдер-стрелок", "sprite": "enemy-raider-gunner", "level": 2,
+    "faction": "hostile", "ai": "tactical",
+    "attributes": { "agi": 6, "per": 6 }, "skills": { "improvised": 45, "melee": 35 },
+    "maxHp": 20, "equipment": ["zip_gun", "knife", "ammo_scrap*5"], "lootTable": "corpse_raider", "xp": 55, "sight": 10
+  },
+  {
+    "id": "raider_boss", "name": "Главарь банды", "sprite": "enemy-raider-boss", "level": 4,
+    "faction": "hostile", "ai": "aggressive",
+    "attributes": { "str": 7, "agi": 6, "end": 7, "per": 6 }, "skills": { "lightGuns": 60, "melee": 55 },
+    "maxHp": 38, "equipment": ["sawed_off", "crowbar", "ammo_shell*6", "tire_jacket", "hard_hat", "stim"],
+    "lootTable": "corpse_raider_boss", "xp": 130, "sight": 10
+  },
+  {
+    "id": "raider_medic", "name": "Знахарь банды", "sprite": "enemy-raider-medic", "level": 3,
+    "faction": "hostile", "ai": "support",
+    "attributes": { "int": 7, "per": 6 }, "skills": { "medicine": 60, "melee": 35, "improvised": 35 },
+    "maxHp": 20, "equipment": ["knife", "stim*2", "bandage*2"], "lootTable": "corpse_raider", "xp": 70, "sight": 10
+  },
+  {
+    "id": "scavenger", "name": "Мусорщик", "sprite": "enemy-scavenger", "level": 1,
+    "faction": "hostile", "ai": "coward",
+    "attributes": { "str": 5, "agi": 6 }, "skills": { "melee": 35 },
+    "maxHp": 14, "equipment": ["crowbar"], "lootTable": "corpse_scavenger", "xp": 25, "sight": 9
+  }
+]

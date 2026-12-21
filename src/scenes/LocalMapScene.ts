@@ -11,7 +11,11 @@ import { log } from '../ui/events';
 import { generateLocationAsync } from '../worldgen';
 import { containerCells, findCars, indexContainers, isEmptied, locationContainers } from '../worldgen/containers';
 import { type MapData, type Point, Ground, Prop, TILE_SIZE, idx, inBounds, isWalkable } from '../worldgen/types';
+import { locationSpawns } from '../worldgen/spawn';
+import { CombatController } from './map/CombatController';
+import type { CorpseLoot } from './map/combatApi';
 import { ContainerMarks } from './map/ContainerMarks';
+import { MapEnemies, type MapEnemy } from './map/Enemies';
 import {
   DEFAULT_DANGER,
   DEFAULT_ZOOM_INDEX,
@@ -61,7 +65,10 @@ interface Step {
   duration: number;
 }
 
-const DEPTH = { ground: 0, props: 1, cars: 1.5, marks: 1.8, player: 2, fog: 3, marker: 4 } as const;
+const DEPTH = { ground: 0, props: 1, cars: 1.5, corpses: 1.75, marks: 1.8, enemies: 1.95, player: 2, fog: 3, marker: 4 } as const;
+
+/** Раз в столько мс один из врагов может сделать шаг (брожение вне боя). */
+const WANDER_TICK_MS = 600;
 
 /** Камера после перетаскивания возвращается к игроку плавно, затем держит его жёстко. */
 const REFOLLOW_LERP = 0.15;
@@ -94,6 +101,8 @@ export class LocalMapScene extends Phaser.Scene {
   private marks?: ContainerMarks;
   /** Контейнер, к которому идём: по прибытии открываем. */
   private pendingOpen?: ContainerState;
+  private enemies?: MapEnemies;
+  private combat?: CombatController;
 
   constructor() {
     super('LocalMap');
@@ -107,6 +116,8 @@ export class LocalMapScene extends Phaser.Scene {
     this.containerAt = new Map();
     this.marks = undefined;
     this.pendingOpen = undefined;
+    this.enemies = undefined;
+    this.combat = undefined;
     this.map = undefined;
     this.fog = undefined;
     this.step = undefined;
@@ -198,7 +209,10 @@ export class LocalMapScene extends Phaser.Scene {
     this.containers = locationContainers(map, this.danger);
     this.containerAt = indexContainers(map, this.containers);
     this.marks = new ContainerMarks(this, map, this.containers, DEPTH.marks);
+    this.enemies = new MapEnemies(this, map, locationSpawns(map, this.danger, map.seed), DEPTH.enemies, DEPTH.corpses);
+    this.combat = this.createCombat(map, this.enemies);
     this.updateFov(this.cell);
+    this.time.addEvent({ delay: WANDER_TICK_MS, loop: true, callback: () => this.wander() });
     // Окно контейнера забирает предметы и сообщает об этом — обновляем пометки «пусто».
     const offPlayer = playerEvents.on('changed', () => this.refreshMarks());
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, offPlayer);
@@ -217,6 +231,8 @@ export class LocalMapScene extends Phaser.Scene {
 
     this.layout();
     this.cameras.main.startFollow(this.player, true, 1, 1);
+    // Отладка в dev-сборке: доступ к сцене из консоли браузера.
+    if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__localMap = this;
   }
 
   /**
@@ -237,6 +253,8 @@ export class LocalMapScene extends Phaser.Scene {
 
   override update(_time: number, delta: number): void {
     if (!this.map) return;
+    // В бою движение — только действиями через контроллер.
+    if (this.combat?.active || this.combat?.inputLocked) return;
     let left = delta;
     // Несколько шагов за кадр возможны при длинном кадре; остаток времени переносится, движение ровное.
     for (let guard = 0; guard < 4; guard++) {
@@ -268,6 +286,7 @@ export class LocalMapScene extends Phaser.Scene {
       const { dx, dy } = key;
       const to = { x: this.cell.x + dx, y: this.cell.y + dy };
       const diagonalOk = dx === 0 || dy === 0 || (isWalkable(map, to.x, this.cell.y) && isWalkable(map, this.cell.x, to.y));
+      if (this.enemies?.occupied(to.x, to.y)) return false;
       if (isWalkable(map, to.x, to.y) && diagonalOk) return this.startStep(to);
       // Диагональ упёрлась — пробуем скользнуть вдоль препятствия по одной из осей.
       if (dx !== 0 && dy !== 0) {
@@ -279,7 +298,7 @@ export class LocalMapScene extends Phaser.Scene {
 
     const next = this.path.shift();
     if (!next) return false;
-    if (!isWalkable(map, next.x, next.y)) {
+    if (!isWalkable(map, next.x, next.y) || this.enemies?.occupied(next.x, next.y)) {
       // Карта могла измениться (двери, NPC — позже): перестраиваем путь к той же цели.
       this.path = [];
       const pending = this.pendingOpen;
@@ -310,6 +329,11 @@ export class LocalMapScene extends Phaser.Scene {
     this.step = undefined;
     this.cell = step.to;
     this.placePlayer(step.to.x, step.to.y);
+    if (this.combat?.checkNoticed()) {
+      this.clearPath();
+      this.pendingOpen = undefined;
+      return;
+    }
     if (this.path.length === 0) {
       this.clearPath();
       const pending = this.pendingOpen;
@@ -322,6 +346,7 @@ export class LocalMapScene extends Phaser.Scene {
     if (!this.fog) return;
     this.fog.update(origin);
     this.marks?.redraw(this.fog);
+    this.enemies?.updateVisibility(this.fog);
   }
 
   private refreshMarks(): void {
@@ -348,6 +373,25 @@ export class LocalMapScene extends Phaser.Scene {
     const at = this.cellAt(screenX, screenY);
     if (!at) return;
     const map = this.map!;
+    if (this.combat?.active || this.combat?.inputLocked) {
+      this.combat.onTap(at);
+      return;
+    }
+    const enemy = this.enemies?.at(at);
+    if (enemy && this.fog?.isVisible(at.x, at.y)) {
+      // Тап по врагу — атака. Если персонаж посреди шага, начинаем бой из клетки, куда он пришёл.
+      this.clearPath();
+      this.pendingOpen = undefined;
+      if (this.step) {
+        const s = this.step;
+        this.step = undefined;
+        this.cell = s.to;
+        this.placePlayer(s.to.x, s.to.y);
+        this.updateFov(s.to);
+      }
+      this.combat?.attackFromPeace(enemy);
+      return;
+    }
     const container = this.containerAt.get(idx(map, at.x, at.y));
     // Контейнер, который игрок видит или видел, — подойти и открыть; неисследованный — просто идти.
     if (container && this.fog?.explored[idx(map, at.x, at.y)]) {
@@ -362,6 +406,11 @@ export class LocalMapScene extends Phaser.Scene {
     if (this.overlayOpen()) return;
     const at = this.cellAt(screenX, screenY);
     if (!at) return;
+    const enemy = this.enemies?.at(at);
+    if (enemy && this.fog?.isVisible(at.x, at.y)) {
+      log(`${enemy.c.name}. HP ${enemy.c.hp}/${enemy.c.maxHp}.`);
+      return;
+    }
     log(this.describe(at));
     if (!this.target) {
       this.marker.setPosition((at.x + 0.5) * TILE_SIZE, (at.y + 0.5) * TILE_SIZE).setTint(0xffd060).setVisible(true);
@@ -411,7 +460,8 @@ export class LocalMapScene extends Phaser.Scene {
           if (!isWalkable(map, x, y) || seen.has(idx(map, x, y))) continue;
           seen.add(idx(map, x, y));
           if (best && best.path.length === 0) continue;
-          const path = x === from.x && y === from.y ? [] : findPath(map, from, { x, y });
+          if (this.enemies?.occupied(x, y)) continue;
+          const path = x === from.x && y === from.y ? [] : findPath(map, from, { x, y }, { passable: (px, py) => !this.enemies?.occupied(px, py) });
           if (path && (!best || path.length < best.path.length)) best = { path, goal: { x, y } };
         }
       }
@@ -484,7 +534,8 @@ export class LocalMapScene extends Phaser.Scene {
       this.clearPath();
       return;
     }
-    const res = findPathToNearest(map, from, goal);
+    const passable = (x: number, y: number) => !this.enemies?.occupied(x, y);
+    const res = findPathToNearest(map, from, goal, 6, { passable });
     if (!res || res.path.length === 0) {
       this.clearPath();
       this.flashMarker(goal);
@@ -507,6 +558,56 @@ export class LocalMapScene extends Phaser.Scene {
     this.time.delayedCall(350, () => {
       if (!this.target) this.marker.setVisible(false);
     });
+  }
+
+  /** Связка карты с контроллером боя. */
+  private createCombat(map: MapData, enemies: MapEnemies): CombatController {
+    return new CombatController(this, {
+      map,
+      danger: this.danger,
+      enemies,
+      playerSprite: this.player,
+      playerCell: () => ({ ...this.cell }),
+      setPlayerCell: (p) => {
+        this.cell = { ...p };
+      },
+      updateFov: (p) => this.updateFov(p),
+      isVisible: (p) => !!this.fog?.isVisible(p.x, p.y),
+      followPlayer: (on) => {
+        if (on) {
+          this.placePlayer(this.cell.x, this.cell.y);
+          this.resumeFollow();
+        } else this.stopFollow();
+      },
+      addCorpse: (e, loot) => this.addCorpse(e, loot),
+    });
+  }
+
+  /** Брожение врагов вне боя; сдвинувшийся враг может заметить игрока. */
+  private wander(): void {
+    const enemies = this.enemies;
+    if (!enemies || !this.combat || this.combat.active || this.combat.inputLocked || this.overlayOpen()) return;
+    const player = this.step ? this.step.to : this.cell;
+    enemies.wanderStep(
+      (x, y) => (x === player.x && y === player.y) || (x === this.cell.x && y === this.cell.y),
+      (e) => {
+        if (this.fog) enemies.updateVisibility(this.fog);
+        // Пока игрок в шаге, проверка будет в arrive().
+        if (!this.step) this.combat?.checkNoticed(e);
+      },
+    );
+  }
+
+  /**
+   * Тело врага становится контейнером (снаряжение + лут уже в items): тот же механизм пометок и окна контейнера.
+   * Звери без лута контейнера не дают — остаётся только спрайт трупа.
+   */
+  private addCorpse(e: MapEnemy, loot: CorpseLoot | undefined): void {
+    if (!loot) return;
+    const map = this.map!;
+    this.containers.push(loot);
+    this.containerAt.set(idx(map, e.c.pos.x, e.c.pos.y), loot);
+    this.refreshMarks();
   }
 
   private placePlayer(x: number, y: number): void {

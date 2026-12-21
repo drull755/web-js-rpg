@@ -1,0 +1,10 @@
+{
+  "id": "corpse_raider", "rolls": { "min": 0, "max": 2 }, "money": { "min": 0, "max": 15 },
+  "entries": [
+    { "item": "table:ammo_any", "weight": 30 },
+    { "item": "table:meds", "weight": 20 },
+    { "item": "table:common_junk", "weight": 20 },
+    { "item": "canned_food", "weight": 10 },
+    { "item": "note_raider", "weight": 4 }
+  ]
+}

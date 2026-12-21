@@ -1,0 +1,10 @@
+[
+  {
+    "id": "auto_turret", "name": "Автотурель", "sprite": "enemy-auto-turret", "level": 4,
+    "faction": "hostile", "ai": "tactical", "immobile": true, "mechanical": true,
+    "attributes": { "agi": 4, "per": 7 }, "skills": { "lightGuns": 55 },
+    "maxHp": 35, "naturalAttack": { "name": "Пулемёт", "damage": { "min": 4, "max": 8 }, "damageType": "normal", "apCost": 4, "range": 10 },
+    "armor": { "threshold": 3, "resist": { "normal": 0.25, "poison": 1, "electric": -0.5 } },
+    "equipment": [], "lootTable": "corpse_turret", "xp": 150, "sight": 10
+  }
+]

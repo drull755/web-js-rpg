@@ -1,0 +1,600 @@
+/**
+ * Движок пошагового боя (spec 6, состояния — 5.5). Чистый TS, без Phaser.
+ *
+ * View отправляет Action текущего участника в applyAction, получает CombatEvent[] и проигрывает их.
+ * Ход врага: View спрашивает ИИ и так же зовёт applyAction. `endTurn` возвращает события до начала хода
+ * следующего живого участника включительно (тики состояний, оглушение и т.п.).
+ *
+ * Состояние мутируется на месте. Игрок — те же объекты Character/Inventory, что в PlayerState:
+ * урон, расход патронов и предметов сразу отражаются в модели (HP синхронизируется в `character.hp`).
+ */
+import { hashSeed, Rng } from '../../core/rng';
+import { derivedStats, skillValue } from '../../model/character';
+import { getItemDef, isConsumable, isWeapon } from '../../model/content';
+import { activeWeapon, findStack, removeItem, slotOf, switchWeapon } from '../../model/inventory';
+import { rollLoot } from '../../model/loot';
+import type { ContainerState, ItemStack } from '../../model/types';
+import type { Point } from '../../worldgen/types';
+import { chebyshev, lineOfFire } from '../los';
+import { getEnemyDef, isMechanical, onHitEffect, PLAYER_ID } from './enemies';
+import type { CombatMapWithExits } from './map';
+import {
+  AP_BACKPACK_EXTRA,
+  AP_CROUCH,
+  AP_RELOAD,
+  AP_SWITCH,
+  armorFor,
+  attackOf,
+  canReload,
+  critChance,
+  critEffects,
+  CRIT_TABLE,
+  DODGE_MAX_AP,
+  DODGE_PER_AP,
+  effectiveSight,
+  hasStatus,
+  moveCost,
+  pathSteps,
+  previewAttack,
+  rollDamage,
+  rollHitPart,
+  type AttackProfile,
+} from './rules';
+import type {
+  Action,
+  BodyPart,
+  Combatant,
+  CombatantId,
+  CombatEvent,
+  CombatMap,
+  CombatState,
+  StatusEffect,
+  StatusId,
+} from './types';
+
+/** Выстрелы слышны в этом радиусе: враждебные рядом узнают об игроке. */
+export const NOISE_RADIUS = 10;
+/** Враг забывает об игроке, если не видит его и тот дальше sight × этот множитель (и сам врага не видит). */
+export const LOSE_TRACK_FACTOR = 1.5;
+
+export const PART_NAMES: Record<BodyPart, string> = {
+  torso: 'торс', head: 'голова', eyes: 'глаза', leftArm: 'левая рука', rightArm: 'правая рука', leftLeg: 'левая нога', rightLeg: 'правая нога',
+};
+export const STATUS_NAMES: Record<StatusId, string> = {
+  bleeding: 'кровотечение', poisoned: 'отравление', stunned: 'оглушение', crippledArm: 'покалечена рука',
+  crippledLeg: 'покалечена нога', crippledHead: 'травма головы', prone: 'лежит',
+};
+
+// ── Доступ к состоянию ──────────────────────────────────────────────
+
+export function currentCombatant(state: CombatState): Combatant | undefined {
+  const id = state.order[state.turnIndex];
+  return id === undefined ? undefined : state.combatants[id];
+}
+
+function player(state: CombatState): Combatant | undefined {
+  return state.combatants[PLAYER_ID] ?? Object.values(state.combatants).find((c) => c.faction === 'player');
+}
+
+function hostiles(state: CombatState): Combatant[] {
+  return Object.values(state.combatants).filter((c) => c.faction === 'hostile' && c.alive);
+}
+
+/** Видит ли viewer цель: круг радиуса зрения (как FOV: dx²+dy² ≤ r²+r) и нет непрозрачных клеток между. */
+export function canSee(state: CombatState, map: CombatMap, viewerId: CombatantId, targetId: CombatantId): boolean {
+  const v = state.combatants[viewerId];
+  const t = state.combatants[targetId];
+  if (!v || !t || !v.alive) return false;
+  const r = effectiveSight(v);
+  const dx = v.pos.x - t.pos.x;
+  const dy = v.pos.y - t.pos.y;
+  if (dx * dx + dy * dy > r * r + r) return false;
+  return lineOfFire(map, v.pos, t.pos).clear;
+}
+
+// ── Начало боя ──────────────────────────────────────────────────────
+
+/**
+ * Очередь по инициативе (Лов + Восп), ничьи — Восприятие, затем случайность (spec 6.2).
+ * surprise — атака из скрытности: раунд 0, ходит только игрок с бонусами, враги ещё не знают о нём (spec 6.1).
+ * Без внезапности все враждебные участники сразу aware.
+ */
+export function startCombat(
+  combatants: Combatant[],
+  map: CombatMap,
+  rng: Rng,
+  opts: { surprise: boolean },
+): { state: CombatState; events: CombatEvent[] } {
+  const record: Record<CombatantId, Combatant> = {};
+  const keyed = combatants.map((c) => {
+    record[c.id] = c;
+    const ds = derivedStats(c.character, c.inventory);
+    return { id: c.id, init: ds.initiative, per: c.character.attributes.per, tie: rng.next() };
+  });
+  keyed.sort((a, b) => b.init - a.init || b.per - a.per || a.tie - b.tie);
+  const order = keyed.map((k) => k.id);
+  const surprise = opts.surprise && player({ order, combatants: record } as CombatState) !== undefined;
+
+  const state: CombatState = { order, turnIndex: 0, round: surprise ? 0 : 1, combatants: record, surprise, over: false };
+  for (const c of combatants) {
+    c.dodgeBonus = 0;
+    if (c.faction === 'hostile') c.aware = !surprise;
+    if (c.faction === 'player') c.aware = true;
+  }
+  if (surprise) state.turnIndex = Math.max(0, order.indexOf((player(state) as Combatant).id));
+
+  const events: CombatEvent[] = [
+    { type: 'combatStart', surprise, log: surprise ? 'Внезапная атака! Враги ещё не поняли, откуда.' : 'Бой!' },
+  ];
+  beginTurn(state, map, rng, events);
+  finishIfOver(state, events);
+  return { state, events };
+}
+
+// ── Ходы ────────────────────────────────────────────────────────────
+
+function advanceIndex(state: CombatState, map: CombatMap): void {
+  state.turnIndex += 1;
+  if (state.turnIndex >= state.order.length) {
+    state.turnIndex = 0;
+    state.round += 1;
+    if (state.round === 1 && state.surprise) checkAwareness(state, map);
+  }
+}
+
+/** Пропускает мёртвых (и врагов в раунде внезапности), начинает ход следующего: ОД, тики состояний. */
+function beginTurn(state: CombatState, map: CombatMap, rng: Rng, events: CombatEvent[]): void {
+  void rng;
+  for (let guard = 0; guard < state.order.length * 3 + 3; guard++) {
+    if (state.over) return;
+    const c = currentCombatant(state);
+    if (!c) return;
+    if (!c.alive || (state.round === 0 && c.faction !== 'player')) {
+      advanceIndex(state, map);
+      continue;
+    }
+    events.push({ type: 'turnStart', who: c.id, round: state.round, log: c.faction === 'player' ? `Раунд ${state.round}: ваш ход` : undefined });
+    c.dodgeBonus = 0;
+    if (c.faction === 'player') {
+      const ds = derivedStats(c.character, c.inventory);
+      c.maxAp = ds.ap;
+      c.maxHp = ds.maxHp;
+    }
+    c.ap = c.maxAp;
+    tickStatuses(c, events);
+    if (!c.alive) {
+      if (finishIfOver(state, events)) return;
+      advanceIndex(state, map);
+      continue;
+    }
+    if (c.faction === 'hostile' && state.round >= 1) checkAwarenessOf(state, map, c);
+    events.push({ type: 'apChanged', who: c.id, ap: c.ap, maxAp: c.maxAp });
+    return;
+  }
+}
+
+/** Тик в начале хода: урон кровотечения/яда, оглушение (−половина ОД), уменьшение длительностей. */
+function tickStatuses(c: Combatant, events: CombatEvent[]): void {
+  for (const s of [...c.statuses]) {
+    if (s.tickDamage && s.tickDamage > 0 && c.alive) {
+      tickDamage(c, s, events);
+    }
+    if (s.id === 'stunned') c.ap = Math.floor(c.ap / 2);
+  }
+  if (!c.alive) return;
+  for (const s of [...c.statuses]) {
+    if (s.turnsLeft === undefined) continue;
+    s.turnsLeft -= 1;
+    if (s.turnsLeft <= 0) removeStatus(c, s.id, events);
+  }
+}
+
+function addStatus(c: Combatant, eff: StatusEffect, events: CombatEvent[]): void {
+  if (!c.alive) return;
+  if ((eff.id === 'bleeding' || eff.id === 'poisoned') && isMechanical(c)) return;
+  const cur = c.statuses.find((s) => s.id === eff.id);
+  if (cur) {
+    if (eff.turnsLeft !== undefined && cur.turnsLeft !== undefined) cur.turnsLeft = Math.max(cur.turnsLeft, eff.turnsLeft);
+    else if (eff.turnsLeft === undefined) delete cur.turnsLeft;
+    if (eff.tickDamage !== undefined) cur.tickDamage = Math.max(cur.tickDamage ?? 0, eff.tickDamage);
+    return;
+  }
+  c.statuses.push({ ...eff });
+  events.push({ type: 'status', target: c.id, status: eff.id, added: true, log: `${c.name}: ${STATUS_NAMES[eff.id]}` });
+}
+
+function removeStatus(c: Combatant, id: StatusId, events: CombatEvent[]): void {
+  const i = c.statuses.findIndex((s) => s.id === id);
+  if (i < 0) return;
+  c.statuses.splice(i, 1);
+  events.push({ type: 'status', target: c.id, status: id, added: false, log: `${c.name}: ${STATUS_NAMES[id]} прошло` });
+}
+
+function setHp(c: Combatant, hp: number, events: CombatEvent[]): void {
+  c.hp = Math.max(0, Math.min(c.maxHp, hp));
+  c.character.hp = c.hp;
+  events.push({ type: 'hpChanged', who: c.id, hp: c.hp, maxHp: c.maxHp });
+}
+
+/** Урон тика состояния (без брони): событие status (состояние ещё действует) с текстом, затем hpChanged. */
+function tickDamage(c: Combatant, s: StatusEffect, events: CombatEvent[]): void {
+  const amount = s.tickDamage ?? 0;
+  events.push({ type: 'status', target: c.id, status: s.id, added: true, log: `${c.name}: ${STATUS_NAMES[s.id]} −${amount}` });
+  setHp(c, c.hp - amount, events);
+  if (c.hp <= 0) kill(c, events);
+}
+
+function kill(c: Combatant, events: CombatEvent[]): void {
+  if (!c.alive) return;
+  c.alive = false;
+  c.ap = 0;
+  c.statuses = [];
+  events.push({ type: 'death', who: c.id, log: c.faction === 'player' ? `${c.name} погибает.` : `${c.name} мёртв.` });
+}
+
+function spendAp(c: Combatant, cost: number, events: CombatEvent[]): void {
+  c.ap = Math.max(0, c.ap - cost);
+  events.push({ type: 'apChanged', who: c.id, ap: c.ap, maxAp: c.maxAp });
+}
+
+const err = (log: string): CombatEvent[] => [{ type: 'error', log }];
+
+// ── Осведомлённость и конец боя ─────────────────────────────────────
+
+function checkAwarenessOf(state: CombatState, map: CombatMap, h: Combatant): void {
+  const p = player(state);
+  if (!p || !p.alive || !h.alive) return;
+  if (canSee(state, map, h.id, p.id)) {
+    h.aware = true;
+    return;
+  }
+  if (!h.aware) return;
+  // Потерял из виду: забывает, только если игрок далеко за пределом его зрения и сам его не видит.
+  if (chebyshev(h.pos, p.pos) > effectiveSight(h) * LOSE_TRACK_FACTOR && !canSee(state, map, p.id, h.id)) h.aware = false;
+}
+
+/**
+ * Пересчёт `aware` враждебных: видит игрока — знает; знал, но игрок ушёл дальше 1,5 радиуса зрения
+ * и не видит врага сам — потерял. В раунде внезапности не меняется (игрок ещё скрыт).
+ */
+export function checkAwareness(state: CombatState, map: CombatMap): void {
+  if (state.round === 0) return;
+  for (const h of hostiles(state)) checkAwarenessOf(state, map, h);
+}
+
+/**
+ * Бой окончен (spec 6.1): игрок погиб или сбежал, либо не осталось живых враждебных, знающих об игроке
+ * («не aware и вне зрения» сводится к aware — его снимает checkAwareness). В раунде внезапности бой идёт.
+ */
+export function isCombatOver(state: CombatState): boolean {
+  if (state.over) return true;
+  const p = player(state);
+  if (!p || !p.alive) return true;
+  if (state.outcome === 'fled') return true;
+  const hs = hostiles(state);
+  if (hs.length === 0) return true;
+  if (state.round === 0) return false;
+  return hs.every((h) => !h.aware);
+}
+
+function outcomeOf(state: CombatState): 'victory' | 'fled' | 'defeat' {
+  const p = player(state);
+  if (!p || !p.alive) return 'defeat';
+  if (state.outcome === 'fled') return 'fled';
+  return 'victory';
+}
+
+/** Опыт за убитых враждебных. */
+export function combatXp(state: CombatState): number {
+  let xp = 0;
+  for (const c of Object.values(state.combatants)) {
+    if (c.alive || !c.enemyDefId || c.faction === 'player') continue;
+    xp += getEnemyDef(c.enemyDefId).xp;
+  }
+  return xp;
+}
+
+function finishIfOver(state: CombatState, events: CombatEvent[]): boolean {
+  if (state.over) return true;
+  if (!isCombatOver(state)) return false;
+  state.over = true;
+  const outcome = outcomeOf(state);
+  state.outcome = outcome;
+  const xp = outcome === 'defeat' ? 0 : combatXp(state);
+  const log =
+    outcome === 'defeat' ? 'Вы погибли.' : outcome === 'fled' ? `Вы сбежали. Опыт: ${xp}` : `Бой окончен. Опыт: ${xp}`;
+  events.push({ type: 'combatEnd', outcome, xp, log });
+  return true;
+}
+
+/** Игрок может сбежать: стоит на краю карты или на выходе. */
+export function fleeAllowed(state: CombatState, map: CombatMap): boolean {
+  const p = player(state);
+  if (!p || !p.alive || state.over) return false;
+  const { x, y } = p.pos;
+  if (x === 0 || y === 0 || x === map.width - 1 || y === map.height - 1) return true;
+  const exits = (map as CombatMapWithExits).exits ?? [];
+  return exits.some((e) => e.x === x && e.y === y);
+}
+
+// ── Атака ───────────────────────────────────────────────────────────
+
+function alertByNoise(state: CombatState, attacker: Combatant): void {
+  if (attacker.faction !== 'player') return;
+  for (const h of hostiles(state)) if (chebyshev(h.pos, attacker.pos) <= NOISE_RADIUS) h.aware = true;
+}
+
+/** Проводит атаку (проверки уже сделаны). chance — шанс одной пули из previewAttack. */
+function performAttack(
+  state: CombatState,
+  rng: Rng,
+  a: Combatant,
+  t: Combatant,
+  profile: AttackProfile,
+  chance: number,
+  opts: { aimed?: BodyPart; burst?: boolean; free?: boolean },
+  events: CombatEvent[],
+): void {
+  const burst = opts.burst === true && profile.burst !== undefined;
+  const shots = burst && profile.burst ? Math.max(1, Math.min(profile.burst.shots, profile.loaded)) : 1;
+  const stack = profile.itemUid ? findStack(a.inventory, profile.itemUid) : undefined;
+  if (profile.usesAmmo && stack) stack.loaded = Math.max(0, (stack.loaded ?? 0) - shots);
+  if (profile.kind === 'thrown' && profile.itemUid) removeItem(a.inventory, profile.itemUid, 1);
+
+  const verb = profile.kind === 'thrown' ? 'бросает' : profile.melee ? 'бьёт' : burst ? 'стреляет очередью' : 'стреляет';
+  const aimedTxt = opts.aimed ? ` (в ${PART_NAMES[opts.aimed]})` : '';
+  const freeTxt = opts.free ? ' (свободная атака)' : '';
+  events.push({
+    type: 'attack', who: a.id, target: t.id, weaponName: profile.name, aimed: opts.aimed, shots,
+    log: `${a.name} ${verb}${aimedTxt}: ${t.name} — ${profile.name}${freeTxt}`,
+  });
+
+  t.aware = true;
+  if (t.faction === 'neutral' && a.faction === 'player') t.faction = 'hostile';
+  if (!profile.melee) alertByNoise(state, a);
+
+  const onHit = profile.kind === 'natural' ? onHitEffect(a) : undefined;
+  for (let i = 0; i < shots; i++) {
+    if (!t.alive) break;
+    if (rng.int(1, 100) > chance) {
+      events.push({ type: 'miss', who: a.id, target: t.id, log: `${a.name}: промах` });
+      continue;
+    }
+    const part = opts.aimed ?? rollHitPart(rng);
+    const crit = rng.int(1, 100) <= critChance(state, a, opts.aimed);
+    const armor = armorFor(t, part, profile.damageType);
+    const dmg = rollDamage(rng, {
+      min: profile.damage.min, max: profile.damage.max, bonus: profile.damageBonus,
+      critMult: crit ? CRIT_TABLE[part].mult : 1, threshold: armor.threshold, resist: armor.resist,
+    });
+    events.push({
+      type: 'hit', who: a.id, target: t.id, damage: dmg, crit, part,
+      log: `${crit ? 'Крит! ' : ''}${t.name}: −${dmg} (${PART_NAMES[part]})`,
+    });
+    setHp(t, t.hp - dmg, events);
+    if (t.hp <= 0) {
+      kill(t, events);
+      break;
+    }
+    if (crit) for (const eff of critEffects(part, rng)) addStatus(t, eff, events);
+    if (onHit && rng.chance(onHit.chance)) {
+      const eff: StatusEffect = { id: onHit.status, turnsLeft: onHit.turns };
+      if (onHit.tickDamage) eff.tickDamage = onHit.tickDamage;
+      addStatus(t, eff, events);
+    }
+  }
+}
+
+// ── Действия ────────────────────────────────────────────────────────
+
+function occupied(state: CombatState, x: number, y: number, except: CombatantId): boolean {
+  return Object.values(state.combatants).some((c) => c.alive && c.id !== except && c.pos.x === x && c.pos.y === y);
+}
+
+function doMove(state: CombatState, map: CombatMap, c: Combatant, path: Point[]): CombatEvent[] {
+  const steps = pathSteps(c, path);
+  if (steps.length === 0) return err('Пустой путь');
+  const cost = moveCost(state, c.id, steps);
+  if (!Number.isFinite(cost)) return err(`${c.name} не может двигаться`);
+  if (cost > c.ap) return err('Не хватает ОД');
+  let prev = c.pos;
+  for (const s of steps) {
+    const dx = s.x - prev.x;
+    const dy = s.y - prev.y;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) !== 1) return err('Путь с разрывом');
+    if (!map.isWalkable(s.x, s.y)) return err('Туда не пройти');
+    if (occupied(state, s.x, s.y, c.id)) return err('Клетка занята');
+    if (dx !== 0 && dy !== 0 && (!map.isWalkable(prev.x + dx, prev.y) || !map.isWalkable(prev.x, prev.y + dy)))
+      return err('Угол не срезать');
+    prev = s;
+  }
+  const events: CombatEvent[] = [];
+  if (hasStatus(c, 'prone')) removeStatus(c, 'prone', events);
+  c.pos = { x: prev.x, y: prev.y };
+  events.push({ type: 'moved', who: c.id, path: steps.map((p) => ({ x: p.x, y: p.y })), apSpent: cost });
+  spendAp(c, cost, events);
+  return events;
+}
+
+function doAttack(state: CombatState, map: CombatMap, rng: Rng, c: Combatant, action: Extract<Action, { type: 'attack' }>): CombatEvent[] {
+  const pv = previewAttack(state, map, c.id, action.target, { aimed: action.aimed, burst: action.burst });
+  if (!pv.allowed) return err(pv.reason ?? 'Атака невозможна');
+  const t = state.combatants[action.target] as Combatant;
+  const profile = attackOf(c) as AttackProfile;
+  const events: CombatEvent[] = [];
+  spendAp(c, pv.apCost, events);
+  performAttack(state, rng, c, t, profile, pv.hitChance, { aimed: action.aimed, burst: action.burst }, events);
+  return events;
+}
+
+function doReload(c: Combatant): CombatEvent[] {
+  const reason = canReload(c);
+  if (reason) return err(reason);
+  if (c.ap < AP_RELOAD) return err('Не хватает ОД');
+  const w = activeWeapon(c.inventory) as ItemStack;
+  const def = getItemDef(w.defId);
+  if (!isWeapon(def) || !def.ammo) return err('Нечего перезаряжать');
+  let need = def.magazine - (w.loaded ?? 0);
+  for (const s of c.inventory.items.filter((it) => it.defId === def.ammo)) {
+    if (need <= 0) break;
+    const n = Math.min(need, s.count);
+    removeItem(c.inventory, s.uid, n);
+    need -= n;
+    w.loaded = (w.loaded ?? 0) + n;
+  }
+  const events: CombatEvent[] = [{ type: 'reload', who: c.id, log: `${c.name} перезаряжает: ${def.name} (${w.loaded ?? 0}/${def.magazine})` }];
+  spendAp(c, AP_RELOAD, events);
+  return events;
+}
+
+function onBelt(c: Combatant, uid: string): boolean {
+  const s = slotOf(c.inventory, uid);
+  return s === 'belt1' || s === 'belt2' || s === 'belt3';
+}
+
+function doUseItem(state: CombatState, map: CombatMap, rng: Rng, c: Combatant, action: Extract<Action, { type: 'useItem' }>): CombatEvent[] {
+  const stack = findStack(c.inventory, action.itemUid);
+  if (!stack) return err('Предмета нет');
+  const def = getItemDef(stack.defId);
+
+  if (isWeapon(def) && def.skill === 'explosives') {
+    if (!action.target) return err('Нужна цель');
+    const pv = previewAttack(state, map, c.id, action.target, { itemUid: action.itemUid });
+    if (!pv.allowed) return err(pv.reason ?? 'Бросок невозможен');
+    const profile = attackOf(c, action.itemUid) as AttackProfile;
+    const events: CombatEvent[] = [];
+    spendAp(c, pv.apCost, events);
+    performAttack(state, rng, c, state.combatants[action.target] as Combatant, profile, pv.hitChance, {}, events);
+    return events;
+  }
+  if (!isConsumable(def)) return err(`${def.name}: в бою не использовать`);
+
+  const target = state.combatants[action.target ?? c.id];
+  if (!target || !target.alive) return err('Нет цели');
+  if (chebyshev(target.pos, c.pos) > 1) return err('Цель слишком далеко');
+  const cost = def.apCost + (onBelt(c, stack.uid) ? 0 : AP_BACKPACK_EXTRA);
+  if (c.ap < cost) return err('Не хватает ОД');
+
+  const events: CombatEvent[] = [];
+  const who = target.id === c.id ? '' : ` → ${target.name}`;
+  events.push({ type: 'itemUsed', who: c.id, itemName: def.name, log: `${c.name}: ${def.name}${who}` });
+  // Медицина повышает лечение: +1 % за каждые 2 % навыка.
+  const medBonus = skillValue(c.character, 'medicine') / 200;
+  for (const eff of def.effects) {
+    if (eff.heal && eff.heal > 0) setHp(target, target.hp + Math.floor(eff.heal * (1 + medBonus)), events);
+    else if (eff.heal && eff.heal < 0) setHp(target, target.hp + eff.heal, events);
+  }
+  // Перевязка останавливает кровотечение.
+  if (def.id === 'bandage' && hasStatus(target, 'bleeding')) removeStatus(target, 'bleeding', events);
+  removeItem(c.inventory, stack.uid, 1);
+  spendAp(c, cost, events);
+  if (target.hp <= 0) kill(target, events);
+  return events;
+}
+
+function doFlee(state: CombatState, map: CombatMap, rng: Rng, c: Combatant): CombatEvent[] {
+  if (c.faction !== 'player') return err('Сбежать с карты может только игрок');
+  if (!fleeAllowed(state, map)) return err('Бежать можно только с края карты или через выход');
+  const events: CombatEvent[] = [];
+  // Свободные атаки соседей (spec 6.1).
+  for (const h of hostiles(state)) {
+    if (!c.alive) break;
+    if (!h.aware || chebyshev(h.pos, c.pos) > 1) continue;
+    const profile = attackOf(h);
+    if (!profile) continue;
+    const pv = previewAttack(state, map, h.id, c.id);
+    if (!pv.allowed && pv.reason !== 'Не хватает ОД') continue;
+    performAttack(state, rng, h, c, profile, pv.hitChance, { free: true }, events);
+  }
+  if (c.alive) state.outcome = 'fled';
+  return events;
+}
+
+function doEndTurn(state: CombatState, map: CombatMap, rng: Rng, c: Combatant): CombatEvent[] {
+  const events: CombatEvent[] = [];
+  c.dodgeBonus = Math.min(DODGE_MAX_AP, c.ap) * DODGE_PER_AP;
+  events.push({ type: 'turnEnd', who: c.id });
+  advanceIndex(state, map);
+  beginTurn(state, map, rng, events);
+  return events;
+}
+
+/**
+ * Действие текущего участника. Проверяет ОД и правила; при нарушении — одно событие `error`, состояние не меняется.
+ * После действия проверяет конец боя (событие combatEnd, state.over/outcome).
+ */
+export function applyAction(state: CombatState, map: CombatMap, rng: Rng, action: Action): CombatEvent[] {
+  if (state.over) return err('Бой окончен');
+  const c = currentCombatant(state);
+  if (!c || !c.alive) return err('Сейчас никто не ходит');
+
+  let events: CombatEvent[];
+  switch (action.type) {
+    case 'move':
+      events = doMove(state, map, c, action.path);
+      break;
+    case 'attack':
+      events = doAttack(state, map, rng, c, action);
+      break;
+    case 'reload':
+      events = doReload(c);
+      break;
+    case 'useItem':
+      events = doUseItem(state, map, rng, c, action);
+      break;
+    case 'switchWeapon': {
+      if (c.ap < AP_SWITCH) return err('Не хватает ОД');
+      switchWeapon(c.inventory);
+      const w = activeWeapon(c.inventory);
+      events = [{ type: 'weaponSwitched', who: c.id, log: `${c.name}: в руках ${w ? getItemDef(w.defId).name : 'ничего'}` }];
+      spendAp(c, AP_SWITCH, events);
+      break;
+    }
+    case 'crouch': {
+      if (c.ap < AP_CROUCH) return err('Не хватает ОД');
+      events = [];
+      if (hasStatus(c, 'prone')) removeStatus(c, 'prone', events);
+      else addStatus(c, { id: 'prone' }, events);
+      spendAp(c, AP_CROUCH, events);
+      break;
+    }
+    case 'endTurn':
+      events = doEndTurn(state, map, rng, c);
+      break;
+    case 'flee':
+      events = doFlee(state, map, rng, c);
+      break;
+  }
+  if (events.length === 1 && events[0]?.type === 'error') return events;
+  if (action.type !== 'endTurn') checkAwareness(state, map);
+  finishIfOver(state, events);
+  return events;
+}
+
+// ── Награды ─────────────────────────────────────────────────────────
+
+/**
+ * Опыт и трупы после боя. Труп — ContainerState «Труп: <имя>» на клетке врага: всё его снаряжение и рюкзак
+ * плюс бросок по lootTable из EnemyDef (уже сгенерирован — `items` заполнен). Звери без лута трупов не дают.
+ * Опыт не начисляется — вызывающий зовёт addXp(player.character, xp). rng по умолчанию — от id врага и раунда.
+ */
+export function endCombatRewards(state: CombatState, rng?: Rng, danger = 0): { xp: number; containers: ContainerState[] } {
+  const containers: ContainerState[] = [];
+  for (const c of Object.values(state.combatants)) {
+    if (c.alive || !c.enemyDefId || c.faction === 'player') continue;
+    const def = getEnemyDef(c.enemyDefId);
+    const items: ItemStack[] = c.inventory.items.map((s) => ({ ...s }));
+    let money = c.inventory.money;
+    if (def.lootTable) {
+      const loot = rollLoot(def.lootTable, rng ?? new Rng(hashSeed('corpse', c.id, state.round)), danger);
+      items.push(...loot.items);
+      money += loot.money;
+    }
+    if (items.length === 0 && money === 0) continue;
+    containers.push({
+      id: `corpse:${c.id}`, x: c.pos.x, y: c.pos.y, name: `Труп: ${c.name}`,
+      lootTable: def.lootTable ?? 'corpse_empty', items, money,
+    });
+  }
+  return { xp: combatXp(state), containers };
+}

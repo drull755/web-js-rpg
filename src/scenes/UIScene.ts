@@ -3,15 +3,22 @@ import { t, type StringKey } from '../core/i18n';
 import { getItemDef } from '../model/content';
 import { derivedStats } from '../model/character';
 import { activeWeapon, countItem, isOverloaded, switchWeapon } from '../model/inventory';
+import type { DeathData } from './DeathScene';
 import { getPlayer, hasPlayer, notifyPlayerChanged, playerEvents } from '../model/session';
 import { cssSize, fitCamera, getSafeArea } from '../platform/display';
 import { clip, tf } from '../ui/format';
 import { hudState, log, recentLog, uiEvents, type Meter, type PdaTab } from '../ui/events';
+import { combatEvents, type CombatTargetInfo } from '../ui/combatEvents';
+import { AimOverlay } from '../ui/combat/AimOverlay';
+import { ATTACK_PANEL_W, AttackPanel, attackPanelHeight } from '../ui/combat/AttackPanel';
+import { CombatHud } from '../ui/combat/CombatHud';
+import { InitiativeBar, QUEUE_H } from '../ui/combat/InitiativeBar';
+import { combatUi, isPlayerTurn, outcomeText, type Creature } from '../ui/combat/state';
 import { makeMetalTexture, type Rect } from '../ui/metal';
 import { MetalButton } from '../ui/MetalButton';
 import { segmentStates } from '../ui/segments';
 import { charsFit, wrapText } from '../ui/textwrap';
-import { FONT_SIZE, METAL, hudHeight, theme } from '../ui/theme';
+import { FONT_SIZE, METAL, PHOSPHORS, hudHeight, theme } from '../ui/theme';
 import { makeText, makeTermText } from '../ui/widgets';
 
 const PANEL_TEXTURE = 'ui-hud-panel';
@@ -22,6 +29,8 @@ const LOG_FONT = FONT_SIZE.small;
 const LOG_LINE = LOG_FONT + 2;
 const HP_SEGMENTS = 10;
 const LOW_HP = 0.3;
+/** Пауза перед экраном смерти — карта успевает показать гибель. */
+const DEATH_DELAY = 1100;
 
 const BUTTONS: { key: StringKey; tab: PdaTab; hotkey: string }[] = [
   { key: 'hud.inv', tab: 'inv', hotkey: 'I' },
@@ -35,6 +44,10 @@ const BUTTONS: { key: StringKey; tab: PdaTab; hotkey: string }[] = [
  * HUD поверх игровой сцены (spec 10.3): нижняя металлическая панель на HUD_HEIGHT_RATIO высоты экрана.
  * Слева — лог, в центре — сегментные HP и ОД (ОД только в бою), справа — слот оружия и кнопки экранов.
  * Перехватывает тапы только в области панели (и развёрнутого лога), остальное уходит карте.
+ *
+ * В бою (spec 6.7, шина combatEvents) добавляются: ряд боевых кнопок и пояс над панелью, очередь
+ * инициативы сверху, панель атаки по выбранной цели, оверлей прицельного выстрела, плашка итога боя;
+ * при гибели игрока — переход на DeathScene.
  */
 export class UIScene extends Phaser.Scene {
   private panel!: Phaser.GameObjects.Image;
@@ -55,10 +68,16 @@ export class UIScene extends Phaser.Scene {
   private buttons: MetalButton[] = [];
   private expanded?: Phaser.GameObjects.Container;
   private fps?: Phaser.GameObjects.Text;
+  private combatHud!: CombatHud;
+  private queue!: InitiativeBar;
+  private attackPanel!: AttackPanel;
+  private aim!: AimOverlay;
+  private dying = false;
 
   private logRect: Rect = { x: 0, y: 0, w: 1, h: 1 };
   private barsRect: Rect = { x: 0, y: 0, w: 1, h: 1 };
   private weaponRect: Rect = { x: 0, y: 0, w: 1, h: 1 };
+  private panelY = 0;
   private lastLayoutKey = '';
 
   constructor() {
@@ -106,6 +125,30 @@ export class UIScene extends Phaser.Scene {
       this.buttons.push(new MetalButton(this, t(b.key), () => this.openPda(b.tab)));
     }
 
+    this.combatHud = new CombatHud(this, {
+      endTurn: () => combatEvents.emit('endTurn', undefined),
+      reload: () => combatEvents.emit('reload', undefined),
+      crouch: () => combatEvents.emit('crouch', undefined),
+      flee: () => combatEvents.emit('flee', undefined),
+      useBelt: (slot) => combatEvents.emit('useBelt', slot),
+    });
+    this.queue = new InitiativeBar(this);
+    this.attackPanel = new AttackPanel(this, {
+      fire: () => combatEvents.emit('attack', {}),
+      burst: () => combatEvents.emit('attack', { burst: true }),
+      aim: () => this.openAim(),
+      close: () => this.cancelTarget(),
+    });
+    this.aim = new AimOverlay(
+      this,
+      (part) => {
+        this.aim.hide();
+        combatEvents.emit('attack', { aimed: part });
+      },
+      () => this.aim.hide(),
+    );
+    this.dying = false;
+
     if (import.meta.env.DEV) {
       this.fps = makeText(this, 0, 0, '', { fontSize: `${FONT_SIZE.small}px`, align: 'left' }).setDepth(50);
     }
@@ -119,8 +162,20 @@ export class UIScene extends Phaser.Scene {
       uiEvents.on('openPda', (tab) => this.openPda(tab)),
       playerEvents.on('changed', () => this.syncPlayer()),
       theme.events.on('changed', () => this.applyTheme()),
+      combatEvents.on('combatMode', () => this.syncCombat()),
+      combatEvents.on('turn', () => this.syncTurn()),
+      combatEvents.on('order', (order) => this.queue.setOrder(order)),
+      combatEvents.on('targetSelected', () => this.syncTarget()),
+      combatEvents.on('combatEnd', ({ outcome, xp }) => this.showOutcome(outcome, xp)),
+      combatEvents.on('playerDied', () => this.onPlayerDied()),
     ];
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => offs.forEach((off) => off()));
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      offs.forEach((off) => off());
+      this.aim.hide();
+      this.attackPanel.hide();
+      this.combatHud.destroy();
+      this.queue.destroy();
+    });
 
     if (recentLog().length === 0) {
       log(t('hud.log.welcome'));
@@ -129,6 +184,7 @@ export class UIScene extends Phaser.Scene {
 
     this.syncPlayer();
     this.layout();
+    this.syncCombat();
     this.scale.on(Phaser.Scale.Events.RESIZE, this.layout, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () =>
       this.scale.off(Phaser.Scale.Events.RESIZE, this.layout, this),
@@ -155,8 +211,18 @@ export class UIScene extends Phaser.Scene {
     if (!kb) return;
     BUTTONS.forEach((b, i) => {
       const code = b.hotkey === 'ESC' ? 'ESC' : b.hotkey;
-      kb.on(`keydown-${code}`, () => this.buttons[i]?.click());
+      kb.on(`keydown-${code}`, () => {
+        // Esc в бою сначала закрывает прицел, потом панель атаки, и только потом открывает меню
+        if (code === 'ESC' && this.aim.visible) return this.aim.hide();
+        if (code === 'ESC' && this.attackPanel.visible) return this.cancelTarget();
+        this.buttons[i]?.click();
+      });
     });
+    // бой: пробел — конец хода, R — перезарядка, 1–3 — пояс
+    const inTurn = () => isPlayerTurn(combatUi) && !this.aim.visible;
+    kb.on('keydown-SPACE', () => inTurn() && combatEvents.emit('endTurn', undefined));
+    kb.on('keydown-R', () => inTurn() && combatEvents.emit('reload', undefined));
+    (['ONE', 'TWO', 'THREE'] as const).forEach((k, i) => kb.on(`keydown-${k}`, () => inTurn() && combatEvents.emit('useBelt', i)));
   }
 
   private layout(): void {
@@ -165,6 +231,7 @@ export class UIScene extends Phaser.Scene {
     const safe = getSafeArea();
     const panelH = hudHeight(H);
     const panelY = H - panelH;
+    this.panelY = panelY;
 
     const left = safe.left + PAD;
     const right = W - safe.right - PAD;
@@ -212,8 +279,19 @@ export class UIScene extends Phaser.Scene {
     this.weaponName.setPosition(wr.x + wr.w / 2, wr.y + wr.h / 2 + 1);
     this.weaponAmmo.setPosition(wr.x + wr.w / 2, wr.y + wr.h - 3);
 
-    this.overload.setPosition(this.barsRect.x + this.barsRect.w / 2, panelY - 18);
-    this.fps?.setPosition(safe.left + 8, safe.top + 8);
+    this.placeOverload();
+    this.fps?.setPosition(safe.left + 8, safe.top + 8 + (combatUi.active ? QUEUE_H + 6 : 0));
+    this.combatHud.layout({
+      panelY,
+      logRect: this.logRect,
+      barsRect: this.barsRect,
+      weaponRect: this.weaponRect,
+      right,
+    });
+    const queueW = Math.min(W - safe.left - safe.right - PAD * 2, 760);
+    this.queue.layout({ x: (W - queueW) / 2 + (safe.left - safe.right) / 2, y: safe.top + 6, w: queueW, h: QUEUE_H });
+    // панель атаки и прицел привязаны к размерам экрана — перестраиваем
+    if (this.attackPanel.visible) this.syncTarget();
     this.closeExpandedLog();
     this.renderLog();
     this.renderBars();
@@ -277,13 +355,16 @@ export class UIScene extends Phaser.Scene {
       const sw = (bw - segGap * (row.segments - 1)) / row.segments;
       const sh = Math.min(14, rowH - 10);
       const low = row.meter === hp && hp.max > 0 && hp.current / hp.max <= LOW_HP;
-      const onColor = low ? METAL.warning.num : p.main.num;
+      // ОД всегда янтарные — отличаются от ОЗ при любом люминофоре
+      const tones = row.meter === ap ? PHOSPHORS.amber : p;
+      const onColor = low ? METAL.warning.num : tones.main.num;
       segmentStates(row.meter.current, row.meter.max, row.segments).forEach((state, k) => {
-        const color = state === 'on' ? onColor : state === 'half' ? p.dim.num : p.dark.num;
+        const color = state === 'on' ? onColor : state === 'half' ? tones.dim.num : tones.dark.num;
         g.fillStyle(color, 1).fillRect(bx + k * (sw + segGap), cy - sh / 2, sw, sh);
         if (state === 'on') g.fillStyle(0xffffff, 0.18).fillRect(bx + k * (sw + segGap), cy - sh / 2, sw, 2);
       });
-      row.value.setColor(low ? METAL.warning.css : p.main.css);
+      row.value.setColor(low ? METAL.warning.css : tones.main.css);
+      row.label.setColor(tones.main.css);
     });
   }
 
@@ -315,6 +396,13 @@ export class UIScene extends Phaser.Scene {
       uiEvents.emit('weapon', { name: def.name, ammo });
     }
     this.setOverloaded(isOverloaded(character, inventory));
+    this.combatHud.setInventory(inventory);
+  }
+
+  /** «ПЕРЕГРУЗ» над индикаторами; в бою там «ХОД ПРОТИВНИКА», поэтому поднимаем выше ряда кнопок. */
+  private placeOverload(): void {
+    const y = this.panelY - 18 - (combatUi.active ? 60 : 0);
+    this.overload.setPosition(this.barsRect.x + this.barsRect.w / 2, y);
   }
 
   private setOverloaded(on: boolean): void {
@@ -328,12 +416,108 @@ export class UIScene extends Phaser.Scene {
 
   /** Тап по слоту оружия: смена weapon1 ↔ weapon2. */
   private swapWeapon(): void {
+    if (combatUi.active) {
+      // в бою смена стоит ОД — решает карта
+      if (isPlayerTurn(combatUi)) combatEvents.emit('switchWeapon', undefined);
+      return;
+    }
     if (!hasPlayer()) return;
     const inv = getPlayer().inventory;
     switchWeapon(inv);
     const st = activeWeapon(inv);
     log(tf('hud.log.swap', { item: st ? getItemDef(st.defId).name : t('hud.fists') }));
     notifyPlayerChanged();
+  }
+
+  // ── Бой ──────────────────────────────────────────────────────────
+
+  /** Вход в бой и выход из него: показать или спрятать всё боевое. */
+  private syncCombat(): void {
+    const on = combatUi.active;
+    this.combatHud.setVisible(on);
+    this.queue.setVisible(on);
+    this.queue.setOrder(combatUi.order);
+    this.placeOverload();
+    this.fps?.setY(getSafeArea().top + 8 + (on ? QUEUE_H + 6 : 0));
+    this.syncTurn();
+    this.syncTarget();
+  }
+
+  private syncTurn(): void {
+    const mine = isPlayerTurn(combatUi);
+    this.combatHud.setPlayerTurn(mine);
+    this.attackPanel.setEnabled(mine);
+    // в чужой ход состояние уже сняло цель — убираем панель и прицел
+    if (!mine && this.attackPanel.visible && !combatUi.target) this.syncTarget();
+    if (!mine) this.aim.hide();
+  }
+
+  private syncTarget(): void {
+    const info = combatUi.active ? combatUi.target : null;
+    if (!info) {
+      this.attackPanel.hide();
+      this.aim.hide();
+      return;
+    }
+    const { width: W } = cssSize(this);
+    const safe = getSafeArea();
+    const h = attackPanelHeight(!info.preview.allowed && !!info.preview.reason);
+    const x = W - safe.right - PAD - 4 - ATTACK_PANEL_W;
+    // под очередью; если не влезает над рядом боевых кнопок — поднимаем, заходя на очередь
+    const rowTop = this.panelY - 4 - 56 - 10;
+    const y = Math.max(safe.top + 6, Math.min(safe.top + 6 + QUEUE_H + 10, rowTop - h));
+    this.attackPanel.show(info, x, y, { ...this.weaponTraits(), enabled: isPlayerTurn(combatUi) });
+    if (this.aim.visible) this.aim.show(info, creatureOf(info), isPlayerTurn(combatUi));
+  }
+
+  /** Активное оружие игрока: ближний бой (кулаки, нож) и наличие очереди. */
+  private weaponTraits(): { melee: boolean; burst: boolean } {
+    if (!hasPlayer()) return { melee: true, burst: false };
+    const st = activeWeapon(getPlayer().inventory);
+    const def = st ? getItemDef(st.defId) : undefined;
+    if (!def || def.kind !== 'weapon') return { melee: true, burst: false };
+    return { melee: def.range <= 1, burst: !!def.burst };
+  }
+
+  private openAim(): void {
+    const info = combatUi.target;
+    if (!info || !isPlayerTurn(combatUi)) return;
+    this.closeExpandedLog();
+    this.aim.show(info, creatureOf(info), true);
+  }
+
+  private cancelTarget(): void {
+    this.aim.hide();
+    this.attackPanel.hide();
+    combatEvents.emit('cancelTarget', undefined);
+  }
+
+  private showOutcome(outcome: Parameters<typeof outcomeText>[0], xp: number): void {
+    const text = outcomeText(outcome, xp);
+    if (text) this.combatHud.showResult(text, getSafeArea().top + 6);
+  }
+
+  /** Гибель игрока: короткая пауза, затем экран «СИГНАЛ ПОТЕРЯН» вместо карты и HUD. */
+  private onPlayerDied(): void {
+    if (this.dying) return;
+    this.dying = true;
+    this.aim.hide();
+    this.attackPanel.hide();
+    this.combatHud.setVisible(false);
+    const data: DeathData = {
+      name: hasPlayer() ? getPlayer().character.name : '',
+      level: hasPlayer() ? getPlayer().character.level : 1,
+      fights: combatUi.stats.fights,
+      rounds: combatUi.stats.rounds,
+    };
+    this.cameras.main.fadeOut(DEATH_DELAY, 0, 0, 0);
+    if (this.scene.isActive('LocalMap')) this.scene.get('LocalMap').cameras.main.fadeOut(DEATH_DELAY, 0, 0, 0);
+    this.time.delayedCall(DEATH_DELAY, () => {
+      this.scene.stop('Pda');
+      this.scene.stop('Container');
+      this.scene.stop('LocalMap');
+      this.scene.start('Death', data);
+    });
   }
 
   /** Тап по логу разворачивает его над панелью; повторный тап — сворачивает. */
@@ -369,4 +553,9 @@ export class UIScene extends Phaser.Scene {
     this.expanded?.destroy();
     this.expanded = undefined;
   }
+}
+
+/** Силуэт для прицела: карта сообщает, зверь ли цель; по умолчанию человек. */
+function creatureOf(info: CombatTargetInfo): Creature {
+  return info.creature === 'beast' ? 'beast' : 'human';
 }

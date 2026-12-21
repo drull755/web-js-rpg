@@ -1,0 +1,34 @@
+[
+  {
+    "id": "mad_dog", "name": "Бешеная псина", "sprite": "enemy-mad-dog", "level": 1,
+    "faction": "hostile", "ai": "beast",
+    "attributes": { "str": 4, "agi": 8, "per": 6 }, "skills": { "melee": 50 },
+    "maxHp": 12, "naturalAttack": { "name": "Укус", "damage": { "min": 2, "max": 6 }, "damageType": "normal", "apCost": 3, "range": 1 },
+    "equipment": [], "xp": 30, "sight": 10
+  },
+  {
+    "id": "giant_rat", "name": "Гигантская крыса", "sprite": "enemy-giant-rat", "level": 1,
+    "faction": "hostile", "ai": "beast",
+    "attributes": { "str": 2, "agi": 7, "per": 5, "end": 3 }, "skills": { "melee": 40 },
+    "maxHp": 7, "naturalAttack": { "name": "Укус", "damage": { "min": 1, "max": 4 }, "damageType": "normal", "apCost": 3, "range": 1 },
+    "onHit": { "status": "bleeding", "chance": 0.15, "tickDamage": 1, "turns": 2 },
+    "equipment": [], "xp": 12, "sight": 8
+  },
+  {
+    "id": "mutant_brute", "name": "Мутант-громила", "sprite": "enemy-mutant-brute", "level": 5,
+    "faction": "hostile", "ai": "aggressive",
+    "attributes": { "str": 10, "agi": 4, "end": 9, "per": 4 }, "skills": { "melee": 65 },
+    "maxHp": 60, "naturalAttack": { "name": "Кулачищи", "damage": { "min": 7, "max": 14 }, "damageType": "normal", "apCost": 4, "range": 1 },
+    "armor": { "threshold": 2, "resist": { "normal": 0.15, "poison": 0.3 } },
+    "equipment": [], "lootTable": "corpse_mutant", "xp": 200, "sight": 8
+  },
+  {
+    "id": "acid_beetle", "name": "Жук-кислотник", "sprite": "enemy-acid-beetle", "level": 3,
+    "faction": "hostile", "ai": "beast",
+    "attributes": { "str": 5, "agi": 5, "per": 5 }, "skills": { "melee": 50, "lightGuns": 45 },
+    "maxHp": 22, "naturalAttack": { "name": "Кислотный плевок", "damage": { "min": 3, "max": 6 }, "damageType": "poison", "apCost": 4, "range": 4 },
+    "onHit": { "status": "poisoned", "chance": 0.6, "tickDamage": 2, "turns": 3 },
+    "armor": { "threshold": 2, "resist": { "normal": 0.25, "poison": 0.9 } },
+    "equipment": [], "xp": 80, "sight": 7
+  }
+]

@@ -1,0 +1,47 @@
+{
+  "id": "spawns",
+  "comment": "Группы врагов по опасности локации (0..10). Берётся последняя таблица с danger <= опасности, группа — по весу.",
+  "tables": [
+    { "danger": 0, "groups": [
+      { "weight": 30, "enemies": [{ "id": "giant_rat", "count": { "min": 1, "max": 2 } }] },
+      { "weight": 20, "enemies": [{ "id": "scavenger", "count": { "min": 1, "max": 1 } }] },
+      { "weight": 15, "enemies": [{ "id": "mad_dog", "count": { "min": 1, "max": 1 } }] }
+    ] },
+    { "danger": 1, "groups": [
+      { "weight": 25, "enemies": [{ "id": "giant_rat", "count": { "min": 2, "max": 3 } }] },
+      { "weight": 20, "enemies": [{ "id": "mad_dog", "count": { "min": 1, "max": 2 } }] },
+      { "weight": 20, "enemies": [{ "id": "scavenger", "count": { "min": 1, "max": 2 } }] },
+      { "weight": 20, "enemies": [{ "id": "raider_knife", "count": { "min": 1, "max": 1 } }] }
+    ] },
+    { "danger": 2, "groups": [
+      { "weight": 20, "enemies": [{ "id": "mad_dog", "count": { "min": 2, "max": 2 } }] },
+      { "weight": 25, "enemies": [{ "id": "raider_knife", "count": { "min": 1, "max": 1 } }, { "id": "scavenger", "count": { "min": 0, "max": 1 } }] },
+      { "weight": 20, "enemies": [{ "id": "raider_gunner", "count": { "min": 1, "max": 1 } }] },
+      { "weight": 15, "enemies": [{ "id": "giant_rat", "count": { "min": 3, "max": 4 } }] }
+    ] },
+    { "danger": 3, "groups": [
+      { "weight": 25, "enemies": [{ "id": "raider_knife", "count": { "min": 1, "max": 1 } }, { "id": "raider_gunner", "count": { "min": 1, "max": 1 } }] },
+      { "weight": 20, "enemies": [{ "id": "mad_dog", "count": { "min": 2, "max": 3 } }] },
+      { "weight": 20, "enemies": [{ "id": "acid_beetle", "count": { "min": 1, "max": 1 } }] },
+      { "weight": 15, "enemies": [{ "id": "raider_knife", "count": { "min": 2, "max": 2 } }] }
+    ] },
+    { "danger": 4, "groups": [
+      { "weight": 25, "enemies": [{ "id": "raider_knife", "count": { "min": 1, "max": 2 } }, { "id": "raider_gunner", "count": { "min": 1, "max": 1 } }, { "id": "raider_medic", "count": { "min": 0, "max": 1 } }] },
+      { "weight": 20, "enemies": [{ "id": "acid_beetle", "count": { "min": 1, "max": 2 } }] },
+      { "weight": 15, "enemies": [{ "id": "auto_turret", "count": { "min": 1, "max": 1 } }] },
+      { "weight": 15, "enemies": [{ "id": "mad_dog", "count": { "min": 3, "max": 4 } }] }
+    ] },
+    { "danger": 5, "groups": [
+      { "weight": 25, "enemies": [{ "id": "raider_boss", "count": { "min": 1, "max": 1 } }, { "id": "raider_knife", "count": { "min": 1, "max": 2 } }] },
+      { "weight": 20, "enemies": [{ "id": "mutant_brute", "count": { "min": 1, "max": 1 } }] },
+      { "weight": 20, "enemies": [{ "id": "raider_gunner", "count": { "min": 2, "max": 2 } }, { "id": "raider_medic", "count": { "min": 1, "max": 1 } }] },
+      { "weight": 15, "enemies": [{ "id": "auto_turret", "count": { "min": 1, "max": 1 } }, { "id": "raider_gunner", "count": { "min": 1, "max": 1 } }] }
+    ] },
+    { "danger": 7, "groups": [
+      { "weight": 25, "enemies": [{ "id": "raider_boss", "count": { "min": 1, "max": 1 } }, { "id": "raider_gunner", "count": { "min": 1, "max": 2 } }, { "id": "raider_medic", "count": { "min": 1, "max": 1 } }] },
+      { "weight": 20, "enemies": [{ "id": "mutant_brute", "count": { "min": 1, "max": 2 } }] },
+      { "weight": 20, "enemies": [{ "id": "acid_beetle", "count": { "min": 2, "max": 3 } }, { "id": "mad_dog", "count": { "min": 1, "max": 1 } }] },
+      { "weight": 15, "enemies": [{ "id": "auto_turret", "count": { "min": 2, "max": 2 } }, { "id": "raider_knife", "count": { "min": 1, "max": 2 } }] }
+    ] }
+  ]
+}

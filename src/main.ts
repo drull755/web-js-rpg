@@ -7,6 +7,7 @@ import { initPwa } from './platform/pwa';
 import { BootScene } from './scenes/BootScene';
 import { CharacterCreationScene } from './scenes/CharacterCreationScene';
 import { ContainerScene } from './scenes/ContainerScene';
+import { DeathScene } from './scenes/DeathScene';
 import { LocalMapScene } from './scenes/LocalMapScene';
 import { MainMenuScene } from './scenes/MainMenuScene';
 import { PdaScene } from './scenes/PdaScene';
@@ -27,7 +28,7 @@ const game = new Phaser.Game({
   height: Math.round(height * dpr),
   scale: { mode: Phaser.Scale.NONE, zoom: 1 / dpr },
   input: { activePointers: 3 },
-  scene: [BootScene, MainMenuScene, CharacterCreationScene, LocalMapScene, UIScene, PdaScene, ContainerScene],
+  scene: [BootScene, MainMenuScene, CharacterCreationScene, LocalMapScene, UIScene, PdaScene, ContainerScene, DeathScene],
 });
 
 game.events.once(Phaser.Core.Events.READY, () => {

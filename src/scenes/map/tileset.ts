@@ -546,3 +546,62 @@ export function ensureMapTextures(scene: Phaser.Scene): void {
   drawMarker(mctx);
   textures.addCanvas(MARKER_KEY, marker);
 }
+
+/** Кадр из листа CobraLad (координаты в пикселях листа). */
+export interface SheetCrop {
+  x: number;
+  y: number;
+  w?: number;
+  h?: number;
+}
+
+/**
+ * Текстура спрайта из листа CobraLad с тем же тинтом, что у тайлов (враги, трупы).
+ * Если лист не загрузился или кадра нет — процедурная фигура цвета `fallbackColor`.
+ * Возвращает ключ текстуры; повторный вызов с тем же ключом ничего не делает.
+ */
+export function ensureSheetSprite(scene: Phaser.Scene, key: string, crop: SheetCrop | undefined, fallbackColor = '#8a4a3a'): string {
+  if (scene.textures.exists(key)) return key;
+  const cob = sheetImage(scene, COBRALAD_KEY);
+  if (cob && crop) {
+    const c: Crop = { sheet: COBRALAD_KEY, x: crop.x, y: crop.y, w: crop.w ?? TILE_SIZE, h: crop.h ?? TILE_SIZE };
+    const [canvas, ctx] = makeCanvas(c.w, c.h);
+    drawCrop(ctx, cob, c);
+    scene.textures.addCanvas(key, canvas);
+    return key;
+  }
+  const [canvas, ctx] = makeCanvas(S, S);
+  drawEnemyStub(ctx, fallbackColor);
+  outline(ctx);
+  scene.textures.addCanvas(key, canvas);
+  return key;
+}
+
+/** Заглушка врага: фигура в плаще с тёмным лицом. */
+function drawEnemyStub(ctx: Ctx, body: string): void {
+  const rows = [
+    '................',
+    '................',
+    '......HHHH......',
+    '.....HFFFFH.....',
+    '.....HFeeFH.....',
+    '......FFFF......',
+    '....BBBBBBBB....',
+    '...BBbBBBBbBB...',
+    '...BbbBBBBbbB...',
+    '...F.bBBBBb.F...',
+    '.....bBBBBb.....',
+    '.....BB..BB.....',
+    '.....LL..LL.....',
+    '.....LL..LL.....',
+    '.....KK..KK.....',
+    '................',
+  ];
+  const colors: Record<string, string> = { H: '#3a2e26', F: '#a87e5e', e: '#d03020', B: body, b: '#3e2a22', L: '#383430', K: '#221c18' };
+  rows.forEach((row, y) =>
+    [...row].forEach((ch, x) => {
+      const color = colors[ch];
+      if (color) px(ctx, x, y, color);
+    }),
+  );
+}
