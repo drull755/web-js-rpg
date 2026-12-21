@@ -192,7 +192,7 @@ export class TermList {
     this.setOffset(this.offset);
   }
 
-  /** Выделенная строка (инвертируется); −1 — без выделения. Прокручивает к ней. */
+  /** Выделенная строка (инвертируется); -1 — без выделения. Прокручивает к ней. */
   setSelected(index: number): void {
     this.selected = index;
     if (index >= 0) {

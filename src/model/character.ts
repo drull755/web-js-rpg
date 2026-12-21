@@ -71,7 +71,7 @@ export function hpPerLevel(c: Character): number {
 }
 
 /**
- * Производные характеристики (spec 5.2). Если передан инвентарь и персонаж перегружен — ОД −2.
+ * Производные характеристики (spec 5.2). Если передан инвентарь и персонаж перегружен — ОД -2.
  * Нижние границы: ОД ≥ 1, HP ≥ 1, вес ≥ 0, крит ≥ 0.
  */
 export function derivedStats(c: Character, inv?: Inventory): DerivedStats {
@@ -126,7 +126,7 @@ export function skillValue(c: Character, skill: SkillId): number {
   return clamp(skillNatural(c, skill) + sumModifiers(characterModifiers(c), skill), 0, SKILL_CAP);
 }
 
-/** Опыт, нужный для достижения уровня n: `500·n·(n−1)/2` (уровень 1 — 0). */
+/** Опыт, нужный для достижения уровня n: `500·n·(n-1)/2` (уровень 1 — 0). */
 export function xpForLevel(n: number): number {
   return (500 * n * (n - 1)) / 2;
 }

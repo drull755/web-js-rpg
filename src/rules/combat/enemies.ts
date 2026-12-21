@@ -208,7 +208,7 @@ function enemyCharacter(def: EnemyDef): Character {
     unspentSkillPoints: 0,
     hp: def.maxHp,
   };
-  // Навык из данных — итоговое значение: вложение = цель − база (может быть отрицательным).
+  // Навык из данных — итоговое значение: вложение = цель - база (может быть отрицательным).
   for (const [k, v] of Object.entries(def.skills)) {
     if (v === undefined) continue;
     const s = k as SkillId;

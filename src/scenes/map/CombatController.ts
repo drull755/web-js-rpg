@@ -277,10 +277,19 @@ export class CombatController {
     if (!s || !p) return;
     this.panTo(p.pos);
     combatEvents.emit('turn', { who: p.id, isPlayer: true, round: s.round });
-    combatEvents.emit('playerAp', { ap: p.ap, maxAp: p.maxAp });
+    this.emitAp(p.ap, p.maxAp);
     this.emitOrder();
     // Цель могла уйти из вида или умереть; превью — пересчитать (ОД изменились).
     if (this.target) this.selectTarget(this.target);
+  }
+
+  /** ОД игрока для HUD вместе с признаком «можно сбежать» (кнопка «БЕЖАТЬ»). */
+  /** Статусы, подпись которых уже всплывала: `${id}:${status}`. */
+  private readonly shownStatuses = new Set<string>();
+
+  private emitAp(ap: number, maxAp: number): void {
+    const canFlee = this.state ? api.canFlee(this.state, this.cmap).allowed : false;
+    combatEvents.emit('playerAp', { ap, maxAp, canFlee });
   }
 
   private emitOrder(): void {
@@ -421,7 +430,7 @@ export class CombatController {
     }
     if (this.isPlayerTurn()) {
       const p = this.player!;
-      combatEvents.emit('playerAp', { ap: p.ap, maxAp: p.maxAp });
+      this.emitAp(p.ap, p.maxAp);
       if (this.target) this.selectTarget(this.target);
       return;
     }
@@ -555,12 +564,18 @@ export class CombatController {
         break;
       case 'apChanged':
         if (ev.who === api.PLAYER_ID) {
-          combatEvents.emit('playerAp', { ap: ev.ap, maxAp: ev.maxAp });
+          this.emitAp(ev.ap, ev.maxAp);
         }
         break;
       case 'status': {
         const at = this.posOf(ev.target);
-        if (at && ev.added && this.seen(ev.target)) void this.fx.status(at, STATUS_NAMES[ev.status], ev.target === api.PLAYER_ID);
+        const key = `${ev.target}:${ev.status}`;
+        // тик кровотечения/яда тоже приходит как added — подпись показываем только при появлении статуса
+        if (!ev.added) this.shownStatuses.delete(key);
+        else if (!this.shownStatuses.has(key)) {
+          this.shownStatuses.add(key);
+          if (at && this.seen(ev.target)) void this.fx.status(at, STATUS_NAMES[ev.status], ev.target === api.PLAYER_ID);
+        }
         break;
       }
       case 'death': {

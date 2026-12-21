@@ -25,6 +25,8 @@ export interface CombatUiState {
   turn: CombatTurnInfo | null;
   order: CombatOrderEntry[];
   ap: { ap: number; maxAp: number } | null;
+  /** Можно ли сейчас сбежать (кнопка «БЕЖАТЬ»). */
+  canFlee: boolean;
   target: CombatTargetInfo | null;
   /** Последний раунд текущего (или только что закончившегося) боя. */
   round: number;
@@ -34,7 +36,7 @@ export interface CombatUiState {
 }
 
 export function initialCombatState(): CombatUiState {
-  return { active: false, turn: null, order: [], ap: null, target: null, round: 0, stats: { fights: 0, rounds: 0 }, lastOutcome: null };
+  return { active: false, turn: null, order: [], ap: null, canFlee: false, target: null, round: 0, stats: { fights: 0, rounds: 0 }, lastOutcome: null };
 }
 
 /** События карты, которые меняют состояние UI боя. */
@@ -42,7 +44,7 @@ export type CombatUiInput =
   | { type: 'combatMode'; on: boolean }
   | { type: 'turn'; info: CombatTurnInfo }
   | { type: 'order'; order: CombatOrderEntry[] }
-  | { type: 'playerAp'; ap: number; maxAp: number }
+  | { type: 'playerAp'; ap: number; maxAp: number; canFlee?: boolean }
   | { type: 'targetSelected'; target: CombatTargetInfo | null }
   | { type: 'combatEnd'; outcome: CombatOutcome; xp: number };
 
@@ -77,6 +79,7 @@ export function applyCombatInput(s: CombatUiState, e: CombatUiInput): CombatUiSt
       break;
     case 'playerAp':
       s.ap = { ap: e.ap, maxAp: e.maxAp };
+      s.canFlee = e.canFlee ?? false;
       break;
     case 'targetSelected':
       s.target = e.target;
@@ -102,8 +105,8 @@ combatEvents.on('combatMode', (on) => {
 });
 combatEvents.on('turn', (info) => applyCombatInput(combatUi, { type: 'turn', info }));
 combatEvents.on('order', (order) => applyCombatInput(combatUi, { type: 'order', order }));
-combatEvents.on('playerAp', ({ ap, maxAp }) => {
-  applyCombatInput(combatUi, { type: 'playerAp', ap, maxAp });
+combatEvents.on('playerAp', ({ ap, maxAp, canFlee }) => {
+  applyCombatInput(combatUi, { type: 'playerAp', ap, maxAp, canFlee });
   uiEvents.emit('ap', { current: ap, max: maxAp });
 });
 combatEvents.on('targetSelected', (target) => applyCombatInput(combatUi, { type: 'targetSelected', target }));

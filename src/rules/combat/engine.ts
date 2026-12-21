@@ -173,7 +173,7 @@ function beginTurn(state: CombatState, map: CombatMap, rng: Rng, events: CombatE
   }
 }
 
-/** Тик в начале хода: урон кровотечения/яда, оглушение (−половина ОД), уменьшение длительностей. */
+/** Тик в начале хода: урон кровотечения/яда, оглушение (-половина ОД), уменьшение длительностей. */
 function tickStatuses(c: Combatant, events: CombatEvent[]): void {
   for (const s of [...c.statuses]) {
     if (s.tickDamage && s.tickDamage > 0 && c.alive) {
@@ -219,7 +219,7 @@ function setHp(c: Combatant, hp: number, events: CombatEvent[]): void {
 /** Урон тика состояния (без брони): событие status (состояние ещё действует) с текстом, затем hpChanged. */
 function tickDamage(c: Combatant, s: StatusEffect, events: CombatEvent[]): void {
   const amount = s.tickDamage ?? 0;
-  events.push({ type: 'status', target: c.id, status: s.id, added: true, log: `${c.name}: ${STATUS_NAMES[s.id]} −${amount}` });
+  events.push({ type: 'status', target: c.id, status: s.id, added: true, log: `${c.name}: ${STATUS_NAMES[s.id]} -${amount}` });
   setHp(c, c.hp - amount, events);
   if (c.hp <= 0) kill(c, events);
 }
@@ -369,7 +369,7 @@ function performAttack(
     });
     events.push({
       type: 'hit', who: a.id, target: t.id, damage: dmg, crit, part,
-      log: `${crit ? 'Крит! ' : ''}${t.name}: −${dmg} (${PART_NAMES[part]})`,
+      log: `${crit ? 'Крит! ' : ''}${t.name}: -${dmg} (${PART_NAMES[part]})`,
     });
     setHp(t, t.hp - dmg, events);
     if (t.hp <= 0) {

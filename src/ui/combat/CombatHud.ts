@@ -114,9 +114,10 @@ export class CombatHud {
   }
 
   /** Ход игрока — кнопки активны; иначе гаснут и мигает «ХОД ПРОТИВНИКА». */
-  setPlayerTurn(playerTurn: boolean): void {
+  setPlayerTurn(playerTurn: boolean, canFlee = true): void {
     this.enabled = playerTurn;
-    for (const b of [this.endTurnBtn, this.reloadBtn, this.crouchBtn, this.fleeBtn]) b.setEnabled(playerTurn);
+    for (const b of [this.endTurnBtn, this.reloadBtn, this.crouchBtn]) b.setEnabled(playerTurn);
+    this.fleeBtn.setEnabled(playerTurn && canFlee);
     this.belt.forEach((b, i) => b.setEnabled(playerTurn && !this.beltEmpty[i]));
     this.setEnemyTurn(this.shown && !playerTurn);
   }

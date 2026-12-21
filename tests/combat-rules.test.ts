@@ -13,6 +13,7 @@ import {
   critChance,
   critEffects,
   hitChance,
+  HIT_BASE,
   meleeDamageBonus,
   moveCost,
   previewAttack,
@@ -60,18 +61,18 @@ function setup(enemies: [string, number, number][], map = OPEN, ps = player()) {
 }
 
 describe('hitChance (spec 6.4)', () => {
-  it('пример из формулы: всё по нулям — шанс равен навыку', () => {
-    expect(hitChance({ skill: 60, accuracy: 0, per: 5, distance: 3, range: 6, cover: 0 })).toBe(60);
+  it('пример из формулы: всё по нулям — шанс равен навыку + база', () => {
+    expect(hitChance({ skill: 60, accuracy: 0, per: 5, distance: 3, range: 6, cover: 0 })).toBe(60 + HIT_BASE);
   });
 
   it('все слагаемые', () => {
-    // 50 + 5 + 2·(7−5) − 4·(8−6) − 20 − 15 − 10 + 20 = 26
-    expect(hitChance({ skill: 50, accuracy: 5, per: 7, distance: 8, range: 6, cover: 1, part: 'leftArm', dodge: 10, modifier: 20 })).toBe(26);
+    // 30 + 50 + 5 + 3·(7−5) − 4·(8−6) − 20 − 15 − 10 + 20 = 58
+    expect(hitChance({ skill: 50, accuracy: 5, per: 7, distance: 8, range: 6, cover: 1, part: 'leftArm', dodge: 10, modifier: 20 })).toBe(58);
     // полное укрытие −40, глаза −50
-    expect(hitChance({ skill: 100, accuracy: 0, per: 5, distance: 1, range: 1, cover: 2, part: 'eyes' })).toBe(10);
+    expect(hitChance({ skill: 100, accuracy: 0, per: 5, distance: 1, range: 1, cover: 2, part: 'eyes' })).toBe(40);
     // ноги −10, голова −30
-    expect(hitChance({ skill: 70, accuracy: 0, per: 5, distance: 1, range: 5, cover: 0, part: 'rightLeg' })).toBe(60);
-    expect(hitChance({ skill: 70, accuracy: 0, per: 5, distance: 1, range: 5, cover: 0, part: 'head' })).toBe(40);
+    expect(hitChance({ skill: 70, accuracy: 0, per: 5, distance: 1, range: 5, cover: 0, part: 'rightLeg' })).toBe(90);
+    expect(hitChance({ skill: 70, accuracy: 0, per: 5, distance: 1, range: 5, cover: 0, part: 'head' })).toBe(70);
   });
 
   it('кламп 5..95', () => {
@@ -139,11 +140,11 @@ describe('previewAttack', () => {
     expect(pv.allowed).toBe(true);
     expect(pv.apCost).toBe(4); // самопал
     expect(pv.distance).toBe(4);
-    // самодельное 2·7+2·5+20 = 44, точность −10, Восп 6 → +2: 36
-    expect(pv.hitChance).toBe(36);
+    // база 30 + самодельное 2·7+2·5+20 = 44, точность −10, Восп 6 → +3: 67
+    expect(pv.hitChance).toBe(67);
     const aimed = previewAttack(state, OPEN, PLAYER_ID, 'raider_knife-0', { aimed: 'head' });
     expect(aimed.apCost).toBe(6);
-    expect(aimed.hitChance).toBe(6);
+    expect(aimed.hitChance).toBe(37);
     const a = pv.aimedChances;
     expect(a.torso).toBeGreaterThan(a.leftLeg);
     expect(a.leftLeg).toBeGreaterThan(a.leftArm);
@@ -157,7 +158,7 @@ describe('previewAttack', () => {
     const { state } = setup([['raider_knife', 5, 1]], withBarrel);
     const pv = previewAttack(state, withBarrel, PLAYER_ID, 'raider_knife-0');
     expect(pv.cover).toBe(1);
-    expect(pv.hitChance).toBe(16);
+    expect(pv.hitChance).toBe(47);
     const wall = grid(['............', '...#........', '............']);
     const s2 = setup([['raider_knife', 5, 1]], wall).state;
     expect(previewAttack(s2, wall, PLAYER_ID, 'raider_knife-0')).toMatchObject({ allowed: false, reason: 'Нет линии огня' });

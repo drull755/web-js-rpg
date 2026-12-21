@@ -164,6 +164,7 @@ export class UIScene extends Phaser.Scene {
       theme.events.on('changed', () => this.applyTheme()),
       combatEvents.on('combatMode', () => this.syncCombat()),
       combatEvents.on('turn', () => this.syncTurn()),
+      combatEvents.on('playerAp', () => this.syncTurn()),
       combatEvents.on('order', (order) => this.queue.setOrder(order)),
       combatEvents.on('targetSelected', () => this.syncTarget()),
       combatEvents.on('combatEnd', ({ outcome, xp }) => this.showOutcome(outcome, xp)),
@@ -445,7 +446,7 @@ export class UIScene extends Phaser.Scene {
 
   private syncTurn(): void {
     const mine = isPlayerTurn(combatUi);
-    this.combatHud.setPlayerTurn(mine);
+    this.combatHud.setPlayerTurn(mine, combatUi.canFlee);
     this.attackPanel.setEnabled(mine);
     // в чужой ход состояние уже сняло цель — убираем панель и прицел
     if (!mine && this.attackPanel.visible && !combatUi.target) this.syncTarget();

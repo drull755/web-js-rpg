@@ -34,6 +34,14 @@ export const AP_CROUCH = 1;
 export const AP_BACKPACK_EXTRA = 2;
 export const AP_UNARMED = 3;
 
+/**
+ * Базовая прибавка к шансу попадания (баланс M3): без неё стартовый персонаж с непрофильным
+ * оружием попадал в 10–25 % случаев и бои затягивались на 15+ раундов.
+ */
+export const HIT_BASE = 30;
+/** Вклад Восприятия в точность за каждое очко выше/ниже 5. */
+export const HIT_PER_PER = 3;
+
 export const COVER_PENALTY: Record<0 | 1 | 2, number> = { 0: 0, 1: 20, 2: 40 };
 export const PART_PENALTY: Record<BodyPart, number> = {
   torso: 0, leftLeg: 10, rightLeg: 10, leftArm: 15, rightArm: 15, head: 30, eyes: 50,
@@ -201,14 +209,15 @@ export interface HitParams {
 }
 
 /**
- * шанс = навык + точность + 2·(Восп − 5) − 4·max(0, дист − дальность) − укрытие(20/40) − часть тела − уклонение ± прочее,
+ * шанс = навык + точность + 2·(Восп - 5) - 4·max(0, дист - дальность) - укрытие(20/40) - часть тела - уклонение ± прочее,
  * итог — clamp(5, 95), округление вниз.
  */
 export function hitChance(p: HitParams): number {
   const raw =
+    HIT_BASE +
     p.skill +
     p.accuracy +
-    2 * (p.per - 5) -
+    HIT_PER_PER * (p.per - 5) -
     4 * Math.max(0, p.distance - p.range) -
     COVER_PENALTY[p.cover] -
     PART_PENALTY[p.part ?? 'torso'] -
@@ -270,7 +279,7 @@ export function armorFor(target: Combatant, part: BodyPart, type: DamageType): A
   return { threshold, resist: clamp(resist, -1, 0.9) };
 }
 
-/** итог = max(1, round(max(0, сырой − порог) × (1 − сопротивление))). */
+/** итог = max(1, round(max(0, сырой - порог) × (1 - сопротивление))). */
 export function applyArmor(raw: number, threshold: number, resist: number): number {
   return Math.max(1, Math.round(Math.max(0, raw - threshold) * (1 - resist)));
 }

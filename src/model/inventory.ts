@@ -56,7 +56,7 @@ export function isOverloaded(c: Character, inv: Inventory): boolean {
 /** Порог сильного перегруза: дальше нельзя двигаться (spec 7). */
 export const HEAVY_OVERLOAD_FACTOR = 1.5;
 
-/** none — норма; over — −2 ОД и без бега; immobile — нельзя двигаться. */
+/** none — норма; over — -2 ОД и без бега; immobile — нельзя двигаться. */
 export function overloadState(c: Character, inv: Inventory): 'none' | 'over' | 'immobile' {
   const w = totalWeight(inv);
   const cap = derivedStats(c).carryWeight;

@@ -39,8 +39,8 @@ export type CombatEvents = {
   turn: CombatTurnInfo;
   /** Очередь ходов (по инициативе), живые участники. */
   order: CombatOrderEntry[];
-  /** ОД игрока. */
-  playerAp: { ap: number; maxAp: number };
+  /** ОД игрока; canFlee — можно ли сейчас сбежать (игрок у края карты или выхода). */
+  playerAp: { ap: number; maxAp: number; canFlee?: boolean };
   /** Выбрана цель (панель атаки) или выбор снят (null). */
   targetSelected: CombatTargetInfo | null;
   /** Бой закончился. */
