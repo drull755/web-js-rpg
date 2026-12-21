@@ -8,10 +8,17 @@ import { BootScene } from './scenes/BootScene';
 import { CharacterCreationScene } from './scenes/CharacterCreationScene';
 import { ContainerScene } from './scenes/ContainerScene';
 import { DeathScene } from './scenes/DeathScene';
+import { DialogueScene } from './scenes/DialogueScene';
 import { LocalMapScene } from './scenes/LocalMapScene';
 import { MainMenuScene } from './scenes/MainMenuScene';
 import { PdaScene } from './scenes/PdaScene';
 import { UIScene } from './scenes/UIScene';
+import { BoardScene } from './scenes/BoardScene';
+import { TradeScene } from './scenes/TradeScene';
+import { NpcMenuScene } from './ui/trade/NpcMenuScene';
+import { WorldMapScene } from './scenes/WorldMapScene';
+import { CONFIRM_SCENE, ConfirmScene } from './scenes/map/Transitions';
+import { installWorldGenerator } from './world/newGame';
 import { COLORS } from './ui/widgets';
 
 const dpr = getDpr();
@@ -28,8 +35,18 @@ const game = new Phaser.Game({
   height: Math.round(height * dpr),
   scale: { mode: Phaser.Scale.NONE, zoom: 1 / dpr },
   input: { activePointers: 3 },
-  scene: [BootScene, MainMenuScene, CharacterCreationScene, LocalMapScene, UIScene, PdaScene, ContainerScene, DeathScene],
+  scene: [BootScene, MainMenuScene, CharacterCreationScene, LocalMapScene, UIScene, PdaScene, ContainerScene, DialogueScene, DeathScene],
 });
+
+// Окна NPC (M4): торговля, доска объявлений, меню действий. Добавлены после основных — рисуются поверх HUD.
+game.scene.add('Trade', TradeScene, false);
+game.scene.add('Board', BoardScene, false);
+game.scene.add('NpcMenu', NpcMenuScene, false);
+
+// Глобальная карта и окно подтверждения переходов (M5); newGame строит мир generateWorld.
+installWorldGenerator();
+game.scene.add('WorldMap', WorldMapScene, false);
+game.scene.add(CONFIRM_SCENE, ConfirmScene, false);
 
 game.events.once(Phaser.Core.Events.READY, () => {
   initDisplay(game);

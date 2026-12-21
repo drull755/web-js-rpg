@@ -9,6 +9,11 @@ import type { GenerateParams, MapData } from './types';
 export { generateLocation } from './generate';
 export type { WorkerRequest, WorkerResponse } from './generate';
 export { generateWasteland } from './wasteland';
+export { generateRuins } from './ruins';
+export { generateBunker } from './bunker';
+export { generateCave } from './cave';
+export { generateCamp, campSpots, type CampSpot, type CampSpotRole } from './camp';
+export { placePois, type PoiRequest, type PoiPlacement } from './common';
 export { debugAscii, ASCII_LEGEND } from './debug';
 export { checkConnectivity } from './grid';
 

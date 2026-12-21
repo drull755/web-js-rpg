@@ -1,0 +1,194 @@
+/**
+ * Где стоят NPC (spec 4.4, 9): размещения хранятся в `GameState.npcs` (NpcPlacement) и создаются
+ * при первом входе в локацию, когда уже есть её карта. Стартовая локация `start` — маленький лагерь
+ * у входа (наставник, торговка, доска, жители); первая по id процедурная локация `camp` — рейдер у ворот
+ * и жители. Если генератор отдал места лагеря (`campSpots`), NPC встают на них, иначе — на проходимые
+ * клетки рядом со входом (торговец — на место `trader`, рейдер — на `guard`). Чистый TS, без Phaser.
+ */
+import type { GameState, NpcPlacement } from '../model/gameState';
+import type { CampSpot, CampSpotRole } from '../worldgen/camp';
+import { idx, inBounds, isWalkable, type MapData, type Point } from '../worldgen/types';
+import { findNpcDef } from './content';
+
+export const START_LOCATION = 'start';
+
+/** Состав лагеря стартовой локации. Порядок — приоритет мест (ближе ко входу — раньше). */
+export const START_ROSTER = ['trader_jay', 'mentor_rusty', 'board_camp', 'villager_mila', 'villager_bors'] as const;
+/** Состав процедурного лагеря с воротами (до хаба M6). */
+export const GATE_CAMP_ROSTER = ['raider_gate', 'villager_kesha', 'villager_tonya'] as const;
+
+/** Какое место лагеря (`campSpots` генератора camp) предпочитает NPC. */
+export function preferredRole(npcId: string): CampSpotRole | undefined {
+  const def = findNpcDef(npcId);
+  if (def?.trader) return 'trader';
+  if (npcId === 'raider_gate') return 'guard';
+  return undefined;
+}
+
+/** Ближе этого ко входу NPC не ставим (чтобы не загораживать появление игрока). */
+const MIN_ENTRANCE_DIST = 2;
+/** Дальше этого — не «у входа». */
+const MAX_ENTRANCE_DIST = 9;
+
+/** Какие NPC живут в локации. */
+export function rosterFor(game: Pick<GameState, 'world'>, locationId: string): readonly string[] {
+  const loc = game.world.locations[locationId];
+  // Квестовые NPC (POI type 'npc' из LocationDef.pois: пропавшие, получатели груза) — поверх состава.
+  const quest = (loc?.pois ?? []).filter((p) => p.type === 'npc' && p.npcId).map((p) => p.npcId!);
+  const base = baseRoster(game, locationId);
+  return quest.length === 0 ? base : [...new Set([...base, ...quest])];
+}
+
+function baseRoster(game: Pick<GameState, 'world'>, locationId: string): readonly string[] {
+  if (locationId === START_LOCATION) return START_ROSTER;
+  const loc = game.world.locations[locationId];
+  if (loc?.kind !== 'camp' || loc.story) return [];
+  const camps = Object.values(game.world.locations)
+    .filter((l) => l.kind === 'camp' && !l.story && l.id !== START_LOCATION)
+    .map((l) => l.id)
+    .sort();
+  return camps[0] === locationId ? GATE_CAMP_ROSTER : [];
+}
+
+/** BFS по проходимым клеткам от входа: клетки с расстоянием в шагах (8 направлений). */
+function cellsByDistance(map: MapData, from: Point, maxDist: number): { p: Point; d: number }[] {
+  const dist = new Int32Array(map.width * map.height).fill(-1);
+  const out: { p: Point; d: number }[] = [];
+  if (!isWalkable(map, from.x, from.y)) return out;
+  const q: Point[] = [from];
+  dist[idx(map, from.x, from.y)] = 0;
+  for (let h = 0; h < q.length; h++) {
+    const c = q[h]!;
+    const d = dist[idx(map, c.x, c.y)]!;
+    out.push({ p: c, d });
+    if (d >= maxDist) continue;
+    for (let dy = -1; dy <= 1; dy++)
+      for (let dx = -1; dx <= 1; dx++) {
+        const x = c.x + dx;
+        const y = c.y + dy;
+        if ((!dx && !dy) || !isWalkable(map, x, y) || dist[idx(map, x, y)] !== -1) continue;
+        if (dx && dy && (!isWalkable(map, x, c.y) || !isWalkable(map, c.x, y))) continue;
+        dist[idx(map, x, y)] = d + 1;
+        q.push({ x, y });
+      }
+  }
+  return out;
+}
+
+const cheb = (a: Point, b: Point): number => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
+
+/** Клетку можно занять NPC: проходима, не вход и не выход, не помечена занятой. */
+function free(map: MapData, p: Point, taken: readonly Point[], blocked?: (x: number, y: number) => boolean): boolean {
+  if (!isWalkable(map, p.x, p.y)) return false;
+  if (p.x === map.entrance.x && p.y === map.entrance.y) return false;
+  if (map.exits.some((e) => e.x === p.x && e.y === p.y)) return false;
+  if (blocked?.(p.x, p.y)) return false;
+  // Между NPC хотя бы одна клетка: не перегораживаем проходы и не сливаемся в кучу.
+  return taken.every((t) => cheb(t, p) >= 2);
+}
+
+/**
+ * Клетки для `count` NPC: сначала места лагеря, затем проходимые клетки у входа (по расстоянию,
+ * при равенстве — по хешу координат, чтобы не выстраиваться в линию). Детерминировано от карты.
+ */
+export function pickSpots(
+  map: MapData,
+  roles: readonly (CampSpotRole | undefined)[],
+  spots: readonly CampSpot[] = [],
+  blocked?: (x: number, y: number) => boolean,
+  taken: Point[] = [],
+): (Point | undefined)[] {
+  const count = roles.length;
+  const res: (Point | undefined)[] = new Array<Point | undefined>(count).fill(undefined);
+  const out: Point[] = [];
+  const all = (): Point[] => [...taken, ...out];
+  const take = (i: number, p: Point): void => {
+    res[i] = { x: p.x, y: p.y };
+    out.push(res[i]!);
+  };
+  const usable = (p: Point): boolean => inBounds(map, p.x, p.y) && free(map, p, all(), blocked);
+  // Сначала места своей роли, потом любые места лагеря.
+  roles.forEach((role, i) => {
+    const s = role ? spots.find((q) => q.role === role && usable(q)) : undefined;
+    if (s) take(i, s);
+  });
+  roles.forEach((_r, i) => {
+    if (res[i]) return;
+    const s = spots.find(usable);
+    if (s) take(i, s);
+  });
+  if (out.length >= count) return res;
+  const near = cellsByDistance(map, map.entrance, MAX_ENTRANCE_DIST * 3)
+    .filter((c) => c.d >= MIN_ENTRANCE_DIST)
+    .sort((a, b) => {
+      const da = Math.min(a.d, MAX_ENTRANCE_DIST + 1);
+      const db = Math.min(b.d, MAX_ENTRANCE_DIST + 1);
+      // В пределах «у входа» — предпочитаем дистанцию 3..5, дальше — просто ближе.
+      const wa = Math.abs(da - 4);
+      const wb = Math.abs(db - 4);
+      return wa - wb || a.d - b.d || cellHash(map.seed, a.p) - cellHash(map.seed, b.p);
+    });
+  let next = 0;
+  for (const c of near) {
+    while (next < count && res[next]) next++;
+    if (next >= count) break;
+    if (free(map, c.p, all(), blocked)) take(next, c.p);
+  }
+  return res;
+}
+
+function cellHash(seed: number, p: Point): number {
+  let h = Math.imul(p.x, 0x27d4eb2d) ^ Math.imul(p.y, 0x165667b1) ^ seed;
+  h = Math.imul(h ^ (h >>> 15), 0x85ebca6b);
+  return (h ^ (h >>> 13)) >>> 0;
+}
+
+/**
+ * Размещения NPC локации: уже сохранённые (с починкой клеток, которые стали непроходимыми)
+ * или новые по составу локации. Убитые (`LocationDiff.killed`) не возвращаются. Мутирует `game.npcs`.
+ */
+export function ensurePlacements(
+  game: GameState,
+  locationId: string,
+  map: MapData,
+  spots: readonly CampSpot[] = [],
+  blocked?: (x: number, y: number) => boolean,
+): NpcPlacement[] {
+  const killed = new Set(game.locations[locationId]?.killed ?? []);
+  const here = game.npcs.filter((p) => p.locationId === locationId);
+  const placedIds = new Set(game.npcs.map((p) => p.npcId));
+  const wanted = rosterFor(game, locationId).filter((id) => !placedIds.has(id) && findNpcDef(id));
+
+  // Починка: карта могла поменяться (другой сид в dev, правка генератора).
+  const ok: Point[] = [];
+  const broken: NpcPlacement[] = [];
+  for (const p of here) {
+    if (inBounds(map, p.x, p.y) && free(map, p, ok, blocked)) ok.push({ x: p.x, y: p.y });
+    else broken.push(p);
+  }
+  // Квестовый POI с координатами от генератора — NPC встаёт ровно туда, если клетка свободна.
+  const pois = game.world.locations[locationId]?.pois ?? [];
+  const missing: string[] = [];
+  for (const npcId of wanted) {
+    const poi = pois.find((q) => q.type === 'npc' && q.npcId === npcId && q.x !== undefined && q.y !== undefined);
+    const at = poi ? { x: poi.x!, y: poi.y! } : undefined;
+    if (at && inBounds(map, at.x, at.y) && free(map, at, ok, blocked)) {
+      game.npcs.push({ npcId, locationId, x: at.x, y: at.y });
+      ok.push(at);
+    } else missing.push(npcId);
+  }
+  const ids = [...broken.map((p) => p.npcId), ...missing];
+  const got = pickSpots(map, ids.map(preferredRole), spots, blocked, ok);
+  broken.forEach((p, i) => {
+    const s = got[i];
+    if (s) {
+      p.x = s.x;
+      p.y = s.y;
+    }
+  });
+  missing.forEach((npcId, i) => {
+    const s = got[broken.length + i];
+    if (s) game.npcs.push({ npcId, locationId, x: s.x, y: s.y });
+  });
+  return game.npcs.filter((p) => p.locationId === locationId && !killed.has(p.npcId));
+}

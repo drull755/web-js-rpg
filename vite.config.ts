@@ -1,6 +1,7 @@
 /// <reference types="vitest/config" />
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import { inkPlugin } from './src/story/inkPlugin';
 
 // Сайт на GitHub Pages живёт по адресу https://<user>.github.io/web-js-rpg/
 const BASE = '/web-js-rpg/';
@@ -9,10 +10,12 @@ export default defineConfig({
   base: BASE,
   build: {
     target: 'es2022',
-    // Phaser сам по себе ~1.2 МБ, не шумим предупреждением
-    chunkSizeWarningLimit: 1600,
+    // Phaser сам по себе ~1.2 МБ, плюс движок ink ~130 КБ — не шумим предупреждением
+    chunkSizeWarningLimit: 1800,
   },
   plugins: [
+    // content/story/*.ink → JSON истории при dev и сборке (компилятор в бандл не попадает)
+    inkPlugin(),
     VitePWA({
       registerType: 'prompt',
       includeAssets: ['icons/*.png'],

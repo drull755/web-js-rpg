@@ -10,6 +10,7 @@ import { pushBackHandler } from '../platform/back';
 import { fitCamera } from '../platform/display';
 import { glowShadow, type CrtOverlay } from '../ui/crt';
 import { log, uiEvents } from '../ui/events';
+import { notifyQuests } from '../npcs/questLink';
 import { formatWeight, kindGlyph, slotShort, tf } from '../ui/format';
 import { buildModalCase } from '../ui/frame';
 import { TermButton, TermList, type ListRow } from '../ui/termkit';
@@ -193,9 +194,11 @@ export class ContainerScene extends Phaser.Scene {
     const stack = c.items?.[i];
     if (!stack) return;
     const label = stackLabel(stack);
+    const picked = { defId: stack.defId, count: stack.count };
     if (transfer(c.items ?? [], inv, stack.uid)) {
       log(tf('cont.log.take', { item: label }));
       this.changed();
+      notifyQuests({ type: 'pickup', itemId: picked.defId, count: picked.count });
     }
   }
 
@@ -221,15 +224,18 @@ export class ContainerScene extends Phaser.Scene {
     const c = this.data_.container;
     const inv = getPlayer().inventory;
     const taken: string[] = [];
+    const picked: { defId: string; count: number }[] = [];
     const items = c.items ?? [];
     while (items.length > 0) {
       const st = items[0] as ItemStack;
       taken.push(stackLabel(st));
+      picked.push({ defId: st.defId, count: st.count });
       if (!transfer(items, inv, st.uid)) break;
     }
     const money = takeMoney(c, inv);
     if (taken.length) log(tf('cont.log.take', { item: taken.join(', ') }));
     if (money > 0) log(tf('cont.log.money', { n: money }));
     this.changed();
+    for (const p of picked) notifyQuests({ type: 'pickup', itemId: p.defId, count: p.count });
   }
 }

@@ -1,0 +1,181 @@
+{
+  "id": "q_missing_scav",
+  "title": "Пропавший мусорщик",
+  "giver": "villager_mila",
+  "giverName": "Мила",
+  "summary": "Мусорщик Филин ушёл в старый торговый центр и не вернулся.",
+  "stages": [
+    {
+      "id": "search",
+      "description": "Филин три дня назад ушёл копаться в обвалившемся торговом центре и пропал. Мила просит найти его.",
+      "onEnter": [
+        {
+          "type": "note",
+          "text": "Мила: «Он говорил про подвал, где ещё никто не был»."
+        }
+      ],
+      "objectives": [
+        {
+          "id": "arrive",
+          "type": "goto",
+          "location": "collapsed_mall",
+          "text": "Добраться до торгового центра"
+        }
+      ],
+      "next": [
+        {
+          "stage": "find"
+        }
+      ]
+    },
+    {
+      "id": "find",
+      "description": "Внутри пахнет гарью и крысами. Филин где-то здесь — живой или нет.",
+      "mode": "anyOf",
+      "objectives": [
+        {
+          "id": "alive",
+          "type": "talk",
+          "npc": "scav_filin",
+          "text": "Найти Филина"
+        },
+        {
+          "id": "dead",
+          "type": "fetch",
+          "item": "filin_locket",
+          "count": 1,
+          "text": "Найти его следы"
+        }
+      ],
+      "next": [
+        {
+          "when": {
+            "objective": "alive"
+          },
+          "stage": "return_alive"
+        },
+        {
+          "stage": "return_dead"
+        }
+      ]
+    },
+    {
+      "id": "return_alive",
+      "description": "Филин жив, хоть и подвернул ногу. Он доковыляет сам — нужно предупредить Милу.",
+      "onEnter": [
+        {
+          "type": "note",
+          "text": "Филин: «В подвале не крысы. Там кто-то ходит. Со светом»."
+        }
+      ],
+      "objectives": [
+        {
+          "id": "report",
+          "type": "talk",
+          "npc": "villager_mila",
+          "text": "Рассказать Миле, что Филин жив"
+        }
+      ],
+      "next": [
+        {
+          "complete": "alive"
+        }
+      ]
+    },
+    {
+      "id": "return_dead",
+      "description": "Филина больше нет. От него остался только медальон. Отнести его Миле.",
+      "objectives": [
+        {
+          "id": "report",
+          "type": "fetch",
+          "item": "filin_locket",
+          "count": 1,
+          "deliverTo": "villager_mila",
+          "text": "Отдать медальон Миле"
+        }
+      ],
+      "next": [
+        {
+          "complete": "dead"
+        }
+      ]
+    }
+  ],
+  "outcomes": {
+    "alive": {
+      "title": "Филин вернулся домой",
+      "effects": [
+        {
+          "type": "xp",
+          "amount": 150
+        },
+        {
+          "type": "money",
+          "amount": 50
+        },
+        {
+          "type": "rep",
+          "faction": "settlers",
+          "delta": 10
+        },
+        {
+          "type": "flag",
+          "flag": "filin_alive",
+          "value": true
+        },
+        {
+          "type": "flag",
+          "flag": "clue_mall_lights",
+          "value": true
+        }
+      ]
+    },
+    "dead": {
+      "title": "Филин погиб в торговом центре",
+      "effects": [
+        {
+          "type": "xp",
+          "amount": 100
+        },
+        {
+          "type": "rep",
+          "faction": "settlers",
+          "delta": 5
+        }
+      ]
+    }
+  },
+  "failOn": {
+    "npcDead": [
+      "scav_filin"
+    ]
+  },
+  "locations": {
+    "collapsed_mall": {
+      "name": "Обвалившийся торговый центр",
+      "kind": "ruins",
+      "danger": 3,
+      "pois": [
+        {
+          "id": "scav_filin",
+          "type": "npc",
+          "npcId": "scav_filin"
+        },
+        {
+          "id": "filin_remains",
+          "type": "container",
+          "itemId": "filin_locket"
+        }
+      ]
+    }
+  },
+  "actors": [
+    {
+      "id": "scav_filin",
+      "name": "Филин",
+      "sprite": "scavenger",
+      "faction": "settlers"
+    }
+  ]
+}

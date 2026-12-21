@@ -1,0 +1,85 @@
+{
+  "id": "q_rat_nest",
+  "title": "Крысиное логово",
+  "giver": "villager_bors",
+  "giverName": "Борс",
+  "summary": "В подвале под насосной Колодца расплодились гигантские крысы.",
+  "timeLimitDays": 5,
+  "stages": [
+    {
+      "id": "clear",
+      "description": "Гигантские крысы прогрызли трубы в подвале под насосной. Борс просит перебить их, пока они не добрались до кладовой. Ждать он может дней пять.",
+      "objectives": [
+        {
+          "id": "rats",
+          "type": "kill",
+          "enemyType": "giant_rat",
+          "count": 6,
+          "location": "rat_cellar",
+          "text": "Перебить гигантских крыс в подвале"
+        }
+      ],
+      "next": [
+        {
+          "stage": "return"
+        }
+      ]
+    },
+    {
+      "id": "return",
+      "description": "В подвале тихо. Можно возвращаться к Борсу.",
+      "objectives": [
+        {
+          "id": "report",
+          "type": "talk",
+          "npc": "villager_bors",
+          "text": "Доложить Борсу"
+        }
+      ],
+      "next": [
+        {
+          "complete": "done"
+        }
+      ]
+    }
+  ],
+  "onComplete": [
+    {
+      "type": "xp",
+      "amount": 120
+    },
+    {
+      "type": "money",
+      "amount": 40
+    },
+    {
+      "type": "item",
+      "item": "stim",
+      "count": 1
+    },
+    {
+      "type": "rep",
+      "faction": "settlers",
+      "delta": 5
+    }
+  ],
+  "outcomes": {
+    "done": {
+      "title": "Подвал очищен от крыс"
+    }
+  },
+  "onFail": [
+    {
+      "type": "rep",
+      "faction": "settlers",
+      "delta": -5
+    }
+  ],
+  "locations": {
+    "rat_cellar": {
+      "name": "Подвал насосной",
+      "kind": "cave",
+      "danger": 2
+    }
+  }
+}

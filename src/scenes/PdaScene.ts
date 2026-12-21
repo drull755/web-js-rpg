@@ -1,14 +1,19 @@
 import Phaser from 'phaser';
 import { t, type StringKey } from '../core/i18n';
+import { clearGame } from '../model/game';
 import { playerEvents } from '../model/session';
 import { pushBackHandler } from '../platform/back';
 import { cssSize, fitCamera, getSafeArea } from '../platform/display';
 import { CrtOverlay, glowShadow } from '../ui/crt';
-import { recentLog, uiEvents, type PdaTab } from '../ui/events';
+import { uiEvents, type PdaTab } from '../ui/events';
 import { makeMetalTexture, type Rect } from '../ui/metal';
 import { MetalButton } from '../ui/MetalButton';
 import { buildInvTab } from '../ui/pda/invTab';
+import { buildJournalTab } from '../ui/pda/journal';
+import { buildMapTab } from '../ui/pda/map';
 import { buildStatTab } from '../ui/pda/statTab';
+import { enterLoadedGame } from '../ui/save/enterGame';
+import { SaveMenu } from '../ui/save/saveMenu';
 import type { TabCtx } from '../ui/pda/tab';
 import { TermMenu, Typewriter, type TermMenuItem } from '../ui/terminal';
 import { charsFit, wrapText } from '../ui/textwrap';
@@ -42,6 +47,21 @@ export class PdaScene extends Phaser.Scene {
   private screenRect: Rect = { x: 0, y: 0, w: 1, h: 1 };
   private contentRect: Rect = { x: 0, y: 0, w: 1, h: 1 };
   private confirmToMenu = false;
+  /** СИСТ → НАСТРОЙКИ (люминофор, ЭЛТ). */
+  private sysSettings = false;
+  /** СИСТ → сохранить / загрузить / экспорт / импорт. */
+  private readonly saveMenu = new SaveMenu(
+    {
+      refresh: () => {
+        if (this.sys.isActive() && this.tab === 'sys') this.showTab('sys', true);
+      },
+      enterGame: (g) => {
+        this.paused = []; // карту и HUD перезапускаем, а не возобновляем
+        enterLoadedGame(this, g);
+      },
+    },
+    { confirmLoad: true, maxChars: () => charsFit(this.contentRect.w, FONT_SIZE.body) },
+  );
 
   constructor() {
     super('Pda');
@@ -50,6 +70,8 @@ export class PdaScene extends Phaser.Scene {
   init(data: { tab?: PdaTab }): void {
     this.tab = data.tab ?? 'stat';
     this.confirmToMenu = false;
+    this.sysSettings = false;
+    this.saveMenu.reset();
   }
 
   create(): void {
@@ -62,7 +84,13 @@ export class PdaScene extends Phaser.Scene {
     }
     uiEvents.emit('pdaVisible', true);
 
-    const removeBack = pushBackHandler(() => (this.confirmToMenu ? this.showTab('sys') : this.close()));
+    const removeBack = pushBackHandler(() => {
+      if (this.tab === 'sys' && this.saveMenu.active) this.saveMenu.back();
+      else if (this.confirmToMenu || this.sysSettings) {
+        this.confirmToMenu = this.sysSettings = false;
+        this.showTab('sys', true);
+      } else this.close();
+    });
     const offTheme = theme.events.on('changed', () => this.rebuild());
     // данные игрока поменялись (надели, использовали, вложили очко) — перерисовать вкладку без печати
     const offPlayer = playerEvents.on('changed', () => {
@@ -105,6 +133,7 @@ export class PdaScene extends Phaser.Scene {
     this.paused = []; // сцены под нами останавливаем, а не возобновляем
     this.scene.stop('UI');
     this.scene.stop('LocalMap');
+    clearGame();
     this.scene.start('MainMenu');
   }
 
@@ -201,7 +230,10 @@ export class PdaScene extends Phaser.Scene {
   }
 
   private showTab(tab: PdaTab, instant = false): void {
-    if (tab !== 'sys' || this.tab !== 'sys') this.confirmToMenu = false;
+    if (tab !== 'sys' || this.tab !== 'sys') {
+      this.confirmToMenu = this.sysSettings = false;
+      this.saveMenu.reset();
+    }
     this.tab = tab;
     this.clearContent();
     const p = theme.phosphor;
@@ -223,7 +255,6 @@ export class PdaScene extends Phaser.Scene {
     };
     const line = (y: number, s: string, color = p.main.css) =>
       add(makeTermText(this, r.x, y, s, { color, lineSpacing: 2 }).setOrigin(0, 0));
-    const chars = charsFit(r.w, FONT_SIZE.body);
 
     switch (tab) {
       case 'stat':
@@ -232,15 +263,11 @@ export class PdaScene extends Phaser.Scene {
       case 'inv':
         buildInvTab(this.tabCtx());
         break;
-      case 'journal': {
-        line(r.y, t('pda.journal.empty'));
-        line(r.y + 30, t('pda.journal.log'), p.bright.css);
-        const maxLines = Math.max(1, Math.floor((r.h - 54) / 18));
-        const entries = recentLog(maxLines).flatMap((s) => wrapText(`· ${s}`, chars)).slice(-maxLines);
-        line(r.y + 52, entries.join('\n'));
+      case 'journal':
+        buildJournalTab(this.tabCtx());
         break;
-      }
       case 'map':
+        if (buildMapTab(this.tabCtx())) break;
         this.drawMapStub(r);
         line(r.y, t('pda.map.noSignal'));
         line(r.y + r.h - 20, t('pda.map.stub'), p.dim.css);
@@ -284,14 +311,40 @@ export class PdaScene extends Phaser.Scene {
     this.redrawQueued = true;
     queueMicrotask(() => {
       this.redrawQueued = false;
-      if (this.sys.isActive() && (this.tab === 'stat' || this.tab === 'inv')) this.showTab(this.tab, true);
+      if (this.sys.isActive() && (this.tab === 'stat' || this.tab === 'inv' || this.tab === 'journal')) this.showTab(this.tab, true);
     });
   }
 
   private buildSys(r: Rect, texts: Phaser.GameObjects.Text[]): void {
     const p = theme.phosphor;
     let items: TermMenuItem[];
-    if (this.confirmToMenu) {
+    let font: number = FONT_SIZE.large;
+    let top = r.y;
+    if (this.saveMenu.active) {
+      const chars = charsFit(r.w, FONT_SIZE.body);
+      const lines = wrapText(this.saveMenu.title(), chars);
+      const q = makeTermText(this, r.x, r.y, lines.join('\n'), { color: p.bright.css, lineSpacing: 2 }).setOrigin(0, 0);
+      glowShadow(q, p.main.css);
+      this.content.push(q);
+      texts.push(q);
+      items = this.saveMenu.items();
+      if (this.saveMenu.small) font = FONT_SIZE.body;
+      top = r.y + lines.length * 18 + 6;
+    } else if (this.sysSettings) {
+      const s = theme.settings;
+      const phosphor = s.phosphor === 'green' ? t('term.phosphor.green') : t('term.phosphor.amber');
+      items = [
+        { label: `${t('term.phosphor')}: ${phosphor}`, action: () => theme.togglePhosphor() },
+        { label: `${t('term.crt')}: ${s.crtEffects ? t('term.on') : t('term.off')}`, action: () => theme.toggleCrt() },
+        {
+          label: t('term.back'),
+          action: () => {
+            this.sysSettings = false;
+            this.showTab('sys', true);
+          },
+        },
+      ];
+    } else if (this.confirmToMenu) {
       const chars = charsFit(r.w, FONT_SIZE.body);
       const q = makeTermText(this, r.x, r.y, wrapText(t('pda.sys.toMenuConfirm'), chars).join('\n'), {
         color: p.bright.css,
@@ -305,12 +358,18 @@ export class PdaScene extends Phaser.Scene {
         { label: t('pda.sys.confirm'), action: () => this.toMainMenu() },
       ];
     } else {
-      const s = theme.settings;
-      const phosphor = s.phosphor === 'green' ? t('term.phosphor.green') : t('term.phosphor.amber');
+      // «Вернуться в игру» — крестик, «Назад» и Esc: на телефоне в экран влезает пять строк
       items = [
-        { label: t('pda.sys.resume'), action: () => this.close() },
-        { label: `${t('term.phosphor')}: ${phosphor}`, action: () => theme.togglePhosphor() },
-        { label: `${t('term.crt')}: ${s.crtEffects ? t('term.on') : t('term.off')}`, action: () => theme.toggleCrt() },
+        { label: t('save.save'), action: () => this.saveMenu.open('save') },
+        { label: t('save.load'), action: () => this.saveMenu.open('load') },
+        { label: t('save.files'), action: () => this.saveMenu.open('files') },
+        {
+          label: t('term.settings'),
+          action: () => {
+            this.sysSettings = true;
+            this.showTab('sys', true);
+          },
+        },
         {
           label: t('pda.sys.toMenu'),
           action: () => {
@@ -320,10 +379,10 @@ export class PdaScene extends Phaser.Scene {
         },
       ];
     }
-    this.menu = new TermMenu(this, items, FONT_SIZE.large);
-    const top = this.confirmToMenu ? r.y + 50 : r.y;
+    this.menu = new TermMenu(this, items, font);
+    if (this.confirmToMenu) top = r.y + 50;
     const rowH = Phaser.Math.Clamp(Math.floor((r.h - (top - r.y)) / items.length), MIN_TOUCH, 56);
-    this.menu.layout(r.x - 6, top + rowH / 2, Math.min(r.w, 520) + 6, rowH);
+    this.menu.layout(r.x - 6, top + rowH / 2, (font === FONT_SIZE.large ? Math.min(r.w, 520) : r.w) + 6, rowH);
     texts.push(...this.menu.texts);
   }
 

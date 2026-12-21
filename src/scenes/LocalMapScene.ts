@@ -16,6 +16,7 @@ import { CombatController } from './map/CombatController';
 import type { CorpseLoot } from './map/combatApi';
 import { ContainerMarks } from './map/ContainerMarks';
 import { MapEnemies, type MapEnemy } from './map/Enemies';
+import { MapNpcs, NPC_OVERLAYS, currentLocationId, type MapNpc } from './map/Npcs';
 import {
   DEFAULT_DANGER,
   DEFAULT_ZOOM_INDEX,
@@ -25,6 +26,13 @@ import {
   ZOOM_LEVELS,
 } from './map/constants';
 import { FogOfWar } from './map/FogOfWar';
+import { applyContainerDiff, exploredMask, killedSet, spawnKillId, writeLocationDiff } from './map/LocationPersistence';
+import { ExitMarks, confirmOverMap, leaveToWorld } from './map/Transitions';
+import { getGame, hasGame, locationDiff, setCurrentLocation } from '../model/game';
+import { combatEvents } from '../ui/combatEvents';
+import { isEncounterId } from '../world/travel';
+import { WORLD_STRINGS } from '../world/strings';
+import type { GenerateParams } from '../worldgen/types';
 import { MapInput } from './map/MapInput';
 import { GROUND_DESCRIPTIONS, MAP_STRINGS, PROP_DESCRIPTIONS, fmt } from './map/strings';
 import {
@@ -53,6 +61,10 @@ export interface LocalMapData {
   seed?: number;
   /** Уровень опасности 0..10 (плотность объектов, лут). */
   danger?: number;
+  /** Локация из getGame().world (M5): карта строится по её kind/seed/size/danger, поверх — LocationDiff. */
+  locationId?: string;
+  /** Пришли с глобальной карты — на вход; иначе («Продолжить») — на сохранённую позицию. */
+  fromWorld?: boolean;
 }
 
 /** Ключ сцены окна контейнера (сессия экранов); если её нет — найденное пишется в лог. */
@@ -103,6 +115,16 @@ export class LocalMapScene extends Phaser.Scene {
   private pendingOpen?: ContainerState;
   private enemies?: MapEnemies;
   private combat?: CombatController;
+  /** NPC локации (M4) и действие, которое выполнить, когда подойдём к NPC. */
+  private npcs?: MapNpcs;
+  private pendingNpc?: { npc: MapNpc; run: (n: MapNpc) => void };
+  /** Локация глобальной карты (M5); undefined — карта без мира (dev). */
+  private locationId?: string;
+  private fromWorld = false;
+  /** Сколько врагов дал спавн локации (дальше в списке — NPC, ставшие врагами). */
+  private spawnCount = 0;
+  /** Выход, к которому идём: по прибытии спрашиваем «Покинуть локацию?». */
+  private pendingExit?: Point;
 
   constructor() {
     super('LocalMap');
@@ -112,12 +134,18 @@ export class LocalMapScene extends Phaser.Scene {
     // Сид новой игры — единственное место, где нужна «настоящая» случайность; дальше всё от сида.
     this.seed = data.seed ?? crypto.getRandomValues(new Uint32Array(1))[0]!;
     this.danger = data.danger ?? DEFAULT_DANGER;
+    this.locationId = data.locationId;
+    this.fromWorld = !!data.fromWorld;
+    this.spawnCount = 0;
+    this.pendingExit = undefined;
     this.containers = [];
     this.containerAt = new Map();
     this.marks = undefined;
     this.pendingOpen = undefined;
     this.enemies = undefined;
     this.combat = undefined;
+    this.npcs = undefined;
+    this.pendingNpc = undefined;
     this.map = undefined;
     this.fog = undefined;
     this.step = undefined;
@@ -150,9 +178,9 @@ export class LocalMapScene extends Phaser.Scene {
     this.loading.setOrigin(0.5).setResolution(getDpr());
     this.layout();
 
-    const size = NEW_GAME_MAP_SIZE;
+    const params = this.resolveLocation();
     const seed = this.seed;
-    generateLocationAsync({ kind: 'wasteland', seed, width: size, height: size, danger: this.danger })
+    generateLocationAsync(params)
       .then((map) => {
         // Сцену могли закрыть («Назад») или перезапустить, пока карта генерировалась.
         if (!this.sys.isActive() || this.seed !== seed || this.map) return;
@@ -206,10 +234,12 @@ export class LocalMapScene extends Phaser.Scene {
     this.tweens.add({ targets: this.marker, alpha: 0.35, duration: 500, yoyo: true, repeat: -1 });
 
     this.fog = new FogOfWar(map, fogLayer);
-    this.containers = locationContainers(map, this.danger);
+    this.containers = applyContainerDiff(locationContainers(map, this.danger), this.savedDiff());
     this.containerAt = indexContainers(map, this.containers);
     this.marks = new ContainerMarks(this, map, this.containers, DEPTH.marks);
     this.enemies = new MapEnemies(this, map, locationSpawns(map, this.danger, map.seed), DEPTH.enemies, DEPTH.corpses);
+    this.restoreLocation(map, this.enemies);
+    this.npcs = this.createNpcs(map, this.enemies);
     this.combat = this.createCombat(map, this.enemies);
     this.updateFov(this.cell);
     this.time.addEvent({ delay: WANDER_TICK_MS, loop: true, callback: () => this.wander() });
@@ -286,7 +316,7 @@ export class LocalMapScene extends Phaser.Scene {
       const { dx, dy } = key;
       const to = { x: this.cell.x + dx, y: this.cell.y + dy };
       const diagonalOk = dx === 0 || dy === 0 || (isWalkable(map, to.x, this.cell.y) && isWalkable(map, this.cell.x, to.y));
-      if (this.enemies?.occupied(to.x, to.y)) return false;
+      if (this.occupiedAt(to.x, to.y)) return false;
       if (isWalkable(map, to.x, to.y) && diagonalOk) return this.startStep(to);
       // Диагональ упёрлась — пробуем скользнуть вдоль препятствия по одной из осей.
       if (dx !== 0 && dy !== 0) {
@@ -298,11 +328,13 @@ export class LocalMapScene extends Phaser.Scene {
 
     const next = this.path.shift();
     if (!next) return false;
-    if (!isWalkable(map, next.x, next.y) || this.enemies?.occupied(next.x, next.y)) {
+    if (!isWalkable(map, next.x, next.y) || this.occupiedAt(next.x, next.y)) {
       // Карта могла измениться (двери, NPC — позже): перестраиваем путь к той же цели.
       this.path = [];
       const pending = this.pendingOpen;
+      const pendingNpc = this.pendingNpc;
       if (pending) this.approach(pending);
+      else if (pendingNpc) this.approachNpc(pendingNpc.npc, pendingNpc.run);
       else if (this.target) this.goTo(this.target);
       return false;
     }
@@ -335,10 +367,15 @@ export class LocalMapScene extends Phaser.Scene {
       return;
     }
     if (this.path.length === 0) {
+      const npcAct = this.pendingNpc;
       this.clearPath();
       const pending = this.pendingOpen;
       this.pendingOpen = undefined;
       if (pending && this.isNear(pending, this.cell)) this.openAt(pending);
+      const exit = this.pendingExit;
+      this.pendingExit = undefined;
+      if (exit && exit.x === this.cell.x && exit.y === this.cell.y) this.askLeave();
+      if (npcAct && this.npcs?.list.includes(npcAct.npc) && this.npcs.isNear(npcAct.npc, this.cell)) this.actOnNpc(npcAct.npc, npcAct.run);
     }
   }
 
@@ -347,6 +384,12 @@ export class LocalMapScene extends Phaser.Scene {
     this.fog.update(origin);
     this.marks?.redraw(this.fog);
     this.enemies?.updateVisibility(this.fog);
+    this.npcs?.updateVisibility(this.fog, origin);
+  }
+
+  /** Клетка занята врагом или NPC (для пути игрока). */
+  private occupiedAt(x: number, y: number): boolean {
+    return !!this.enemies?.occupied(x, y) || !!this.npcs?.occupied(x, y);
   }
 
   private refreshMarks(): void {
@@ -355,7 +398,7 @@ export class LocalMapScene extends Phaser.Scene {
 
   /** Поверх карты открыто окно (контейнер) — карта не реагирует на ввод и не двигает игрока. */
   private overlayOpen(): boolean {
-    return this.scene.isActive(CONTAINER_SCENE);
+    return this.scene.isActive(CONTAINER_SCENE) || NPC_OVERLAYS.some((k) => this.scene.isActive(k));
   }
 
   /** Клетка карты под точкой экрана или null. */
@@ -374,7 +417,10 @@ export class LocalMapScene extends Phaser.Scene {
     if (!at) return;
     const map = this.map!;
     if (this.combat?.active || this.combat?.inputLocked) {
-      this.combat.onTap(at);
+      // Тап по NPC в бою — нападение на него (essential — отказ в лог).
+      const npcHit = this.combat.active && !this.combat.inputLocked ? this.npcs?.at(at) : undefined;
+      if (npcHit && this.fog?.isVisible(at.x, at.y)) this.npcs!.attack(npcHit);
+      else this.combat.onTap(at);
       return;
     }
     const enemy = this.enemies?.at(at);
@@ -390,6 +436,16 @@ export class LocalMapScene extends Phaser.Scene {
         this.updateFov(s.to);
       }
       this.combat?.attackFromPeace(enemy);
+      return;
+    }
+    const npc = this.npcs?.at(at);
+    if (npc && this.fog?.isVisible(at.x, at.y)) {
+      this.approachNpc(npc, (n) => this.npcs?.interact(n));
+      return;
+    }
+    this.pendingExit = undefined;
+    if (this.isExit(at)) {
+      this.approachExit(at);
       return;
     }
     const container = this.containerAt.get(idx(map, at.x, at.y));
@@ -409,6 +465,11 @@ export class LocalMapScene extends Phaser.Scene {
     const enemy = this.enemies?.at(at);
     if (enemy && this.fog?.isVisible(at.x, at.y)) {
       log(`${enemy.c.name}. HP ${enemy.c.hp}/${enemy.c.maxHp}.`);
+      return;
+    }
+    const npc = this.npcs?.at(at);
+    if (npc && this.fog?.isVisible(at.x, at.y) && !this.combat?.active) {
+      this.npcs!.openMenu(npc, (run) => this.approachNpc(npc, run));
       return;
     }
     log(this.describe(at));
@@ -460,8 +521,8 @@ export class LocalMapScene extends Phaser.Scene {
           if (!isWalkable(map, x, y) || seen.has(idx(map, x, y))) continue;
           seen.add(idx(map, x, y));
           if (best && best.path.length === 0) continue;
-          if (this.enemies?.occupied(x, y)) continue;
-          const path = x === from.x && y === from.y ? [] : findPath(map, from, { x, y }, { passable: (px, py) => !this.enemies?.occupied(px, py) });
+          if (this.occupiedAt(x, y)) continue;
+          const path = x === from.x && y === from.y ? [] : findPath(map, from, { x, y }, { passable: (px, py) => !this.occupiedAt(px, py) });
           if (path && (!best || path.length < best.path.length)) best = { path, goal: { x, y } };
         }
       }
@@ -476,6 +537,7 @@ export class LocalMapScene extends Phaser.Scene {
     this.path = best.path;
     this.target = best.goal;
     this.pendingOpen = c;
+    this.pendingNpc = undefined;
     if (best.path.length > 0) {
       this.marker.setPosition((c.x + cells.length / 2) * TILE_SIZE, (c.y + 0.5) * TILE_SIZE).setTint(0xffc850).setVisible(true);
     }
@@ -529,12 +591,13 @@ export class LocalMapScene extends Phaser.Scene {
   private goTo(goal: Point): void {
     const map = this.map!;
     this.pendingOpen = undefined;
+    this.pendingNpc = undefined;
     const from = this.step ? this.step.to : this.cell;
     if (from.x === goal.x && from.y === goal.y) {
       this.clearPath();
       return;
     }
-    const passable = (x: number, y: number) => !this.enemies?.occupied(x, y);
+    const passable = (x: number, y: number) => !this.occupiedAt(x, y);
     const res = findPathToNearest(map, from, goal, 6, { passable });
     if (!res || res.path.length === 0) {
       this.clearPath();
@@ -547,6 +610,7 @@ export class LocalMapScene extends Phaser.Scene {
   }
 
   private clearPath(): void {
+    this.pendingNpc = undefined;
     this.path = [];
     this.target = undefined;
     this.marker.setVisible(false);
@@ -583,13 +647,62 @@ export class LocalMapScene extends Phaser.Scene {
     });
   }
 
+  /** NPC локации (M4): размещение, спрайты, разговор/торговля/нападение — src/scenes/map/Npcs.ts. */
+  private createNpcs(map: MapData, enemies: MapEnemies): MapNpcs {
+    return new MapNpcs(
+      this,
+      {
+        map,
+        locationId: this.locationId ?? currentLocationId(),
+        enemies,
+        blocked: (x, y) => this.containerAt.has(idx(map, x, y)) || enemies.occupied(x, y),
+        playerCell: () => ({ ...this.cell }),
+        attack: (e) => this.combat?.attackFromPeace(e),
+        inCombat: () => !!this.combat?.active,
+        refreshFov: () => this.updateFov(this.step ? this.step.to : this.cell),
+      },
+      DEPTH.enemies,
+    );
+  }
+
+  /** Подойти к NPC и, оказавшись рядом, выполнить действие (разговор, торговля, доска). */
+  private approachNpc(npc: MapNpc, run: (n: MapNpc) => void): void {
+    if (!this.npcs) return;
+    const from = this.step ? this.step.to : this.cell;
+    if (!this.step && this.npcs.isNear(npc, from)) {
+      this.clearPath();
+      this.pendingOpen = undefined;
+      this.actOnNpc(npc, run);
+      return;
+    }
+    const res = this.npcs.pathTo(npc, from, (x, y) => !this.occupiedAt(x, y));
+    if (!res) {
+      this.clearPath();
+      this.flashMarker(npc.place);
+      log(MAP_STRINGS.noPath);
+      return;
+    }
+    this.pendingOpen = undefined;
+    this.path = res.path;
+    this.target = res.goal;
+    this.pendingNpc = { npc, run };
+    if (res.path.length > 0) this.marker.setPosition((npc.place.x + 0.5) * TILE_SIZE, (npc.place.y + 0.5) * TILE_SIZE).setTint(0x90e070).setVisible(true);
+  }
+
+  private actOnNpc(npc: MapNpc, run: (n: MapNpc) => void): void {
+    this.marker.setVisible(false);
+    if (npc.place.x !== this.cell.x) this.player.setFlipX(npc.place.x < this.cell.x);
+    this.npcs?.face(npc, this.cell);
+    run(npc);
+  }
+
   /** Брожение врагов вне боя; сдвинувшийся враг может заметить игрока. */
   private wander(): void {
     const enemies = this.enemies;
     if (!enemies || !this.combat || this.combat.active || this.combat.inputLocked || this.overlayOpen()) return;
     const player = this.step ? this.step.to : this.cell;
     enemies.wanderStep(
-      (x, y) => (x === player.x && y === player.y) || (x === this.cell.x && y === this.cell.y),
+      (x, y) => (x === player.x && y === player.y) || (x === this.cell.x && y === this.cell.y) || !!this.npcs?.occupied(x, y),
       (e) => {
         if (this.fog) enemies.updateVisibility(this.fog);
         // Пока игрок в шаге, проверка будет в arrive().
@@ -650,6 +763,127 @@ export class LocalMapScene extends Phaser.Scene {
     cam.setZoom(getDpr() * ZOOM_LEVELS[this.zoomIndex]!);
     cam.setBounds(0, 0, this.map.width * TILE_SIZE, this.map.height * TILE_SIZE);
     if (this.following) cam.centerOn(this.player.x, this.player.y);
+  }
+
+  // ── Локация глобальной карты и переходы (M5) ───────────────────
+
+  /** Параметры генерации: из LocationDef текущей локации мира или запасные (dev без мира). */
+  private resolveLocation(): GenerateParams {
+    const g = hasGame() ? getGame() : undefined;
+    const id = this.locationId ?? g?.currentLocation;
+    const def = g && id ? g.world.locations[id] : undefined;
+    if (!g || !def) {
+      this.locationId = undefined;
+      return { kind: 'wasteland', seed: this.seed, width: NEW_GAME_MAP_SIZE, height: NEW_GAME_MAP_SIZE, danger: this.danger };
+    }
+    this.locationId = def.id;
+    def.discovered = true;
+    def.visited = true;
+    if (g.currentLocation !== def.id) setCurrentLocation(def.id);
+    this.seed = def.seed;
+    this.danger = def.danger;
+    // def.pois генератор пока не принимает (GenerateParams без них) — они хранятся в LocationDef для M6.
+    return { kind: def.kind, seed: def.seed, width: def.width, height: def.height, danger: def.danger };
+  }
+
+  /** Сохранённые изменения локации (у временных встреч их нет). */
+  private savedDiff() {
+    if (!this.locationId || !hasGame() || isEncounterId(this.locationId)) return undefined;
+    return getGame().locations[this.locationId];
+  }
+
+  /**
+   * Поверх свежей карты — сохранённое: убитые враги лежат трупами, туман войны, позиция игрока
+   * («Продолжить»; с глобальной карты — вход). Подсветка выходов, сохранение по таймеру и при уходе,
+   * бегство с края в бою уводит на глобальную карту.
+   */
+  private restoreLocation(map: MapData, enemies: MapEnemies): void {
+    this.spawnCount = enemies.list.length;
+    const diff = this.savedDiff();
+    const killed = killedSet(diff);
+    enemies.list.forEach((e, i) => {
+      if (!killed.has(spawnKillId(e.groupId, i))) return;
+      e.c.alive = false;
+      e.c.hp = 0;
+      const corpse = this.containers.find((c) => c.id === `corpse:${e.c.id}`);
+      if (corpse) e.c.pos = { x: corpse.x, y: corpse.y };
+      e.sprite.setAngle(e.sprite.flipX ? -90 : 90).setAlpha(0.85);
+      enemies.snap(e);
+    });
+    if (diff?.explored) this.fog?.explored.set(exploredMask(diff, map.width * map.height));
+    const pos = diff?.playerPos;
+    if (!this.fromWorld && pos && isWalkable(map, pos.x, pos.y)) {
+      this.cell = { ...pos };
+      this.placePlayer(pos.x, pos.y);
+    }
+    if (!this.locationId) return;
+    new ExitMarks(this, map, map.exits, DEPTH.marker - 0.5);
+    this.time.addEvent({ delay: 5000, loop: true, callback: () => this.saveLocation() });
+    const offCombat = combatEvents.on('combatEnd', ({ outcome }) => {
+      if (outcome !== 'fled') return;
+      log(WORLD_STRINGS.fled);
+      this.time.delayedCall(600, () => this.leaveLocation());
+    });
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      offCombat();
+      this.saveLocation();
+    });
+  }
+
+  /** Записать изменения локации в GameState (уход, автосохранение, таймер). */
+  saveLocation(): void {
+    const map = this.map;
+    if (!map || !this.fog || !this.locationId || !hasGame() || isEncounterId(this.locationId)) return;
+    if (!getGame().world.locations[this.locationId]) return;
+    const killed: string[] = [];
+    this.enemies?.list.forEach((e, i) => {
+      if (i < this.spawnCount && !e.c.alive) killed.push(spawnKillId(e.groupId, i));
+    });
+    const pos = this.step ? this.step.to : this.cell;
+    writeLocationDiff(locationDiff(this.locationId), { containers: this.containers, killed, explored: this.fog.explored, playerPos: pos });
+  }
+
+  private isExit(p: Point): boolean {
+    return !!this.locationId && !!this.map?.exits.some((e) => e.x === p.x && e.y === p.y);
+  }
+
+  /** Тап по выходу: подойти, по прибытии — «Покинуть локацию?». */
+  private approachExit(at: Point): void {
+    const from = this.step ? this.step.to : this.cell;
+    if (!this.step && from.x === at.x && from.y === at.y) {
+      this.clearPath();
+      this.askLeave();
+      return;
+    }
+    this.goTo(at);
+    if (this.target && this.target.x === at.x && this.target.y === at.y) this.pendingExit = { ...at };
+    else log(MAP_STRINGS.noPath);
+  }
+
+  private askLeave(): void {
+    if (this.combat?.active) {
+      log(WORLD_STRINGS.leaveCombat);
+      return;
+    }
+    confirmOverMap(this, {
+      title: WORLD_STRINGS.leaveTitle,
+      text: WORLD_STRINGS.leaveConfirm,
+      options: [
+        { label: WORLD_STRINGS.stay, action: () => undefined },
+        { label: WORLD_STRINGS.leave, action: () => this.leaveLocation() },
+      ],
+      cancel: () => undefined,
+    });
+  }
+
+  /** Уйти на глобальную карту: записать изменения, автосохранение, сцена карты мира. */
+  private leaveLocation(): void {
+    if (!this.sys.isActive() && !this.sys.isPaused()) return;
+    this.saveLocation();
+    const id = this.locationId;
+    // Уже записано — при SHUTDOWN не перезаписывать (встреча к тому времени удалена).
+    this.locationId = undefined;
+    leaveToWorld(this, id);
   }
 
   private toMenu(): void {

@@ -1,0 +1,22 @@
+[
+  {
+    "id": "villager_mila", "name": "Мила", "title": "жительница",
+    "sprite": "npc-villager-1", "faction": "settlers", "dialogue": "generic_villager", "combatAs": "scavenger",
+    "lines": ["Вода сегодня мутная. Опять.", "Рейдеры у старой заправки бродят, не ходи туда один."]
+  },
+  {
+    "id": "villager_bors", "name": "Борс", "title": "житель",
+    "sprite": "npc-villager-2", "faction": "settlers", "dialogue": "generic_villager", "combatAs": "scavenger",
+    "lines": ["Чиню тут всё, что ещё дышит.", "Если найдёшь шестерни — неси, обменяемся."]
+  },
+  {
+    "id": "villager_kesha", "name": "Кеша", "title": "дозорный",
+    "sprite": "npc-villager-3", "faction": "settlers", "dialogue": "generic_villager", "combatAs": "raider_gunner",
+    "lines": ["Смотрю на горизонт. Пока тихо.", "Ночью снова кто-то выл за холмом."]
+  },
+  {
+    "id": "villager_tonya", "name": "Тоня", "title": "сборщица",
+    "sprite": "npc-villager-4", "faction": "settlers", "dialogue": "generic_villager", "combatAs": "scavenger",
+    "lines": ["Кактусы тоже еда, если знать какие.", "Говорят, по радио снова что-то шепчет."]
+  }
+]

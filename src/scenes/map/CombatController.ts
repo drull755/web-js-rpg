@@ -17,6 +17,7 @@ import { type MapData, type Point } from '../../worldgen/types';
 import { CombatFx, cellCenter, dur } from './CombatFx';
 import type { MapEnemies, MapEnemy } from './Enemies';
 import * as api from './combatApi';
+import { notifyQuests } from '../../npcs/questLink';
 
 /** Что контроллеру нужно от сцены карты. */
 export interface CombatHost {
@@ -194,6 +195,8 @@ export class CombatController {
       if (c.id === api.PLAYER_ID || c.alive) continue;
       const e = this.host.enemies.byId(c.id);
       if (e) this.host.addCorpse(e, rewards.corpses[c.id]);
+      // Квесты (M4): убит враг; NPC, превращённый во врага, — с его npcId (groupId `npc:<id>`).
+      notifyQuests({ type: 'kill', enemyDefId: c.enemyDefId ?? '', npcId: e?.groupId.startsWith('npc:') ? e.groupId.slice(4) : undefined });
     }
     // Состояние игрока обратно в модель.
     const p = s.combatants[api.PLAYER_ID];

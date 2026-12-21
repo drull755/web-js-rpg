@@ -1,0 +1,6 @@
+[
+  {"id": "pump_parts", "kind": "quest", "name": "Запчасти насоса", "rarity": "unique", "stackable": false, "description": "Приводной ремень и комплект шестерён в промасленной тряпке. Довоенная заводская упаковка.", "weight": 0, "value": 0},
+  {"id": "filin_locket", "kind": "quest", "name": "Медальон Филина", "rarity": "unique", "stackable": false, "description": "Помятый медальон на шнурке. Внутри — выцветшая фотография женщины с ребёнком.", "weight": 0, "value": 0},
+  {"id": "scav_tags", "kind": "quest", "name": "Жетон мусорщика", "rarity": "common", "stackable": true, "description": "Самодельный жетон из консервной крышки с выцарапанным именем.", "weight": 0, "value": 0},
+  {"id": "cargo_crate", "kind": "quest", "name": "Запечатанный ящик", "rarity": "common", "stackable": true, "description": "Тяжёлый ящик, перетянутый проволокой и опечатанный сургучом. Открывать нельзя.", "weight": 0, "value": 0}
+]

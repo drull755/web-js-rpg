@@ -1,17 +1,23 @@
 /** Синхронный выбор генератора по типу локации и протокол воркера. Без DOM — годится для воркера. */
 import type { GenerateParams, MapData } from './types';
+import { generateBunker } from './bunker';
+import { generateCamp } from './camp';
+import { generateCave } from './cave';
+import { generateRuins } from './ruins';
 import { generateWasteland } from './wasteland';
 
 export function generateLocation(params: GenerateParams): MapData {
   switch (params.kind) {
     case 'wasteland':
       return generateWasteland(params);
-    // Пока генераторы M5 не готовы — временно пустошь (сессия генераторов заменит эти ветки).
     case 'ruins':
+      return generateRuins(params);
     case 'bunker':
+      return generateBunker(params);
     case 'cave':
+      return generateCave(params);
     case 'camp':
-      return { ...generateWasteland({ ...params, kind: 'wasteland' }), kind: params.kind };
+      return generateCamp(params);
     default: {
       const never: never = params.kind;
       throw new Error(`Unknown location kind: ${String(never)}`);

@@ -1,0 +1,229 @@
+{
+  "id": "q_water_pump",
+  "title": "Насос для Колодца",
+  "giver": "mentor_rusty",
+  "giverName": "Старик Расти",
+  "summary": "Насос у водокачки встал. Без воды Колодцу не продержаться и недели.",
+  "stages": [
+    {
+      "id": "choose",
+      "description": "Насос у водокачки встал: шестерни стёрлись, ремень лопнул. Запчасти, говорят, есть в старом гараже за оврагом. Можно выменять их у Ржавых — или попробовать перебрать насос своими руками.",
+      "mode": "anyOf",
+      "onEnter": [
+        {
+          "type": "note",
+          "text": "Расти: «Шестерни и ремень — в гараже за оврагом. Ключ я тебе дал»."
+        },
+        {
+          "type": "note",
+          "text": "Джей из Ржавых достанет что угодно. Вопрос только в цене."
+        },
+        {
+          "type": "note",
+          "text": "Борс: «Если руки откуда надо — насос можно перебрать и без новых деталей»."
+        }
+      ],
+      "objectives": [
+        {
+          "id": "parts",
+          "type": "fetch",
+          "item": "pump_parts",
+          "count": 1,
+          "text": "Найти запчасти в старом гараже"
+        },
+        {
+          "id": "trade",
+          "type": "flag",
+          "flag": "pump_rust_deal",
+          "value": true,
+          "text": "Или выменять запчасти у Джей (Ржавые)"
+        },
+        {
+          "id": "repair",
+          "type": "skill",
+          "skill": "repair",
+          "target": "old_pump_machine",
+          "min": 60,
+          "text": "Или перебрать насос у водокачки"
+        }
+      ],
+      "next": [
+        {
+          "when": {
+            "objective": "repair"
+          },
+          "complete": "repaired"
+        },
+        {
+          "when": {
+            "objective": "trade"
+          },
+          "stage": "install_rust"
+        },
+        {
+          "stage": "install"
+        }
+      ]
+    },
+    {
+      "id": "install",
+      "description": "Запчасти из гаража у тебя. Отнести их Борсу — он поставит.",
+      "objectives": [
+        {
+          "id": "deliver",
+          "type": "fetch",
+          "item": "pump_parts",
+          "count": 1,
+          "deliverTo": "villager_bors",
+          "text": "Отдать запчасти Борсу"
+        }
+      ],
+      "next": [
+        {
+          "complete": "garage"
+        }
+      ]
+    },
+    {
+      "id": "install_rust",
+      "description": "Ржавые отдали запчасти — но теперь Колодец будет платить им долю воды. Отнести запчасти Борсу.",
+      "onEnter": [
+        {
+          "type": "note",
+          "text": "Джей: «Каждая десятая бочка — наша. И не вздумайте забыть»."
+        }
+      ],
+      "objectives": [
+        {
+          "id": "deliver",
+          "type": "fetch",
+          "item": "pump_parts",
+          "count": 1,
+          "deliverTo": "villager_bors",
+          "text": "Отдать запчасти Борсу"
+        }
+      ],
+      "next": [
+        {
+          "complete": "rust_deal"
+        }
+      ]
+    }
+  ],
+  "onComplete": [
+    {
+      "type": "flag",
+      "flag": "well_water_restored",
+      "value": true
+    }
+  ],
+  "outcomes": {
+    "garage": {
+      "title": "Запчасти найдены в старом гараже",
+      "effects": [
+        {
+          "type": "xp",
+          "amount": 300
+        },
+        {
+          "type": "money",
+          "amount": 80
+        },
+        {
+          "type": "rep",
+          "faction": "settlers",
+          "delta": 15
+        }
+      ]
+    },
+    "rust_deal": {
+      "title": "Запчасти выменяны у Ржавых — Колодец платит им водой",
+      "effects": [
+        {
+          "type": "xp",
+          "amount": 200
+        },
+        {
+          "type": "money",
+          "amount": 40
+        },
+        {
+          "type": "rep",
+          "faction": "settlers",
+          "delta": 5
+        },
+        {
+          "type": "rep",
+          "faction": "rust",
+          "delta": 15
+        },
+        {
+          "type": "flag",
+          "flag": "well_pays_rust",
+          "value": true
+        }
+      ]
+    },
+    "repaired": {
+      "title": "Насос перебран без новых деталей",
+      "effects": [
+        {
+          "type": "xp",
+          "amount": 350
+        },
+        {
+          "type": "money",
+          "amount": 100
+        },
+        {
+          "type": "rep",
+          "faction": "settlers",
+          "delta": 20
+        },
+        {
+          "type": "rep",
+          "faction": "rust",
+          "delta": -10
+        },
+        {
+          "type": "flag",
+          "flag": "pump_repaired_by_hand",
+          "value": true
+        }
+      ]
+    }
+  },
+  "failOn": {
+    "flags": [
+      {
+        "flag": "well_poisoned",
+        "value": true
+      }
+    ]
+  },
+  "locations": {
+    "old_garage": {
+      "name": "Старый гараж за оврагом",
+      "kind": "ruins",
+      "danger": 2,
+      "pois": [
+        {
+          "id": "garage_pump_parts",
+          "type": "container",
+          "itemId": "pump_parts"
+        }
+      ]
+    },
+    "start": {
+      "name": "Колодец",
+      "kind": "camp",
+      "danger": 1,
+      "pois": [
+        {
+          "id": "old_pump_machine",
+          "type": "object"
+        }
+      ]
+    }
+  }
+}

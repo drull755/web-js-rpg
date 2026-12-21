@@ -2,15 +2,20 @@ import Phaser from 'phaser';
 import { t } from '../core/i18n';
 import { exitApp, pushBackHandler } from '../platform/back';
 import { cssSize, fitCamera, getSafeArea } from '../platform/display';
+import { clearGame } from '../model/game';
+import { loadGame } from '../save';
 import { CrtOverlay, glowShadow } from '../ui/crt';
 import { makeMetalTexture, type Rect } from '../ui/metal';
 import { drawWasteland } from '../ui/screen';
 import { BlinkCursor, TermMenu, Typewriter, type TermMenuItem } from '../ui/terminal';
-import { charsFit } from '../ui/textwrap';
+import { enterLoadedGame } from '../ui/save/enterGame';
+import { cachedLatest, refreshLatest } from '../ui/save/latest';
+import { SaveMenu, saveErrorText } from '../ui/save/saveMenu';
+import { charsFit, wrapText } from '../ui/textwrap';
 import { FONT_SIZE, MIN_TOUCH, theme } from '../ui/theme';
 import { makeTermText } from '../ui/widgets';
 
-type Screen = 'main' | 'settings' | 'exit';
+type Screen = 'main' | 'settings' | 'exit' | 'load';
 
 interface MenuData {
   screen?: Screen;
@@ -35,6 +40,14 @@ export class MainMenuScene extends Phaser.Scene {
   private menu?: TermMenu;
   private freeCursor?: BlinkCursor;
   private crt?: CrtOverlay;
+  /** Экраны «ЗАГРУЗИТЬ» (screen 'load'); живёт между перезапусками сцены. */
+  private readonly saveMenu = new SaveMenu(
+    {
+      refresh: () => this.go(this.saveMenu.active ? 'load' : 'main', true),
+      enterGame: (g) => enterLoadedGame(this, g),
+    },
+    { maxChars: () => charsFit(this.colWidth(), FONT_SIZE.body) },
+  );
 
   constructor() {
     super('MainMenu');
@@ -48,10 +61,19 @@ export class MainMenuScene extends Phaser.Scene {
     fitCamera(this);
     const intro = data.intro ?? !data.screen;
     const instant = data.instant ?? false;
-    this.build(intro, instant);
+    // «ПРОДОЛЖИТЬ» зависит от наличия сохранений — дочитываем их до первой отрисовки (миллисекунды)
+    if (this.screenId === 'main' && cachedLatest() === undefined) {
+      void refreshLatest().then(() => {
+        if (this.sys.isActive()) this.build(intro, instant);
+      });
+    } else {
+      this.build(intro, instant);
+    }
 
     // «Назад»: из настроек и вопроса о выходе — на главный экран, с главного — вопрос «Выйти?».
-    const removeBack = pushBackHandler(() => this.go(this.screenId === 'main' ? 'exit' : 'main'));
+    const removeBack = pushBackHandler(() =>
+      this.screenId === 'load' ? this.saveMenu.back() : this.go(this.screenId === 'main' ? 'exit' : 'main'),
+    );
     const offTheme = theme.events.on('changed', () => this.go(this.screenId, true));
     const onResize = () => this.go(this.screenId, true);
     this.scale.on(Phaser.Scale.Events.RESIZE, onResize);
@@ -75,8 +97,17 @@ export class MainMenuScene extends Phaser.Scene {
     switch (this.screenId) {
       case 'main':
         return [
-          { label: t('term.newGame'), action: () => this.scene.start('CharacterCreation') },
-          { label: t('term.continue'), disabled: true, note: t('term.noData') },
+          {
+            label: t('term.newGame'),
+            action: () => {
+              clearGame();
+              this.scene.start('CharacterCreation');
+            },
+          },
+          cachedLatest()
+            ? { label: t('term.continue'), action: () => this.continueLatest() }
+            : { label: t('term.continue'), disabled: true, note: t('term.noData') },
+          { label: t('save.load'), action: () => this.saveMenu.open('load') },
           { label: t('term.settings'), action: () => this.go('settings') },
           { label: t('term.exit'), action: () => this.go('exit') },
         ];
@@ -94,7 +125,25 @@ export class MainMenuScene extends Phaser.Scene {
           { label: t('term.no'), action: () => this.go('main') },
           { label: t('term.yes'), action: () => exitApp() },
         ];
+      case 'load':
+        return this.saveMenu.items();
     }
+  }
+
+  /** «ПРОДОЛЖИТЬ»: самое свежее сохранение; ошибка — на экран загрузки. */
+  private continueLatest(): void {
+    const latest = cachedLatest();
+    if (!latest) return;
+    this.menu?.setInputEnabled(false);
+    loadGame(latest.slot)
+      .then((g) => enterLoadedGame(this, g))
+      .catch((e: unknown) => this.saveMenu.message(saveErrorText(e)));
+  }
+
+  private colWidth(): number {
+    const { width: W } = cssSize(this);
+    const safe = getSafeArea();
+    return Math.min(W - safe.left - safe.right - BEZEL * 2 - 40, 560);
   }
 
   private build(intro: boolean, instant: boolean): void {
@@ -140,22 +189,32 @@ export class MainMenuScene extends Phaser.Scene {
     y += titleH;
 
     const header =
-      this.screenId === 'settings' ? t('term.settingsTitle') : this.screenId === 'exit' ? t('term.exitConfirm') : t('term.subtitle');
-    const sub = glowShadow(makeTermText(this, x, y, header).setOrigin(0, 0), p.main.css);
-    y += LINE;
+      this.screenId === 'settings'
+        ? t('term.settingsTitle')
+        : this.screenId === 'exit'
+          ? t('term.exitConfirm')
+          : this.screenId === 'load'
+            ? this.saveMenu.title()
+            : t('term.subtitle');
+    const headerLines = wrapText(header, charsFit(colW, FONT_SIZE.body));
+    const sub = glowShadow(makeTermText(this, x, y, headerLines.join('\n')).setOrigin(0, 0), p.main.css);
+    y += LINE * headerLines.length;
     const sep = glowShadow(
       makeTermText(this, x, y, '─'.repeat(charsFit(colW, FONT_SIZE.body)), { color: p.dim.css }).setOrigin(0, 0),
       p.dim.css,
     );
     y += LINE + 4;
 
-    this.menu = new TermMenu(this, items, FONT_SIZE.large);
+    const small = this.screenId === 'load' && this.saveMenu.small;
+    this.menu = new TermMenu(this, items, small ? FONT_SIZE.body : FONT_SIZE.large);
     this.menu.layout(x - 6, y + rowH / 2, colW + 6, rowH);
 
     const hint = glowShadow(
       makeTermText(this, x, screen.y + screen.h - 10, t('term.hint'), { fontSize: `${FONT_SIZE.small}px`, color: p.dim.css }).setOrigin(0, 1),
       p.dim.css,
     );
+    // на низком экране подсказка налезла бы на последний пункт — прячем её
+    if (y + items.length * rowH > hint.y - FONT_SIZE.small - 2) hint.setVisible(false);
 
     this.crt = new CrtOverlay(this);
     this.crt.layout(screen);

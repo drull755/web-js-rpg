@@ -1,8 +1,10 @@
 /**
- * Глобальное состояние игрока до появления сохранений (M5). Экраны читают getPlayer(),
- * после изменений зовут notifyPlayerChanged(), подписчики слушают playerEvents.on('changed').
+ * Игрок поверх глобального состояния игры (src/model/game.ts): getPlayer() — это getGame().player.
+ * Экраны читают getPlayer(), после изменений зовут notifyPlayerChanged(), подписчики слушают
+ * playerEvents.on('changed').
  */
 import { EventBus } from '../core/events';
+import { clearGame, getGame, hasGame, newGame, notifyGameChanged, randomWorldSeed } from './game';
 import { addItem, emptyInventory, equip } from './inventory';
 import type { Character, Inventory, PlayerState } from './types';
 
@@ -12,29 +14,33 @@ export type PlayerEvents = {
 
 export const playerEvents = new EventBus<PlayerEvents>();
 
-let player: PlayerState | null = null;
-
 export function hasPlayer(): boolean {
-  return player !== null;
+  return hasGame();
 }
 
 export function getPlayer(): PlayerState {
-  if (!player) throw new Error('Игрок ещё не создан');
-  return player;
+  if (!hasGame()) throw new Error('Игрок ещё не создан');
+  return getGame().player;
 }
 
+/** Поставить игрока; если игры ещё нет — начинает новую со случайным сидом мира. */
 export function setPlayer(p: PlayerState): void {
-  player = p;
+  if (hasGame()) {
+    getGame().player = p;
+    notifyGameChanged();
+  } else {
+    newGame(p, randomWorldSeed());
+  }
   playerEvents.emit('changed', p);
 }
 
-/** Сбросить игрока (выход в меню, тесты). */
+/** Сбросить игру целиком (выход в меню, смерть, тесты). */
 export function clearPlayer(): void {
-  player = null;
+  clearGame();
 }
 
 export function notifyPlayerChanged(): void {
-  if (player) playerEvents.emit('changed', player);
+  if (hasGame()) playerEvents.emit('changed', getGame().player);
 }
 
 /**

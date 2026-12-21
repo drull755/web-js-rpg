@@ -1,0 +1,9 @@
+{
+  "id": "shop_armor", "rolls": { "min": 1, "max": 1 },
+  "entries": [
+    { "item": "tire_jacket", "weight": 5 },
+    { "item": "leather_armor", "weight": 3 },
+    { "item": "hard_hat", "weight": 4 },
+    { "item": "gas_mask", "weight": 2 }
+  ]
+}
