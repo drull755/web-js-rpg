@@ -35,6 +35,11 @@ import {
   ensureMapTextures,
   hasCarSprites,
   groundFrame,
+  chasmFrame,
+  CHASM_E,
+  CHASM_N,
+  CHASM_S,
+  CHASM_W,
   preloadMapAssets,
   propFrame,
 } from './map/tileset';
@@ -169,7 +174,8 @@ export class LocalMapScene extends Phaser.Scene {
       const pRow: number[] = [];
       for (let x = 0; x < map.width; x++) {
         const i = idx(map, x, y);
-        gRow.push(groundFrame(map.ground[i]!, variantAt(map.seed, x, y)));
+        const g = map.ground[i]! as Ground;
+        gRow.push(g === Ground.Chasm ? chasmFrame(chasmOpenMask(map, x, y)) : groundFrame(g, variantAt(map.seed, x, y)));
         const prop = map.props[i]! as Prop;
         pRow.push(carSprites && prop === Prop.CarWreck ? -1 : propFrame(prop));
       }
@@ -571,4 +577,16 @@ function variantAt(seed: number, x: number, y: number): number {
   h = Math.imul(h ^ (h >>> 15), 0x85ebca6b);
   h ^= h >>> 13;
   return (h >>> 0) % GROUND_VARIANTS;
+}
+
+/** Маска сторон, где рядом с провалом не провал (край карты считается провалом — без кромки). */
+function chasmOpenMask(map: MapData, x: number, y: number): number {
+  const open = (nx: number, ny: number) =>
+    nx >= 0 && ny >= 0 && nx < map.width && ny < map.height && map.ground[idx(map, nx, ny)] !== Ground.Chasm;
+  return (
+    (open(x, y - 1) ? CHASM_N : 0) |
+    (open(x + 1, y) ? CHASM_E : 0) |
+    (open(x, y + 1) ? CHASM_S : 0) |
+    (open(x - 1, y) ? CHASM_W : 0)
+  );
 }

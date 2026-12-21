@@ -91,7 +91,17 @@ const PROP_BASE = GROUND_COUNT * GROUND_VARIANTS;
 export const propFrame = (p: Prop): number => (p === Prop.None ? -1 : PROP_BASE + p - 1);
 export const FOG_BLACK = PROP_BASE + PROP_COUNT - 1;
 export const FOG_DIM = FOG_BLACK + 1;
-const FRAME_COUNT = FOG_DIM + 1;
+/**
+ * Провалы рисуются с учётом соседей: 16 кадров по маске сторон, где рядом НЕ провал
+ * (бит 1 — север, 2 — восток, 4 — юг, 8 — запад). Так видна кромка, обрыв и глубина.
+ */
+const CHASM_BASE = FOG_DIM + 1;
+export const CHASM_N = 1;
+export const CHASM_E = 2;
+export const CHASM_S = 4;
+export const CHASM_W = 8;
+export const chasmFrame = (openMask: number): number => CHASM_BASE + (openMask & 15);
+const FRAME_COUNT = CHASM_BASE + 16;
 
 type Ctx = CanvasRenderingContext2D;
 const S = TILE_SIZE;
@@ -189,6 +199,47 @@ function drawGround(ctx: Ctx, g: Ground, rng: Rng): void {
       speckle(ctx, rng, ['#221b16', '#120e0c'], 20);
       break;
   }
+}
+
+/**
+ * Провал с видом сверху: тёмная глубина, на северной стороне — освещённая стена обрыва со слоями
+ * грунта, на остальных — неровная осыпающаяся кромка и тень под ней.
+ */
+function drawChasm(ctx: Ctx, open: number, rng: Rng): void {
+  // глубина: чем дальше от северного края, тем темнее
+  for (let y = 0; y < S; y++) {
+    const t = y / (S - 1);
+    ctx.fillStyle = t < 0.35 ? '#2a1e16' : t < 0.7 ? '#1c140f' : '#120d0a';
+    ctx.fillRect(0, y, S, 1);
+  }
+  speckle(ctx, rng, ['#30231a', '#0c0907', '#241a13'], 14);
+
+  if (open & CHASM_N) {
+    // стена обрыва: слои грунта, сверху светлая кромка
+    const wall = ['#b39466', '#8a6a44', '#6e5034', '#5a4029', '#47321f', '#35261a'];
+    for (let x = 0; x < S; x++) {
+      const jag = rng.int(0, 1);
+      for (let y = 0; y < wall.length + jag; y++) px(ctx, x, y, wall[Math.min(y, wall.length - 1)]!);
+    }
+    for (let i = 0; i < 5; i++) px(ctx, rng.int(0, S - 1), rng.int(2, 5), '#3a2a1c'); // камешки в стене
+  }
+  if (open & CHASM_S) {
+    // южная кромка нависает: полоса земли и густая тень под ней
+    for (let x = 0; x < S; x++) {
+      const lip = 2 + rng.int(0, 1);
+      for (let y = S - lip; y < S; y++) px(ctx, x, y, y === S - lip ? '#7c6446' : '#9c7f52');
+      px(ctx, x, S - lip - 1, '#080605');
+    }
+  }
+  const side = (x0: number, dir: 1 | -1) => {
+    for (let y = 0; y < S; y++) {
+      const w = 1 + rng.int(0, 1);
+      for (let k = 0; k < w; k++) px(ctx, x0 + dir * k, y, k === w - 1 ? '#7c6446' : '#9c7f52');
+      px(ctx, x0 + dir * w, y, '#0c0907');
+    }
+  };
+  if (open & CHASM_W) side(0, 1);
+  if (open & CHASM_E) side(S - 1, -1);
 }
 
 function drawProp(ctx: Ctx, p: Prop, rng: Rng): void {
@@ -471,6 +522,7 @@ export function ensureMapTextures(scene: Phaser.Scene): void {
   }
   put(FOG_BLACK, (ctx) => fill(ctx, '#000000'));
   put(FOG_DIM, (ctx) => fill(ctx, 'rgba(0,0,0,0.55)'));
+  for (let m = 0; m < 16; m++) put(chasmFrame(m), (ctx) => drawChasm(ctx, m, rng));
   textures.addCanvas(TILESET_KEY, atlas);
 
   const [player, pctx] = makeCanvas(S, S);
