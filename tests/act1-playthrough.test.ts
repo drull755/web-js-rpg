@@ -5,8 +5,14 @@
  * как их шлёт LocalMapScene.
  *
  * Три сборки персонажа проходят разные ветки: ключ-карта (Орден / Ржавые / взлом) и развязка
- * (разоблачить / шантаж / сговор), плюс все побочные квесты своими способами. Четвёртая — короткий
- * прогон силовых вариантов. В конце печатается прогрессия на входе в бункер и грубая оценка времени.
+ * (разоблачить / шантаж / сговор), плюс все побочные квесты своими способами. Четвёртая — чисто
+ * сюжетный путь силовыми вариантами (жетоны, угроза Косу, сгоревший замок и тревога).
+ *
+ * M7: персонаж берёт перк на 3-м уровне и закупается у торговцев по пути (броня, ствол, стимуляторы,
+ * патроны); у пульта охраны бункера каждая сборка выбирает свой исход (отключить Стража, перенацелить
+ * турели). Перед боссом — серия боёв на настоящем движке и ИИ этим самым персонажем: шанс победы.
+ * Тест фиксирует цели баланса (уровень у бункера, шанс против босса, деньги, длительность) и печатает
+ * таблицу прогрессии и экономики ([act1], [act1-economy]).
  */
 import { afterAll, afterEach, describe, expect, it } from 'vitest';
 import { hashSeed, Rng } from '../src/core/rng';
@@ -14,7 +20,8 @@ import { addXp, levelEvents, newCharacter, skillValue, canInvestSkillPoint, inve
 import { findItemDef } from '../src/model/content';
 import { clearGame, getFlag, getGame, getRep, newGame, setCurrentLocation, setGame, setWorldGenerator } from '../src/model/game';
 import type { LocationDef, QuestPoi } from '../src/model/gameState';
-import { addItem, countItem } from '../src/model/inventory';
+import { addItem, countItem, stackWeight, totalWeight } from '../src/model/inventory';
+import { derivedStats } from '../src/model/character';
 import { openContainer, rollLoot } from '../src/model/loot';
 import { startingKit } from '../src/model/session';
 import type { AttributeId, Character, ContainerState, SkillId } from '../src/model/types';
@@ -30,10 +37,15 @@ import { choose, currentView, endDialogue, hasKnot, startDialogue, type Dialogue
 import { setStoryBridge } from '../src/story/bridge';
 import { loadHandmade, handmadeNpcSpots } from '../src/maps/handmade';
 import { findWorldPath, generateWorld, START_ID, travelStep, cellIndex } from '../src/world';
+import { encounterChance } from '../src/world/travel';
 import { reachableFrom } from '../src/world/generate';
 import { locationSpawnsEnemies, placeLocationPois, poiContainers, pickPoiCheck, poiDoneFlag, poiSkills } from '../src/world/pois';
 import { HUB_ID, installStoryReveals, STORY_LOCATION_IDS, uninstallStoryReveals } from '../src/world/story';
-import { BOSS_GROUP, storySpawns } from '../src/world/storySpawns';
+import { ALARM_GROUP, BOSS_GROUP, STORY_ALARMS, storyEnemyEffects, storySpawns } from '../src/world/storySpawns';
+import { LevelUpDraft, perkPointsAvailable } from '../src/model/leveling';
+import { buyPrice } from '../src/npcs/prices';
+import { aggregate, equipBest, fight as simFight, snapshotPlayer, winRate } from './sim';
+import { sellPrice, sellable } from '../src/npcs/prices';
 import { campSpots, generateLocation } from '../src/worldgen';
 import { distanceField } from '../src/worldgen/common';
 import { locationContainers } from '../src/worldgen/containers';
@@ -41,6 +53,8 @@ import { locationSpawns, type EnemySpawn } from '../src/worldgen/spawn';
 import { idx, isWalkable, type MapData, type Point } from '../src/worldgen/types';
 
 const SEEDS = [42, 7, 2077, 31337, 555];
+/** Боёв с боссом в серии на каждый прогон. */
+const BOSS_FIGHTS = 30;
 
 // ── Сборки персонажа ────────────────────────────────────────────────
 
@@ -50,6 +64,8 @@ interface Build {
   tags: SkillId[];
   /** Куда вкладывать очки при повышении: по порядку до цели, остаток — в последний навык. */
   plan: [SkillId, number][];
+  /** Перк 3-го уровня: первый доступный из списка. */
+  perks: string[];
 }
 
 const BUILDS: Record<string, Build> = {
@@ -58,24 +74,28 @@ const BUILDS: Record<string, Build> = {
     attrs: { cha: 8, int: 6, agi: 6 },
     tags: ['speech', 'barter', 'lightGuns'],
     plan: [['speech', 60], ['barter', 55], ['lightGuns', 100]],
+    perks: ['steady_hand', 'haggler'],
   },
   shadow: {
     name: 'Тень: Ржавые, шантаж',
     attrs: { agi: 8, per: 6, cha: 6 },
     tags: ['stealth', 'lightGuns', 'survival'],
     plan: [['stealth', 50], ['survival', 45], ['barter', 50], ['lightGuns', 100]],
+    perks: ['steady_hand', 'trailblazer'],
   },
   tech: {
     name: 'Техник: взлом, сговор',
     attrs: { int: 8, per: 6, str: 6 },
     tags: ['electronics', 'repair', 'medicine'],
     plan: [['electronics', 60], ['medicine', 50], ['repair', 60], ['lightGuns', 100]],
+    perks: ['quick_study', 'field_medic'],
   },
   brute: {
     name: 'Боец: жетоны, угроза Косу, сломанный замок',
     attrs: { str: 8, end: 7 },
     tags: ['melee', 'lightGuns', 'repair'],
-    plan: [['melee', 50], ['repair', 55], ['lightGuns', 100]],
+    plan: [['lightGuns', 45], ['repair', 50], ['melee', 60], ['lightGuns', 100]],
+    perks: ['tough', 'steady_hand'],
   },
 };
 
@@ -87,13 +107,46 @@ function makeCharacter(b: Build): Character {
   return c;
 }
 
-function spendPoints(c: Character, plan: [SkillId, number][]): void {
+function spendPoints(c: Character, b: Build): void {
   for (let guard = 0; c.unspentSkillPoints > 0 && guard < 500; guard++) {
-    const step = plan.find(([s, target]) => skillValue(c, s) < target && canInvestSkillPoint(c, s));
-    const skill = step?.[0] ?? plan[plan.length - 1]![0];
+    const step = b.plan.find(([s, target]) => skillValue(c, s) < target && canInvestSkillPoint(c, s));
+    const skill = step?.[0] ?? b.plan[b.plan.length - 1]![0];
     if (!investSkillPoint(c, skill)) break;
   }
+  for (const p of b.perks) {
+    if (perkPointsAvailable(c) <= 0) break;
+    const d = new LevelUpDraft(c);
+    if (d.selectPerk(p)) d.commit();
+  }
 }
+
+// ── Покупки ─────────────────────────────────────────────────────────
+
+/** Что берёт игрок у любого торговца, по убыванию важности. `have` — уже есть не хуже. */
+interface Want {
+  item: string;
+  have: (r: Run) => boolean;
+  /** Сколько штук (патроны, стимуляторы) — добрать до. */
+  upTo?: number;
+}
+
+const ARMOR_RANK: Record<string, number> = { tire_jacket: 1, leather_armor: 2, sign_plate: 3, riot_vest: 4 };
+const armorRank = (r: Run): number => Math.max(0, ...Object.keys(ARMOR_RANK).filter((a) => r.items(a) > 0).map((a) => ARMOR_RANK[a]!));
+const WANTS: Want[] = [
+  { item: 'stim', have: (r) => r.items('stim') >= 2, upTo: 2 },
+  { item: 'leather_armor', have: (r) => armorRank(r) >= 2 },
+  { item: 'hunting_rifle', have: (r) => r.items('hunting_rifle') > 0 },
+  { item: 'ammo_rifle', have: (r) => r.items('hunting_rifle') === 0 || r.items('ammo_rifle') >= 30, upTo: 30 },
+  { item: 'sign_plate', have: (r) => armorRank(r) >= 3 },
+  { item: 'stim', have: (r) => r.items('stim') >= 4, upTo: 4 },
+  { item: 'riot_vest', have: (r) => armorRank(r) >= 4 },
+  { item: 'medkit', have: (r) => r.items('medkit') >= 2, upTo: 2 },
+  { item: 'tire_jacket', have: (r) => armorRank(r) >= 1 },
+  { item: 'hard_hat', have: (r) => r.items('hard_hat') + r.items('gas_mask') > 0 },
+  { item: 'ammo_9mm', have: (r) => r.items('pistol') + r.items('smg') === 0 || r.items('ammo_9mm') >= 40, upTo: 40 },
+  { item: 'grenade', have: (r) => r.items('grenade') >= 2, upTo: 2 },
+  { item: 'bandage', have: (r) => r.items('bandage') >= 3, upTo: 3 },
+];
 
 // ── Грубые константы времени (реальные минуты игрока) ───────────────
 
@@ -148,6 +201,19 @@ class Run {
   beforeBoss?: Progress;
   readonly bought: string[] = [];
   readonly log: string[] = [];
+  /** Деньги по источникам: квесты и диалоги, контейнеры, трупы; потрачено у торговцев. */
+  readonly moneyBy = { quests: 0, containers: 0, corpses: 0, sold: 0, spent: 0 };
+  /** Деньги на вехах: после пролога, после доклада о вышке, у бункера, в конце. */
+  readonly moneyAt: Record<string, number> = {};
+  /** Потрачено у торговцев к вехе. */
+  readonly spentAt: Record<string, number> = {};
+  spentBy(stage: string): number {
+    return this.spentAt[stage] ?? this.moneyBy.spent;
+  }
+  /** Что торговец мог предложить из WANTS (было на прилавке и по карману) на каждом визите. */
+  readonly shopVisits: { npc: string; stage: string; wanted: string[]; affordable: string[] }[] = [];
+  /** Шанс победы над боссом (серия боёв этим персонажем) и исход пульта охраны. */
+  boss?: { chance: number; pure: number; mode: string };
   private readonly offLevel: () => void;
 
   constructor(
@@ -160,7 +226,7 @@ class Run {
     const inv = startingKit(this.c);
     newGame({ character: this.c, inventory: inv }, seed);
     setStoryBridge(null);
-    this.offLevel = levelEvents.on('levelUp', ({ character }) => spendPoints(character, build.plan));
+    this.offLevel = levelEvents.on('levelUp', ({ character }) => spendPoints(character, build));
     this.enter(START_ID);
   }
 
@@ -215,7 +281,7 @@ class Run {
       this.worldMinutes += r.minutes;
       this.worldCells++;
       const c = w.cells[cellIndex(w, cell.x, cell.y)]!;
-      if (!c.locationId) this.encounterRisk += 0.04 + Math.min(10, c.danger) * 0.015;
+      if (!c.locationId) this.encounterRisk += encounterChance(c.danger);
     }
     this.time.world += path!.length * TIME.worldCell;
     this.enter(id);
@@ -282,6 +348,7 @@ class Run {
 
   private converse(knot: string, npcId: string | undefined, picks: string[]): DialogueView {
     const before = this.c.xp;
+    const m0 = this.money();
     let v = startDialogue(knot, npcId);
     for (const p of picks) {
       expect(v.ended, `${knot}: разговор не закончился раньше «${p}»`).toBe(false);
@@ -290,6 +357,7 @@ class Run {
     const last = v;
     endDialogue();
     this.xpBy.quests += this.c.xp - before;
+    this.moneyBy.quests += this.money() - m0;
     this.dialogues++;
     this.time.dialogues += TIME.dialogue;
     return last;
@@ -314,8 +382,10 @@ class Run {
     const v = this.converse(def.dialogue, npcId, picks);
     // Npcs.ts: конец разговора → квестам talk (доставка, отчёт).
     const b2 = this.c.xp;
+    const m2 = this.money();
     notify({ type: 'talk', npcId, knot: def.dialogue });
     this.xpBy.quests += this.c.xp - b2;
+    this.moneyBy.quests += this.money() - m2;
     void before;
     this.syncPois();
     return v;
@@ -339,6 +409,7 @@ class Run {
     if (hasKnot(id)) {
       this.converse(id, undefined, picks);
       this.syncPois();
+      this.syncStory();
       return true;
     }
     const s = pickPoiCheck(id, (sk) => this.skill(sk));
@@ -346,8 +417,10 @@ class Run {
     const ok = s!.ok;
     expect(ok, `${id}: ${s!.skill} ${s!.value} ≥ ${s!.min}`).toBe(true);
     const before = this.c.xp;
+    const m0 = this.money();
     notify({ type: 'skillCheck', skill: s!.skill, target: id, ok });
     this.xpBy.quests += this.c.xp - before;
+    this.moneyBy.quests += this.money() - m0;
     this.syncPois();
     return ok;
   }
@@ -370,11 +443,37 @@ class Run {
       notify({ type: 'pickup', itemId: st.defId, count: st.count });
     }
     inv.money += box.money ?? 0;
+    this.moneyBy.containers += box.money ?? 0;
     box.items = [];
     box.money = 0;
     this.looted.add(`${this.here!.def.id}:${box.id}`);
     this.time.loot += TIME.container;
     this.xpBy.quests += this.c.xp - before;
+    this.dropOverload();
+  }
+
+  /**
+   * Перегруз: игрок бросает самое дешёвое за килограмм, пока не влезет в переносимый вес
+   * (без этого прогон таскал бы весь хлам на продажу, а доход был бы выдуман).
+   */
+  dropOverload(): void {
+    const inv = this.game.player.inventory;
+    const cap = derivedStats(this.c).carryWeight;
+    const keep = new Set(['bunker_keycard', 'stim', 'medkit', 'bandage', 'hunting_rifle', 'ammo_rifle', 'grenade']);
+    while (totalWeight(inv) > cap) {
+      const cand = inv.items
+        .filter((st) => {
+          const d = findItemDef(st.defId)!;
+          return d.kind !== 'quest' && !keep.has(d.id) && stackWeight(st) > 0;
+        })
+        .map((st) => ({ st, k: (findItemDef(st.defId)!.value * st.count) / stackWeight(st) }))
+        .sort((a, b) => a.k - b.k)[0];
+      if (!cand) break;
+      const per = stackWeight(cand.st) / cand.st.count;
+      const n = Math.min(cand.st.count, Math.max(1, Math.ceil((totalWeight(inv) - cap) / per)));
+      cand.st.count -= n;
+      if (cand.st.count <= 0) inv.items.splice(inv.items.indexOf(cand.st), 1);
+    }
   }
 
   /** Обыскать все обычные контейнеры локации (лут, жетоны). Запертые — только с отмычкой не считаем. */
@@ -404,10 +503,110 @@ class Run {
       const deal = executeDeal(shop, this.game.player.inventory, new Map([[st.uid, st.count]]), new Map(), ctx);
       if (deal) {
         this.bought.push(`${id} за ${deal.balance}`);
+        this.moneyBy.spent += deal.balance;
         return id;
       }
     }
     return undefined;
+  }
+
+  /**
+   * Закупка у торговца текущей локации по списку WANTS: берёт всё нужное, что есть и по карману
+   * (оставляя запас на ключ-карту, если её ещё нет). Пишет, что было на прилавке и что было по карману.
+   */
+  shop(npcId: string, stage: string): void {
+    const h = this.here!;
+    expect(this.game.npcs.some((p) => p.npcId === npcId && p.locationId === h.def.id), `${npcId} стоит в ${h.def.id}`).toBe(true);
+    const npc = findNpcDef(npcId)!;
+    const shop = loadShop(this.game, npc);
+    const ctx = priceContext(this.game.player, getRep(npc.faction));
+    this.sellJunk(shop, ctx);
+    const wanted = new Set<string>();
+    const affordable = new Set<string>();
+    for (const w of WANTS) {
+      const st = shop.items.find((x) => x.defId === w.item && x.count > 0);
+      if (!st) continue;
+      if (w.have(this)) continue;
+      wanted.add(w.item);
+      const def = findItemDef(w.item)!;
+      const unit = buyPrice(def, st, ctx);
+      const need = w.upTo ? Math.max(1, w.upTo - this.items(w.item)) : 1;
+      const reserve = this.items('bunker_keycard') || getFlag('act1_bunker_open') ? 0 : 90;
+      const n = Math.min(st.count, need, Math.floor((this.money() - reserve) / unit));
+      if (n <= 0) continue;
+      affordable.add(w.item);
+      const deal = executeDeal(shop, this.game.player.inventory, new Map([[st.uid, n]]), new Map(), ctx);
+      if (deal) {
+        this.bought.push(`${w.item}×${n} за ${deal.balance}`);
+        this.moneyBy.spent += deal.balance;
+      }
+    }
+    this.shopVisits.push({ npc: npcId, stage, wanted: [...wanted], affordable: [...affordable] });
+    this.time.dialogues += TIME.dialogue;
+  }
+
+  /**
+   * Продать хлам, как сделал бы игрок: всё, кроме того, что надел бы (equipBest), патронов к этому,
+   * лечения, гранат, отмычек и трёх порций еды и воды. Дорогое — первым, пока у торговца есть деньги.
+   */
+  private sellJunk(shop: ReturnType<typeof loadShop>, ctx: ReturnType<typeof priceContext>): void {
+    const inv = this.game.player.inventory;
+    const probe = structuredClone(inv);
+    equipBest(this.c, probe);
+    const worn = new Set(Object.values(probe.equipped));
+    const wornAmmo = new Set(
+      [...worn].map((u) => inv.items.find((s) => s.uid === u)).map((s) => (s ? (findItemDef(s.defId) as unknown as { ammo?: string }).ammo : undefined)),
+    );
+    const keepIds = new Set(['grenade', 'lockpicks', 'stim', 'bandage', 'antirad', 'serum', 'zoya_moonshine']);
+    const offers: { uid: string; n: number; price: number }[] = [];
+    for (const st of inv.items) {
+      const d = findItemDef(st.defId)!;
+      if (!sellable(d) || worn.has(st.uid) || d.kind === 'note' || keepIds.has(d.id)) continue;
+      if (wornAmmo.has(d.id)) continue;
+      let n = st.count;
+      if (d.id === 'canned_food' || d.id === 'water') n = Math.max(0, st.count - 3);
+      else if (d.kind === 'consumable') continue;
+      const price = sellPrice(d, st, ctx);
+      if (n > 0 && price > 0) offers.push({ uid: st.uid, n, price });
+    }
+    offers.sort((a, b) => b.price - a.price);
+    let room = shop.money;
+    const sell = new Map<string, number>();
+    for (const o of offers) {
+      const n = Math.min(o.n, Math.floor(room / o.price));
+      if (n <= 0) continue;
+      sell.set(o.uid, n);
+      room -= n * o.price;
+    }
+    if (sell.size === 0) return;
+    const deal = executeDeal(shop, inv, new Map(), sell, ctx);
+    if (deal) this.moneyBy.sold += -deal.balance;
+  }
+
+  /** Как сцена после смены сюжетного флага: волна тревоги встаёт, отключённый босс и турели убираются. */
+  syncStory(): void {
+    const h = this.here;
+    if (!h) return;
+    const base = h.spawns.filter((s) => !s.groupId.startsWith('story:') && !s.groupId.startsWith('quest:'));
+    const quests = [...manualQuestDefs(), ...this.game.quests.map((q) => getQuestDef(q.id)).filter((d): d is QuestDef => !!d)];
+    const blocked = (x: number, y: number): boolean => h.containers.some((c) => c.x === x && c.y === y) || !!h.def.pois?.some((p) => p.x === x && p.y === y);
+    const all = [...base, ...storySpawns(h.def, h.map, base, quests, blocked)];
+    for (let i = h.spawns.length; i < all.length; i++) h.spawns.push(all[i]!);
+    const fx = storyEnemyEffects(h.def, h.spawns);
+    const dead = this.killed.get(h.def.id) ?? new Set<number>();
+    this.killed.set(h.def.id, dead);
+    for (const i of fx.remove) dead.add(i);
+    this.bossHp = fx.hpCap.find((c) => h.spawns[c.index]?.groupId === BOSS_GROUP)?.hp;
+  }
+
+  bossHp?: number;
+
+  /** Серия боёв с боссом этим персонажем (снаряжение — лучшее из инвентаря). */
+  bossChance(n = BOSS_FIGHTS, hp: number | null = this.bossHp ?? null): number {
+    const make = snapshotPlayer(this.c, this.game.player.inventory);
+    const enemy = this.here!.spawns.find((s) => s.groupId === BOSS_GROUP)!.enemyDefId;
+    const a = aggregate(Array.from({ length: n }, (_, i) => simFight(hashSeed(this.seed, i), [enemy], make, { minX: 14, maxX: 19, enemyHp: [hp ?? undefined] })));
+    return winRate(a);
   }
 
   // ── Бой ──
@@ -419,10 +618,11 @@ class Run {
   }
 
   /** Убить врагов (всех или count нужного типа). Опыт, лут трупа, событие kill. */
-  fight(opts: { type?: string; count?: number; boss?: boolean } = {}): void {
+  fight(opts: { type?: string; count?: number; boss?: boolean; group?: string } = {}): void {
     const h = this.here!;
     let list = this.alive(opts.type);
-    if (opts.boss) list = list.filter((i) => h.spawns[i]!.groupId === BOSS_GROUP);
+    if (opts.group) list = list.filter((i) => h.spawns[i]!.groupId === opts.group);
+    else if (opts.boss) list = list.filter((i) => h.spawns[i]!.groupId === BOSS_GROUP);
     else if (!opts.type) list = list.filter((i) => h.spawns[i]!.groupId !== BOSS_GROUP);
     const n = opts.count ?? list.length;
     expect(list.length, `${h.def.id}: врагов ${opts.type ?? ''} ≥ ${n}`).toBeGreaterThanOrEqual(n);
@@ -440,7 +640,9 @@ class Run {
       this.xpBy.combat += this.c.xp - before;
       const loot = rollLoot(e.lootTable ?? 'corpse_empty', new Rng(hashSeed(this.seed, 'corpse', h.def.id, i)), h.def.danger);
       inv.money += loot.money;
+      this.moneyBy.corpses += loot.money;
       for (const st of loot.items) addItem(inv, st.defId, st.count);
+      this.dropOverload();
       this.kills++;
       const b2 = this.c.xp;
       notify({ type: 'kill', enemyDefId: s.enemyDefId });
@@ -450,9 +652,17 @@ class Run {
     this.time.fights += groups.size * TIME.fightGroup;
   }
 
-  /** Зачистить локацию (кроме босса) и обыскать половину контейнеров. */
+  /**
+   * Зачистить локацию (кроме босса) и обыскать половину контейнеров. Скрытный персонаж
+   * (Скрытность ≥ 50) обходит каждую вторую группу: стычки для него — по желанию.
+   */
   clear(): void {
-    if (this.alive().filter((i) => this.here!.spawns[i]!.groupId !== BOSS_GROUP).length) this.fight();
+    const h = this.here!;
+    const left = this.alive().filter((i) => h.spawns[i]!.groupId !== BOSS_GROUP);
+    if (this.skill('stealth') >= 50) {
+      const groups = [...new Set(left.map((i) => h.spawns[i]!.groupId))].filter((_, k) => k % 2 === 0);
+      for (const g of groups) this.fight({ group: g });
+    } else if (left.length) this.fight();
     this.scavenge();
   }
 
@@ -487,7 +697,8 @@ afterEach(() => {
 
 /** Общий пролог: стартовый лагерь, насос у Расти, переход в Колодец, Вик и вышка. */
 function prologue(r: Run): void {
-  r.talk('mentor_rusty', 'Где я?', 'С чего мне начать?', 'Пойду я.');
+  // Обучение (m7-tutorial) пропускаем: «бывалый» получает обрез и сразу к делу.
+  r.talk('mentor_rusty', 'Бывал. Сам разберусь.', 'Где я?', 'С чего мне начать?', 'Пойду я.');
   // Отказ, потом согласие: выдача квеста не должна сгорать после «Не сейчас».
   r.talk('mentor_rusty', 'Чем я могу помочь поселению?', 'Не сейчас.', 'Пойду я.');
   expect(questStatus('q_water_pump')).toBe('none');
@@ -500,6 +711,8 @@ function prologue(r: Run): void {
   expect(questStatus('q_missing_scav')).toBe('active');
   expect(questStatus('q_rat_nest')).toBe('active');
   for (const l of ['collapsed_mall', 'rat_cellar', 'old_garage']) expect(r.game.world.locations[l]?.discovered, `${l} на карте`).toBe(true);
+  r.shop('trader_jay', 'пролог');
+  r.moneyAt['пролог'] = r.money();
   r.travel(HUB_ID);
   for (const npc of ['elder_marta', 'radio_vik', 'scribe_ilya', 'broker_kos', 'guard_bogdan', 'medic_lena', 'farmer_gleb', 'kid_sanya', 'barkeep_zoya']) {
     const p = r.game.npcs.find((n) => n.npcId === npc && n.locationId === HUB_ID);
@@ -529,7 +742,7 @@ function takeSideQuests(r: Run): void {
 /** Квесты жителей стартового лагеря: крысы (срок 5 дней) и пропавший мусорщик. */
 function villagerQuests(r: Run, filinAlive: boolean): void {
   r.travel('rat_cellar');
-  r.fight({ type: 'giant_rat', count: 6 });
+  r.fight({ type: 'giant_rat', count: 4 });
   expect(getQuestState('q_rat_nest')?.stage).toBe('return');
   r.clear();
   r.travel('collapsed_mall');
@@ -549,9 +762,22 @@ function towerReport(r: Run): void {
   expect(questStatus('main_01_signal')).toBe('completed');
   expect(questStatus('main_02_bunker')).toBe('active');
   expect(r.game.world.locations.signal_bunker!.discovered, 'бункер открылся после пеленга').toBe(true);
+  r.shop('broker_kos', 'вышка');
+  r.shop('medic_lena', 'вышка');
+  r.moneyAt['вышка'] = r.money();
 }
 
-function bunker(r: Run, door: () => void): void {
+/**
+ * Бункер: дверь, пульт охраны (`security` — выборы у пульта, если сборка умеет), зачистка, босс.
+ * Шанс против босса — серия боёв этим персонажем: `pure` — целый босс, `chance` — с учётом пульта.
+ */
+function bunker(r: Run, door: () => void, security?: string[]): void {
+  if (r.here?.def.id === HUB_ID) {
+    r.shop('broker_kos', 'бункер');
+    r.shop('medic_lena', 'бункер');
+  }
+  r.moneyAt['бункер'] = r.money();
+  r.spentAt['бункер'] = r.moneyBy.spent;
   r.travel('signal_bunker');
   const boss = r.here!.spawns.filter((s) => s.groupId === BOSS_GROUP);
   expect(boss.map((s) => s.enemyDefId), 'босс в бункере').toEqual(['boss_signal_warden']);
@@ -560,9 +786,15 @@ function bunker(r: Run, door: () => void): void {
   door();
   expect(questStatus('main_02_bunker')).toBe('completed');
   expect(questStatus('main_03_truth')).toBe('active');
+  if (security) r.use('act1_bunker_security', ...security);
   r.clear();
   r.beforeBoss = r.snapshot();
-  r.fight({ boss: true });
+  const off = !!getFlag('act1_warden_offline');
+  const pure = r.bossChance(BOSS_FIGHTS, null);
+  const chance = off ? 1 : r.bossHp !== undefined ? r.bossChance() : pure;
+  r.boss = { chance, pure, mode: off ? 'отключён' : r.bossHp !== undefined ? 'ранен турелями' : 'бой' };
+  if (off) expect(r.alive().filter((i) => r.here!.spawns[i]!.groupId === BOSS_GROUP), 'отключённого Стража нет на карте').toEqual([]);
+  else r.fight({ boss: true });
   r.use('act1_bunker_note');
   expect(getFlag('clue_bunker_note')).toBe(true);
 }
@@ -573,6 +805,7 @@ function confront(r: Run, ...picks: string[]): void {
   r.talk('elder_marta', ...picks);
   expect(questStatus('main_03_truth')).toBe('completed');
   expect(getFlag('act1_done')).toBe(true);
+  r.moneyAt['финал'] = r.money();
 }
 
 function sideDone(): Record<string, string | undefined> {
@@ -627,14 +860,14 @@ function talkerPath(r: Run): void {
 
   r.talk('scribe_ilya', 'Что Орден знает о Голосе?', 'Мне нужна ключ-карта', 'Чего хочет Орден', 'Договорились', 'Не буду мешать.');
   r.talk('broker_kos', 'Где Ржавые держат торговлю?', 'Бывай.');
-  r.travel('rust_market');
-  expect(r.here!.spawns, 'на рынке Ржавых не нападают').toEqual([]);
-  r.buy('rust_gunsmith', ['smg', 'hunting_rifle']);
-  r.buy('rust_gunsmith', ['ammo_9mm', 'ammo_rifle']);
   expect(r.items('bunker_keycard')).toBe(1);
   r.travel('order_archive');
   r.use('act1_archive_plan');
   r.clear();
+  // Последняя закупка перед бункером — у оружейника Ржавых.
+  r.travel('rust_market');
+  expect(r.here!.spawns, 'на рынке Ржавых не нападают').toEqual([]);
+  r.shop('rust_gunsmith', 'бункер');
 
   bunker(r, () => r.use('act1_bunker_door', 'Вставить ключ-карту'));
   r.use('act1_bunker_core', 'Скопировать память', 'Уйти.');
@@ -654,6 +887,9 @@ function shadowPath(r: Run): void {
   // Уговор без Красноречия проваливается, но квест стартует — дальше можно отпустить с рацией.
   r.talk('kid_sanya', 'Что ты слушаешь', 'Подумай про Колодец', 'Вот рация');
   expect(getQuestState('side_sanya_runaway')?.outcome).toBe('released');
+  // Самогон берётся, пока долг ещё висит: кактусовые отмели — в том же походе.
+  r.talk('barkeep_zoya', 'Пока я со сборщиком', 'Принесу.', 'Бывай.');
+  expect(questStatus('side_zoya_still')).toBe('active');
 
   r.travel('radio_tower');
   r.use('act1_tower_antenna', 'Обойти лагерь', 'Поставить катушку Вика', 'Осмотреть железный ящик', 'Спуститься.');
@@ -669,6 +905,10 @@ function shadowPath(r: Run): void {
   r.clear();
   r.travel('side_poison_spring');
   r.use('spring_source');
+  r.clear();
+  r.travel('side_cactus_flats');
+  r.use('cactus_patch');
+  expect(getQuestState('side_zoya_still')?.outcome).toBe('brewed');
   r.clear();
   r.travel('side_toll_road');
   r.fight({ type: 'raider_gunner', count: 2 });
@@ -689,13 +929,6 @@ function shadowPath(r: Run): void {
   expect(getQuestState('side_lena_meds')?.outcome).toBe('found');
   r.talk('farmer_gleb', 'Пойду.');
   expect(getQuestState('side_gleb_crops')?.outcome).toBe('channel');
-  r.talk('barkeep_zoya', 'ещё что-то', 'Принесу.', 'Бывай.');
-  r.travel('side_cactus_flats');
-  r.use('cactus_patch');
-  expect(getQuestState('side_zoya_still')?.outcome).toBe('brewed');
-  r.clear();
-
-  r.travel(HUB_ID);
   r.talk('broker_kos', 'Где Ржавые держат торговлю?', 'Мне нужна ключ-карта', 'Давай честно', 'Беру за 90', 'Бывай.');
   expect(r.items('bunker_keycard')).toBe(1);
   expect(r.game.world.locations.rust_market!.discovered).toBe(true);
@@ -711,7 +944,7 @@ function techPath(r: Run): void {
   takeSideQuests(r);
   r.talk('kid_sanya', 'Что ты слушаешь', 'схожу на холм');
   expect(getQuestState('side_sanya_runaway')?.stage).toBe('hill');
-  r.talk('barkeep_zoya', 'Бывай.');
+  r.talk('barkeep_zoya', 'Пока я со сборщиком', 'Принесу.', 'Бывай.');
 
   r.travel('radio_tower');
   r.use('act1_tower_antenna', 'Разобраться силой');
@@ -737,6 +970,9 @@ function techPath(r: Run): void {
   r.travel('side_poison_spring');
   r.use('spring_source');
   r.clear();
+  r.travel('side_cactus_flats');
+  for (const id of ['cactus_1', 'cactus_2', 'cactus_3']) r.loot(id);
+  r.clear();
 
   r.travel(START_ID);
   r.use('old_pump_machine');
@@ -750,15 +986,12 @@ function techPath(r: Run): void {
   expect(getQuestState('side_gleb_crops')?.outcome).toBe('filter');
   r.talk('barkeep_zoya', 'Что с долгом', 'Заплатить');
   expect(getQuestState('side_zoya_debt')?.outcome).toBe('paid');
-  r.talk('barkeep_zoya', 'ещё что-то', 'Принесу.', 'Бывай.');
-  r.travel('side_cactus_flats');
-  for (const id of ['cactus_1', 'cactus_2', 'cactus_3']) r.loot(id);
-  r.clear();
-  r.travel(HUB_ID);
   r.talk('barkeep_zoya', 'Бывай.');
+  expect(getQuestState('side_zoya_still')?.outcome).toBe('delivered');
 
-  bunker(r, () => r.use('act1_bunker_door', 'Вскрыть панель'));
+  bunker(r, () => r.use('act1_bunker_door', 'Вскрыть панель'), ['режим обслуживания']);
   expect(getFlag('main_02_bunker_outcome')).toBe('hack');
+  expect(getFlag('act1_warden_offline')).toBe(true);
   r.use('act1_bunker_core', 'Выключить передатчик', 'Проверить ближайшую капсулу', 'Уйти.');
   confront(r, 'поговорить о «Роднике»', 'Рассказать о капсулах', 'Сговор');
   expect(getFlag('act1_choice')).toBe('conspire');
@@ -785,8 +1018,15 @@ function brutePath(r: Run): void {
   r.travel(HUB_ID);
   r.talk('broker_kos', 'Мне нужна ключ-карта', 'разнесу твой прилавок', 'Бывай.');
   expect(getRep('rust')).toBeLessThan(0);
-  bunker(r, () => r.use('act1_bunker_door', 'Вставить ключ-карту'));
+  bunker(r, () => {
+    // Сгоревший замок поднял тревогу: у входа ждёт волна охраны.
+    expect(getFlag('act1_bunker_alarm')).toBe(true);
+    expect(r.here!.spawns.filter((s) => s.groupId === ALARM_GROUP).map((s) => s.enemyDefId)).toEqual(STORY_ALARMS.signal_bunker!.enemies);
+    r.fight({ group: ALARM_GROUP });
+    r.use('act1_bunker_door', 'Вставить ключ-карту');
+  }, ['Перекинуть провода']);
   expect(getFlag('main_02_bunker_outcome')).toBe('rust');
+  expect(getFlag('act1_turrets_turned')).toBe(true);
   r.use('act1_bunker_core', 'Уйти.');
   confront(r, 'поговорить о «Роднике»', 'Рассказать о капсулах', 'Разоблачить');
 }
@@ -821,6 +1061,17 @@ describe('прохождение акта 1', () => {
       it(`${build.name}, сид ${seed}`, () => {
         const r = begin(seed, build);
         path(r);
+        const at = r.atBunker!;
+        const where = `${build.name}, сид ${seed}`;
+        expect(at.level, `${where}: уровень у бункера`).toBeGreaterThanOrEqual(GOALS.levelAtBunker.min);
+        expect(at.level, `${where}: уровень у бункера`).toBeLessThanOrEqual(GOALS.levelAtBunker.max);
+        expect(r.boss!.chance, `${where}: шанс против босса (${r.boss!.mode})`).toBeGreaterThanOrEqual(GOALS.bossChance);
+        expect(r.moneyAt['бункер']! + r.spentBy('бункер'), `${where}: заработано к бункеру`).toBeGreaterThanOrEqual(GOALS.earnedByBunker);
+        expect(r.moneyAt['бункер'], `${where}: не потрачено у бункера`).toBeLessThanOrEqual(GOALS.moneyAtBunker);
+        const min = r.estimateMinutes();
+        const lim = key === 'brute' ? GOALS.storyMinutes : GOALS.fullMinutes;
+        expect(min, `${where}: длительность, мин`).toBeGreaterThanOrEqual(lim.min);
+        expect(min, `${where}: длительность, мин`).toBeLessThanOrEqual(lim.max);
         if (key !== 'brute') {
           const sides = sideDone();
           for (const [q, o] of Object.entries(sides)) {
@@ -831,14 +1082,50 @@ describe('прохождение акта 1', () => {
       }, 60_000);
 });
 
+/** Цели баланса M7 (spec 18, M6–M7): уровень у бункера, шанс против босса, деньги, длительность. */
+const GOALS = {
+  /** Уровень на входе в бункер: сюжетный путь — от 3, с побочками — не выше 4. */
+  levelAtBunker: { min: 3, max: 4 },
+  /** Шанс победы над боссом (с учётом пульта охраны) у каждого пути. */
+  bossChance: 0.5,
+  /** Полное прохождение с побочками, минуты: каждый прогон и среднее по всем (≈ 2.5–3 ч). */
+  fullMinutes: { min: 150, max: 195, mean: 185 },
+  /** Только сюжет. */
+  storyMinutes: { min: 80, max: 130 },
+  /** К бункеру заработано (осталось + потрачено) не меньше — хватает на броню и лечение. */
+  earnedByBunker: 350,
+  /** Не потрачено у входа в бункер — не больше: деньгам есть куда уйти. */
+  moneyAtBunker: 900,
+};
+
 afterAll(() => {
   const rows = runs
     .filter((r) => r.atBunker)
     .map((r) => {
       const p = r.atBunker!;
-      return `${r.build.name.padEnd(46)} сид ${String(r.seed).padEnd(6)} ур ${p.level} xp ${String(p.xp).padEnd(5)} (квесты ${p.xpBy.quests}, бой ${p.xpBy.combat}) жетоны ${String(p.money).padEnd(4)} оружие ${p.best.padEnd(14)} | итог ур ${r.c.level}, боёв ${r.fights}, убито ${r.kills}, диалогов ${r.dialogues}, клеток карты ${r.worldCells} (${Math.round(r.worldMinutes / 60)} игр. ч), ≈${Math.round(r.estimateMinutes())} мин`;
+      const b = r.boss;
+      return `${r.build.name.padEnd(46)} сид ${String(r.seed).padEnd(6)} ур ${p.level} xp ${String(p.xp).padEnd(5)} (квесты ${p.xpBy.quests}, бой ${p.xpBy.combat}) жетоны ${String(p.money).padEnd(4)} оружие ${p.best.padEnd(14)} | перед боссом ур ${r.beforeBoss?.level}, босс ${b ? `${Math.round(b.chance * 100)} % (${b.mode}; бой с целым ${Math.round(b.pure * 100)} %)` : '-'} | итог ур ${r.c.level}, боёв ${r.fights}, убито ${r.kills}, диалогов ${r.dialogues}, клеток ${r.worldCells}, ≈${Math.round(r.estimateMinutes())} мин [мир ${r.time.world.toFixed(0)} лок ${r.time.local.toFixed(0)} бой ${r.time.fights.toFixed(0)} диал ${r.time.dialogues.toFixed(0)} лут ${r.time.loot.toFixed(0)} встр ${(r.encounterRisk * 0.4 * TIME.encounterFight).toFixed(0)}]`;
     });
-  if (rows.length) console.log(`[act1] прогрессия на входе в бункер и итог прохождения\n${rows.join('\n')}`);
+  if (rows.length) console.log(`[act1] прогрессия на входе в бункер, босс и итог прохождения\n${rows.join('\n')}`);
+  const eco = runs
+    .filter((r) => r.atBunker)
+    .map((r) => {
+      const m = r.moneyBy;
+      const at = Object.entries(r.moneyAt).map(([k, v]) => `${k} ${v}`).join(', ');
+      const visits = r.shopVisits.map((v) => `${v.npc}@${v.stage}: ${[v.affordable.join('+'), v.wanted.filter((w) => !v.affordable.includes(w)).map((w) => `нет денег: ${w}`).join('+')].filter(Boolean).join(' ') || '(нечего брать)'}`).join('; ');
+      return `${r.build.name.slice(0, 28).padEnd(28)} сид ${String(r.seed).padEnd(6)} доход: квесты ${m.quests}, контейнеры ${m.containers}, трупы ${m.corpses}, продажа ${m.sold}; потрачено ${m.spent} | ${at}\n    куплено: ${r.bought.join(', ') || '—'}\n    визиты: ${visits}`;
+    });
+  if (eco.length) console.log(`[act1-economy] деньги по источникам, на вехах и покупки\n${eco.join('\n')}`);
+});
+
+describe('итог прохождений', () => {
+  it('средняя длительность полного прохождения ≈ 2.5–3 ч', () => {
+    const full = runs.filter((r) => r.atBunker && r.build !== BUILDS.brute);
+    if (full.length < 3) return; // запущен отдельный прогон (-t)
+    const mean = full.reduce((s, r) => s + r.estimateMinutes(), 0) / full.length;
+    expect(mean).toBeGreaterThanOrEqual(GOALS.fullMinutes.min);
+    expect(mean).toBeLessThanOrEqual(GOALS.fullMinutes.mean);
+  });
 });
 
 // ── Квесты: выдача и выполнимость целей (статически) ───────────────
@@ -923,6 +1210,8 @@ describe('отказ от квеста не сжигает выдачу', () => 
     it(`${npc}: «${refuse}», потом «${accept}»`, () => {
       const r = begin(SEEDS[2]!, BUILDS.brute!);
       if (loc !== START_ID) r.travel(loc);
+      // Первый разговор с Расти — вопрос об обучении (m7-tutorial): пропускаем.
+      if (npc === 'mentor_rusty') r.talk(npc, 'Бывал. Сам разберусь.', 'Пойду я.');
       r.talk(npc, offer, refuse);
       expect(questStatus(quest)).toBe('none');
       r.talk(npc, offer, refuse);
@@ -937,7 +1226,7 @@ const TALKERS = [
   'mentor_rusty', 'trader_jay', 'villager_mila', 'villager_bors', 'villager_kesha',
   'elder_marta', 'radio_vik', 'scribe_ilya', 'broker_kos', 'guard_bogdan', 'medic_lena', 'farmer_gleb', 'kid_sanya', 'barkeep_zoya',
 ];
-const OBJECT_KNOTS = ['act1_tower_antenna', 'act1_bunker_door', 'act1_bunker_note', 'act1_bunker_core', 'act1_archive_plan'];
+const OBJECT_KNOTS = ['act1_tower_antenna', 'act1_bunker_door', 'act1_bunker_security', 'act1_bunker_note', 'act1_bunker_core', 'act1_archive_plan'];
 
 /** Случайная прогулка по разговору: ни ошибок ink, ни экранов, где нечего выбрать. */
 function walk(knot: string, npcId: string | undefined, rng: Rng, maxSteps = 40): string | undefined {

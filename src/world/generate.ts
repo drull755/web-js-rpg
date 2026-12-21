@@ -117,9 +117,13 @@ function biomesFor(seed: number): Biome[] {
 
 const BIOME_DANGER: Record<Biome, number> = { wasteland: 0, ruins: 1, radiation: 2, swamp: 1, mountains: 1 };
 
+/**
+ * Опасность клетки: 1 у старта, до 9 на краю карты, плюс надбавка биома. Надбавка набирается к середине
+ * пути (M7): радиация в паре шагов от лагеря не должна давать опасность 4 в первые полчаса игры.
+ */
 function dangerAt(x: number, y: number, biome: Biome): number {
   const t = Math.hypot(x - START_POS.x, y - START_POS.y) / MAX_DIST;
-  return Math.max(0, Math.min(10, Math.round(1 + t * 8 + BIOME_DANGER[biome])));
+  return Math.max(0, Math.min(10, Math.round(1 + t * 8 + BIOME_DANGER[biome] * Math.min(1, t * 2))));
 }
 
 /** Клетки, достижимые от старта по проходимым (не горы), 8 направлений. */
@@ -373,4 +377,57 @@ function placeStoryLocations(
   const hub = pick(HUB_DIST.min, HUB_DIST.max, true);
   const locations = STORY_LOCATIONS.map((s) => pick(s.dist.min, s.dist.max, false));
   return { hub, locations };
+}
+
+/**
+ * Дописать в мир старого сохранения (до M6) хаб «Колодец» и сюжетные локации акта 1, если их нет.
+ * Детерминированно от сида мира; существующие локации не трогает. Возвращает id добавленных.
+ */
+export function upgradeWorld(world: WorldMap, seed: number): string[] {
+  const missingHub = !world.locations[HUB_ID];
+  const missingStory = STORY_LOCATIONS.filter((s) => !world.locations[s.id]);
+  if (!missingHub && missingStory.length === 0) return [];
+  const rng = new Rng(hashSeed(seed, 'world-upgrade-m6'));
+  const reach = reachableFrom(world, START_POS.x, START_POS.y);
+  const candidates: { x: number; y: number }[] = [];
+  for (let y = 0; y < world.height; y++) {
+    for (let x = 0; x < world.width; x++) {
+      const i = cellIndex(world, x, y);
+      if (reach[i] && !world.cells[i]!.locationId) candidates.push({ x, y });
+    }
+  }
+  for (let i = candidates.length - 1; i > 0; i--) {
+    const j = rng.int(0, i);
+    [candidates[i], candidates[j]] = [candidates[j]!, candidates[i]!];
+  }
+  const placed = Object.values(world.locations).map((l) => ({ x: l.wx, y: l.wy }));
+  const story = placeStoryLocations(world, candidates, placed, rng);
+  const add = (id: string, p: { x: number; y: number }, kind: LocationKind, name: string, danger: number): LocationDef => {
+    const size = KIND_SIZE[kind];
+    const def: LocationDef = {
+      id, name, wx: p.x, wy: p.y, kind, width: size.w, height: size.h, danger,
+      seed: hashSeed(seed, 'location', id), discovered: false, visited: false, story: true,
+    };
+    world.locations[id] = def;
+    world.cells[cellIndex(world, p.x, p.y)]!.locationId = id;
+    return def;
+  };
+  const added: string[] = [];
+  if (missingHub) {
+    const hub = add(HUB_ID, story.hub, 'camp', HUB_NAME, 1);
+    hub.width = HUB_SIZE.w;
+    hub.height = HUB_SIZE.h;
+    hub.handmadeMap = HUB_MAP;
+    hub.discovered = true;
+    const cell = world.cells[cellIndex(world, hub.wx, hub.wy)]!;
+    cell.danger = 1;
+    cell.revealed = true;
+    added.push(HUB_ID);
+  }
+  STORY_LOCATIONS.forEach((spec, i) => {
+    if (world.locations[spec.id]) return;
+    add(spec.id, story.locations[i]!, spec.kind, spec.name, spec.danger);
+    added.push(spec.id);
+  });
+  return added;
 }

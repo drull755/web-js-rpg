@@ -1,5 +1,5 @@
 {
-  "id": "crate", "rolls": { "min": 1, "max": 3 }, "money": { "min": 0, "max": 15 },
+  "id": "crate", "rolls": { "min": 1, "max": 3 }, "money": { "min": 0, "max": 5 },
   "entries": [
     { "item": "table:common_junk", "weight": 35 },
     { "item": "table:ammo_any", "weight": 25 },

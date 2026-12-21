@@ -18,7 +18,10 @@ import android.view.View
 import android.view.WindowInsets
 import android.view.WindowInsetsController
 import android.view.WindowManager
+import android.provider.DocumentsContract
+import android.util.Base64
 import android.webkit.ConsoleMessage
+import android.webkit.ValueCallback
 import android.webkit.JavascriptInterface
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.ServiceWorkerController
@@ -33,6 +36,7 @@ import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 import android.window.OnBackInvokedCallback
 import android.window.OnBackInvokedDispatcher
 import java.io.ByteArrayInputStream
@@ -62,6 +66,8 @@ class MainActivity : Activity() {
          */
         private const val BOOT_URL = "$GAME_ORIGIN/__dustbelt_boot__.html"
         private const val BOOT_TIMEOUT_MS = 5_000L
+        private const val REQUEST_PICK_FILE = 1001
+        private const val REQUEST_SAVE_FILE = 1002
 
         /** true, если «Назад» передан игре через history.back(). */
         private const val BACK_JS =
@@ -107,6 +113,11 @@ class MainActivity : Activity() {
     /** Идёт бутстрап: ждём от JS сигнала, что кэши очищены. */
     private var booting = false
     private var mainFrameFailed = false
+
+    /** Колбэк открытого <input type=file>; его нужно закрыть всегда, иначе следующий выбор не откроется. */
+    private var filePathCallback: ValueCallback<Array<Uri>>? = null
+    /** Байты экспорта, ждущие, пока пользователь выберет, куда сохранить. */
+    private var pendingSave: ByteArray? = null
 
     private val bootTimeout = Runnable {
         Log.w(TAG, "boot: cache cleanup timed out, loading game anyway")
@@ -190,6 +201,12 @@ class MainActivity : Activity() {
         view.addJavascriptInterface(AppBridge(), "DustBeltApp")
         view.webViewClient = GameWebViewClient()
         view.webChromeClient = object : WebChromeClient() {
+            override fun onShowFileChooser(
+                webView: WebView,
+                callback: ValueCallback<Array<Uri>>,
+                params: FileChooserParams,
+            ): Boolean = showFileChooser(callback, params)
+
             override fun onConsoleMessage(message: ConsoleMessage): Boolean {
                 val line = "console.${message.messageLevel().name.lowercase()}: ${message.message()} " +
                     "(${message.sourceId()}:${message.lineNumber()})"
@@ -239,7 +256,108 @@ class MainActivity : Activity() {
             Log.i(TAG, "game requested exit")
             handler.post { finish() }
         }
+
+        /** Экспорт сохранения: WebView не скачивает blob-ссылки, поэтому игра отдаёт файл сюда в base64. */
+        @JavascriptInterface
+        fun saveFile(fileName: String, base64: String) {
+            val bytes = try {
+                Base64.decode(base64, Base64.DEFAULT)
+            } catch (e: IllegalArgumentException) {
+                Log.e(TAG, "saveFile: bad base64", e)
+                handler.post { toast(R.string.save_failed) }
+                return
+            }
+            Log.i(TAG, "saveFile: $fileName, ${bytes.size} bytes")
+            handler.post { requestSaveLocation(fileName, bytes) }
+        }
     }
+
+    // --- Файлы: импорт и экспорт сохранений ----------------------------------------------------
+
+    private fun showFileChooser(callback: ValueCallback<Array<Uri>>, params: WebChromeClient.FileChooserParams): Boolean {
+        filePathCallback?.onReceiveValue(null)
+        filePathCallback = callback
+        // Без фильтра по acceptTypes: у .sav нет MIME-типа, и с фильтром такие файлы не видны.
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
+            .addCategory(Intent.CATEGORY_OPENABLE)
+            .setType("*/*")
+        if (params.mode == WebChromeClient.FileChooserParams.MODE_OPEN_MULTIPLE) {
+            intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+        }
+        return try {
+            startActivityForResult(intent, REQUEST_PICK_FILE)
+            Log.i(TAG, "file chooser opened")
+            true
+        } catch (e: ActivityNotFoundException) {
+            Log.e(TAG, "no file picker", e)
+            filePathCallback = null
+            false // WebView сам отменит выбор
+        }
+    }
+
+    private fun requestSaveLocation(fileName: String, bytes: ByteArray) {
+        pendingSave = bytes
+        val intent = Intent(Intent.ACTION_CREATE_DOCUMENT)
+            .addCategory(Intent.CATEGORY_OPENABLE)
+            .setType("application/octet-stream")
+            .putExtra(Intent.EXTRA_TITLE, fileName)
+        if (Build.VERSION.SDK_INT >= 26) {
+            // Предложить «Загрузки»; провайдер может проигнорировать подсказку.
+            intent.putExtra(
+                DocumentsContract.EXTRA_INITIAL_URI,
+                Uri.parse("content://com.android.externalstorage.documents/document/primary%3ADownload"),
+            )
+        }
+        try {
+            startActivityForResult(intent, REQUEST_SAVE_FILE)
+        } catch (e: ActivityNotFoundException) {
+            Log.e(TAG, "no document creator", e)
+            pendingSave = null
+            toast(R.string.save_failed)
+        }
+    }
+
+    @Deprecated("Activity Result API есть только в androidx; клиент обходится без зависимостей")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        when (requestCode) {
+            REQUEST_PICK_FILE -> {
+                val uris: Array<Uri>? = if (resultCode == RESULT_OK && data != null) {
+                    val clip = data.clipData
+                    when {
+                        clip != null -> Array(clip.itemCount) { clip.getItemAt(it).uri }
+                        data.data != null -> arrayOf(data.data!!)
+                        else -> null
+                    }
+                } else null
+                Log.i(TAG, "file chooser result: ${uris?.size ?: "cancel"}")
+                filePathCallback?.onReceiveValue(uris)
+                filePathCallback = null
+            }
+            REQUEST_SAVE_FILE -> {
+                val bytes = pendingSave
+                pendingSave = null
+                val uri = data?.data
+                if (resultCode != RESULT_OK || uri == null || bytes == null) {
+                    Log.i(TAG, "saveFile: cancelled")
+                    return
+                }
+                Thread {
+                    val ok = try {
+                        contentResolver.openOutputStream(uri, "w")!!.use { it.write(bytes) }
+                        true
+                    } catch (e: Exception) {
+                        Log.e(TAG, "saveFile: write failed for $uri", e)
+                        false
+                    }
+                    Log.i(TAG, "saveFile: ${if (ok) "written" else "failed"} $uri")
+                    handler.post { toast(if (ok) R.string.save_done else R.string.save_failed) }
+                }.start()
+            }
+            else -> @Suppress("DEPRECATION") super.onActivityResult(requestCode, resultCode, data)
+        }
+    }
+
+    private fun toast(text: Int) = Toast.makeText(this, text, Toast.LENGTH_SHORT).show()
 
     // --- WebViewClient -------------------------------------------------------------------------
 
@@ -435,6 +553,8 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        filePathCallback?.onReceiveValue(null)
+        filePathCallback = null
         handler.removeCallbacksAndMessages(null)
         (webView.parent as? FrameLayout)?.removeView(webView)
         webView.destroy()

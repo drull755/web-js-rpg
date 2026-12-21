@@ -3,10 +3,13 @@ import { t } from '../core/i18n';
 import { pushBackHandler } from '../platform/back';
 import { containerName } from '../world/names';
 import { cssSize, fitCamera, getDpr } from '../platform/display';
-import { newCharacter } from '../model/character';
+import { addXp, newCharacter, skillValue } from '../model/character';
 import { findItemDef } from '../model/content';
 import { openContainer } from '../model/loot';
-import { hasPlayer, playerEvents, setPlayer, startingKit } from '../model/session';
+import { getPlayer, hasPlayer, notifyPlayerChanged, playerEvents, setPlayer, startingKit } from '../model/session';
+import { countItem } from '../model/inventory';
+import { skillCheckXp } from '../model/leveling';
+import { attemptLockpick, LOCKPICK_MINUTES } from '../rules/lockpick';
 import type { ContainerState } from '../model/types';
 import { findPath, findPathToNearest } from '../rules/pathfinding';
 import { log } from '../ui/events';
@@ -30,18 +33,23 @@ import {
 import { FogOfWar } from './map/FogOfWar';
 import { applyContainerDiff, exploredMask, killedSet, spawnKillId, writeLocationDiff } from './map/LocationPersistence';
 import { ExitMarks, confirmOverMap, leaveToWorld } from './map/Transitions';
-import { getGame, hasGame, locationDiff, setCurrentLocation } from '../model/game';
+import { advanceTime, gameEvents, getGame, hasGame, locationDiff, setCurrentLocation } from '../model/game';
 import { combatEvents } from '../ui/combatEvents';
 import { isEncounterId } from '../world/travel';
 import { WORLD_STRINGS } from '../world/strings';
 import type { GenerateParams } from '../worldgen/types';
 import { MapInput } from './map/MapInput';
 import { loadHandmade, type HandmadeMap } from '../maps/handmade';
-import { locationSpawnsEnemies, placeLocationPois, poiContainers } from '../world/pois';
-import { knownQuestDefs, storySpawns } from '../world/storySpawns';
+import { locationSpawnsEnemies, pendingObjects, placeLocationPois, poiContainers } from '../world/pois';
+import { MapFx } from './map/MapFx';
+import { powerOn } from '../fx/transition';
+import type { Interactive } from '../fx/proximity';
+import { knownQuestDefs, STORY_ENEMY_FLAGS, storySpawns } from '../world/storySpawns';
+import { syncStoryEnemies } from './map/StoryEnemies';
 import { questEvents } from '../quests/engine';
 import { MapPois, MapSigns } from './map/Pois';
 import type { LocationDef } from '../model/gameState';
+import type { TutorialMapApi } from '../tutorial/mapApi';
 import { GROUND_DESCRIPTIONS, MAP_STRINGS, PROP_DESCRIPTIONS, fmt } from './map/strings';
 import {
   CAR_H_KEYS,
@@ -142,6 +150,8 @@ export class LocalMapScene extends Phaser.Scene {
   private pendingPoi?: Point;
   /** Слой объектов карты: сюда ставятся тайники квестов, взятых прямо на карте. */
   private propsLayer?: Phaser.Tilemaps.TilemapLayer;
+  /** Эффекты карты (M7): пыль, подсветка объектов рядом, маркер цели квеста. */
+  private mapFx?: MapFx;
 
   constructor() {
     super('LocalMap');
@@ -160,6 +170,7 @@ export class LocalMapScene extends Phaser.Scene {
     this.signs = undefined;
     this.pendingPoi = undefined;
     this.propsLayer = undefined;
+    this.mapFx = undefined;
     this.containers = [];
     this.containerAt = new Map();
     this.marks = undefined;
@@ -277,8 +288,21 @@ export class LocalMapScene extends Phaser.Scene {
     this.pois = new MapPois(this, def, map, DEPTH.marks);
     if (this.handmade) this.signs = new MapSigns(this, this.handmade.signs, DEPTH.signs);
     this.restoreLocation(map, this.enemies);
+    // Сюжетные флаги (пульт охраны, тревога в бункере): босс, турели, волна охраны — сразу и при смене флага.
+    if (def && locationSpawnsEnemies(def, this.handmade?.spawns)) {
+      const enemies = this.enemies;
+      const blocked = (x: number, y: number): boolean => this.containerAt.has(idx(map, x, y)) || !!def.pois?.some((p) => p.x === x && p.y === y);
+      const syncStory = (): void => {
+        this.spawnCount = syncStoryEnemies({ def, map, enemies, ordinary, spawnCount: this.spawnCount, blocked });
+        if (this.fog) enemies.updateVisibility(this.fog);
+      };
+      syncStory();
+      const offStory = gameEvents.on('flagChanged', ({ name }) => STORY_ENEMY_FLAGS.has(name) && syncStory());
+      this.events.once(Phaser.Scenes.Events.SHUTDOWN, offStory);
+    }
     this.npcs = this.createNpcs(map, this.enemies);
     this.combat = this.createCombat(map, this.enemies);
+    this.mapFx = this.createMapFx(map);
     this.updateFov(this.cell);
     this.time.addEvent({ delay: WANDER_TICK_MS, loop: true, callback: () => this.wander() });
     // Окно контейнера забирает предметы и сообщает об этом — обновляем пометки «пусто».
@@ -302,6 +326,7 @@ export class LocalMapScene extends Phaser.Scene {
 
     this.layout();
     this.cameras.main.startFollow(this.player, true, 1, 1);
+    powerOn(this);
     // Отладка в dev-сборке: доступ к сцене из консоли браузера.
     if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__localMap = this;
   }
@@ -391,6 +416,7 @@ export class LocalMapScene extends Phaser.Scene {
       duration: (1000 / MOVE_SPEED) * (diagonal ? Math.SQRT2 : 1),
     };
     if (!this.following) this.resumeFollow();
+    this.mapFx?.step(this.cell);
     if (to.x !== this.cell.x) this.player.setFlipX(to.x < this.cell.x);
     // Поле зрения считаем сразу для клетки назначения: туман открывается по ходу шага, без запаздывания.
     this.updateFov(to);
@@ -427,6 +453,7 @@ export class LocalMapScene extends Phaser.Scene {
   private updateFov(origin: Point): void {
     if (!this.fog) return;
     this.fog.update(origin);
+    this.mapFx?.refresh(origin);
     this.marks?.redraw(this.fog);
     this.enemies?.updateVisibility(this.fog);
     this.npcs?.updateVisibility(this.fog, origin);
@@ -466,6 +493,7 @@ export class LocalMapScene extends Phaser.Scene {
 
   private refreshMarks(): void {
     if (this.fog) this.marks?.redraw(this.fog);
+    this.mapFx?.refresh(this.step ? this.step.to : this.cell);
   }
 
   /** Поверх карты открыто окно (контейнер) — карта не реагирует на ввод и не двигает игрока. */
@@ -511,6 +539,112 @@ export class LocalMapScene extends Phaser.Scene {
       },
       refreshFov: () => this.updateFov(this.step ? this.step.to : this.cell),
       saveLocation: () => this.saveLocation(),
+    };
+  }
+
+  /**
+   * Туториал (src/tutorial): где на экране клетки, NPC, выходы и враги; поставить ящик POI и
+   * учебного врага. undefined — карта ещё строится. Координаты экрана — CSS px (как у сцен HUD).
+   */
+  tutorialApi(): TutorialMapApi | undefined {
+    const map = this.map;
+    if (!map || !this.fog || !this.enemies || !this.npcs) return undefined;
+    const cam = this.cameras.main;
+    const here = (): Point => (this.step ? this.step.to : this.cell);
+    return {
+      mapRef: map,
+      locationId: this.locationId,
+      playerCell: () => ({ ...here() }),
+      moving: () => !!this.step || this.path.length > 0,
+      // engaged, а не active: после смерти врага, пока доигрывается бой, туториал не должен спавнить новую крысу.
+      inCombat: () => !!this.combat?.engaged,
+      cellRect: (p) => {
+        const dpr = getDpr();
+        const k = cam.zoom / dpr;
+        return {
+          x: (p.x * TILE_SIZE - cam.worldView.x) * k + cam.x / dpr,
+          y: (p.y * TILE_SIZE - cam.worldView.y) * k + cam.y / dpr,
+          w: TILE_SIZE * k,
+          h: TILE_SIZE * k,
+        };
+      },
+      viewRect: () => ({ x: cam.x / getDpr(), y: cam.y / getDpr(), w: cam.width / getDpr(), h: cam.height / getDpr() }),
+      npcCell: (id) => {
+        const n = this.npcs?.byId(id);
+        return n ? { ...n.place } : undefined;
+      },
+      nearestExit: () => {
+        const from = here();
+        let best: Point | undefined;
+        let bestD = Infinity;
+        for (const e of map.exits) {
+          const d = Math.max(Math.abs(e.x - from.x), Math.abs(e.y - from.y));
+          if (d < bestD) [best, bestD] = [e, d];
+        }
+        return best ? { ...best } : undefined;
+      },
+      enemyCell: (groupId) => {
+        const e = this.enemies?.list.find((x) => x.groupId === groupId && x.c.alive);
+        return e ? { ...e.c.pos } : undefined;
+      },
+      containerCell: (id) => {
+        const c = this.containers.find((x) => x.id === id);
+        return c ? { x: c.x, y: c.y } : undefined;
+      },
+      freeCellNear: (minD, maxD) => {
+        const from = here();
+        const seen = new Set<number>([idx(map, from.x, from.y)]);
+        let ring: Point[] = [from];
+        const out: Point[] = [];
+        for (let d = 1; d <= maxD && ring.length; d++) {
+          const next: Point[] = [];
+          for (const c of ring)
+            for (let dy = -1; dy <= 1; dy++)
+              for (let dx = -1; dx <= 1; dx++) {
+                const x = c.x + dx;
+                const y = c.y + dy;
+                if (!inBounds(map, x, y) || seen.has(idx(map, x, y)) || !isWalkable(map, x, y)) continue;
+                seen.add(idx(map, x, y));
+                next.push({ x, y });
+                const free =
+                  !this.containerAt.has(idx(map, x, y)) && !this.occupiedAt(x, y) && !this.isExit({ x, y }) && !(x === map.entrance.x && y === map.entrance.y);
+                if (d >= minD && free) out.push({ x, y });
+              }
+          ring = next;
+        }
+        // Ближе к середине диапазона, на экране и в поле зрения — первыми.
+        const mid = (minD + maxD) / 2;
+        const v = cam.worldView;
+        const onScreen = (p: Point) =>
+          p.x * TILE_SIZE >= v.x + TILE_SIZE && (p.x + 1) * TILE_SIZE <= v.right - TILE_SIZE && p.y * TILE_SIZE >= v.y + TILE_SIZE && (p.y + 1) * TILE_SIZE <= v.bottom - TILE_SIZE;
+        const score = (p: Point) => {
+          const d = Math.max(Math.abs(p.x - from.x), Math.abs(p.y - from.y));
+          // У края карты камера не центрирует клетку: её закроют HUD и очередь ходов.
+          const edge = Math.min(p.x, p.y, map.width - 1 - p.x, map.height - 1 - p.y) < 3 ? 8 : 0;
+          return Math.abs(d - mid) + (this.fog?.isVisible(p.x, p.y) ? 0 : 3) + (onScreen(p) ? 0 : 6) + edge;
+        };
+        out.sort((a, b) => score(a) - score(b));
+        return out[0];
+      },
+      spawnPoiCrate: (poi) => {
+        const def = this.locationDef();
+        if (!def || poi.x === undefined || poi.y === undefined) return false;
+        const id = `poi:${poi.id}`;
+        if (this.containers.some((c) => c.id === id)) return true;
+        const [box] = poiContainers({ ...def, pois: [poi] }, map);
+        if (!box) return false;
+        this.propsLayer?.putTileAt(propFrame(Prop.Crate), box.x, box.y);
+        this.containers.push(box);
+        this.containerAt.set(idx(map, box.x, box.y), box);
+        this.updateFov(here());
+        return true;
+      },
+      spawnEnemy: (enemyDefId, at, groupId) => {
+        const e = this.enemies?.add({ enemyDefId, pos: { ...at }, groupId }, groupId);
+        if (!e) return false;
+        if (this.fog) this.enemies?.updateVisibility(this.fog);
+        return true;
+      },
     };
   }
 
@@ -668,10 +802,7 @@ export class LocalMapScene extends Phaser.Scene {
     if (cx !== this.cell.x) this.player.setFlipX(cx < this.cell.x);
     this.marker.setVisible(false);
 
-    if (c.locked) {
-      log(MAP_STRINGS.locked);
-      return;
-    }
+    if (c.locked && !this.tryUnlock(c)) return;
     if (this.scene.manager.getScene(CONTAINER_SCENE)) {
       this.scene.launch(CONTAINER_SCENE, { container: c, locationSeed: map.seed, danger: this.danger });
       const win = this.scene.get(CONTAINER_SCENE);
@@ -686,6 +817,45 @@ export class LocalMapScene extends Phaser.Scene {
     }
     log(this.searchToLog(c));
     this.refreshMarks();
+  }
+
+  /** Взлом запертого контейнера навыком Взлом или ключом. true — открыт, можно заглянуть. */
+  private tryUnlock(c: ContainerState): boolean {
+    const lock = c.locked!;
+    const player = getPlayer();
+    const skill = skillValue(player.character, 'lockpick');
+    const res = attemptLockpick(lock, skill, (id) => countItem(player.inventory, id) > 0, {
+      location: this.map!.seed,
+      container: c.id,
+    });
+    if (res.kind === 'retryLater') {
+      log(t('map.lockpickRetry', { chance: res.chance }));
+      return false;
+    }
+    if (hasGame()) advanceTime(LOCKPICK_MINUTES);
+    if (res.kind === 'failed') {
+      log(t('map.lockpickFail', { chance: res.chance }));
+      this.persistLock(c);
+      return false;
+    }
+    delete c.locked;
+    if (res.kind === 'key') {
+      log(t('map.lockpickKey', { key: findItemDef(lock.keyId!)?.name ?? lock.keyId! }));
+    } else {
+      const xp = skillCheckXp(lock.difficulty);
+      const { levelsGained } = addXp(player.character, xp);
+      log(t('map.lockpickOk', { chance: res.chance, xp }));
+      if (levelsGained > 0) notifyPlayerChanged();
+    }
+    this.persistLock(c);
+    this.refreshMarks();
+    return true;
+  }
+
+  /** Состояние замка (открыт / неудачная попытка) — в изменения локации, чтобы пережить уход. */
+  private persistLock(c: ContainerState): void {
+    if (!hasGame() || !this.locationId) return;
+    locationDiff(this.locationId).containers[c.id] = structuredClone(c);
   }
 
   /** Запасной вариант без окна контейнера: генерируем лут и перечисляем найденное. */
@@ -777,6 +947,32 @@ export class LocalMapScene extends Phaser.Scene {
       },
       addCorpse: (e, loot) => this.addCorpse(e, loot),
     });
+  }
+
+  /** Эффекты карты (M7, src/scenes/map/MapFx.ts). */
+  private createMapFx(map: MapData): MapFx {
+    return new MapFx(
+      this,
+      {
+        locationDef: () => this.locationDef(),
+        interactives: () => {
+          const out: Interactive[] = [];
+          for (const c of this.containers) if (!isEmptied(c)) out.push({ x: c.x, y: c.y, w: containerCells(map, c).length, kind: 'container' });
+          for (const n of this.npcs?.list ?? []) out.push({ x: n.place.x, y: n.place.y, kind: 'npc' });
+          const def = this.locationDef();
+          if (def) for (const p of pendingObjects(def, map)) out.push({ x: p.x, y: p.y, kind: 'poi' });
+          if (this.locationId) for (const e of map.exits) out.push({ x: e.x, y: e.y, kind: 'exit' });
+          return out;
+        },
+        isVisible: (x, y) => !!this.fog?.isVisible(x, y),
+        npcCell: (id) => {
+          const n = this.npcs?.byId(id);
+          return n ? { x: n.place.x, y: n.place.y } : undefined;
+        },
+        inCombat: () => !!this.combat?.active,
+      },
+      { dust: DEPTH.player - 0.02, highlight: DEPTH.marks + 0.05, marker: DEPTH.marker + 0.1 },
+    );
   }
 
   /** NPC локации (M4): размещение, спрайты, разговор/торговля/нападение — src/scenes/map/Npcs.ts. */

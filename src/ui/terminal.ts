@@ -6,6 +6,7 @@ import Phaser from 'phaser';
 import { glowShadow } from './crt';
 import { CHAR_WIDTH_EM } from './textwrap';
 import { FONT_SIZE, MIN_TOUCH, theme } from './theme';
+import { gameSettings, textCps } from './settings';
 import { makeTermText } from './widgets';
 
 /** Печатает тексты по очереди, символ за символом. Тап или клавиша могут допечатать сразу (`skip`). */
@@ -39,11 +40,14 @@ export class Typewriter {
   }
 
   start(): this {
-    if (!theme.settings.crtEffects && this.cps < 400) {
-      // без эффектов печатаем быстрее, но не мгновенно — сохраняем ощущение терминала
-      return this.run(this.cps * 3);
+    // без эффектов ЭЛТ печатаем быстрее, но не мгновенно — сохраняем ощущение терминала
+    const base = !theme.settings.crtEffects && this.cps < 400 ? this.cps * 3 : this.cps;
+    const cps = textCps(base, gameSettings.settings.textSpeed);
+    if (!Number.isFinite(cps)) {
+      this.skip();
+      return this;
     }
-    return this.run(this.cps);
+    return this.run(cps);
   }
 
   private run(cps: number): this {

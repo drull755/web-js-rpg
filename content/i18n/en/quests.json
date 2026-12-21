@@ -429,5 +429,25 @@
       "Динамик у входа: «Добро пожаловать в убежище „Родник“. Пройдите в зону приёма».": "Speaker by the entrance: “Welcome to Springhead shelter. Proceed to the reception area.”",
       "Терминал: «Квота водоснабжения для пункта „Колодец-1“: выполняется. Последнее обслуживание ретранслятора: оператор „Колодец-1“, 41 сутки назад».": "Terminal: “Water supply quota for site Well-1: being met. Last relay maintenance: operator Well-1, 41 days ago.”"
     }
+  },
+  "tut_basics": {
+    "title": "First Steps",
+    "giverName": "Old Rusty",
+    "summary": "Old Rusty has taken it upon himself to teach you how to stay alive in the wastes.",
+    "stages": {
+      "shed": {
+        "description": "Rusty wants the toolbox from the shed by the camp. There’s a sawn-off lying there too — it’s yours if you want it.",
+        "objectives": { "box": "Bring Rusty the toolbox" }
+      },
+      "fight": {
+        "description": "A giant rat is scratching at the camp fence. Rusty told you to get rid of it.",
+        "objectives": { "rat": "Kill the rat by the camp" }
+      },
+      "report": {
+        "description": "The scratching has stopped. Rusty wants to hear about it.",
+        "objectives": { "talk": "Go back to Rusty" }
+      }
+    },
+    "outcomes": { "done": "Rusty is pleased with his pupil" }
   }
 }

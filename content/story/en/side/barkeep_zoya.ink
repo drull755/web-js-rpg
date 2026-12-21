@@ -26,6 +26,8 @@ VAR zoya_board_asked = false
     -> debt_status
 + {quest_status("side_zoya_debt") == "completed" && quest_status("side_zoya_still") == "none"} [Debt’s settled. Need anything else?]
     -> still_offer
++ {quest_status("side_zoya_debt") == "active" && quest_status("side_zoya_still") == "none"} [While I deal with the collector, need anything else?]
+    -> still_offer
 + {quest_status("side_zoya_still") == "active"} [How’s the moonshine?]
     “Cactus pulp. Three slabs. The flats are an hour’s walk. Or distill it on the spot, if you know how.”
     -> hub

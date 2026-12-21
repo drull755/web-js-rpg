@@ -5,6 +5,11 @@
     "weight": 0.1, "value": 50, "apCost": 2, "effects": [{ "heal": 25 }]
   },
   {
+    "id": "medkit", "kind": "consumable", "name": "Полевая аптечка", "rarity": "rare", "stackable": true,
+    "description": "Довоенный подсумок с красным крестом: жгут, шприц-тюбик, пакет с порошком. Лена собирает такие из того, что найдётся.",
+    "weight": 0.5, "value": 110, "apCost": 3, "effects": [{ "heal": 45 }]
+  },
+  {
     "id": "bandage", "kind": "consumable", "name": "Бинт", "rarity": "common", "stackable": true,
     "description": "Застиранная тряпка, свёрнутая рулоном. Почти стерильная.",
     "weight": 0.1, "value": 10, "apCost": 3, "effects": [{ "heal": 8 }]

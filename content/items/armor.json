@@ -15,6 +15,11 @@
     "weight": 14, "value": 300, "threshold": 4, "resist": { "normal": 0.3, "explosive": 0.15, "fire": 0.1 }, "stealthPenalty": 30, "maxCondition": 200
   },
   {
+    "id": "riot_vest", "kind": "armor", "slot": "body", "name": "Штурмовой жилет", "rarity": "rare", "stackable": false,
+    "description": "Довоенный жилет полиции с керамическими вставками. Половина вставок на месте — и это уже роскошь.",
+    "weight": 10, "value": 480, "threshold": 5, "resist": { "normal": 0.35, "explosive": 0.25, "fire": 0.15, "electric": 0.1 }, "stealthPenalty": 15, "maxCondition": 220
+  },
+  {
     "id": "hard_hat", "kind": "armor", "slot": "head", "name": "Каска", "rarity": "common", "stackable": false,
     "description": "Строительная каска. Трещина сбоку — чья-то история.",
     "weight": 1, "value": 30, "threshold": 1, "resist": { "normal": 0.1 }, "stealthPenalty": 0, "maxCondition": 60

@@ -8,11 +8,101 @@ VAR clue_rusty_radio = false
 # portrait: mentor_rusty
 { rusty_met:
     {~You again. Well, talk.|Ah, it’s you. Water won’t pump itself.|What are you standing there for? Ask.}
-    -> hub
+    -> tut_router
 }
 ~ rusty_met = true
 A grey-haired man in a jacket stitched from an old tire squints at you over a tin mug.
 “So you’re up. Thought the storm had buried you for good. Three days you lay under that tarp.”
+-> tut_router
+
+// ── Tutorial (M7, src/tutorial): quest tut_basics, flags tut:* ──────
+
+= tut_router
+{ not get_flag("tut:skip") && quest_status("tut_basics") == "none": -> tut_offer }
+{ quest_status("tut_basics") == "active": -> tut_active }
+-> hub
+
+= tut_offer
+“You’re not too steady on your feet. Ever been out in the wastes before?”
++ [I have. I’ll manage.]
+    ~ set_flag("tut:skip", true)
+    ~ set_flag("tut:hints", false)
+    “Well, if you have — take this, so you’re not wandering empty-handed.”
+    He pulls a sawn-off and a handful of shells from under the tarp.
+    ~ give_item("sawed_off", 1)
+    ~ give_item("ammo_shell", 6)
+    “The Well’s further down the road, you’ll find it on the map. People and work there.”
+    -> hub
++ [No. I don’t remember anything.]
+    “Figured. Fine, I’ll teach you while I’m feeling kind.”
+    “Stretch your legs first: my toolbox is in the shed by the camp. Bring it here. There’s a sawn-off lying about too — take it, you need it more than me.”
+    ~ start_quest("tut_basics")
+    “The box is heavy, mind. Don’t lug junk around — you’ll break your back.”
+    + + [I’ll bring it. #exit]
+        “Go on. Move it.”
+        -> END
+
+= tut_active
+{
+    - get_flag("tut:rat_dead"):
+        -> tut_report
+    - get_flag("tut:toolbox"):
+        -> tut_fight_remind
+    - item_count("tut_toolbox") > 0:
+        -> tut_toolbox
+    - else:
+        -> tut_shed_remind
+}
+
+= tut_shed_remind
+“The toolbox. In the shed, right nearby. What are you waiting for?”
++ [On my way. #exit]
+    “Go on, go on.”
+    -> END
++ {get_flag("tut:shed_filled")} [I… lost it.]
+    “Butterfingers. Fine, I’ll put together another, not the first time.” He waves it off.
+    ~ set_flag("tut:toolbox", true)
+    “Make yourself useful, then: a rat’s scratching at the fence. Get rid of it. Hit first, and if it gets bad — run.”
+    + + [I’ll handle it. #exit]
+        “Watch your feet.”
+        -> END
++ [Wait, I want to ask something.]
+    -> hub
+
+= tut_toolbox
+Rusty takes the box and grunts under its weight.
+~ take_item("tut_toolbox", 1)
+~ set_flag("tut:toolbox", true)
+“Good. Now hush… Hear that? A rat’s scratching at the fence. Big one, size of a dog.”
+“Get rid of it. Hit first, before it smells you. And if it gets bad — run, rats don’t leave the camp.”
++ [I’ll handle it. #exit]
+    “Watch your feet.”
+    -> END
+
+= tut_fight_remind
+“The rat’s still scratching. Go on, don’t drag it out.”
++ [On my way. #exit]
+    “Go on, go on.”
+    -> END
++ [Wait, I want to ask something.]
+    -> hub
+
+= tut_report
+~ set_flag("tut:reported", true)
+“Saw that. Your hands remember how to hold a gun.”
+“One more thing. When you talk to people, you can’t say everything you’d like. Sometimes you need a smooth tongue, sometimes a sharp eye. Try it.”
+* [Rats don’t come here on their own. Something driving them? #check: per 4]
+    { check("per", 4):
+        “Sharp eyes. Something’s pushing them in from the east. Don’t go there yet.”
+      - else:
+        “They come and go. Don’t fill your head with it.”
+    }
+* [Lend me some shells, for old times’ sake. #check: speech 50 #lock]
+    “Smooth talker. Fine, here’s a couple.”
+    ~ give_item("ammo_shell", 2)
+* [Got it.]
+- “You’re on your own now. Sell your junk to Jay — she’s greedy, but honest. Mostly.”
+“When you’re ready — the way out of camp is at the edge. Head for the Well: people, water and work.”
 -> hub
 
 = hub

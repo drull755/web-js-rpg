@@ -10,7 +10,7 @@
   "long_sight": { "name": "Long Sight", "description": "The wastes are flat and your eye is trained. +15 to hit targets 6 or more cells away." },
   "slippery": { "name": "Slippery", "description": "You’re never where they’re aiming. +8 to dodge any attack." },
   "tough": { "name": "Tough", "description": "They’ve buried you twice already. +12 max Health." },
-  "tanned_hide": { "name": "Tanned Hide", "description": "Sand and sun cured your skin like boot leather. +1 damage threshold, +10% resistance to normal damage." },
+  "tanned_hide": { "name": "Tanned Hide", "description": "Sand and sun cured your skin like boot leather. +1 damage threshold, +5% resistance to normal damage." },
   "iron_gut": { "name": "Iron Gut", "description": "You’ve drunk from puddles and eaten things that wriggled. +40% poison resistance, 50% chance not to get poisoned at all." },
   "field_medic": { "name": "Field Medic", "description": "You bandage on the run with steady hands. Meds and bandages heal 30% more; bleeding stops half the time." },
   "haggler": { "name": "Haggler", "description": "You knock the price down without raising your voice. Buy cheaper, sell higher (like +30 Barter)." },

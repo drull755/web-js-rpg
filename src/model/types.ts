@@ -197,7 +197,8 @@ export interface ContainerState {
   /** Лут генерируется при первом открытии (сид локации + id), затем хранится здесь. */
   items?: ItemStack[];
   money?: number;
-  locked?: { difficulty: number; keyId?: string };
+  /** `failedAt` — навык Взлом при последней неудаче (повтор — когда навык вырастет). */
+  locked?: { difficulty: number; keyId?: string; failedAt?: number };
 }
 
 // ── Состояние сессии игрока (до появления сохранений в M5) ───────────

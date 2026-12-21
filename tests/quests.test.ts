@@ -14,6 +14,7 @@ import {
   getQuestState,
   getTrackedQuest,
   notify,
+  pendingDeliveries,
   questEvents,
   questStatus,
   questTarget,
@@ -112,12 +113,16 @@ describe('Насос для Колодца — три способа', () => {
     addItem(inv(), 'pump_parts');
     notify({ type: 'pickup', itemId: 'pump_parts', count: 1 });
     expect(q?.stage).toBe('install');
+    // в диалоге с Борсом появляется вариант «Отдать: Запчасти насоса», у других — нет
+    expect(pendingDeliveries('villager_bors')).toEqual([{ questId: 'q_water_pump', item: 'pump_parts', count: 1 }]);
+    expect(pendingDeliveries('mentor_rusty')).toEqual([]);
     notify({ type: 'talk', npcId: 'mentor_rusty' }); // не тот NPC
     expect(q?.status).toBe('active');
     notify({ type: 'talk', npcId: 'villager_bors' });
     expect(q?.status).toBe('completed');
     expect(q?.outcome).toBe('garage');
     expect(countItem(inv(), 'pump_parts')).toBe(0);
+    expect(pendingDeliveries('villager_bors')).toEqual([]);
     expect(getRep('settlers')).toBe(15);
     expect(getRep('rust')).toBe(0);
     expect(getFlag('well_water_restored')).toBe(true);
@@ -223,8 +228,8 @@ describe('Крысиное логово — kill N, локация, таймер
     expect(q?.progress['rats']).toBeUndefined();
     setCurrentLocation('rat_cellar');
     notify({ type: 'kill', enemyDefId: 'mad_dog' });
-    for (let i = 0; i < 5; i++) notify({ type: 'kill', enemyDefId: 'giant_rat' });
-    expect(q?.progress['rats']).toBe(5);
+    for (let i = 0; i < 3; i++) notify({ type: 'kill', enemyDefId: 'giant_rat' });
+    expect(q?.progress['rats']).toBe(3);
     expect(q?.stage).toBe('clear');
     notify({ type: 'kill', enemyDefId: 'giant_rat' });
     expect(q?.stage).toBe('return');

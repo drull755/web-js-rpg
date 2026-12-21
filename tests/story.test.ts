@@ -45,6 +45,8 @@ function startGame(money = 50): void {
   const inventory = emptyInventory();
   inventory.money = money;
   newGame({ character, inventory }, 1);
+  // Вопрос Расти об обучении (M7) проверяет tests/tutorial.test.ts; здесь — обычное меню.
+  setFlag('tut:skip', true);
 }
 
 /** Подменить навыки и атрибуты: остальное — настоящий мост к игре. */

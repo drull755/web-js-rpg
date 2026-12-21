@@ -6,6 +6,7 @@ import Phaser from 'phaser';
 import { glowShadow } from '../crt';
 import { charsFit } from '../textwrap';
 import { FONT_SIZE, theme } from '../theme';
+import { gameSettings, textCps } from '../settings';
 import { makeTermText } from '../widgets';
 import { layoutParagraphs, type PaneLine } from './layout';
 
@@ -103,11 +104,11 @@ export class TextPane {
     this.offset = 0;
     this.userScrolled = false;
     this.done = false;
-    if (instant || this.total === 0) {
+    const cps = textCps(theme.settings.crtEffects ? 90 : 270, gameSettings.settings.textSpeed);
+    if (instant || this.total === 0 || !Number.isFinite(cps)) {
       this.skip();
       return;
     }
-    const cps = theme.settings.crtEffects ? 90 : 270;
     let carry = 0;
     this.timer = this.scene.time.addEvent({
       delay: 16,

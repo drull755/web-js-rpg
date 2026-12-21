@@ -162,6 +162,51 @@ The blast door rolls aside. Inside, lamps come on, one after another, deeper and
 “Welcome to Springhead shelter,” the speaker says in the same even voice. “Please proceed to the reception area.”
 -> END
 
+=== act1_bunker_security ===
+# speaker: Security Console
+# portrait: signal_bunker
+{ get_flag("act1_security_done"):
+    The security console blinks a single green lamp. You won’t get anything more out of it.
+    -> END
+}
+In a niche by the airlock: a security console. Oily keyboard, a screen with burned-in lines.
+“SECURITY: ACTIVE. WARDEN-1: PATROL, RECEPTION HALL. PERIMETER TURRETS: ON DUTY.”
+Somewhere deep in the hill, something big shifts its weight.
+-> security_hub
+
+= security_hub
+* [Put the Warden into maintenance mode. #check: electronics 55 #lock]
+    Menu, another menu, password “0000”: pre-war engineers were people too. “WARDEN-1: MAINTENANCE. RETURNING TO CHARGE.”
+    A hum from the depths, a clang, then silence. The Warden has backed into its niche and killed its floodlight.
+    ~ set_flag("act1_warden_offline", true)
+    ~ add_xp(450)
+    -> done
+* [Retarget the turrets on the Warden. #check: electronics 40]
+    { check("electronics", 40):
+        You rewrite the target table: “WARDEN-1” moves from friendlies to intruders. The turrets swing round with a grinding screech.
+        Deeper in, barrels hammer short and angry, then something big swears for a long time in servo whine. The Warden took a beating, and the turrets ran dry and went quiet.
+        ~ set_flag("act1_turrets_turned", true)
+        ~ add_xp(150)
+        -> done
+      - else:
+        The console flashes “UNAUTHORIZED ACCESS” and howls. Hatches slam along the corridors: security is coming.
+        ~ set_flag("act1_bunker_alarm", true)
+        -> done
+    }
+* [Swap the turret wiring onto the Warden’s channel. #check: repair 50 #lock]
+    You pull a panel, find the harness tagged “TURRETS — IFF”, and swap two pairs of wires. The turrets no longer recognize their own.
+    Deeper in, barrels hammer short and angry. When it dies down, the Warden is limping and the turrets are silent: out of ammo.
+    ~ set_flag("act1_turrets_turned", true)
+    ~ add_xp(150)
+    -> done
++ [Step away. #exit]
+    -> END
+
+= done
+~ set_flag("act1_security_done", true)
+~ set_flag("poiDone:signal_bunker:act1_bunker_security", true)
+-> END
+
 === act1_bunker_note ===
 # speaker: Note
 # portrait: signal_bunker

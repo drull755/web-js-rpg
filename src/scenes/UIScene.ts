@@ -5,6 +5,7 @@ import { derivedStats } from '../model/character';
 import { activeWeapon, countItem, isOverloaded, switchWeapon } from '../model/inventory';
 import type { DeathData } from './DeathScene';
 import { getPlayer, hasPlayer, notifyPlayerChanged, playerEvents } from '../model/session';
+import { installHudFlash } from '../fx/hud';
 import { cssSize, fitCamera, getSafeArea } from '../platform/display';
 import { clip, tf } from '../ui/format';
 import { hudState, log, recentLog, uiEvents, type Meter, type PdaTab } from '../ui/events';
@@ -91,6 +92,7 @@ export class UIScene extends Phaser.Scene {
     this.expanded = undefined;
 
     this.panel = this.add.image(0, 0, '__WHITE').setOrigin(0);
+    installHudFlash(this); // M7: вспышка панели при новом уровне и предмете
     // Ловит тапы по «пустому» металлу панели, чтобы они не уходили карте.
     this.blocker = this.add.zone(0, 0, 1, 1).setOrigin(0).setInteractive();
 

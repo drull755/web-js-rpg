@@ -1,0 +1,94 @@
+{
+  "id": "shop_kos",
+  "comment": "Кос (хаб): середина акта 1 — броня, стволы под винтовочный патрон, гранаты. Ржавые возят дорогое.",
+  "rolls": {
+    "min": 7,
+    "max": 9
+  },
+  "money": {
+    "min": 20,
+    "max": 80
+  },
+  "entries": [
+    {
+      "item": "leather_armor",
+      "weight": 8
+    },
+    {
+      "item": "sign_plate",
+      "weight": 7
+    },
+    {
+      "item": "riot_vest",
+      "weight": 4
+    },
+    {
+      "item": "hunting_rifle",
+      "weight": 4
+    },
+    {
+      "item": "pistol",
+      "weight": 5
+    },
+    {
+      "item": "gas_mask",
+      "weight": 3
+    },
+    {
+      "item": "hard_hat",
+      "weight": 4
+    },
+    {
+      "item": "ammo_rifle",
+      "weight": 12,
+      "count": {
+        "min": 6,
+        "max": 15
+      }
+    },
+    {
+      "item": "ammo_9mm",
+      "weight": 10,
+      "count": {
+        "min": 10,
+        "max": 24
+      }
+    },
+    {
+      "item": "ammo_shell",
+      "weight": 6,
+      "count": {
+        "min": 4,
+        "max": 10
+      }
+    },
+    {
+      "item": "grenade",
+      "weight": 6,
+      "count": {
+        "min": 1,
+        "max": 2
+      }
+    },
+    {
+      "item": "stim",
+      "weight": 8,
+      "count": {
+        "min": 1,
+        "max": 2
+      }
+    },
+    {
+      "item": "lockpicks",
+      "weight": 4
+    },
+    {
+      "item": "battery",
+      "weight": 3,
+      "count": {
+        "min": 1,
+        "max": 2
+      }
+    }
+  ]
+}

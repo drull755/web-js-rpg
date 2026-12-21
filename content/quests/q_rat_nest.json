@@ -14,7 +14,7 @@
           "id": "rats",
           "type": "kill",
           "enemyType": "giant_rat",
-          "count": 6,
+          "count": 4,
           "location": "rat_cellar",
           "text": "Перебить гигантских крыс в подвале"
         }

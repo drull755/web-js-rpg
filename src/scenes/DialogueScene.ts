@@ -1,6 +1,8 @@
 import Phaser from 'phaser';
 import { t } from '../core/i18n';
+import { findItemDef } from '../model/content';
 import { findNpcDef } from '../npcs/content';
+import { notify as notifyQuests, pendingDeliveries } from '../quests';
 import { pushBackHandler } from '../platform/back';
 import { cssSize, fitCamera, getSafeArea } from '../platform/display';
 import { choose, currentView, endDialogue, startDialogue, type DialogueChoice, type DialogueView } from '../story';
@@ -29,7 +31,8 @@ const PAD = 8;
 const MIN_TOP = 116;
 
 /** Вариант для списка: «Уйти» в конце разговора — отдельная строка без индекса ink. */
-type Row = { choice?: DialogueChoice; close?: true };
+/** `give` — вариант «Отдать: …» для квестовой доставки этому NPC (не из ink). */
+type Row = { choice?: DialogueChoice; close?: true; give?: { item: string; count: number } };
 
 /**
  * Диалог (spec 9, 10.3): модальное окно поверх карты. Сверху рамка-терминал с портретом и именем,
@@ -133,6 +136,7 @@ export class DialogueScene extends Phaser.Scene {
     const row = this.rows[i];
     if (!row) return;
     if (row.close) return this.close();
+    if (row.give) return this.give(row.give);
     if (row.choice && !row.choice.disabled) this.pick(row.choice);
   }
 
@@ -147,6 +151,20 @@ export class DialogueScene extends Phaser.Scene {
     this.rebuild(false);
   }
 
+  /** Отдать предмет по квесту: движок квестов засчитывает доставку по событию talk. */
+  private give(g: { item: string; count: number }): void {
+    const npcId = this.view?.npcId;
+    if (!npcId) return;
+    notifyQuests({ type: 'talk', npcId });
+    this.echo = this.giveText(g);
+    this.rebuild(false);
+  }
+
+  private giveText(g: { item: string; count: number }): string {
+    const name = findItemDef(g.item)?.name ?? g.item;
+    return t('dlg.give', { item: g.count > 1 ? `${name} ×${g.count}` : name });
+  }
+
   private destroyWidgets(): void {
     this.pane?.destroy();
     this.pane = undefined;
@@ -158,10 +176,12 @@ export class DialogueScene extends Phaser.Scene {
 
   private rowsFor(v: DialogueView): Row[] {
     if (v.ended) return [{ close: true }];
-    return v.choices.map((choice) => ({ choice }));
+    const gives: Row[] = v.npcId ? pendingDeliveries(v.npcId).map((d) => ({ give: { item: d.item, count: d.count } })) : [];
+    return [...gives, ...v.choices.map((choice) => ({ choice }))];
   }
 
   private toChoiceRow(r: Row): ChoiceRow {
+    if (r.give) return { text: this.giveText(r.give) };
     if (r.close || !r.choice) return { text: t('dlg.end') };
     const c = r.choice;
     const row: ChoiceRow = { text: c.text, disabled: c.disabled };

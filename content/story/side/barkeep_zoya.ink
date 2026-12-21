@@ -26,6 +26,8 @@ VAR zoya_board_asked = false
     -> debt_status
 + {quest_status("side_zoya_debt") == "completed" && quest_status("side_zoya_still") == "none"} [Раз долг закрыт, ещё что-то нужно?]
     -> still_offer
++ {quest_status("side_zoya_debt") == "active" && quest_status("side_zoya_still") == "none"} [Пока я со сборщиком разбираюсь — ещё что-то нужно?]
+    -> still_offer
 + {quest_status("side_zoya_still") == "active"} [Как самогон?]
     «Мякоть кактуса. Три куска. Отмели в часе ходьбы. Или перегнать на месте, если знаешь как».
     -> hub

@@ -68,6 +68,12 @@
       "name": "Shock Prod"
     }
   },
+  "bunker_drone": {
+    "name": "Patrol Drone",
+    "naturalAttack": {
+      "name": "Spark Gun"
+    }
+  },
   "boss_signal_warden": {
     "name": "Signal Warden",
     "naturalAttack": {

@@ -73,11 +73,11 @@
   },
   {
     "id": "tanned_hide", "name": "Дублёная шкура", "category": "survival",
-    "description": "Песок и солнце выдубили кожу до состояния сапога. +1 к порогу урона, +10 % сопротивления обычному урону.",
+    "description": "Песок и солнце выдубили кожу до состояния сапога. +1 к порогу урона, +5 % сопротивления обычному урону.",
     "requires": { "level": 3, "attributes": { "end": 6 } },
     "effects": [
       { "type": "threshold", "add": 1 },
-      { "type": "resist", "damageType": "normal", "add": 0.1 }
+      { "type": "resist", "damageType": "normal", "add": 0.05 }
     ]
   },
   {

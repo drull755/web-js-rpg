@@ -35,8 +35,8 @@
     "weight": 0.2, "value": 8
   },
   {
-    "id": "gears", "kind": "junk", "name": "Шестерни", "rarity": "common", "stackable": true,
-    "description": "Горсть шестерёнок из часов и механизмов.",
+    "id": "gears", "kind": "junk", "name": "Часовые шестерёнки", "rarity": "common", "stackable": true,
+    "description": "Горсть мелких шестерёнок из часов и будильников. Хлам на продажу — для насоса не годятся.",
     "weight": 0.5, "value": 6
   },
   {

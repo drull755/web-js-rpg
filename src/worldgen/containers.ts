@@ -86,7 +86,7 @@ export function locationContainers(map: MapData, danger: number): ContainerState
     const rng = objectRng(map.seed, x, y);
     if (!rng.chance(CONTAINER_CHANCE[prop] ?? 0)) return;
     const c: ContainerState = { id: containerId(x, y), x, y, name, lootTable: table };
-    // Часть ящиков заперта; сложность растёт с опасностью. Сам взлом — позже (навык lockpick).
+    // Часть ящиков заперта; сложность растёт с опасностью. Взлом — src/rules/lockpick.ts.
     if (prop === Prop.Crate && rng.chance(0.15 + d * 0.025)) {
       c.locked = { difficulty: Math.min(100, 20 + d * 6 + rng.int(0, 4) * 5) };
     }

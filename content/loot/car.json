@@ -1,5 +1,5 @@
 {
-  "id": "car", "rolls": { "min": 1, "max": 2 }, "chance": 0.9, "money": { "min": 2, "max": 30 },
+  "id": "car", "rolls": { "min": 1, "max": 2 }, "chance": 0.9, "money": { "min": 0, "max": 8 },
   "entries": [
     { "item": "table:common_junk", "weight": 30 },
     { "item": "duct_tape", "weight": 15 },

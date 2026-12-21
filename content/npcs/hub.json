@@ -17,6 +17,7 @@
   {
     "id": "broker_kos", "name": "Кос", "title": "посредник Ржавых",
     "sprite": "npc-broker", "faction": "rust", "dialogue": "broker_kos", "essential": true,
+    "trader": { "lootTable": "shop_kos", "money": 300 },
     "lines": ["Задние ворота — мои. Кто через них ходит, тот платит.", "Ржавые не торгуются. Ржавые договариваются."]
   },
   {

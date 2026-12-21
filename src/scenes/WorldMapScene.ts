@@ -16,6 +16,9 @@ import { drawPlayer, drawWorld, fitWorld, type WorldView } from '../world/render
 import { BIOME_NAMES, KIND_NAMES, WORLD_STRINGS as S, formatHours, formatTime } from '../world/strings';
 import { createEncounterLocation, SIGHT_RADIUS, travelStep, type Encounter } from '../world/travel';
 import { enterLocation } from './map/Transitions';
+import { powerOn } from '../fx/transition';
+import { WorldFx } from '../fx/world';
+import * as quests from '../quests';
 import { locName } from '../world/names';
 
 const FRAME_TEXTURE = 'ui-world-bezel';
@@ -43,6 +46,8 @@ export class WorldMapScene extends Phaser.Scene {
   private stepTimer?: Phaser.Time.TimerEvent;
   private dialog?: TermDialog;
   private message?: string;
+  /** Эффекты карты мира (M7): бегущий огонёк пути, мерцание открытых локаций, метка цели квеста. */
+  private fx?: WorldFx;
 
   constructor() {
     super('WorldMap');
@@ -81,6 +86,7 @@ export class WorldMapScene extends Phaser.Scene {
       this.crt = undefined;
     });
     this.rebuild();
+    powerOn(this);
     if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__worldMap = this;
   }
 
@@ -118,6 +124,8 @@ export class WorldMapScene extends Phaser.Scene {
       .setOrigin(0)
       .setStrokeStyle(1, p.dim.num);
     this.add.rectangle(this.panelRect.x - pad / 2, this.panelRect.y, 1, this.panelRect.h, p.dim.num).setOrigin(0);
+    this.fx?.destroy();
+    this.fx = new WorldFx(this, this.view);
     this.redraw();
   }
 
@@ -126,6 +134,8 @@ export class WorldMapScene extends Phaser.Scene {
     const w = getGame().world;
     drawWorld(this.mapGfx, w, this.view, { selected: this.selected, path: this.path });
     drawPlayer(this.playerGfx, this.view, w.px, w.py);
+    this.fx?.setPath(this.path);
+    this.fx?.setTracked(this.trackedCell());
     this.drawLabels();
     this.drawPanel();
   }
@@ -286,6 +296,7 @@ export class WorldMapScene extends Phaser.Scene {
     const g = getGame();
     const res = travelStep(g, next);
     notifyGameChanged();
+    for (const d of res.discovered) if (!d.id.includes(':')) this.fx?.flickerAt({ x: d.wx, y: d.wy });
     if (res.discovered.length) this.message = `${S.discovered}: ${res.discovered.map((d) => locName(d)).join(', ')}`;
     if (res.encounter) {
       this.stopTravelKeepPath();
@@ -361,6 +372,14 @@ export class WorldMapScene extends Phaser.Scene {
   private enter(loc: LocationDef): void {
     this.stopTravel();
     enterLocation(this, loc.id);
+  }
+
+  /** Клетка локации отслеживаемого квеста, если она открыта на карте. */
+  private trackedCell(): { x: number; y: number } | undefined {
+    const id = quests.getTrackedQuest();
+    const target = id ? quests.questTarget(id) : undefined;
+    const loc = target?.known ? getGame().world.locations[target.locationId] : undefined;
+    return loc?.discovered ? { x: loc.wx, y: loc.wy } : undefined;
   }
 
   private askMenu(): void {

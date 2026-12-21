@@ -542,6 +542,22 @@ export interface QuestTarget {
 }
 
 /** Локация первой невыполненной цели текущей стадии. */
+/** Что игрок может прямо сейчас отдать этому NPC по активным квестам (цели fetch с deliverTo). */
+export function pendingDeliveries(npcId: string): { questId: string; item: string; count: number }[] {
+  const inv = hasGame() ? inventory() : undefined;
+  if (!inv) return [];
+  const out: { questId: string; item: string; count: number }[] = [];
+  for (const q of activeQuests()) {
+    const stage = currentStage(q);
+    for (const o of stage?.objectives ?? []) {
+      if (o.type === 'fetch' && o.deliverTo === npcId && !isObjectiveDone(q, o) && countItem(inv, o.item) >= o.count) {
+        out.push({ questId: q.id, item: o.item, count: o.count });
+      }
+    }
+  }
+  return out;
+}
+
 export function questTarget(id: string): QuestTarget | undefined {
   const q = findState(id);
   const def = getQuestDef(id);

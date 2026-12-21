@@ -193,6 +193,10 @@
       "danger": 3,
       "pois": [
         {
+          "id": "act1_bunker_security",
+          "type": "object"
+        },
+        {
           "id": "act1_bunker_note",
           "type": "object"
         },

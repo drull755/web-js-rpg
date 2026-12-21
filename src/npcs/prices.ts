@@ -4,7 +4,8 @@
  *
  *   преимущество a = 0.5·Торговля/100 + 0.25·(Харизма−5)/5 + 0.25·репутация/100, зажато в [−0.5, 1]
  *   покупка (игрок платит)  = value × (1.6 − 0.5·a)   → ×1.6 при a=0, ×1.1 при a=1, ×1.85 при a=−0.5
- *   продажа (игрок получает) = value × (0.4 + 0.4·a)  → ×0.4 при a=0, ×0.8 при a=1, ×0.2 при a=−0.5
+ *   продажа (игрок получает) = value × (0.3 + 0.35·a) → ×0.3 при a=0, ×0.65 при a=1, ×0.125 при a=−0.5
+ *   (M7: продажа добычи была главным доходом и давала к бункеру ~1000 лишних жетонов)
  * Оружие и броня дешевеют с износом: × (0.2 + 0.8·прочность/макс).
  * При репутации ≤ −50 торговец с игроком не торгует.
  */
@@ -24,8 +25,8 @@ export interface PriceContext {
 export const TRADE_REFUSE_REP = -50;
 export const BUY_BASE = 1.6;
 export const BUY_SLOPE = 0.5;
-export const SELL_BASE = 0.4;
-export const SELL_SLOPE = 0.4;
+export const SELL_BASE = 0.3;
+export const SELL_SLOPE = 0.35;
 
 const clamp = (v: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, v));
 

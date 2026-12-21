@@ -25,6 +25,14 @@
     "equipment": [], "lootTable": "corpse_turret", "xp": 140, "sight": 9
   },
   {
+    "id": "bunker_drone", "name": "Патрульный дрон", "sprite": "enemy-bunker-turret", "level": 2,
+    "faction": "hostile", "ai": "aggressive", "mechanical": true,
+    "attributes": { "agi": 7, "per": 6, "end": 3 }, "skills": { "lightGuns": 35 },
+    "maxHp": 16, "naturalAttack": { "name": "Искровой разрядник", "damage": { "min": 2, "max": 5 }, "damageType": "electric", "apCost": 3, "range": 3 },
+    "armor": { "threshold": 1, "resist": { "normal": 0.1, "poison": 1, "electric": -0.5 } },
+    "equipment": [], "lootTable": "corpse_turret", "xp": 45, "sight": 9
+  },
+  {
     "id": "boss_signal_warden", "name": "Страж Сигнала", "sprite": "enemy-signal-warden", "level": 6,
     "faction": "hostile", "ai": "tactical", "mechanical": true,
     "attributes": { "str": 9, "agi": 8, "end": 9, "per": 8 }, "skills": { "lightGuns": 60, "melee": 55 },

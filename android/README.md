@@ -13,6 +13,11 @@ https://drull755.github.io/web-js-rpg/index.html. Альбомная ориен�
 клиент через `shouldInterceptRequest`, путь лежит вне scope SW. Затем она уходит на игру через `location.replace`.
 Без сети показывается экран «Нет связи» с кнопкой «Повторить».
 
+Импорт и экспорт сохранений. `<input type=file>` открывает системный выбор файла (`ACTION_OPEN_DOCUMENT`)
+без фильтра по типу, потому что у `.sav` нет MIME. Экспорт идёт через мост: игра вызывает
+`DustBeltApp.saveFile(fileName, base64)`, клиент открывает «Сохранить как» (`ACTION_CREATE_DOCUMENT`,
+по умолчанию в «Загрузках») и пишет файл. Результат показывается тостом.
+
 ## Что нужно
 
 - JDK 17+ (подойдёт JBR из Android Studio: `/Applications/Android Studio.app/Contents/jbr/Contents/Home`);

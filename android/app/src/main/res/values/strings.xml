@@ -4,4 +4,6 @@
     <string name="offline_title">Нет связи с пустошью</string>
     <string name="offline_text">Не удалось загрузить игру. Проверьте подключение к интернету.</string>
     <string name="retry">Повторить</string>
+    <string name="save_done">Сохранено</string>
+    <string name="save_failed">Ошибка сохранения</string>
 </resources>

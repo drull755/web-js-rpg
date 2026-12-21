@@ -31,9 +31,12 @@ export const ENCOUNTER_SIZE = 40;
 export const ENCOUNTER_PREFIX = 'encounter:';
 const ENCOUNTER_SEQ_FLAG = 'world.encounterSeq';
 
-/** Шанс встречи на клетку: 4 % на опасности 0, +1.5 % за уровень (≈ 19 % на 10). */
+/**
+ * Шанс встречи на клетку: 2.5 % на опасности 0, +1.7 % за уровень (≈ 20 % на 10). M7: у старта реже
+ * (дорога к Колодцу и вышке — не череда засад), в дальних зонах — как было или чаще.
+ */
 export function encounterChance(danger: number): number {
-  return 0.04 + Math.max(0, Math.min(10, danger)) * 0.015;
+  return 0.025 + Math.max(0, Math.min(10, danger)) * 0.017;
 }
 
 /** Какая встреча: засада вероятнее на опасных клетках. */

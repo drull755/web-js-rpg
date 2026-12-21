@@ -19,6 +19,14 @@
     "name": "Gas Mask",
     "description": "Cracked rubber, a filter from another era. You can breathe. Mostly."
   },
+  "medkit": {
+    "name": "Field Medkit",
+    "description": "A pre-war pouch with a red cross: tourniquet, auto-injector, a packet of powder. Lena puts these together from whatever turns up."
+  },
+  "riot_vest": {
+    "name": "Riot Vest",
+    "description": "A pre-war police vest with ceramic plates. Half the plates are still in. Out here, that’s luxury."
+  },
   "stim": {
     "name": "Stim Shot",
     "description": "A syringe of cloudy yellow mix. Closes wounds. Opens habits."
@@ -72,8 +80,8 @@
     "description": "Holds the world together. Literally."
   },
   "gears": {
-    "name": "Gears",
-    "description": "A handful of cogs out of clocks and machines."
+    "name": "Clockwork Cogs",
+    "description": "A handful of tiny cogs out of clocks and alarm clocks. Junk for selling - no good for a pump."
   },
   "battery": {
     "name": "Battery",
@@ -184,5 +192,9 @@
   "maintenance_log": {
     "name": "Relay Maintenance Log",
     "description": "A swollen logbook in oilcloth. Every season, the same entry: “Relay power cells replaced. M.”"
+  },
+  "tut_toolbox": {
+    "name": "Toolbox",
+    "description": "Old Rusty’s steel toolbox: wrenches, files, a can of nails. Heavy enough to pull your arms out."
   }
 }

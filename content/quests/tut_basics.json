@@ -1,0 +1,41 @@
+{
+  "id": "tut_basics",
+  "title": "Первые шаги",
+  "giver": "mentor_rusty",
+  "giverName": "Старик Расти",
+  "summary": "Старик Расти взялся научить тебя держаться на ногах в Пустоши.",
+  "stages": [
+    {
+      "id": "shed",
+      "description": "Расти просит принести ящик с инструментами из сарая у лагеря. Там же валяется обрез — его можно забрать себе.",
+      "objectives": [
+        { "id": "box", "type": "flag", "flag": "tut:toolbox", "value": true, "text": "Принести Расти ящик с инструментами" }
+      ],
+      "next": [{ "stage": "fight" }]
+    },
+    {
+      "id": "fight",
+      "description": "У забора лагеря скребётся гигантская крыса. Расти велел её прогнать.",
+      "objectives": [
+        { "id": "rat", "type": "kill", "enemyType": "giant_rat", "count": 1, "text": "Убить крысу у лагеря" }
+      ],
+      "next": [{ "stage": "report" }]
+    },
+    {
+      "id": "report",
+      "description": "Крыса больше не скребётся. Расти ждёт рассказа.",
+      "onEnter": [{ "type": "flag", "flag": "tut:rat_dead", "value": true }],
+      "objectives": [
+        { "id": "talk", "type": "flag", "flag": "tut:reported", "value": true, "text": "Вернуться к Расти" }
+      ],
+      "next": [{ "complete": "done" }]
+    }
+  ],
+  "onComplete": [
+    { "type": "xp", "amount": 150 },
+    { "type": "money", "amount": 25 }
+  ],
+  "outcomes": {
+    "done": { "title": "Расти доволен учеником" }
+  }
+}

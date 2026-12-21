@@ -35,25 +35,33 @@ export class MapEnemies {
     private readonly scene: Phaser.Scene,
     private readonly map: MapData,
     spawns: readonly EnemySpawn[],
-    depth: number,
+    private readonly depth: number,
     /** Глубина трупов: ниже пометок контейнеров. */
     private readonly corpseDepth = depth - 0.2,
   ) {
     this.rng = new Rng(hashSeed(map.seed, 'wander'));
-    spawns.forEach((s, i) => {
-      let c: Combatant;
-      try {
-        c = enemyFromSpawn(s.enemyDefId, s.pos, `e${i}`);
-      } catch (e) {
-        console.warn('Не удалось создать врага', s.enemyDefId, e);
-        return;
-      }
-      const { key, crop, color } = enemySpriteCrop(c);
-      const tex = ensureSheetSprite(scene, key, crop, color);
-      const p = cellCenter(s.pos);
-      const sprite = scene.add.image(p.x, p.y, tex).setDepth(depth).setVisible(false);
-      this.list.push({ c, groupId: s.groupId, home: { ...s.pos }, sprite, moving: false });
-    });
+    spawns.forEach((s, i) => this.add(s, `e${i}`));
+  }
+
+  /**
+   * Добавить врага (спавн локации; позже — учебная крыса туториала). Враги, добавленные после
+   * создания карты, в учёт убитых не попадают (см. LocalMapScene.spawnCount).
+   */
+  add(s: EnemySpawn, id = `e${this.list.length}`): MapEnemy | undefined {
+    let c: Combatant;
+    try {
+      c = enemyFromSpawn(s.enemyDefId, s.pos, id);
+    } catch (e) {
+      console.warn('Не удалось создать врага', s.enemyDefId, e);
+      return undefined;
+    }
+    const { key, crop, color } = enemySpriteCrop(c);
+    const tex = ensureSheetSprite(this.scene, key, crop, color);
+    const p = cellCenter(s.pos);
+    const sprite = this.scene.add.image(p.x, p.y, tex).setDepth(this.depth).setVisible(false);
+    const e: MapEnemy = { c, groupId: s.groupId, home: { ...s.pos }, sprite, moving: false };
+    this.list.push(e);
+    return e;
   }
 
   alive(): MapEnemy[] {

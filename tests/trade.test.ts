@@ -20,10 +20,10 @@ import { executeDeal, loadShop, nextQty, rollShop, shopFlag, summarizeDeal, type
 const base: PriceContext = { barter: 0, cha: 5, rep: 0 };
 
 describe('trade: цены', () => {
-  it('нейтральный игрок: покупка ×1.6, продажа ×0.4', () => {
+  it('нейтральный игрок: покупка ×1.6, продажа ×0.3', () => {
     expect(tradeAdvantage(base)).toBe(0);
     expect(buyMultiplier(base)).toBeCloseTo(1.6);
-    expect(sellMultiplier(base)).toBeCloseTo(0.4);
+    expect(sellMultiplier(base)).toBeCloseTo(0.3);
   });
 
   it('Торговля, Харизма и репутация улучшают обе цены', () => {

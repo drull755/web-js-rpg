@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { getLocale, localeName, nextLocale, setLocale, t } from '../core/i18n';
+import { nextLocale, setLocale, t } from '../core/i18n';
 import { exitApp, pushBackHandler } from '../platform/back';
 import { cssSize, fitCamera, getSafeArea } from '../platform/display';
 import { clearGame } from '../model/game';
@@ -13,6 +13,7 @@ import { cachedLatest, refreshLatest } from '../ui/save/latest';
 import { SaveMenu, saveErrorText } from '../ui/save/saveMenu';
 import { charsFit, wrapText } from '../ui/textwrap';
 import { FONT_SIZE, MIN_TOUCH, theme } from '../ui/theme';
+import { settingsMenuItems, settingsPage, settingsTitle } from '../ui/settingsMenu';
 import { makeTermText } from '../ui/widgets';
 
 type Screen = 'main' | 'settings' | 'exit' | 'load';
@@ -112,25 +113,24 @@ export class MainMenuScene extends Phaser.Scene {
             ? { label: t('term.continue'), action: () => this.continueLatest() }
             : { label: t('term.continue'), disabled: true, note: t('term.noData') },
           { label: t('save.load'), action: () => this.saveMenu.open('load') },
-          { label: t('term.settings'), action: () => this.go('settings') },
-          { label: t('term.exit'), action: () => this.go('exit') },
-        ];
-      case 'settings': {
-        const s = theme.settings;
-        const phosphor = s.phosphor === 'green' ? t('term.phosphor.green') : t('term.phosphor.amber');
-        return [
-          { label: `${t('term.phosphor')}: ${phosphor}`, action: () => theme.togglePhosphor() },
-          { label: `${t('term.crt')}: ${s.crtEffects ? t('term.on') : t('term.off')}`, action: () => theme.toggleCrt() },
           {
-            label: `${t('term.language')}: ${localeName(getLocale())}`,
+            label: t('term.settings'),
             action: () => {
-              setLocale(nextLocale());
-              this.go('settings', true);
+              settingsPage.index = 0;
+              this.go('settings');
             },
           },
-          { label: t('term.back'), action: () => this.go('main') },
+          { label: t('term.exit'), action: () => this.go('exit') },
         ];
-      }
+      case 'settings':
+        return settingsMenuItems({
+          refresh: () => this.go('settings', true),
+          back: () => this.go('main'),
+          switchLanguage: () => {
+            setLocale(nextLocale());
+            this.go('settings', true);
+          },
+        });
       case 'exit':
         return [
           { label: t('term.no'), action: () => this.go('main') },
@@ -201,7 +201,7 @@ export class MainMenuScene extends Phaser.Scene {
 
     const header =
       this.screenId === 'settings'
-        ? t('term.settingsTitle')
+        ? settingsTitle()
         : this.screenId === 'exit'
           ? t('term.exitConfirm')
           : this.screenId === 'load'

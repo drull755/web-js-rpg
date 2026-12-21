@@ -1,5 +1,5 @@
 {
-  "id": "corpse_raider", "rolls": { "min": 0, "max": 2 }, "money": { "min": 0, "max": 15 },
+  "id": "corpse_raider", "rolls": { "min": 0, "max": 2 }, "money": { "min": 0, "max": 10 },
   "entries": [
     { "item": "table:ammo_any", "weight": 30 },
     { "item": "table:meds", "weight": 20 },

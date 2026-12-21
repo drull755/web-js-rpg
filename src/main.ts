@@ -22,6 +22,7 @@ import { installLevelUpNotifier, LEVEL_UP_SCENE } from './ui/levelup/notify';
 import { installDebugConsole } from './ui/levelup/debug';
 import { CONFIRM_SCENE, ConfirmScene } from './scenes/map/Transitions';
 import { installWorldGenerator } from './world/newGame';
+import { installTutorial } from './tutorial';
 import { COLORS } from './ui/widgets';
 
 const dpr = getDpr();
@@ -55,6 +56,8 @@ game.scene.add(CONFIRM_SCENE, ConfirmScene, false);
 game.scene.add(LEVEL_UP_SCENE, LevelUpScene, false);
 installLevelUpNotifier();
 installDebugConsole(game);
+// Туториал (M7): оверлей подсказок поверх всех сцен.
+installTutorial(game);
 // Debug-меню (spec 16): только dev, отдельным чанком — в продакшен-бандл не попадает.
 if (import.meta.env.DEV) void import('./debug').then((m) => m.installDebug(game));
 

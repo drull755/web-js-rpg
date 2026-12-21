@@ -1,5 +1,5 @@
 {
-  "id": "remains", "rolls": { "min": 1, "max": 2 }, "chance": 0.85, "money": { "min": 0, "max": 25 },
+  "id": "remains", "rolls": { "min": 1, "max": 2 }, "chance": 0.85, "money": { "min": 0, "max": 7 },
   "entries": [
     { "item": "table:ammo_any", "weight": 25 },
     { "item": "table:weapons_any", "weight": 18 },

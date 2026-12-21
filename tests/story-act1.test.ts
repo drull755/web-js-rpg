@@ -131,7 +131,7 @@ describe('акт 1: ink и ссылки', () => {
   it('узлы четырёх NPC хаба и объектов локаций существуют', () => {
     for (const knot of ['elder_marta', 'radio_vik', 'scribe_ilya', 'broker_kos']) expect(act1Source).toContain(`=== ${knot} ===`);
     const pois = mainDefs().flatMap((d) => Object.values(d.locations ?? {}).flatMap((l) => (l.pois ?? []).map((p) => p.id)));
-    expect(pois.sort()).toEqual(['act1_archive_plan', 'act1_bunker_core', 'act1_bunker_door', 'act1_bunker_note', 'act1_tower_antenna']);
+    expect(pois.sort()).toEqual(['act1_archive_plan', 'act1_bunker_core', 'act1_bunker_door', 'act1_bunker_note', 'act1_bunker_security', 'act1_tower_antenna']);
     for (const id of pois) expect(act1Source, id).toContain(`=== ${id} ===`);
   });
 

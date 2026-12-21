@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { getLocale, localeName, nextLocale, setLocale, t, type StringKey } from '../core/i18n';
+import { nextLocale, setLocale, t, type StringKey } from '../core/i18n';
 import { combatUi } from '../ui/combat/state';
 import { clearGame, getGame, hasGame } from '../model/game';
 import { playerEvents } from '../model/session';
@@ -18,6 +18,7 @@ import { SaveMenu } from '../ui/save/saveMenu';
 import type { TabCtx } from '../ui/pda/tab';
 import { TermMenu, Typewriter, type TermMenuItem } from '../ui/terminal';
 import { charsFit, wrapText } from '../ui/textwrap';
+import { settingsMenuItems, settingsPage } from '../ui/settingsMenu';
 import { FONT_SIZE, METAL, MIN_TOUCH, theme } from '../ui/theme';
 import { makeText, makeTermText } from '../ui/widgets';
 
@@ -343,22 +344,14 @@ export class PdaScene extends Phaser.Scene {
       if (this.saveMenu.small) font = FONT_SIZE.body;
       top = r.y + lines.length * 18 + 6;
     } else if (this.sysSettings) {
-      const s = theme.settings;
-      const phosphor = s.phosphor === 'green' ? t('term.phosphor.green') : t('term.phosphor.amber');
-      items = [
-        { label: `${t('term.phosphor')}: ${phosphor}`, action: () => theme.togglePhosphor() },
-        { label: `${t('term.crt')}: ${s.crtEffects ? t('term.on') : t('term.off')}`, action: () => theme.toggleCrt() },
-        combatUi.active
-          ? { label: t('term.languageBlocked'), disabled: true }
-          : { label: `${t('term.language')}: ${localeName(getLocale())}`, action: () => this.switchLanguage() },
-        {
-          label: t('term.back'),
-          action: () => {
-            this.sysSettings = false;
-            this.showTab('sys', true);
-          },
+      items = settingsMenuItems({
+        refresh: () => this.showTab('sys', true),
+        back: () => {
+          this.sysSettings = false;
+          this.showTab('sys', true);
         },
-      ];
+        switchLanguage: combatUi.active ? undefined : () => this.switchLanguage(),
+      });
     } else if (this.confirmToMenu) {
       const chars = charsFit(r.w, FONT_SIZE.body);
       const q = makeTermText(this, r.x, r.y, wrapText(t('pda.sys.toMenuConfirm'), chars).join('\n'), {
@@ -382,6 +375,7 @@ export class PdaScene extends Phaser.Scene {
           label: t('term.settings'),
           action: () => {
             this.sysSettings = true;
+            settingsPage.index = 0;
             this.showTab('sys', true);
           },
         },

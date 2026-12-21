@@ -75,7 +75,9 @@ export function parseSpawnTable(raw: unknown): SpawnTable {
         }),
       );
     });
-    return parseSpawnTable(flat);
+    const parsed = parseSpawnTable(flat);
+    const groups = obj.groupsPerLocation && typeof obj.groupsPerLocation === 'object' ? (obj.groupsPerLocation as SpawnTable['groups']) : undefined;
+    return { ...parsed, groups };
   }
   const list = Array.isArray(raw) ? raw : Array.isArray(obj.entries) ? obj.entries : Array.isArray(obj.groups) ? obj.groups : [];
   const entries: SpawnGroupDef[] = [];

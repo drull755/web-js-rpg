@@ -217,7 +217,7 @@ describe('перки в правилах', () => {
     expect(crit(s) - crit(base)).toBe(5);
     expect(targetDodge(s.p, false) - targetDodge(base.p, false)).toBe(8);
     expect(armorFor(s.p, 'torso', 'normal').threshold - armorFor(base.p, 'torso', 'normal').threshold).toBe(1);
-    expect(armorFor(s.p, 'torso', 'normal').resist - armorFor(base.p, 'torso', 'normal').resist).toBeCloseTo(0.1);
+    expect(armorFor(s.p, 'torso', 'normal').resist - armorFor(base.p, 'torso', 'normal').resist).toBeCloseTo(0.05);
   });
 
   it('«Лужёный желудок» и «Полевой медик»: сопротивление яду, шанс избежать состояния, лечение', () => {

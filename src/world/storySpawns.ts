@@ -6,9 +6,15 @@
  *   - враги под цели `kill` квестов с `location` = эта локация: если обычный спавн не дал столько
  *     врагов нужного типа (или вообще врагов, если тип не задан), недостающие ставятся группой.
  *
+ *   - волна охраны по тревоге (STORY_ALARMS): флаг тревоги стоит — группа у входа, в самом конце списка.
+ *
  * Детерминировано от сида карты: тот же набор квестов — те же враги на тех же клетках. Порядок
- * стабилен (босс, затем цели квестов по id квеста и цели), чтобы учёт убитых (`groupId:index`)
- * не съезжал между входами.
+ * стабилен (босс, затем цели квестов по id квеста и цели, затем волна тревоги), чтобы учёт убитых
+ * (`groupId:index`) не съезжал между входами: волна дописывается в конец, слот босса есть всегда.
+ *
+ *   storyEnemyEffects(def, spawns) — что сюжетные флаги делают с уже стоящими врагами: босс отключён
+ *   с пульта (убрать без боя), турели перенацелены на босса (босс ранен, турели молчат).
+ *   Сцена применяет их при входе и при смене флага, прогон акта 1 — так же.
  */
 import { hashSeed, Rng } from '../core/rng';
 import { getGame, hasGame } from '../model/game';
@@ -23,14 +29,47 @@ import { idx, isWalkable, type MapData, type Point } from '../worldgen/types';
 export interface StoryBoss {
   /** EnemyDef id. */
   enemy: string;
+  /** Флаг: босс отключён без боя (пульт охраны) — убирается с карты. */
+  offFlag?: string;
+  /** Флаг: босс ранен (турели перенацелены) — HP не больше `woundedHp`, турели локации молчат. */
+  woundFlag?: string;
+  woundedHp?: number;
 }
 
 /** Боссы сюжетных локаций: стоят в глубине карты, в таблицах спавна их нет. */
 export const STORY_BOSSES: Readonly<Record<string, StoryBoss>> = {
-  signal_bunker: { enemy: 'boss_signal_warden' },
+  signal_bunker: { enemy: 'boss_signal_warden', offFlag: 'act1_warden_offline', woundFlag: 'act1_turrets_turned', woundedHp: 55 },
 };
 
+export interface StoryAlarm {
+  /** Флаг тревоги. */
+  flag: string;
+  /** Состав волны охраны. */
+  enemies: string[];
+}
+
+/** Тревога локации: охрана приходит волной к входу. */
+export const STORY_ALARMS: Readonly<Record<string, StoryAlarm>> = {
+  signal_bunker: { flag: 'act1_bunker_alarm', enemies: ['security_bot', 'security_bot', 'bunker_drone'] },
+};
+
+/** Враги, которых турели перестают поддерживать огнём, когда их перенацелили на босса. */
+export const TURRET_ENEMIES: ReadonlySet<string> = new Set(['bunker_turret', 'auto_turret']);
+
+/** Флаги, при смене которых сцене надо пересчитать сюжетных врагов. */
+export const STORY_ENEMY_FLAGS: ReadonlySet<string> = new Set(
+  [...Object.values(STORY_BOSSES).flatMap((b) => [b.offFlag, b.woundFlag]), ...Object.values(STORY_ALARMS).map((a) => a.flag)].filter(
+    (f): f is string => !!f,
+  ),
+);
+
+type FlagReader = (name: string) => unknown;
+const gameFlag: FlagReader = (name) => (hasGame() ? getGame().flags[name] : undefined);
+
 export const BOSS_GROUP = 'story:boss';
+export const ALARM_GROUP = 'story:alarm';
+/** Волна тревоги — между входом и глубиной: столько шагов от входа. */
+const ALARM_DIST = { min: 6, max: 12 };
 export const questGroupId = (questId: string, objectiveId: string): string => `quest:${questId}:${objectiveId}`;
 
 /** Враги, которых требуют цели kill квестов в этой локации: тип (undefined — любой) и сколько. */
@@ -68,6 +107,7 @@ export function storySpawns(
   base: readonly EnemySpawn[],
   quests: readonly QuestDef[] = [],
   blocked?: (x: number, y: number) => boolean,
+  flag: FlagReader = gameFlag,
 ): EnemySpawn[] {
   const dist = distanceField(map, map.entrance);
   const occupied = new Set<number>(base.map((s) => idx(map, s.pos.x, s.pos.y)));
@@ -131,6 +171,44 @@ export function storySpawns(
     scored.sort((a, b) => b.s - a.s);
     placeGroup(scored[0]!.c.p, enemy, missing, questGroupId(need.questId, need.objectiveId));
   }
+
+  const alarm = STORY_ALARMS[def.id];
+  if (alarm && flag(alarm.flag)) {
+    // Отдельный ГСЧ: волна не сдвигает броски выше (они уже сделаны) и одинакова при каждом пересчёте.
+    const arng = new Rng(hashSeed(map.seed, 'story-alarm', def.id));
+    let pool = cells.filter((c) => c.d >= ALARM_DIST.min && c.d <= ALARM_DIST.max && free(c.p.x, c.p.y));
+    if (pool.length === 0) pool = cells.filter((c) => free(c.p.x, c.p.y));
+    if (pool.length > 0) {
+      const center = pool[arng.int(0, pool.length - 1)]!.p;
+      for (const enemy of alarm.enemies) placeGroup(center, enemy, 1, ALARM_GROUP);
+    }
+  }
+  return out;
+}
+
+export interface StoryEnemyEffects {
+  /** Индексы врагов, которых убрать без боя (босс отключён, турели перенацелены). */
+  remove: number[];
+  /** Потолок HP по индексу (раненый босс). */
+  hpCap: { index: number; hp: number }[];
+}
+
+/**
+ * Что сюжетные флаги делают с врагами локации (`spawns` — полный список: обычный спавн + storySpawns).
+ * Идемпотентно: применять при входе и после каждой смены флага.
+ */
+export function storyEnemyEffects(def: Pick<LocationDef, 'id'>, spawns: readonly EnemySpawn[], flag: FlagReader = gameFlag): StoryEnemyEffects {
+  const out: StoryEnemyEffects = { remove: [], hpCap: [] };
+  const boss = STORY_BOSSES[def.id];
+  if (!boss) return out;
+  const off = !!boss.offFlag && !!flag(boss.offFlag);
+  const wounded = !!boss.woundFlag && !!flag(boss.woundFlag);
+  spawns.forEach((s, i) => {
+    if (s.groupId === BOSS_GROUP) {
+      if (off) out.remove.push(i);
+      else if (wounded && boss.woundedHp !== undefined) out.hpCap.push({ index: i, hp: boss.woundedHp });
+    } else if (wounded && TURRET_ENEMIES.has(s.enemyDefId) && s.groupId !== ALARM_GROUP) out.remove.push(i);
+  });
   return out;
 }
 

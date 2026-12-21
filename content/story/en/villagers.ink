@@ -50,7 +50,7 @@ VAR npc_id = ""
 
 = bors_offer
 “Rats in the pump house cellar. Big ones, dog-sized. Chewing the wiring, soon they’ll get to the pipes.”
-“Kill six or so and the rest will scatter. I’ll pay, fair and square.”
+“Kill four or so and the rest will scatter. I’ll pay, fair and square.”
 + [I’m on it.]
     ~ start_quest("q_rat_nest")
     “Don’t drag it out: in five days they’ll chew through everything I fixed.”

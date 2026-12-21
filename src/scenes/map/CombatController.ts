@@ -16,6 +16,10 @@ import { combatEvents } from '../../ui/combatEvents';
 import { log, uiEvents } from '../../ui/events';
 import { type MapData, type Point } from '../../worldgen/types';
 import { CombatFx, cellCenter, dur } from './CombatFx';
+import { getItemDef, isWeapon } from '../../model/content';
+import { activeWeapon, findStack } from '../../model/inventory';
+import { isMechanical } from '../../rules/combat/enemies';
+import { dustPreset } from '../../fx/particles';
 import type { MapEnemies, MapEnemy } from './Enemies';
 import * as api from './combatApi';
 import { notifyQuests } from '../../npcs/questLink';
@@ -74,6 +78,8 @@ export class CombatController {
   private readonly pathText: Phaser.GameObjects.Text;
   private readonly offs: (() => void)[] = [];
   private combatCount = 0;
+  /** Текущее действие — взрывчатка: атака проигрывается броском и взрывом. */
+  private explosive = false;
   private dead = false;
 
   constructor(
@@ -82,7 +88,7 @@ export class CombatController {
   ) {
     this.cmap = api.combatMap(host.map);
     this.rng = new Rng(hashSeed(host.map.seed, 'combat'));
-    this.fx = new CombatFx(scene);
+    this.fx = new CombatFx(scene, (id) => this.sprite(id));
     this.pathGfx = scene.add.graphics().setDepth(PATH_DEPTH);
     this.pathText = scene.add
       .text(0, 0, '', {
@@ -113,6 +119,14 @@ export class CombatController {
 
   get active(): boolean {
     return !!this.state && !this.state.over;
+  }
+
+  /**
+   * Бой начат и ещё не разобран до конца: включает доигрывание анимаций и finish() после state.over,
+   * когда `active` уже false. Для сценариев (туториал), которым нельзя вмешиваться в это окно.
+   */
+  get engaged(): boolean {
+    return !!this.state || this.dead;
   }
 
   /** Ввод карты заблокирован (бой идёт и сейчас не ход игрока, или проигрывается анимация, или игрок мёртв). */
@@ -197,6 +211,7 @@ export class CombatController {
     if (!s) return;
     this.clearPreview();
     this.selectTarget(undefined);
+    this.fx.statuses.clear();
     const outcome = s.outcome ?? 'victory';
     const rewards = api.rewards(s, this.host.map.seed, this.host.danger);
     // Трупы — контейнеры.
@@ -457,6 +472,8 @@ export class CombatController {
     const s = this.state!;
     let events: CombatEvent[];
     if (import.meta.env.DEV) CombatController.debug?.beforeApply?.(s);
+    const actor = api.currentCombatant(s);
+    this.explosive = !!actor && isExplosiveAction(actor, action);
     try {
       events = api.apply(s, this.cmap, action, this.rng);
     } catch (err) {
@@ -464,6 +481,7 @@ export class CombatController {
       events = [{ type: 'error', log: tr('combat.log.failed') }];
     }
     await this.play(events);
+    this.explosive = false;
     if (!s.over) this.pullIn();
     return events;
   }
@@ -496,7 +514,26 @@ export class CombatController {
   }
 
   private async play(events: readonly CombatEvent[]): Promise<void> {
-    for (const ev of events) await this.playOne(ev);
+    for (let i = 0; i < events.length; i++) await this.playOne(events[i]!, events, i);
+  }
+
+  /** Атака `i` не попала: до следующей атаки нет попадания по той же цели. */
+  private static missed(events: readonly CombatEvent[], i: number): boolean {
+    const a = events[i];
+    if (a?.type !== 'attack') return false;
+    for (let k = i + 1; k < events.length; k++) {
+      const e = events[k]!;
+      if (e.type === 'attack') break;
+      if (e.type === 'hit' && e.who === a.who) return false;
+    }
+    return true;
+  }
+
+  /** Пыль из-под ног на клетке, если её видно. */
+  private dust(p: Point): void {
+    if (!this.host.isVisible(p)) return;
+    const c = cellCenter(p);
+    this.fx.particles.emit(dustPreset(c.x, c.y + 6));
   }
 
   private sprite(id: CombatantId): Phaser.GameObjects.Image | undefined {
@@ -514,7 +551,7 @@ export class CombatController {
     return id === api.PLAYER_ID || (!!p && this.host.isVisible(p));
   }
 
-  private async playOne(ev: CombatEvent): Promise<void> {
+  private async playOne(ev: CombatEvent, all: readonly CombatEvent[] = [ev], index = 0): Promise<void> {
     if ('log' in ev && ev.log) log(ev.log);
     const s = this.state;
     switch (ev.type) {
@@ -531,19 +568,29 @@ export class CombatController {
         const spr = this.sprite(ev.who);
         if (!spr) break;
         if (ev.who === api.PLAYER_ID) {
-          await this.fx.walk(spr, ev.path, (p) => {
-            this.host.setPlayerCell(p);
-            this.host.updateFov(p);
-            this.panTo(p, 120);
-          });
+          await this.fx.walk(
+            spr,
+            ev.path,
+            (p) => {
+              this.host.setPlayerCell(p);
+              this.host.updateFov(p);
+              this.panTo(p, 120);
+            },
+            (p) => this.dust(p),
+          );
         } else {
           const e = this.host.enemies.byId(ev.who);
           const visibleAny = ev.path.some((p) => this.host.isVisible(p));
           if (visibleAny && e) {
-            await this.fx.walk(spr, ev.path, (p) => {
-              spr.setVisible(this.host.isVisible(p));
-              if (this.host.isVisible(p)) this.panTo(p, 120);
-            });
+            await this.fx.walk(
+              spr,
+              ev.path,
+              (p) => {
+                spr.setVisible(this.host.isVisible(p));
+                if (this.host.isVisible(p)) this.panTo(p, 120);
+              },
+              (p) => this.dust(p),
+            );
           }
           if (e) this.host.enemies.snap(e);
           this.host.updateFov(this.host.playerCell());
@@ -557,8 +604,12 @@ export class CombatController {
         const spr = this.sprite(ev.who);
         if (!from || !to || !spr || !(this.seen(ev.who) || this.seen(ev.target))) break;
         const dist = Math.max(Math.abs(from.x - to.x), Math.abs(from.y - to.y));
-        if (dist <= 1) await this.fx.lunge(spr, to);
-        else await this.fx.shot(from, to, ev.shots, false);
+        const miss = CombatController.missed(all, index);
+        if (this.explosive) {
+          await this.fx.lob(from, to);
+          await this.fx.explosion(to);
+        } else if (dist <= 1) await this.fx.lunge(spr, to);
+        else await this.fx.shot(from, to, ev.shots, miss);
         break;
       }
       case 'miss': {
@@ -568,7 +619,15 @@ export class CombatController {
       }
       case 'hit': {
         const to = this.posOf(ev.target);
-        if (to && this.seen(ev.target)) await this.fx.damage(to, ev.damage, ev.crit, this.sprite(ev.target));
+        const tc = s?.combatants[ev.target];
+        if (to && this.seen(ev.target))
+          await this.fx.damage(to, ev.damage, {
+            crit: ev.crit,
+            from: this.posOf(ev.who),
+            sprite: this.sprite(ev.target),
+            mechanical: !!tc && isMechanical(tc),
+            isPlayer: ev.target === api.PLAYER_ID,
+          });
         this.highlightTarget(); // вспышка попадания сбросила тинт цели
         break;
       }
@@ -586,6 +645,7 @@ export class CombatController {
         const at = this.posOf(ev.target);
         const key = `${ev.target}:${ev.status}`;
         // тик кровотечения/яда тоже приходит как added — подпись показываем только при появлении статуса
+        this.fx.statuses.set(ev.target, ev.status, ev.added);
         if (!ev.added) this.shownStatuses.delete(key);
         else if (!this.shownStatuses.has(key)) {
           this.shownStatuses.add(key);
@@ -596,9 +656,10 @@ export class CombatController {
       case 'death': {
         const spr = this.sprite(ev.who);
         if (ev.who === this.target) this.selectTarget(undefined);
+        this.fx.statuses.clear(ev.who);
         if (spr) {
           spr.clearTint();
-          if (this.seen(ev.who)) await this.fx.death(spr);
+          if (this.seen(ev.who)) await this.fx.death(spr, ev.who !== api.PLAYER_ID);
           else {
             spr.setAngle(90).setTint(0x40362e);
           }
@@ -653,5 +714,17 @@ export class CombatController {
   destroy(): void {
     for (const off of this.offs) off();
     this.offs.length = 0;
+  }
+}
+
+/** Действие — бросок взрывчатки или выстрел оружием со взрывным уроном. */
+function isExplosiveAction(c: Combatant, action: Action): boolean {
+  try {
+    const stack = action.type === 'useItem' ? findStack(c.inventory, action.itemUid) : action.type === 'attack' ? activeWeapon(c.inventory) : undefined;
+    if (!stack) return false;
+    const def = getItemDef(stack.defId);
+    return isWeapon(def) && (def.skill === 'explosives' || def.damageType === 'explosive');
+  } catch {
+    return false;
   }
 }

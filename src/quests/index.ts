@@ -15,6 +15,7 @@ export {
   getTrackedQuest,
   locationName,
   notify,
+  pendingDeliveries,
   questEvents,
   questStatus,
   questTarget,

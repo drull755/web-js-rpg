@@ -7,6 +7,7 @@ import Phaser from 'phaser';
 import { getGame, hasGame, setCurrentLocation } from '../../model/game';
 import { fitCamera } from '../../platform/display';
 import { autosave } from '../../save';
+import { powerOff } from '../../fx/transition';
 import { TermDialog, type DialogSpec } from '../../world/dialog';
 import { isEncounterId, removeEncounter } from '../../world/travel';
 import { TILE_SIZE, type Point } from '../../worldgen/types';
@@ -36,7 +37,8 @@ export function enterLocation(scene: Phaser.Scene, locationId: string): void {
   def.visited = true;
   setCurrentLocation(locationId);
   saveOnTransition();
-  scene.scene.start(LOCAL_MAP_SCENE, { locationId, fromWorld: true } satisfies EnterLocationData);
+  // ЭЛТ гаснет, затем стартует локация (она сама «включит» экран, когда карта готова).
+  powerOff(scene, () => scene.scene.start(LOCAL_MAP_SCENE, { locationId, fromWorld: true } satisfies EnterLocationData));
 }
 
 /**
@@ -50,8 +52,10 @@ export function leaveToWorld(scene: Phaser.Scene, locationId: string | undefined
     setCurrentLocation(undefined);
     saveOnTransition();
   }
-  for (const key of ['UI', 'Pda', 'Container', CONFIRM_SCENE]) if (scene.scene.isActive(key) || scene.scene.isPaused(key)) scene.scene.stop(key);
-  scene.scene.start(WORLD_MAP_SCENE);
+  powerOff(scene, () => {
+    for (const key of ['UI', 'Pda', 'Container', CONFIRM_SCENE]) if (scene.scene.isActive(key) || scene.scene.isPaused(key)) scene.scene.stop(key);
+    scene.scene.start(WORLD_MAP_SCENE);
+  });
 }
 
 // ── Подсветка выходов ──────────────────────────────────────────────
