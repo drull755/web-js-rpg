@@ -216,7 +216,6 @@
     "lootTable": "ch9_corpse_choir_guard",
     "xp": 525,
     "sight": 11,
-    "hostileWhen": "ch9_regent_trust < 1",
     "allyUnit": {
       "when": "ch9_regent_trust >= 2",
       "chapter": 10
@@ -375,8 +374,7 @@
     "weakPoints": [
       {
         "part": "legs",
-        "apLoss": 2,
-        "perTurn": true
+        "apLoss": 2
       }
     ],
     "role": "босс"

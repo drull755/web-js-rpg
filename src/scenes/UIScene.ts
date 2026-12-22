@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { onTap } from '../ui/tap';
 import { t, type StringKey } from '../core/i18n';
 import { getItemDef } from '../model/content';
 import { derivedStats } from '../model/character';
@@ -125,7 +126,7 @@ export class UIScene extends Phaser.Scene {
       });
     });
     this.weaponZone.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OUT, () => holdTimer?.remove());
-    this.weaponZone.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => {
+    onTap(this.weaponZone, () => {
       holdTimer?.remove();
       if (!held) this.swapWeapon();
     });
@@ -142,7 +143,7 @@ export class UIScene extends Phaser.Scene {
     this.overload = this.add.container(0, 0, [warnBg, warnText]).setDepth(30).setVisible(false);
 
     this.logZone = this.add.zone(0, 0, 1, 1).setOrigin(0).setInteractive({ useHandCursor: true });
-    this.logZone.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.toggleExpandedLog());
+    onTap(this.logZone, () => this.toggleExpandedLog());
 
     for (const b of BUTTONS) {
       this.buttons.push(new MetalButton(this, t(b.key), () => this.openPda(b.tab)));
@@ -590,7 +591,7 @@ export class UIScene extends Phaser.Scene {
     g.fillStyle(METAL.well.num, 1).fillRoundedRect(0, 0, w, h, 3);
     const body = makeTermText(this, 10, 8, text.join('\n'), { fontSize: `${LOG_FONT}px`, lineSpacing: 2 });
     const hit = this.add.zone(-4, -4, w + 8, h + 8).setOrigin(0).setInteractive();
-    hit.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.closeExpandedLog());
+    onTap(hit, () => this.closeExpandedLog());
     this.expanded = this.add.container(x, y, [g, body, hit]).setDepth(40);
   }
 

@@ -260,6 +260,8 @@
   "inv.err.combatOnly": "{item}: only works in combat",
   "combat.ab.slowed": "{name}: the cold bites, -{n} AP.",
   "combat.ab.jammed": "{name}: systems glitch, -{n} AP.",
+  "combat.ab.hobbled": "{name}: legs shot up, -{n} AP.",
+  "combat.ab.waterArc": "The shock spreads through the water!",
   "combat.ab.shocked": "{name}: a shock locks the muscles, -{n} AP.",
   "combat.ab.chargeBlast": "The charge goes off!",
   "combat.ab.chargeSet": "{item}: charge set. It blows at the start of your next turn.",

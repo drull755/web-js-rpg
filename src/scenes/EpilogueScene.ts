@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { onTap } from '../ui/tap';
 import { genderize, heroGender, t } from '../core/i18n';
 import { epilogueFor } from '../epilogue/cards';
 import { buildSummary, ENDINGS, EPILOGUE_DONE_FLAG, endingOf, paginate, type EpiloguePage, type EpilogueSummary } from '../epilogue/logic';
@@ -157,7 +158,7 @@ export class EpilogueScene extends Phaser.Scene {
 
     // тап по пустому месту — дальше (кнопки лежат выше и перехватывают свои тапы)
     const tap = this.add.zone(screen.x, screen.y, screen.w, screen.h).setOrigin(0).setInteractive();
-    tap.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.advance());
+    onTap(tap, () => this.advance());
 
     const texts: Phaser.GameObjects.Text[] = [];
     const typed: Phaser.GameObjects.Text[] = [];
@@ -177,7 +178,7 @@ export class EpilogueScene extends Phaser.Scene {
       const sx = screen.x + screen.w - 20 - w;
       add(makeTermText(this, sx + 12, screen.y + 10, label, { color: p.main.css }), p.main.css);
       const zone = this.add.zone(sx, screen.y, w, HEADER_H + 8).setOrigin(0).setInteractive({ useHandCursor: true });
-      zone.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.skipToSummary());
+      onTap(zone, () => this.skipToSummary());
     }
     this.add.rectangle(x, screen.y + HEADER_H - 6, colW, 1, p.dim.num).setOrigin(0, 0);
 

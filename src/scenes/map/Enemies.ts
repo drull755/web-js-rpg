@@ -28,6 +28,8 @@ export interface MapEnemy {
 /** Как далеко от точки появления может уйти бродящий враг. */
 const WANDER_RADIUS = 2;
 const WANDER_MS = 420;
+/** Светящиеся враги вне поля зрения — над туманом (слой тумана — 3, см. DEPTH в LocalMapScene). */
+const GLOW_DEPTH = 3.1;
 
 /**
  * Текстура с оттенком (§5.10 `tint`): кадр, умноженный на цвет (как setTint), в отдельной текстуре —
@@ -134,11 +136,14 @@ export class MapEnemies {
     if (player) this.playerCell = { ...player };
     for (const e of this.list) {
       const { x, y } = e.c.pos;
+      const glow = e.c.alive && !!e.c.enemyDefId && findEnemyDef(e.c.enemyDefId)?.glow === true;
       const concealed = e.c.hidden === true || (!!player && concealedOutside(e.c, player));
       const vis = e.c.alive
-        ? fog.isVisible(x, y) && !concealed
+        ? (fog.isVisible(x, y) || glow) && !concealed
         : !e.c.ab?.decoyOf && fog.explored[idx(this.map, x, y)] === 1;
       e.sprite.setVisible(vis);
+      // Светящийся зверь виден и в тумане: его спрайт — над слоем тумана.
+      if (glow) e.sprite.setDepth(fog.isVisible(x, y) ? this.depth : GLOW_DEPTH);
       // Труп — под пометками контейнеров (уголки рисуются по краям клетки и иначе скрыты спрайтом).
       if (!e.c.alive) e.sprite.setDepth(this.corpseDepth);
     }

@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { onTap } from '../ui/tap';
 import { nextLocale, setLocale, t, type StringKey } from '../core/i18n';
 import { combatUi } from '../ui/combat/state';
 import { advanceTime, clearGame, getGame, hasGame } from '../model/game';
@@ -226,7 +227,7 @@ export class PdaScene extends Phaser.Scene {
         fontStyle: 'bold',
       }).setOrigin(0.5);
       const zone = this.add.zone(tx, sr.y, tabW, tabH).setOrigin(0).setInteractive({ useHandCursor: true });
-      zone.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.showTab(tab.id));
+      onTap(zone, () => this.showTab(tab.id));
       this.tabObjects.push({ bg, text, id: tab.id });
     });
     this.add.rectangle(sr.x + 6, sr.y + tabH, sr.w - 12, 1, p.dim.num).setOrigin(0);

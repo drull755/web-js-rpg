@@ -96,6 +96,12 @@ export const ABILITY_CHECKS: Record<string, Check> = {
       ? null
       : '{ every, damage{min,max}, damageType?, detectPer?, detectItem?, max? }',
   priorityTarget: (v) => (typeof v === 'boolean' ? null : 'true/false'),
+  weakPoints: (v) =>
+    Array.isArray(v) && v.length > 0 && v.every((w) => isObj(w) && w.part === 'legs' && isPos(w.apLoss)) ? null : '[{ part: "legs", apLoss }]',
+  callsHelp: (v) => (isObj(v) && isStr(v.enemy) && optPos(v.turn) ? null : '{ enemy, turn? }'),
+  waterArc: (v) => (isObj(v) && isPos(v.radius) ? null : '{ radius }'),
+  glow: (v) => (typeof v === 'boolean' ? null : 'true/false'),
+  hpMod: (v) => (isObj(v) && isStr(v.when) && isNum(v.pct) && v.pct > -100 ? null : '{ when, pct }'),
   dash: (v) => (isObj(v) && isPos(v.cells) ? null : '{ cells }'),
   cloak: (v) => (isObj(v) && isPos(v.every) && optPos(v.turns) ? null : '{ every, turns? }'),
   mark: (v) => (isObj(v) && isNum(v.hit) && optPos(v.range) ? null : '{ hit, range? }'),

@@ -138,6 +138,8 @@ export class TermList {
   private dragStartY = 0;
   private dragStartOffset = 0;
   private dragging = false;
+  /** Палец опустился на список (а не пришёл на него с чужой кнопки). */
+  private armed = false;
   private readonly offs: (() => void)[] = [];
   private onScroll?: (offset: number) => void;
 
@@ -172,7 +174,9 @@ export class TermList {
       this.dragStartY = ptr.y;
       this.dragStartOffset = this.offset;
       this.dragging = false;
+      this.armed = true;
     });
+    this.zone.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OUT, () => (this.armed = false));
     const move = (ptr: Phaser.Input.Pointer) => {
       if (!ptr.isDown || !this.zone.active) return;
       if (!this.zone.getBounds().contains(ptr.downX / this.zoom(), ptr.downY / this.zoom())) return;
@@ -183,7 +187,9 @@ export class TermList {
     scene.input.on(Phaser.Input.Events.POINTER_MOVE, move);
     this.offs.push(() => scene.input.off(Phaser.Input.Events.POINTER_MOVE, move));
     this.zone.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, (ptr: Phaser.Input.Pointer) => {
-      if (this.dragging) {
+      const armed = this.armed;
+      this.armed = false;
+      if (this.dragging || !armed) {
         this.dragging = false;
         return;
       }

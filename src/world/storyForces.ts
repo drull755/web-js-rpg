@@ -7,6 +7,8 @@
 import { hashSeed, Rng } from '../core/rng';
 import { getGame, hasGame } from '../model/game';
 import type { GameState } from '../model/gameState';
+import { findEnemyDef } from '../rules/combat/enemies';
+import type { Combatant } from '../rules/combat/types';
 import { distanceField } from '../worldgen/common';
 import { evalFlagExpr } from '../worldgen/spawn';
 import { idx, isWalkable, type MapData, type Point } from '../worldgen/types';
@@ -40,6 +42,15 @@ export function forceMods(locationId: string, flags: Flags = forceFlags()): Omit
   const damage = list.reduce((k, m) => k * (m.damage ?? 1), 1);
   const apLoss = Math.max(0, ...list.map((m) => m.apLoss ?? 0));
   return { damage, ...(apLoss > 0 ? { apLoss } : {}) };
+}
+
+/** `hpMod` врага (docs/enemies.md): поправка макс. ОЗ по флагам — один раз, при появлении на карте. */
+export function applyHpMod(c: Combatant, flags: Flags): void {
+  const m = c.enemyDefId ? findEnemyDef(c.enemyDefId)?.hpMod : undefined;
+  if (!m || !evalFlagExpr(m.when, flags)) return;
+  c.maxHp = Math.max(1, Math.round(c.maxHp * (1 + m.pct / 100)));
+  c.hp = c.maxHp;
+  c.character.hp = c.hp;
 }
 
 const FLAG_NAMES: ReadonlySet<string> = new Set(

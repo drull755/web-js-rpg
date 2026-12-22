@@ -150,7 +150,7 @@ function load(): { enemies: Map<string, EnemyDefExt>; spawns: SpawnTable[]; erro
   }
   // Ссылки возможностей на других врагов.
   for (const d of enemies.values()) {
-    const refs = [d.summon?.enemy, d.build?.enemy, ...(d.phases ?? []).flatMap((p) => p.spawn ?? [])];
+    const refs = [d.summon?.enemy, d.build?.enemy, d.callsHelp?.enemy, ...(d.phases ?? []).flatMap((p) => p.spawn ?? [])];
     for (const r of refs) if (r !== undefined && !enemies.has(r)) warnings.push(`${d.id}: призывает неизвестного врага «${r}» — возможность не сработает`);
   }
   spawns.sort((a, b) => a.danger - b.danger);

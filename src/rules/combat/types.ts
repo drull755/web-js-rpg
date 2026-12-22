@@ -226,6 +226,16 @@ export interface EnemyAbilities {
   telegraph?: TelegraphDef;
   mines?: MinesDef;
   priorityTarget?: boolean;
+  /** Уязвимые узлы: прицельное попадание по ногам отнимает ОД в начале следующего хода носителя. */
+  weakPoints?: { part: 'legs'; apLoss: number }[];
+  /** Зовёт на помощь: один раз за бой на ходу `turn` (3), если такого бойца рядом ещё нет. */
+  callsHelp?: { enemy: string; turn?: number };
+  /** Электрический удар по цели в воде бьёт всех, кто стоит в воде в этом радиусе от неё. */
+  waterArc?: { radius: number };
+  /** Светится: виден на карте и в тумане войны. */
+  glow?: boolean;
+  /** Поправка ОЗ, % — по выражению над флагами (применяет карта при расстановке). */
+  hpMod?: { when: string; pct: number };
   dash?: DashDef;
   cloak?: CloakDef;
   mark?: MarkDef;
@@ -356,7 +366,7 @@ export interface AbilityRuntime {
   phase: number;
   /** Потеря ОД в начале следующего хода и её причина: сеть, холод, ЭМИ. */
   apLoss?: number;
-  apLossBy?: 'net' | 'cold' | 'emp' | 'shock';
+  apLossBy?: 'net' | 'cold' | 'emp' | 'shock' | 'legs';
   /** Сколько ОД на этом ходу отнял холод (грелка возвращает). */
   slowed?: number;
   /** Бесплатных шагов на этот ход (рывок). */
@@ -499,4 +509,6 @@ export interface CombatMap {
   isOpaque(x: number, y: number): boolean;
   /** Укрытие, которое даёт клетка: 0 — нет, 1 — половинное, 2 — полное. */
   coverAt(x: number, y: number): 0 | 1 | 2;
+  /** Стоит ли клетка в воде (лужа). Нет метода — воды на карте нет. */
+  isWet?(x: number, y: number): boolean;
 }

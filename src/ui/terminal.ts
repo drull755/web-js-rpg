@@ -3,6 +3,7 @@
  * в стиле командной строки. Используются главным меню и КПК.
  */
 import Phaser from 'phaser';
+import { onTap } from './tap';
 import { glowShadow } from './crt';
 import { CHAR_WIDTH_EM } from './textwrap';
 import { FONT_SIZE, MIN_TOUCH, theme } from './theme';
@@ -174,7 +175,7 @@ export class TermMenu {
         zone.setInteractive({ useHandCursor: true });
         zone.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OVER, () => this.select(i));
         zone.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => this.select(i));
-        zone.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.activate(i));
+        onTap(zone, () => this.activate(i));
       }
       this.rows.push({ bg, text, zone, item });
     });

@@ -55,11 +55,14 @@ export class TextPane {
       .setVisible(false);
     this.zone = scene.add.zone(x, y, w, h).setOrigin(0).setInteractive();
 
+    let armed = false; // палец опустился на этот текст, а не пришёл с другого места
     this.zone.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, (ptr: Phaser.Input.Pointer) => {
       this.dragStartY = ptr.y;
       this.dragStartOffset = this.offset;
       this.dragging = false;
+      armed = true;
     });
+    this.zone.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OUT, () => (armed = false));
     const move = (ptr: Phaser.Input.Pointer): void => {
       if (!ptr.isDown || !this.zone.active) return;
       if (!this.zone.getBounds().contains(ptr.downX / this.zoom(), ptr.downY / this.zoom())) return;
@@ -70,7 +73,9 @@ export class TextPane {
     scene.input.on(Phaser.Input.Events.POINTER_MOVE, move);
     this.offs.push(() => scene.input.off(Phaser.Input.Events.POINTER_MOVE, move));
     this.zone.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => {
-      if (this.dragging) {
+      const started = armed;
+      armed = false;
+      if (this.dragging || !started) {
         this.dragging = false;
         return;
       }

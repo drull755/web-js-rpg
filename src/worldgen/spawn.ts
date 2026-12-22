@@ -14,6 +14,8 @@ import { idx, isWalkable, type MapData, type Point } from './types';
 export interface SpawnMember {
   enemy: string;
   count?: { min: number; max: number };
+  /** zoneTables: при истинном выражении над флагами их на `add` больше. */
+  more?: { when: string; add: number };
 }
 
 export interface SpawnGroupDef {
@@ -99,7 +101,8 @@ export function parseSpawnTable(raw: unknown): SpawnTable {
       const enemy = (r.enemy ?? r.id ?? r.enemyDefId) as string | undefined;
       if (!enemy) return [];
       const count = r.count as SpawnMember['count'] | number | undefined;
-      return [{ enemy, count: typeof count === 'number' ? { min: count, max: count } : count }];
+      const more = r.more as SpawnMember['more'];
+      return [{ enemy, count: typeof count === 'number' ? { min: count, max: count } : count, ...(more ? { more } : {}) }];
     });
     if (members.length === 0) return;
     const str = (v: unknown): string | undefined => (typeof v === 'string' && v.trim() ? v : undefined);
@@ -201,9 +204,16 @@ export interface ZoneSpawnContext {
   flags?: Flags;
 }
 
+/** Состав с поправкой `more` по флагам. */
+function moreMembers(m: SpawnMember, flags: Flags): SpawnMember {
+  if (!m.more || !evalFlagExpr(m.more.when, flags)) return m;
+  const c = m.count ?? { min: 1, max: 1 };
+  return { ...m, count: { min: c.min + m.more.add, max: c.max + m.more.add } };
+}
+
 /**
  * Таблица спавна для локации зоны главы или undefined (тогда — старые `tables`). Группы фильтруются
- * по requiresFlags/peacefulWhen; boostFlags удваивает вес. Если подсказкам `locations` отвечает хотя бы
+ * по requiresFlags/peacefulWhen; boostFlags удваивает вес, `more` у врага добавляет бойцов. Если подсказкам `locations` отвечает хотя бы
  * одна группа — берутся только такие, иначе все доступные (процедурные локации зоны).
  */
 export function zoneSpawnTable(ctx: ZoneSpawnContext, base: SpawnTable = defaultSpawnTable(), zones: ZoneSpawnTable[] = defaultZoneTables()): SpawnTable | undefined {
@@ -213,7 +223,8 @@ export function zoneSpawnTable(ctx: ZoneSpawnContext, base: SpawnTable = default
   const flags = ctx.flags ?? {};
   const open = table.entries
     .filter((e) => (!e.requiresFlags || evalFlagExpr(e.requiresFlags, flags)) && !(e.peacefulWhen && evalFlagExpr(e.peacefulWhen, flags)))
-    .map((e) => (e.boostFlags && evalFlagExpr(e.boostFlags, flags) ? { ...e, weight: (e.weight ?? 1) * 2 } : e));
+    .map((e) => (e.boostFlags && evalFlagExpr(e.boostFlags, flags) ? { ...e, weight: (e.weight ?? 1) * 2 } : e))
+    .map((e) => (e.members.some((m) => m.more) ? { ...e, members: e.members.map((m) => moreMembers(m, flags)) } : e));
   const name = ctx.locationName ?? '';
   const named = name ? open.filter((e) => e.locations?.length && groupFitsLocation(e, name)) : [];
   const entries = (named.length ? named : open).map((e) => ({ ...e, minDanger: undefined, maxDanger: undefined }));

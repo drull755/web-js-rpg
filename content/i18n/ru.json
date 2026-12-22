@@ -260,6 +260,8 @@
   "inv.err.combatOnly": "{item}: действует только в бою",
   "combat.ab.slowed": "{name}: холод сковывает, -{n} ОД.",
   "combat.ab.jammed": "{name}: системы сбоят, -{n} ОД.",
+  "combat.ab.hobbled": "{name}: перебиты ноги, -{n} ОД.",
+  "combat.ab.waterArc": "Разряд расходится по воде!",
   "combat.ab.shocked": "{name}: разряд сводит мышцы, -{n} ОД.",
   "combat.ab.chargeBlast": "Заряд взрывается!",
   "combat.ab.chargeSet": "{item}: заряд установлен. Взрыв — в начале вашего следующего хода.",

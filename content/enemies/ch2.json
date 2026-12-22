@@ -37,7 +37,6 @@
     "lootTable": "ch2_corpse_static_zealot",
     "xp": 150,
     "sight": 9,
-    "hostileWhen": "ch2_listeners_fate = hostile OR ch2_ash_road",
     "role": "рой ближнего боя"
   },
   {
@@ -353,7 +352,6 @@
       "count": 1,
       "max": 2
     },
-    "weakTo": "emp",
     "secondaryAttack": {
       "name": "Очередь",
       "name_en": "Burst",

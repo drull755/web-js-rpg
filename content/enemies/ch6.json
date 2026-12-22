@@ -38,7 +38,6 @@
     "lootTable": "ch6_corpse_letter_warden",
     "xp": 385,
     "sight": 11,
-    "hostileWhen": "ch6_order_hostile",
     "secondaryAttack": {
       "name": "Меч",
       "name_en": "Sword",
@@ -88,7 +87,9 @@
     "lootTable": "ch6_corpse_acolyte",
     "xp": 300,
     "sight": 11,
-    "callsHelp": "letter_warden",
+    "callsHelp": {
+      "enemy": "ch6_letter_warden"
+    },
     "role": "рядовой стрелок"
   },
   {
@@ -315,7 +316,6 @@
       "max": 2
     },
     "flying": true,
-    "spawnBoost": "ch5_nabat_ping OR ch5_storm = stopped",
     "role": "разведчик-стрелок"
   },
   {
@@ -358,10 +358,6 @@
     "xp": 650,
     "sight": 9,
     "boss": true,
-    "hpBonus": {
-      "flag": "ch4_sleepers = core_taken",
-      "pct": 20
-    },
     "secondaryAttack": {
       "name": "Очередь",
       "name_en": "Burst",

@@ -40,7 +40,6 @@
     "lootTable": "ch7_corpse_nabat_trooper",
     "xp": 360,
     "sight": 11,
-    "squad": 3,
     "role": "стрелок"
   },
   {
@@ -147,7 +146,6 @@
       "apCost": 5,
       "range": 10
     },
-    "extraNestWhen": "act1_order_paid OR ch2_record = order",
     "role": "стрелок (стационар)"
   },
   {
@@ -323,7 +321,6 @@
     "lootTable": "ch7_corpse_letter_zealot",
     "xp": 360,
     "sight": 11,
-    "spawnWhen": "ch6_feofan_fate = fled",
     "throws": "ch3_dynamite",
     "role": "гренадёр"
   },

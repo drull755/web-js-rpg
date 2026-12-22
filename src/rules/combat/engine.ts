@@ -397,6 +397,7 @@ function performAttack(
   const blast = traits.area?.shape === 'blast';
   const others = blast ? [] : collateral(state, map, a, traits, a.pos, t.pos, t.id);
   const landed = shootAt(state, rng, a, t, profile, chance, { ...opts, burst, stun }, shots, events);
+  if (landed) ab.waterArc(state, map, rng, a, t, profile.damage, profile.damageType, OPS, events);
   for (const o of others) {
     if (!o.alive || !a.alive) continue;
     o.aware = true;
@@ -495,7 +496,10 @@ function shootAt(
     });
     setHp(t, t.hp - dmg, events);
     ab.lifesteal(a, dmg, OPS, events);
-    if (t.hp > 0) ab.slowOnHit(a, t);
+    if (t.hp > 0) {
+      ab.slowOnHit(a, t);
+      ab.hitWeakPoint(t, opts.aimed);
+    }
     if (t.hp <= 0) {
       if (stun) ab.knockOut(t, events);
       else kill(t, events);

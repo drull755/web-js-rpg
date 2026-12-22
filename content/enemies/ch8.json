@@ -182,9 +182,8 @@
     "lootTable": "ch8_corpse_rodnik_sentinel",
     "xp": 490,
     "sight": 11,
-    "hostileWhen": "ch8_voice_stance in {reject, nabat} OR ch7_nabat_pact",
     "hpMod": {
-      "flag": "ch4_sleepers = woken",
+      "when": "ch4_sleepers = woken",
       "pct": -15
     },
     "role": "танк"
@@ -278,7 +277,6 @@
     "nonLethal": {
       "flag": "ch8_sleepers_spared"
     },
-    "spawnWhen": "ch8_voice_stance in {reject, nabat} OR ch7_nabat_pact",
     "role": "рой"
   },
   {
@@ -375,10 +373,6 @@
     "cloak": {
       "every": 3,
       "turns": 1
-    },
-    "hpBonus": {
-      "flag": "ch7_foundry = destroyed",
-      "pct": 10
     },
     "secondaryAttack": {
       "name": "Выстрел",

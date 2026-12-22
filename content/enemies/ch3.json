@@ -29,7 +29,6 @@
     "lootTable": "ch3_corpse_rust_enforcer",
     "xp": 245,
     "sight": 9,
-    "hostileWhen": "ch3_rust_hostile",
     "role": "танк"
   },
   {

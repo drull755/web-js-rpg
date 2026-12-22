@@ -240,7 +240,6 @@
     "lootTable": "ch5_corpse_sandbot",
     "xp": 350,
     "sight": 9,
-    "peacefulWhen": "ch5_way = beacons",
     "role": "танк"
   },
   {

@@ -5,6 +5,8 @@
 import { t as tr } from '../../core/i18n';
 import type { Rng } from '../../core/rng';
 import { addXp, effectiveAttributes, skillValue } from '../../model/character';
+import { getGame, hasGame } from '../../model/game';
+import { applyHpMod } from '../../world/storyForces';
 import type { ContainerState, PlayerState } from '../../model/types';
 import { decideAction } from '../../ai';
 import { applyAction, currentCombatant as engineCurrent, endCombatRewards, fleeAllowed, startCombat } from '../../rules/combat/engine';
@@ -31,7 +33,9 @@ export function combatMap(map: MapData): CombatMap {
 const spawnRng = new RngClass(hashSeed('spawn-enemies'));
 
 export function enemyFromSpawn(defId: string, pos: Point, idSuffix: string): Combatant {
-  return createEnemy(defId, pos, spawnRng, idSuffix);
+  const c = createEnemy(defId, pos, spawnRng, idSuffix);
+  if (hasGame()) applyHpMod(c, getGame().flags);
+  return c;
 }
 
 /** Ключ текстуры, кадр в листе и цвет заглушки для врага. */

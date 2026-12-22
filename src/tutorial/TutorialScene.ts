@@ -9,6 +9,7 @@
  * LocalMapScene.tutorialApi(). Здесь же «руки» сценария: ящик в сарае и учебная крыса.
  */
 import Phaser from 'phaser';
+import { onTap } from '../ui/tap';
 import { t, tk } from '../core/i18n';
 import { levelEvents } from '../model/character';
 import { findItemDef } from '../model/content';
@@ -338,7 +339,7 @@ export class TutorialScene extends Phaser.Scene {
 
     // Тап в любом месте закрывает подсказку (до этого ввод не уходит сцене ниже).
     this.blocker = this.add.zone(0, 0, W, H).setOrigin(0).setDepth(15).setInteractive();
-    this.blocker.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.dismiss());
+    onTap(this.blocker, () => this.dismiss());
     this.shown = { def, at: time, layoutKey: `${W}x${H}` };
     this.keepOnTop();
   }

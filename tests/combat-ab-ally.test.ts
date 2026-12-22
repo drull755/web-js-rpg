@@ -128,20 +128,17 @@ describe('nonLethal: «Оглушить»', () => {
 
 describe('схема возможностей', () => {
   it('неизвестное поле — предупреждение, кривая возможность отключается, загрузка не падает', () => {
-    const o: Record<string, unknown> = { id: 'x', summon: { every: 2 }, glow: true, tint: '#ffffff' };
+    const o: Record<string, unknown> = { id: 'x', summon: { every: 2 }, nonsense: true, tint: '#ffffff' };
     const w = sanitizeAbilities(o, 'test');
-    expect(w.some((s) => s.includes('glow'))).toBe(true);
+    expect(w.some((s) => s.includes('nonsense'))).toBe(true);
     expect(w.some((s) => s.includes('summon'))).toBe(true);
     expect(o.summon).toBeUndefined();
     expect(o.tint).toBe('#ffffff');
     expect(registerEnemyDef({ id: 'bad', name: 'x' }).length).toBeGreaterThan(0);
   });
 
-  it('контент врагов загружается; предупреждения схемы перечислены', () => {
+  it('контент врагов загружается без предупреждений: движок понимает каждое поле', () => {
     expect(allEnemyDefs().length).toBeGreaterThan(0);
-    // Сводка для сессии врагов: что движок не понял в content/enemies/*.json.
-    const warns = enemyContentWarnings().filter((w) => w.startsWith('content/'));
-    if (warns.length) console.warn(`Схема врагов (${warns.length}):\n${warns.join('\n')}`);
-    expect(Array.isArray(warns)).toBe(true);
+    expect(enemyContentWarnings()).toEqual([]);
   });
 });

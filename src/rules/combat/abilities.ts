@@ -23,6 +23,7 @@ import {
   type AbilityEventKind,
   type AbilityRuntime,
   type AuraDef,
+  type BodyPart,
   type CellZone,
   type Combatant,
   type CombatantId,
@@ -374,6 +375,19 @@ function doSummon(state: CombatState, map: CombatMap, rng: Rng, c: Combatant, s:
   events.push(ev(c.id, kind, tr(kind === 'build' ? 'combat.ab.build' : 'combat.ab.summon', { name: c.name, what: first.name, n: made.length }), { spawned: made }));
 }
 
+/** `callsHelp`: один раз за бой, если дожил до хода `turn` и такого бойца на его стороне ещё нет. */
+function callHelp(state: CombatState, map: CombatMap, rng: Rng, c: Combatant, events: CombatEvent[]): void {
+  const h = defOf(c)?.callsHelp;
+  const ab = runtime(c);
+  if (!h || ab.noSummon || ab.uses.help || ab.turns < (h.turn ?? 3)) return;
+  if (living(state).some((x) => x.enemyDefId === h.enemy && side(x) === side(c))) return;
+  const m = spawnCombatant(state, map, rng, h.enemy, c.pos, c);
+  if (!m) return;
+  ab.uses.help = 1;
+  runtime(m).summonedBy = c.id;
+  events.push(ev(c.id, 'summon', tr('combat.ab.summon', { name: c.name, what: m.name, n: 1 }), { spawned: [m.id] }));
+}
+
 function doDecoys(state: CombatState, map: CombatMap, rng: Rng, c: Combatant, events: CombatEvent[]): void {
   const d = defOf(c)?.decoys;
   if (!d || !c.enemyDefId || c.ab?.decoyOf) return;
@@ -603,6 +617,34 @@ export function slowOnHit(a: Combatant, t: Combatant): void {
   if (shock > 0) loseAp(t, shock, 'shock');
 }
 
+/** `weakPoints`: прицельное попадание по ногам отнимает ОД (за ход — один раз, попадания не складываются). */
+export function hitWeakPoint(t: Combatant, aimed: BodyPart | undefined): void {
+  if (!t.alive || (aimed !== 'leftLeg' && aimed !== 'rightLeg')) return;
+  const w = defOf(t)?.weakPoints?.find((x) => x.part === 'legs');
+  if (w) loseAp(t, w.apLoss, 'legs');
+}
+
+/**
+ * `waterArc`: электрический удар по цели, стоящей в воде, расходится по воде — урон атаки (с бронёй) всем
+ * в воде в радиусе, своим тоже. Сам носитель и нейтралы не страдают; цель свой урон уже получила.
+ */
+export function waterArc(state: CombatState, map: CombatMap, rng: Rng, a: Combatant, t: Combatant, dmg: DamageRange, type: DamageType, ops: EngineOps, events: CombatEvent[]): void {
+  const arc = defOf(a)?.waterArc;
+  const at = t.pos;
+  if (!arc || type !== 'electric' || !map.isWet?.(at.x, at.y)) return;
+  const wet = living(state).filter(
+    (x) => x.id !== a.id && x.id !== t.id && side(x) !== 'neutral' && !x.ab?.invulnerable && chebyshev(x.pos, at) <= arc.radius && map.isWet?.(x.pos.x, x.pos.y),
+  );
+  if (wet.length === 0) return;
+  events.push(ev(a.id, 'zone', tr('combat.ab.waterArc'), { at: { ...at } }));
+  for (const x of wet) {
+    const n = ops.armored(x, rollRange(rng, dmg), type);
+    events.push({ type: 'hit', who: a.id, target: x.id, damage: n, crit: false, part: 'torso', log: tr('combat.ab.strikeHit', { name: x.name, n }) });
+    ops.setHp(x, x.hp - n, events);
+    if (x.hp <= 0) ops.kill(x, events);
+  }
+}
+
 /** Отнять ОД в начале следующего хода; сильнейшая причина перекрывает, а не складывается. */
 function loseAp(t: Combatant, loss: number, by: NonNullable<AbilityRuntime['apLossBy']>): void {
   const tab = runtime(t);
@@ -687,7 +729,7 @@ export function onTurnStart(state: CombatState, map: CombatMap, rng: Rng, c: Com
     if (loss > 0) {
       c.ap -= loss;
       if (by === 'cold') ab.slowed = loss;
-      const key = by === 'cold' ? 'combat.ab.slowed' : by === 'emp' ? 'combat.ab.jammed' : by === 'shock' ? 'combat.ab.shocked' : 'combat.ab.netted';
+      const key = by === 'cold' ? 'combat.ab.slowed' : by === 'emp' ? 'combat.ab.jammed' : by === 'shock' ? 'combat.ab.shocked' : by === 'legs' ? 'combat.ab.hobbled' : 'combat.ab.netted';
       events.push(ev(c.id, 'net', tr(key, { name: c.name, n: loss })));
     }
   }
@@ -768,6 +810,7 @@ function active(state: CombatState, map: CombatMap, rng: Rng, c: Combatant, d: E
   }
   if (d.summon) doSummon(state, map, rng, c, d.summon, 'summon', events);
   if (d.build) doSummon(state, map, rng, c, d.build, 'build', events);
+  callHelp(state, map, rng, c, events);
   doDecoys(state, map, rng, c, events);
 
   if (d.telegraph && !(state.telegraphs ?? []).some((t) => t.owner === c.id) && ready(ab, 'telegraph', d.telegraph.every, d.telegraph.first ?? 1)) {

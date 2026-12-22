@@ -5,6 +5,7 @@
  * Запуск: `scene.launch('NpcMenu', { title, actions: [{ label, run, danger? }] })`.
  */
 import Phaser from 'phaser';
+import { onTap } from '../tap';
 import { t } from '../../core/i18n';
 import { pushBackHandler } from '../../platform/back';
 import { cssSize, fitCamera } from '../../platform/display';
@@ -64,7 +65,7 @@ export class NpcMenuScene extends Phaser.Scene {
     const p = theme.phosphor;
     const acts = [...this.data_.actions, { label: t('inv.btn.cancel'), run: () => undefined }];
     // Тап мимо меню закрывает его.
-    this.add.rectangle(0, 0, W, H, 0x000000, 0.35).setOrigin(0).setInteractive().on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.close());
+    onTap(this.add.rectangle(0, 0, W, H, 0x000000, 0.35).setOrigin(0).setInteractive(), () => this.close());
 
     const cols = Math.min(acts.length, Math.max(1, Math.floor((W - PAD * 4) / (BTN_W + GAP))));
     const rows = Math.ceil(acts.length / cols);

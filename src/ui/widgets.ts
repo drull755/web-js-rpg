@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { onTap } from './tap';
 import { getDpr } from '../platform/display';
 import { FONT_FAMILY, FONT_SIZE, MIN_TOUCH, METAL, theme } from './theme';
 
@@ -62,9 +63,7 @@ export function makeButton(
   button.setInteractive({ useHandCursor: true });
   button.on('pointerdown', () => bg.setFillStyle(METAL.dark.num));
   button.on('pointerout', () => bg.setFillStyle(METAL.base.num));
-  button.on('pointerup', () => {
-    bg.setFillStyle(METAL.base.num);
-    onClick();
-  });
+  button.on('pointerup', () => bg.setFillStyle(METAL.base.num));
+  onTap(button, onClick);
   return button;
 }

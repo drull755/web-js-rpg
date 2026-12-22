@@ -105,8 +105,6 @@
       "apCost": 3,
       "range": 1
     },
-    "weakTo": "emp",
-    "emp_kills": true,
     "role": "рой"
   },
   {
@@ -241,7 +239,6 @@
     "lootTable": "ch10_corpse_voice_warden",
     "xp": 595,
     "sight": 11,
-    "hostileWhen": "ch8_voice_stance = nabat",
     "allyUnit": {
       "when": "ch8_voice_stance in {trust, use}",
       "chapter": 10
@@ -285,7 +282,6 @@
     "xp": 480,
     "sight": 9,
     "nonLethal": true,
-    "countBoost": "ch7_foundry = active OR ch6_key_given",
     "role": "рой"
   },
   {
@@ -448,11 +444,6 @@
           }
         }
       }
-    ],
-    "alliesFromFlags": [
-      "ch7_drones_allied",
-      "ch8_warden_ally",
-      "ch9_choir_guard"
     ],
     "role": "финальный босс"
   },
