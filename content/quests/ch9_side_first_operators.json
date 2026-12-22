@@ -11,6 +11,7 @@
   "stages": [
     {
       "id": "wake",
+      "where": "ch9_choir_gate",
       "mode": "anyOf",
       "description": "Разбудить Авдеева: своими силами, по протоколу Сабины или с её помощью. Или оставить спать.",
       "objectives": [
@@ -44,6 +45,7 @@
     },
     {
       "id": "council",
+      "where": "ch9_council_camp",
       "description": "Авдеев хочет рассказать правду тем, кто сорок лет жил по его приказу.",
       "objectives": [
         {

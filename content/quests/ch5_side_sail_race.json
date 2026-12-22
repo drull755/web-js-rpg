@@ -7,6 +7,7 @@
   "stages": [
     {
       "id": "race",
+      "where": "ch5_drifter_camp",
       "mode": "anyOf",
       "description": "«Хромая» ждёт у столба на краю кочевья: три колеса и характер.",
       "objectives": [

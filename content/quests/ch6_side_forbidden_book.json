@@ -7,6 +7,7 @@
   "stages": [
     {
       "id": "take",
+      "where": "ch6_scriptorium",
       "description": "«Учебник агронома» лежит в хранилище запрещённых книг, третья полка слева.",
       "objectives": [
         {
@@ -25,6 +26,7 @@
     },
     {
       "id": "copy",
+      "where": "ch6_readers_den",
       "description": "Книга у тебя. Читатели хотят снять копию.",
       "objectives": [
         {
@@ -43,6 +45,7 @@
     },
     {
       "id": "deliver",
+      "where": "hub_well",
       "description": "Копия у Нины. Оригинал нужен тому, у кого есть земля: Глебу в Колодце.",
       "objectives": [
         {

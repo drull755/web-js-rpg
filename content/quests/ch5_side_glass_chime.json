@@ -7,6 +7,7 @@
   "stages": [
     {
       "id": "glass",
+      "where": "ch5_glass_dunes",
       "description": "Фульгуриты торчат из песка в Стеклянных дюнах. Нужно шесть.",
       "objectives": [
         {
@@ -25,6 +26,7 @@
     },
     {
       "id": "give",
+      "where": "ch5_drifter_camp",
       "description": "Шесть стеклянных корней звенят в мешке. Отнести их Ильге.",
       "objectives": [
         {

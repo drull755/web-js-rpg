@@ -7,6 +7,7 @@
   "stages": [
     {
       "id": "collect",
+      "where": "ch7_barracks",
       "description": "Жетоны взвода — в Казармах: в шкафчиках, на плацу и на тех, кто до сих пор ходит.",
       "mode": "anyOf",
       "objectives": [

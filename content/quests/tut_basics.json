@@ -7,6 +7,7 @@
   "stages": [
     {
       "id": "shed",
+      "where": "start",
       "description": "Расти просит принести ящик с инструментами из сарая у лагеря. Там же валяется обрез — его можно забрать себе.",
       "objectives": [
         { "id": "box", "type": "flag", "flag": "tut:toolbox", "value": true, "text": "Принести Расти ящик с инструментами" }
@@ -15,6 +16,7 @@
     },
     {
       "id": "fight",
+      "where": "start",
       "description": "У забора лагеря скребётся гигантская крыса. Расти велел её прогнать.",
       "objectives": [
         { "id": "rat", "type": "kill", "enemyType": "giant_rat", "count": 1, "text": "Убить крысу у лагеря" }
@@ -23,6 +25,7 @@
     },
     {
       "id": "report",
+      "where": "start",
       "description": "Крыса больше не скребётся. Расти ждёт новостей.",
       "onEnter": [{ "type": "flag", "flag": "tut:rat_dead", "value": true }],
       "objectives": [

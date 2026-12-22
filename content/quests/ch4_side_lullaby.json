@@ -7,6 +7,7 @@
   "stages": [
     {
       "id": "pages",
+      "where": "ch4_zaton_station",
       "description": "Спящие когда-то записывали колыбельную на бумажках. Три лежат в капсулах станции, одну унесло в шахты.",
       "objectives": [
         {
@@ -25,6 +26,7 @@
     },
     {
       "id": "sing",
+      "where": "ch4_zaton_station",
       "description": "Все страницы у тебя. Осталось допеть.",
       "objectives": [
         {

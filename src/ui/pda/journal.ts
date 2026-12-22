@@ -2,8 +2,10 @@
  * Вкладка КПК «ЖУРН» (spec 8.3): фильтры активные / выполненные / проваленные, слева список
  * заданий, справа карточка выбранного — заказчик, срок, где цель, описание стадии, цели с
  * отметками и счётчиками, заметки-улики. Если игрок знает, где цель, — «отметить на карте»
- * (флаг trackedQuest; маркер рисует карта).
+ * (флаг trackedQuest; маркер рисует карта). Ещё два раздела — «СЮЖЕТ» (пересказ пройденных глав) и
+ * «КТО И ЧТО» (справочник); их тексты и условия — `src/chronicle`.
  */
+import { GUIDE_GROUPS, isChapterQuest, openChapters, openGuide, type OpenArticle, type OpenChapter, type OpenGuideArticle } from '../../chronicle';
 import { t } from '../../core/i18n';
 import { getGame, hasGame } from '../../model/game';
 import type { QuestState } from '../../model/gameState';
@@ -17,8 +19,11 @@ import { charsFit, wrapText } from '../textwrap';
 import { FONT_SIZE, MIN_TOUCH, theme } from '../theme';
 import { termText, type TabCtx } from './tab';
 
-type Filter = 'active' | 'completed' | 'failed';
-const FILTERS: Filter[] = ['active', 'completed', 'failed'];
+type QuestFilter = 'active' | 'completed' | 'failed';
+type Filter = QuestFilter | 'story' | 'guide';
+const FILTERS: Filter[] = ['active', 'completed', 'failed', 'story', 'guide'];
+/** Столько места справа от фильтров нужно кнопке «отметить на карте». */
+const TRACK_W = 156;
 const LINE = 18;
 
 /** Состояние вкладки между перерисовками. */
@@ -32,33 +37,87 @@ export function buildJournalTab(ctx: TabCtx): void {
     return;
   }
   const all = quests.allQuests().reverse(); // свежие сверху
-  const byFilter = (f: Filter) => all.filter((q) => q.status === f);
-  const shown = byFilter(journalState.filter);
-  if (!shown.some((q) => q.id === journalState.selected)) journalState.selected = shown[0]?.id;
-  const sel = shown.find((q) => q.id === journalState.selected);
-  const def = sel ? quests.getQuestDef(sel.id) : undefined;
+  const { filter } = journalState;
 
-  // фильтры
+  // фильтры: ширина по подписи, а не поровну — иначе пять кнопок и «отметить на карте» не помещаются
   const fh = MIN_TOUCH - 6;
-  const fw = Math.min(150, Math.floor((r.w * 0.62) / FILTERS.length) - 4);
+  const labels = FILTERS.map((f) => tf(`journal.filter.${f}`, { n: all.filter((q) => q.status === f).length }));
+  const natural = labels.map((s) => Math.max(MIN_TOUCH, Math.ceil((s.length * FONT_SIZE.body) / 2) + 16));
+  const room = r.w - TRACK_W - FILTERS.length * 4;
+  const k = Math.min(1, room / natural.reduce((s, w) => s + w, 0));
+  let fx = r.x;
   FILTERS.forEach((f, i) => {
+    const fw = Math.floor(natural[i]! * k);
     ctx
       .own(
-        new TermButton(scene, r.x + i * (fw + 4), r.y, fw, fh, tf(`journal.filter.${f}`, { n: byFilter(f).length }), () => {
+        new TermButton(scene, fx, r.y, fw, fh, labels[i]!, () => {
           journalState.filter = f;
           journalState.scroll = undefined;
           journalState.selected = undefined;
           ctx.redraw();
         }),
       )
-      .setSelected(journalState.filter === f);
+      .setSelected(filter === f);
+    fx += fw + 4;
   });
+
+  const top = r.y + MIN_TOUCH + 2;
+  const bodyH = r.y + r.h - top;
+  const listW = Math.floor(r.w * 0.36);
+  const card = { x: r.x + listW + 14, y: top, w: r.w - listW - 14, h: bodyH };
+  /** Список слева: строка без id (заголовок группы) не выбирается. */
+  const buildList = (rows: ListRow[], ids: (string | undefined)[]) => {
+    const list = ctx.own(
+      new TermList(scene, r.x, top, listW, bodyH, MIN_TOUCH - 4, (i) => {
+        if (!ids[i]) return;
+        journalState.selected = ids[i];
+        ctx.redraw();
+      }),
+    );
+    list.setRows(rows);
+    // список пересоздаётся на каждый тап: прокрутка сохраняется, к выбранному мотаем только при первом показе
+    const first = journalState.scroll === undefined;
+    list.keepScroll(journalState.scroll, (v) => (journalState.scroll = v));
+    list.setSelected(journalState.selected ? ids.indexOf(journalState.selected) : -1, first);
+    ctx.own(scene.add.rectangle(card.x - 7, top, 1, bodyH, p.dark.num).setOrigin(0.5, 0));
+  };
+  const buildCard = (rows: ListRow[]) =>
+    ctx.own(new TermList(scene, card.x - 6, card.y, card.w + 6, card.h, LINE, () => undefined)).setRows(rows);
+  const chars = charsFit(card.w - 16, FONT_SIZE.body);
+
+  if (filter === 'story') {
+    const chapters = openChapters(getGame());
+    const chapter = chapters.find((c) => c.id === journalState.selected) ?? chapters.at(-1);
+    if (!chapter) return;
+    journalState.selected = chapter.id;
+    buildList(
+      // «Глава 5. Пыльная стена» с пометкой «сейчас» в список не влезает — слева только номер и название
+      chapters.map((c) => ({ text: c.title.replace(/^\D+/, ''), right: c.current ? t('journal.current') : undefined })),
+      chapters.map((c) => c.id),
+    );
+    buildCard(chapterRows(chapter, nextStep(chapter, all), chars));
+    return;
+  }
+  if (filter === 'guide') {
+    const articles = openGuide(getGame());
+    const article = articles.find((a) => a.id === journalState.selected) ?? articles[0];
+    journalState.selected = article?.id;
+    const { rows, ids } = guideList(articles);
+    buildList(rows.length ? rows : [{ text: t('journal.empty.guide'), dim: true }], ids);
+    if (article) buildCard(articleRows(article, chars));
+    return;
+  }
+
+  const shown = all.filter((q) => q.status === filter);
+  if (!shown.some((q) => q.id === journalState.selected)) journalState.selected = shown[0]?.id;
+  const sel = shown.find((q) => q.id === journalState.selected);
+  const def = sel ? quests.getQuestDef(sel.id) : undefined;
 
   // «отметить на карте» — только для активного с известной целью
   const target = sel?.status === 'active' ? quests.questTarget(sel.id) : undefined;
   if (sel && target?.known) {
     const tracked = quests.getTrackedQuest() === sel.id;
-    const bw = Math.min(200, r.w - FILTERS.length * (fw + 4) - 4);
+    const bw = Math.min(200, r.x + r.w - fx);
     ctx
       .own(
         new TermButton(scene, r.x + r.w - bw, r.y, bw, fh, t(tracked ? 'journal.tracked' : 'journal.track'), () => {
@@ -70,40 +129,64 @@ export function buildJournalTab(ctx: TabCtx): void {
       .setSelected(tracked);
   }
 
-  const top = r.y + MIN_TOUCH + 2;
-  const bodyH = r.y + r.h - top;
-  const listW = Math.floor(r.w * 0.36);
-  const list = ctx.own(
-    new TermList(scene, r.x, top, listW, bodyH, MIN_TOUCH - 4, (i) => {
-      const q = shown[i];
-      if (!q) return;
-      journalState.selected = q.id;
-      ctx.redraw();
-    }),
-  );
   const tracked = quests.getTrackedQuest();
-  list.setRows(
+  buildList(
     shown.length === 0
-      ? [{ text: t(`journal.empty.${journalState.filter}`), dim: true }]
+      ? [{ text: t(`journal.empty.${filter}`), dim: true }]
       : shown.map((q) => ({
           text: quests.getQuestDef(q.id)?.title ?? q.id,
           right: q.id === tracked ? '◉' : undefined,
           dim: q.status !== 'active',
         })),
+    shown.map((q) => q.id),
   );
-  // список пересоздаётся на каждый тап: прокрутка сохраняется, к выбранному мотаем только при первом показе
-  const first = journalState.scroll === undefined;
-  list.keepScroll(journalState.scroll, (v) => (journalState.scroll = v));
-  list.setSelected(shown.findIndex((q) => q.id === journalState.selected), first);
 
-  const card = { x: r.x + listW + 14, y: top, w: r.w - listW - 14, h: bodyH };
-  ctx.own(scene.add.rectangle(card.x - 7, top, 1, bodyH, p.dark.num).setOrigin(0.5, 0));
   if (!sel || !def) {
     if (shown.length > 0) termText(ctx, card.x, card.y, t('journal.select'), { color: p.dim.css });
     return;
   }
-  const rows = questCardRows(sel, def, charsFit(card.w - 16, FONT_SIZE.body));
-  ctx.own(new TermList(scene, card.x - 6, card.y, card.w + 6, card.h, LINE, () => undefined)).setRows(rows);
+  buildCard(questCardRows(sel, def, chars));
+}
+
+const wrapped = (s: string, chars: number, o: Partial<ListRow> = {}): ListRow[] =>
+  wrapText(s, chars).map((text) => ({ text, ...o }));
+
+/** Заголовок и абзацы через пустую строку. */
+export function articleRows(a: OpenArticle, chars: number): ListRow[] {
+  const rows = wrapped(a.title.toUpperCase(), chars, { bright: true });
+  for (const text of a.texts) rows.push({ text: '' }, ...wrapped(text, chars));
+  return rows;
+}
+
+/** Глава: пересказ и, если она идёт сейчас, — что делать дальше. */
+export function chapterRows(c: OpenChapter, next: string | undefined, chars: number): ListRow[] {
+  const rows = articleRows(c, chars);
+  if (next) rows.push({ text: '' }, ...wrapped(tf('journal.next', { text: next }), chars, { bright: true }));
+  return rows;
+}
+
+/** Описание стадии главного задания текущей главы. */
+function nextStep(c: OpenChapter, all: readonly QuestState[]): string | undefined {
+  const q = c.current ? all.find((x) => x.status === 'active' && isChapterQuest(x.id, c.id)) : undefined;
+  const def = q && quests.getQuestDef(q.id);
+  return def ? currentStage(q, def)?.description : undefined;
+}
+
+/** Список справочника: статьи под заголовками групп (у заголовка нет id). */
+export function guideList(articles: readonly OpenGuideArticle[]): { rows: ListRow[]; ids: (string | undefined)[] } {
+  const rows: ListRow[] = [];
+  const ids: (string | undefined)[] = [];
+  for (const group of GUIDE_GROUPS) {
+    const own = articles.filter((a) => a.group === group);
+    if (own.length === 0) continue;
+    rows.push({ text: `— ${t(`journal.guide.${group}`)} —`, dim: true });
+    ids.push(undefined);
+    for (const a of own) {
+      rows.push({ text: a.title });
+      ids.push(a.id);
+    }
+  }
+  return { rows, ids };
 }
 
 /** Строки карточки квеста (чистая функция — проверяется в тестах). */
@@ -127,6 +210,10 @@ export function questCardRows(q: QuestState, def: QuestDef, chars: number): List
     push(target ? tf('journal.where', { name: quests.locationName(target.locationId, def) }) : t('journal.whereUnknown'), {
       dim: !target,
     });
+    if (def.summary) {
+      rows.push({ text: '' });
+      push(tf('journal.why', { text: def.summary }));
+    }
     rows.push({ text: '' });
     push(stage.description);
     rows.push({ text: '' });
@@ -148,8 +235,9 @@ export function questCardRows(q: QuestState, def: QuestDef, chars: number): List
       );
     }
   } else {
-    if (def.summary) push(def.summary);
+    if (def.summary) push(tf('journal.about', { text: def.summary }));
     const outcome = q.outcome ? def.outcomes?.[q.outcome]?.title : undefined;
+    if (outcome) rows.push({ text: '' });
     if (outcome) push(tf('journal.outcome', { text: outcome }), { bright: q.status === 'completed' });
   }
 

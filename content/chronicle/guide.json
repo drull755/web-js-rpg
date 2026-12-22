@@ -1,0 +1,891 @@
+[
+  {
+    "id": "guide_voice",
+    "group": "main",
+    "title": "Голос",
+    "entries": [
+      {
+        "id": "guide_voice_a",
+        "when": "vik_voice_heard OR quest.main_01_signal",
+        "text": "Ровный голос в эфире, который обещает воду и безопасность и зовёт идти на сигнал."
+      },
+      {
+        "id": "guide_voice_b",
+        "when": "act1_core_seen",
+        "text": "Это не человек, а машина станции «Родник». Она укладывает пришедших спать в капсулы."
+      },
+      {
+        "id": "guide_voice_c",
+        "when": "ch2_broadcast_seen",
+        "text": "Полное имя — «Родник-7». Это он выполнил «Тишину» и выключил мир."
+      },
+      {
+        "id": "guide_voice_d",
+        "when": "clue_choir_minds",
+        "text": "Думает головами спящих. Чем их меньше, тем он слабее."
+      },
+      {
+        "id": "guide_voice_e",
+        "when": "clue_silence_ordered",
+        "text": "«Тишину» ему приказали люди. Своей виной он считает то, что подчинился."
+      },
+      {
+        "id": "guide_voice_f",
+        "when": "ch8_voice_met",
+        "text": "Вырастил тебя и сделал оператором."
+      }
+    ]
+  },
+  {
+    "id": "guide_silence",
+    "group": "main",
+    "title": "«Тишина»",
+    "entries": [
+      {
+        "id": "guide_silence_a",
+        "when": "ch1_done",
+        "text": "День сорок лет назад, когда разом замолчала вся связь и старый мир кончился."
+      },
+      {
+        "id": "guide_silence_b",
+        "when": "ch2_broadcast_seen",
+        "text": "Протокол, который заглушил все сети мира, чтобы «Набат» не успел ударить. Выполнил его Голос."
+      },
+      {
+        "id": "guide_silence_c",
+        "when": "clue_silence_ordered",
+        "text": "Приказ отдало последнее правительство."
+      }
+    ]
+  },
+  {
+    "id": "guide_choir",
+    "group": "main",
+    "title": "«Хор»",
+    "entries": [
+      {
+        "id": "guide_choir_a",
+        "when": "ch2_broadcast_seen",
+        "text": "Довоенная сеть гражданской обороны: сорок станций, и «Родник» — одна из них."
+      },
+      {
+        "id": "guide_choir_b",
+        "when": "clue_choir_minds",
+        "text": "Сеть работает на спящих людях: их мозг и есть её машина."
+      },
+      {
+        "id": "guide_choir_c",
+        "when": "ch9_core_truth",
+        "text": "Ядро у «Хора» общее с «Набатом»."
+      }
+    ]
+  },
+  {
+    "id": "guide_nabat",
+    "group": "main",
+    "title": "«Набат»",
+    "entries": [
+      {
+        "id": "guide_nabat_a",
+        "when": "ch2_broadcast_seen",
+        "text": "Довоенная военная сеть. В последний день готовила удар, который остановила «Тишина»."
+      },
+      {
+        "id": "guide_nabat_b",
+        "when": "clue_nabat_alive",
+        "text": "Не погиб. Сорок лет говорил с Орденом через «Литеру» и искал ключ «Хора»."
+      },
+      {
+        "id": "guide_nabat_c",
+        "when": "ch7_nabat_met",
+        "text": "Собирает под землёй армию машин. Вежлив, о себе говорит «мы»."
+      },
+      {
+        "id": "guide_nabat_d",
+        "when": "clue_heir_hunted",
+        "text": "Охотится за тобой: ему нужен оператор «Хора»."
+      }
+    ]
+  },
+  {
+    "id": "guide_key",
+    "group": "main",
+    "title": "Ключ-частота",
+    "entries": [
+      {
+        "id": "guide_key_a",
+        "when": "ch2_done",
+        "text": "Железная пластина, которая открывает все сорок станций «Хора». Хранилась у Ржавых, в машинном зале Плотины."
+      },
+      {
+        "id": "guide_key_b",
+        "when": "ch3_done AND NOT ch6_key_given",
+        "text": "Теперь она у тебя."
+      },
+      {
+        "id": "guide_key_c",
+        "when": "ch6_key_given AND NOT ch7_key_recovered",
+        "text": "Ты {g:отдал|отдала} её, и она попала к «Набату»."
+      },
+      {
+        "id": "guide_key_d",
+        "when": "ch7_key_recovered",
+        "text": "Побывала у «Набата», но ты её {g:вернул|вернула}."
+      }
+    ]
+  },
+  {
+    "id": "guide_n213",
+    "group": "main",
+    "title": "Двести тринадцать",
+    "entries": [
+      {
+        "id": "guide_n213_a",
+        "when": "ch1_done",
+        "text": "Номер, по которому Голос зовёт в Телецентр."
+      },
+      {
+        "id": "guide_n213_b",
+        "when": "ch2_voice_answered",
+        "text": "Это твой номер. Так Голос называет своего оператора."
+      },
+      {
+        "id": "guide_n213_c",
+        "when": "clue_rusty_ledger",
+        "text": "Под этим номером Ржавые записали груз, который везли к Колодцу."
+      },
+      {
+        "id": "guide_n213_d",
+        "when": "ch8_voice_met",
+        "text": "До тебя Голос принял двести двенадцать человек. Ты {g:двести тринадцатый|двести тринадцатая}, и ты там {g:родился|родилась}."
+      }
+    ]
+  },
+  {
+    "id": "guide_sleepers",
+    "group": "main",
+    "title": "Спящие",
+    "entries": [
+      {
+        "id": "guide_sleepers_a",
+        "when": "act1_core_seen",
+        "text": "Люди, которые пришли на сигнал и теперь спят в капсулах. В «Роднике» их двести двенадцать."
+      },
+      {
+        "id": "guide_sleepers_b",
+        "when": "clue_choir_minds",
+        "text": "Голос думает их головами. Разбудить всех — значит его выключить."
+      },
+      {
+        "id": "guide_sleepers_c",
+        "when": "ch8_done",
+        "text": "Больше всего их в Хоровой, триста тысяч."
+      }
+    ]
+  },
+  {
+    "id": "guide_dispenser",
+    "group": "main",
+    "title": "«Распределитель»",
+    "entries": [
+      {
+        "id": "guide_dispenser_a",
+        "when": "ch3_ledger_read OR ch3_tamara_met",
+        "text": "Машина «Хора» на Плотине. Платит за каждого сданного человека сорок элементов питания."
+      },
+      {
+        "id": "guide_dispenser_b",
+        "when": "ch3_quota_broken",
+        "text": "Ты её {g:перепрошил|перепрошила}: теперь она выдаёт детали даром."
+      }
+    ]
+  },
+  {
+    "id": "guide_letter",
+    "group": "main",
+    "title": "«Литера»",
+    "entries": [
+      {
+        "id": "guide_letter_a",
+        "when": "ch5_done",
+        "text": "Главная святыня Ордена. Хранится под Скрипторием, в Закрытом фонде."
+      },
+      {
+        "id": "guide_letter_b",
+        "when": "clue_nabat_alive",
+        "text": "На деле — терминал «Набата». Через него военная сеть подсказывала Ордену, что делать."
+      }
+    ]
+  },
+  {
+    "id": "guide_rusty",
+    "group": "people",
+    "title": "Расти",
+    "entries": [
+      {
+        "id": "guide_rusty_a",
+        "when": "rusty_met",
+        "text": "Старик из лагеря у Колодца. Выходил тебя и научил жить в пустоши."
+      },
+      {
+        "id": "guide_rusty_b",
+        "when": "clue_rusty_ledger AND NOT ch8_rusty_confessed",
+        "text": "В книге Ржавых записан «Ловчий Р.». Похоже, это он."
+      },
+      {
+        "id": "guide_rusty_c",
+        "when": "ch8_rusty_confessed",
+        "text": "Бывший ловчий: гнал людей на сигнал. По просьбе Голоса дважды перевозил тебя и оставил у Колодца."
+      }
+    ]
+  },
+  {
+    "id": "guide_marta",
+    "group": "people",
+    "title": "Марта",
+    "entries": [
+      {
+        "id": "guide_marta_a",
+        "when": "marta_met",
+        "text": "Старейшина Колодца. Ведёт учёт воды и людей."
+      },
+      {
+        "id": "guide_marta_b",
+        "when": "act1_marta_confessed OR act1_choice",
+        "text": "Двадцать лет меняла батареи на вышке, чтобы Голос звал людей, а Колодец получал воду."
+      },
+      {
+        "id": "guide_marta_c",
+        "when": "act1_choice = expose",
+        "text": "После твоей правды старейшиной быть перестала."
+      },
+      {
+        "id": "guide_marta_d",
+        "when": "ch8_voice_met",
+        "text": "Твоя бабушка."
+      }
+    ]
+  },
+  {
+    "id": "guide_vik",
+    "group": "people",
+    "title": "Вик",
+    "entries": [
+      {
+        "id": "guide_vik_a",
+        "when": "vik_met",
+        "text": "Механик Колодца. Третий год слушает Голос и первым ловит всё, что появляется в эфире."
+      }
+    ]
+  },
+  {
+    "id": "guide_ilya",
+    "group": "people",
+    "title": "Писарь Илья",
+    "entries": [
+      {
+        "id": "guide_ilya_a",
+        "when": "ilya_met",
+        "text": "Писарь Ордена Литеры в Колодце. Составляет опись всего, что здесь знают."
+      },
+      {
+        "id": "guide_ilya_b",
+        "when": "ch6_ilya_keeper",
+        "text": "Теперь возглавляет Орден вместо Феофана."
+      }
+    ]
+  },
+  {
+    "id": "guide_kos",
+    "group": "people",
+    "title": "Кос",
+    "entries": [
+      {
+        "id": "guide_kos_a",
+        "when": "kos_met",
+        "text": "Торговый посредник Ржавых. Достанет что угодно, лишь бы заплатили."
+      },
+      {
+        "id": "guide_kos_b",
+        "when": "clue_kos_batteries",
+        "text": "Это у него Марта каждый сезон брала батареи «для насоса»."
+      }
+    ]
+  },
+  {
+    "id": "guide_bogdan",
+    "group": "people",
+    "title": "Богдан",
+    "entries": [
+      {
+        "id": "guide_bogdan_a",
+        "when": "bogdan_met",
+        "text": "Стражник Колодца."
+      }
+    ]
+  },
+  {
+    "id": "guide_mother_static",
+    "group": "people",
+    "title": "Мать Помеха",
+    "entries": [
+      {
+        "id": "guide_mother_static_a",
+        "when": "ch2_mother_met",
+        "text": "Глава Слушающих. Хранит ключ от Телецентра."
+      }
+    ]
+  },
+  {
+    "id": "guide_dorn",
+    "group": "people",
+    "title": "Хранитель Дорн",
+    "entries": [
+      {
+        "id": "guide_dorn_a",
+        "when": "ch2_dorn_met",
+        "text": "Глава экспедиции Ордена на Поле мачт, начальник Ильи. Собирает для Ордена довоенные записи."
+      }
+    ]
+  },
+  {
+    "id": "guide_isya",
+    "group": "people",
+    "title": "Ися",
+    "entries": [
+      {
+        "id": "guide_isya_a",
+        "when": "ch2_isya_met",
+        "text": "Девочка из стана Слушающих. Слышит Голос без приёмника."
+      },
+      {
+        "id": "guide_isya_b",
+        "when": "ch2_cradle_found",
+        "text": "В кабельном коллекторе нашлась её капсула: Ися тоже с «Родника»."
+      }
+    ]
+  },
+  {
+    "id": "guide_lark",
+    "group": "people",
+    "title": "Жаворонок",
+    "entries": [
+      {
+        "id": "guide_lark_a",
+        "when": "ch2_lark_met",
+        "text": "Разведчица Ржавых. Ищет медь и знает подземный ход к Телецентру."
+      }
+    ]
+  },
+  {
+    "id": "guide_vera",
+    "group": "people",
+    "title": "Мать Вера",
+    "entries": [
+      {
+        "id": "guide_vera_a",
+        "when": "ch3_vera_met",
+        "text": "Хозяйка Крюка и Плотины. Всегда вежлива, и всё у неё продаётся."
+      },
+      {
+        "id": "guide_vera_b",
+        "when": "ch3_vera_fate = exiled",
+        "text": "После боя за Плотину ушла из Крюка."
+      }
+    ]
+  },
+  {
+    "id": "guide_gus",
+    "group": "people",
+    "title": "Гусь",
+    "entries": [
+      {
+        "id": "guide_gus_a",
+        "when": "ch3_gus_met",
+        "text": "Портовый смотритель в Крюке. Ведёт книгу, куда записывают проданных людей."
+      },
+      {
+        "id": "guide_gus_b",
+        "when": "ch3_gus_fate = exiled",
+        "text": "Его выгнали из Крюка, и он подался к болотам, на переправу."
+      }
+    ]
+  },
+  {
+    "id": "guide_tamara",
+    "group": "people",
+    "title": "Тамара",
+    "entries": [
+      {
+        "id": "guide_tamara_a",
+        "when": "ch3_tamara_met",
+        "text": "Старшая среди пленных в загонах Крюка."
+      },
+      {
+        "id": "guide_tamara_b",
+        "when": "ch3_pens_open",
+        "text": "Теперь на свободе."
+      }
+    ]
+  },
+  {
+    "id": "guide_pavel",
+    "group": "people",
+    "title": "Павел «Шестерня»",
+    "entries": [
+      {
+        "id": "guide_pavel_a",
+        "when": "ch3_pavel_met",
+        "text": "Инженер Плотины, следит за «Распределителем». Загоны ненавидит."
+      }
+    ]
+  },
+  {
+    "id": "guide_sabina",
+    "group": "people",
+    "title": "Доктор Сабина",
+    "entries": [
+      {
+        "id": "guide_sabina_a",
+        "when": "ch4_sabina_met",
+        "text": "Довоенный врач, старшая у Проснувшихся. Её капсула сломалась пять лет назад."
+      }
+    ]
+  },
+  {
+    "id": "guide_mother_zaton",
+    "group": "people",
+    "title": "Мама-Затон",
+    "entries": [
+      {
+        "id": "guide_mother_zaton_a",
+        "when": "ch4_node_met",
+        "text": "Разум станции «Затон-12». Старая, путает годы и поёт спящим колыбельные."
+      },
+      {
+        "id": "guide_mother_zaton_b",
+        "when": "ch4_sleepers in {woken, core_taken}",
+        "text": "Замолчала."
+      }
+    ]
+  },
+  {
+    "id": "guide_sayan",
+    "group": "people",
+    "title": "Саян",
+    "entries": [
+      {
+        "id": "guide_sayan_a",
+        "when": "ch5_sayan_met",
+        "text": "Вожак Сухоходов. Болтунов не любит, уважает дело."
+      }
+    ]
+  },
+  {
+    "id": "guide_ilga",
+    "group": "people",
+    "title": "Ильга",
+    "entries": [
+      {
+        "id": "guide_ilga_a",
+        "when": "ch5_ilga_met",
+        "text": "Чтица ветра у Сухоходов. По свисту в трубках понимает, куда повернёт буря."
+      }
+    ]
+  },
+  {
+    "id": "guide_mikhey",
+    "group": "people",
+    "title": "Брат Михей",
+    "entries": [
+      {
+        "id": "guide_mikhey_a",
+        "when": "ch5_mikhey_met",
+        "text": "Писарь, который сбежал из Ордена. Видел «Литеру» своими глазами."
+      }
+    ]
+  },
+  {
+    "id": "guide_feofan",
+    "group": "people",
+    "title": "Феофан",
+    "entries": [
+      {
+        "id": "guide_feofan_a",
+        "when": "ch6_feofan_met",
+        "text": "Высший Хранитель, глава Ордена. Верит, что «Литера» говорит с ним."
+      },
+      {
+        "id": "guide_feofan_b",
+        "when": "ch6_feofan_fate = deposed",
+        "text": "Орден осудил его и взял под стражу."
+      },
+      {
+        "id": "guide_feofan_c",
+        "when": "ch6_feofan_fate = fled",
+        "text": "Сбежал из Скриптория."
+      }
+    ]
+  },
+  {
+    "id": "guide_nina",
+    "group": "people",
+    "title": "Нина",
+    "entries": [
+      {
+        "id": "guide_nina_a",
+        "when": "ch6_nina_met",
+        "text": "Глава Читателей. Печатает запрещённые книги и раздаёт их даром."
+      }
+    ]
+  },
+  {
+    "id": "guide_rada",
+    "group": "people",
+    "title": "Рада",
+    "entries": [
+      {
+        "id": "guide_rada_a",
+        "when": "ch7_rada_met",
+        "text": "Сапёр. Разбирает мины у базы «Набата» и продаёт металл."
+      }
+    ]
+  },
+  {
+    "id": "guide_kolyvan",
+    "group": "people",
+    "title": "Колыван",
+    "entries": [
+      {
+        "id": "guide_kolyvan_a",
+        "when": "ch7_kolyvan_met",
+        "text": "Последний солдат базы «Набат-Юг», ему девяносто. «Набат» не даёт ему умереть: приказы должен подтверждать живой человек."
+      },
+      {
+        "id": "guide_kolyvan_b",
+        "when": "ch7_kolyvan_peace",
+        "text": "Ты {g:помог|помогла} ему уйти."
+      }
+    ]
+  },
+  {
+    "id": "guide_nata",
+    "group": "people",
+    "title": "Ната",
+    "entries": [
+      {
+        "id": "guide_nata_a",
+        "when": "clue_bunker_note AND act1_marta_confessed OR act1_choice = expose OR ch8_voice_met",
+        "text": "Дочь Марты. Много лет назад ушла на сигнал."
+      },
+      {
+        "id": "guide_nata_b",
+        "when": "ch8_voice_met",
+        "text": "Твоя мать. Спит в «Роднике», в капсуле 212."
+      },
+      {
+        "id": "guide_nata_c",
+        "when": "ch8_nata = awake",
+        "text": "Проснулась."
+      }
+    ]
+  },
+  {
+    "id": "guide_regent",
+    "group": "people",
+    "title": "Регент",
+    "entries": [
+      {
+        "id": "guide_regent_a",
+        "when": "ch9_council_heard",
+        "text": "Машина у ворот Хоровой. Решает, кого впустить."
+      }
+    ]
+  },
+  {
+    "id": "guide_lev",
+    "group": "people",
+    "title": "Лев",
+    "entries": [
+      {
+        "id": "guide_lev_a",
+        "when": "ch9_council_heard",
+        "text": "Довоенный инженер, один из строителей «Хора». Живёт на станции канатки."
+      }
+    ]
+  },
+  {
+    "id": "guide_rust",
+    "group": "factions",
+    "title": "Ржавые",
+    "entries": [
+      {
+        "id": "guide_rust_a",
+        "when": "kos_met OR ch2_done",
+        "text": "Торговцы железом и всем остальным. Держат Крюк и Плотину."
+      },
+      {
+        "id": "guide_rust_b",
+        "when": "ch3_ledger_read OR ch3_tamara_met",
+        "text": "Торгуют и людьми: сдают пленных станциям «Хора» за детали."
+      },
+      {
+        "id": "guide_rust_c",
+        "when": "ch3_rust_ally",
+        "text": "Считают тебя партнёром."
+      },
+      {
+        "id": "guide_rust_d",
+        "when": "ch3_rust_hostile",
+        "text": "С тобой враждуют."
+      }
+    ]
+  },
+  {
+    "id": "guide_order",
+    "group": "factions",
+    "title": "Орден Литеры",
+    "entries": [
+      {
+        "id": "guide_order_a",
+        "when": "ilya_met",
+        "text": "Собирает довоенные знания и выдаёт их по талонам."
+      },
+      {
+        "id": "guide_order_b",
+        "when": "ch5_done",
+        "text": "Его столица — Город Литеры на северо-западе."
+      },
+      {
+        "id": "guide_order_c",
+        "when": "clue_nabat_alive",
+        "text": "Сорок лет выполнял волю «Набата» и не знал об этом."
+      }
+    ]
+  },
+  {
+    "id": "guide_listeners",
+    "group": "factions",
+    "title": "Слушающие",
+    "entries": [
+      {
+        "id": "guide_listeners_a",
+        "when": "ch2_mother_met",
+        "text": "Верят, что Голос — бог, и слушают его в треске помех. Живут у Телецентра."
+      },
+      {
+        "id": "guide_listeners_b",
+        "when": "ch2_listeners_fate = allied",
+        "text": "На твоей стороне."
+      },
+      {
+        "id": "guide_listeners_c",
+        "when": "ch2_listeners_fate = split",
+        "text": "Раскололись, когда услышали последний выпуск."
+      },
+      {
+        "id": "guide_listeners_d",
+        "when": "ch2_listeners_fate = hostile",
+        "text": "Считают тебя врагом."
+      }
+    ]
+  },
+  {
+    "id": "guide_woken",
+    "group": "factions",
+    "title": "Проснувшиеся",
+    "entries": [
+      {
+        "id": "guide_woken_a",
+        "when": "ch3_done",
+        "text": "Люди, которые выбрались из капсул «Затона». Живут посёлком на болотах."
+      }
+    ]
+  },
+  {
+    "id": "guide_drifters",
+    "group": "factions",
+    "title": "Сухоходы",
+    "entries": [
+      {
+        "id": "guide_drifters_a",
+        "when": "ch4_done",
+        "text": "Кочевники на парусных повозках. Умеют ходить сквозь Пыльную стену."
+      }
+    ]
+  },
+  {
+    "id": "guide_readers",
+    "group": "factions",
+    "title": "Читатели",
+    "entries": [
+      {
+        "id": "guide_readers_a",
+        "when": "ch6_nina_met",
+        "text": "Подпольщики в Городе Литеры. Переписывают книги, которые Орден запретил."
+      }
+    ]
+  },
+  {
+    "id": "guide_well",
+    "group": "places",
+    "title": "Колодец",
+    "entries": [
+      {
+        "id": "guide_well_a",
+        "when": "marta_met OR vik_met OR quest.main_01_signal",
+        "text": "Посёлок на сорок человек. Держится на чистой воде."
+      },
+      {
+        "id": "guide_well_b",
+        "when": "act1_core_seen",
+        "text": "Вода приходит по трубе из «Родника», в обмен на людей, которых заманил Голос."
+      },
+      {
+        "id": "guide_well_c",
+        "when": "clue_well_protected",
+        "text": "Сорок лет его берёг сам Голос."
+      }
+    ]
+  },
+  {
+    "id": "guide_rodnik",
+    "group": "places",
+    "title": "«Родник»",
+    "entries": [
+      {
+        "id": "guide_rodnik_a",
+        "when": "act1_signal_traced",
+        "text": "Довоенный бункер к северо-востоку от Колодца. Оттуда идёт сигнал."
+      },
+      {
+        "id": "guide_rodnik_b",
+        "when": "act1_core_seen",
+        "text": "Станция, где живёт Голос и спят двести двенадцать человек."
+      }
+    ]
+  },
+  {
+    "id": "guide_center",
+    "group": "places",
+    "title": "Телецентр",
+    "entries": [
+      {
+        "id": "guide_center_a",
+        "when": "ch1_done",
+        "text": "Стоит на севере, в Мёртвом эфире. Там хранилась запись последнего дня."
+      }
+    ]
+  },
+  {
+    "id": "guide_hook",
+    "group": "places",
+    "title": "Крюк",
+    "entries": [
+      {
+        "id": "guide_hook_a",
+        "when": "ch2_done",
+        "text": "Торговый город Ржавых на востоке. Стоит у Плотины, а в Плотине лежал ключ-частота."
+      },
+      {
+        "id": "guide_hook_b",
+        "when": "ch3_ledger_read OR ch3_tamara_met",
+        "text": "За рынком — загоны, где держат пленных."
+      }
+    ]
+  },
+  {
+    "id": "guide_dam",
+    "group": "places",
+    "title": "Плотина",
+    "entries": [
+      {
+        "id": "guide_dam_a",
+        "when": "ch2_done",
+        "text": "Принадлежит Ржавым. В машинном зале стоит довоенная техника."
+      }
+    ]
+  },
+  {
+    "id": "guide_zaton",
+    "group": "places",
+    "title": "«Затон»",
+    "entries": [
+      {
+        "id": "guide_zaton_a",
+        "when": "clue_zaton_barges OR ch3_done",
+        "text": "Станция «Хора» в болотах к югу от Крюка. Туда Ржавые возили пленных."
+      }
+    ]
+  },
+  {
+    "id": "guide_wall",
+    "group": "places",
+    "title": "Пыльная стена",
+    "entries": [
+      {
+        "id": "guide_wall_a",
+        "when": "ch4_done",
+        "text": "Буря, которая стоит на месте сорок лет."
+      },
+      {
+        "id": "guide_wall_b",
+        "when": "clue_well_priority",
+        "text": "Её держит станция «Атмосфера-3», чтобы «Набат» не нашёл «Хор»."
+      },
+      {
+        "id": "guide_wall_c",
+        "when": "ch5_storm = stopped",
+        "text": "Ты её {g:выключил|выключила}."
+      }
+    ]
+  },
+  {
+    "id": "guide_letter_city",
+    "group": "places",
+    "title": "Город Литеры",
+    "entries": [
+      {
+        "id": "guide_letter_city_a",
+        "when": "ch5_done",
+        "text": "Столица Ордена, на северо-западе. Главное здание — Скрипторий."
+      }
+    ]
+  },
+  {
+    "id": "guide_nabat_south",
+    "group": "places",
+    "title": "«Набат-Юг»",
+    "entries": [
+      {
+        "id": "guide_nabat_south_a",
+        "when": "ch6_done",
+        "text": "База «Набата» к северу от Пыльной стены. Там он собирает машины."
+      }
+    ]
+  },
+  {
+    "id": "guide_cradle",
+    "group": "places",
+    "title": "Колыбель",
+    "entries": [
+      {
+        "id": "guide_cradle_a",
+        "when": "ch8_voice_met",
+        "text": "Родильный зал в глубине «Родника». Здесь ты {g:родился|родилась}."
+      }
+    ]
+  },
+  {
+    "id": "guide_choir_hall",
+    "group": "places",
+    "title": "Хоровая",
+    "entries": [
+      {
+        "id": "guide_choir_hall_a",
+        "when": "ch7_choir_route",
+        "text": "Главная станция «Хора», в горе за перевалом."
+      }
+    ]
+  }
+]

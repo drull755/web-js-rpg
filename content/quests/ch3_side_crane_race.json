@@ -6,6 +6,7 @@
   "stages": [
     {
       "id": "race",
+      "where": "ch3_hook_market",
       "description": "Поставить на «Красавицу» — или сперва помочь ей победить.",
       "objectives": [
         {

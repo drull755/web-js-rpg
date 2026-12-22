@@ -93,6 +93,8 @@ export interface QuestStage {
   id: string;
   /** Текст стадии в журнале. */
   description: string;
+  /** Где это происходит (id локации): для «ГДЕ» и метки на карте, когда по самим целям место не определить. */
+  where?: string;
   objectives: Objective[];
   /** all — все обязательные цели (по умолчанию), anyOf — любая одна. */
   mode?: 'all' | 'anyOf';

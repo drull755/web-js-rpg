@@ -7,6 +7,7 @@
   "stages": [
     {
       "id": "climb",
+      "where": "ch6_bell_tower",
       "description": "Лука сидит на верхней площадке Колокольни. Его нужно снять оттуда живым.",
       "mode": "anyOf",
       "objectives": [

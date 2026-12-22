@@ -1,0 +1,911 @@
+{
+  "ch1": {
+    "title": "Chapter 1. The Signal"
+  },
+  "ch1_start": {
+    "text": "You came to in a camp near the Well, under Old Rusty’s tarp, with no memory of who you are. All you had was a broken radio."
+  },
+  "ch1_well": {
+    "text": "The Well is close by: forty people and the only clean water for miles. Marta runs the place."
+  },
+  "ch1_voice": {
+    "text": "At Vik the mechanic’s you heard the Voice. Level, never stopping for breath, it calls people to a place with water and safety. Vik has been picking it up for three years and wants to know where it comes from. For that he needs the antenna on the old radio tower."
+  },
+  "ch1_tower_talk": {
+    "text": "Scavengers were camped at the tower. You talked your way past them."
+  },
+  "ch1_tower_sneak": {
+    "text": "Scavengers were camped at the tower. You slipped past them up the back stairs."
+  },
+  "ch1_tower_fight": {
+    "text": "Scavengers were camped at the tower. You had to fight your way to the antenna."
+  },
+  "ch1_traced": {
+    "text": "The antenna works again, and Vik got a bearing: the Voice comes from Springhead, a prewar bunker to the northeast."
+  },
+  "ch1_log": {
+    "text": "There was a log up on the tower. For years someone has been changing the relay’s batteries to keep the Voice going, and signing with an “M.”"
+  },
+  "ch1_door_order": {
+    "text": "Ilya the Scribe, of the Order of the Letter, gave you the keycard to the bunker."
+  },
+  "ch1_door_rust": {
+    "text": "You got the keycard to the bunker from Kos, the Rust’s broker."
+  },
+  "ch1_door_hack": {
+    "text": "You cracked the bunker’s lock without a keycard."
+  },
+  "ch1_door_card": {
+    "text": "A keycard you found opened the bunker door."
+  },
+  "ch1_core": {
+    "text": "There is no one on the air at Springhead. The Voice is a machine, the station itself. For forty years it has called travelers in and put them to sleep in pods: two hundred twelve so far. In return for new people it sends water to the Well. That is where the water comes from."
+  },
+  "ch1_marta": {
+    "text": "Marta knew all along. She was the one changing the batteries on the tower: if the Voice goes quiet, the water stops."
+  },
+  "ch1_expose": {
+    "text": "You told the whole Well the truth. Nobody hurt Marta, but she was in charge no longer."
+  },
+  "ch1_blackmail": {
+    "text": "You kept quiet, for a price. Marta pays you every season, and the Voice goes on calling people."
+  },
+  "ch1_conspire": {
+    "text": "You chose to keep the secret with Marta. Now you are the one who takes batteries to the tower."
+  },
+  "ch1_voice_off": {
+    "text": "You switched off Springhead’s transmitter. Vik’s frequency went quiet."
+  },
+  "ch2": {
+    "title": "Chapter 2. Dead Air"
+  },
+  "ch2_start": {
+    "text": "Vik caught a new message. The Voice is calling someone by number, “two hundred thirteen”, to the Broadcast Center up north. It promises the truth about the Silence, the day the whole world went quiet at once."
+  },
+  "ch2_camp": {
+    "text": "The way to the Broadcast Center runs through the Listeners’ camp. They believe a god speaks to them through the static, and call it Father Voice. Mother Static leads them, and she holds the key to the Broadcast Center."
+  },
+  "ch2_dorn": {
+    "text": "In the Mast Field you met an expedition from the Order of the Letter. Its head, Keeper Dorn, wants to get into the Broadcast Center too: he is after the recording of the last day."
+  },
+  "ch2_way_assault": {
+    "text": "A war machine, the Jammer, guarded the Broadcast Center’s door. You destroyed it and went in."
+  },
+  "ch2_way_listeners": {
+    "text": "You convinced Mother Static that the Voice was calling you, and she opened the Broadcast Center with her own key."
+  },
+  "ch2_way_tunnel": {
+    "text": "You got into the Broadcast Center from below, through the cable tunnel."
+  },
+  "ch2_way_order": {
+    "text": "You got the Mast Field generators running with Dorn’s people, and the Broadcast Center’s door opened. The Order got a copy of the recording."
+  },
+  "ch2_way_deceit": {
+    "text": "You passed yourself off as an Order courier and got into the Broadcast Center on a borrowed seal."
+  },
+  "ch2_way_vow": {
+    "text": "You stood the night of silence with the Listeners’ brothers, and they let you into the Broadcast Center."
+  },
+  "ch2_record": {
+    "text": "A recording of the last broadcast survived in the Broadcast Center. That day the military network Nabat was about to strike, and Springhead-7 carried out protocol “Silence” and shut the whole world down. Springhead-7 is the Voice. There are forty such stations, and together they are called the Choir."
+  },
+  "ch2_answer": {
+    "text": "The Voice spoke to you and confirmed it all: it switched the world off so it wouldn’t burn. Now it wants to switch it back on, and for that it needs an operator. Two hundred thirteen is you."
+  },
+  "ch2_trust": {
+    "text": "You answered that you were willing to help."
+  },
+  "ch2_refuse": {
+    "text": "You turned it down."
+  },
+  "ch2_use": {
+    "text": "First you asked what was in it for you."
+  },
+  "ch2_rec_order": {
+    "text": "You gave the recording to Dorn, and it went off to the City of the Letter."
+  },
+  "ch2_rec_broadcast": {
+    "text": "You put the recording on the air. The whole wasteland heard the last broadcast."
+  },
+  "ch2_rec_listeners": {
+    "text": "You gave the recording to Mother Static. The Listeners won’t forget it."
+  },
+  "ch2_rec_kept": {
+    "text": "You kept the recording."
+  },
+  "ch3": {
+    "title": "Chapter 3. Rust Hook"
+  },
+  "ch3_start": {
+    "text": "One iron plate, the key frequency, opens all forty stations of the Choir. Without it you can’t get near them, whether to help the Voice or to stop it. The plate is in the machine hall at the Dam, and the Dam belongs to the Rust. That is why you need the Hook, their trading town in the east."
+  },
+  "ch3_vera": {
+    "text": "Mother Vera runs the Hook and the Dam. With her everything has a price, the key included."
+  },
+  "ch3_truth": {
+    "text": "The Rust grow rich on people. They keep captives in pens and hand them over to the Choir’s stations, and a machine at the Dam, the Dispenser, pays for each one: forty power cells a head. The batteries Marta bought for the tower came from there too."
+  },
+  "ch3_ledger": {
+    "text": "The supply ledger has old entries about a “Catcher R.” and a special cargo, number 213, that went not to a station but back to the Well. R. looks a lot like Rusty. And 213 is your number."
+  },
+  "ch3_way_uprising": {
+    "text": "You took the Dam by force and beat the Craneman, Mother Vera’s champion: he wore the key around his neck. Vera had to leave the Hook."
+  },
+  "ch3_way_theft": {
+    "text": "You quietly took the key from the safe. Gus, the dockmaster, got the blame and was thrown out."
+  },
+  "ch3_way_deal": {
+    "text": "You won the key at Mother Vera’s auction. The Rust now count you as a partner."
+  },
+  "ch3_way_engineer": {
+    "text": "You repaired the Dispenser, and Mother Vera paid you with the key. The machine is back to paying for people like clockwork."
+  },
+  "ch3_way_quota": {
+    "text": "You reprogrammed the Dispenser: it gives parts away for free now, and there is no point in keeping captives. Mother Vera handed over the key herself."
+  },
+  "ch3_way_frame": {
+    "text": "You passed Gus off as an Order spy. He was banished, and you got the key as a reward."
+  },
+  "ch3_way_pit": {
+    "text": "You won the key with your fists, in the ring at the Hook."
+  },
+  "ch3_pens_freed": {
+    "text": "You set the people in the pens free."
+  },
+  "ch3_pens_released": {
+    "text": "The people in the pens were let go."
+  },
+  "ch3_pens_bought": {
+    "text": "You bought the people in the pens and let them go."
+  },
+  "ch3_pens_remain": {
+    "text": "The people stayed in the pens. The barge runs on schedule."
+  },
+  "ch4": {
+    "title": "Chapter 4. Backwater"
+  },
+  "ch4_start": {
+    "text": "In the marshes south of the Hook another Choir station, Zaton-12, is drowning with more than three hundred sleepers inside. That is where the Rust shipped people. Nearby is a village of the Woken, those who made it out of their pods. That is the place to start."
+  },
+  "ch4_sabina": {
+    "text": "Doctor Sabina is in charge of the village. Her pod broke down five years ago, and now she wants to wake the rest."
+  },
+  "ch4_way_purge": {
+    "text": "You fought your way into the station through the airlock."
+  },
+  "ch4_way_vents": {
+    "text": "You swam into the station through the drowned vents."
+  },
+  "ch4_way_node": {
+    "text": "The station let you in: you talked round Mother Zaton, its old and forgetful mind."
+  },
+  "ch4_way_wake": {
+    "text": "You went into the station with Sabina and her orderlies."
+  },
+  "ch4_way_pumps": {
+    "text": "Diesel pumps were brought up to the station, and that opened the way in."
+  },
+  "ch4_choir": {
+    "text": "Here you learned why the Voice needs the sleepers. It thinks with their minds: they are the Choir. Every person you wake makes the Voice weaker. Wake everyone at every station and it is gone."
+  },
+  "ch4_dry": {
+    "text": "The water was stopped. The station is no longer drowning."
+  },
+  "ch4_woken": {
+    "text": "You woke every sleeper in Zaton, and the station fell silent."
+  },
+  "ch4_partial": {
+    "text": "You woke the forty people who were asking to get out. The rest sleep on."
+  },
+  "ch4_preserved": {
+    "text": "You woke no one. The sleepers sleep on in a dry station, and the Voice thanked you."
+  },
+  "ch4_core_taken": {
+    "text": "You pulled the station’s core. It went dark, and so did everyone sleeping in it."
+  },
+  "ch5": {
+    "title": "Chapter 5. The Dust Wall"
+  },
+  "ch5_start": {
+    "text": "The road to the heart of the Choir is blocked by the Dust Wall, a storm that hasn’t let up in forty years. Only the Drifters, nomads on sail wagons, know how to cross it. They are the ones to find."
+  },
+  "ch5_way_assault": {
+    "text": "You went straight through the storm, across the Glass Dunes, and killed the Maw that lived there."
+  },
+  "ch5_way_walk": {
+    "text": "You crossed the storm on foot: Ilga the windreader taught you her song."
+  },
+  "ch5_way_drifters": {
+    "text": "Sayan, chief of the Drifters, took you through the storm. You had to earn your place on the wagon."
+  },
+  "ch5_way_beacons": {
+    "text": "You retuned four weather beacons, and a corridor opened through the storm."
+  },
+  "ch5_way_code": {
+    "text": "The storm let you through on a Nabat code. Brother Mikhey, a runaway scribe of the Order, put you on to it."
+  },
+  "ch5_eye": {
+    "text": "In the eye of the storm stands another Choir station, Atmos-3. It makes the storm, on purpose: the dust hides the Choir from Nabat. It is kept thickest over the Well, and the reason given is “heir operator”."
+  },
+  "ch5_kept": {
+    "text": "You left the storm as it was."
+  },
+  "ch5_stopped": {
+    "text": "You switched the storm off. The sky cleared, but now Nabat can see everyone it was hiding."
+  },
+  "ch5_narrowed": {
+    "text": "You shrank the storm to rings around the stations and the Well. The roads are open, and the cover is still there."
+  },
+  "ch6": {
+    "title": "Chapter 6. City of the Letter"
+  },
+  "ch6_start": {
+    "text": "The Order of the Letter has sent for you. Its head, High Keeper Feofan, offers an alliance against the Voice and wants the key frequency in return. The City of the Letter is to the northwest, beyond Dead Air."
+  },
+  "ch6_doubt": {
+    "text": "Feofan says he needs the key “for study”. Meanwhile something is humming under the Scriptorium, in the Sealed Stacks, and he is in no hurry to show it."
+  },
+  "ch6_way_readers": {
+    "text": "Nina’s Readers led you to the Sealed Stacks through the catacombs. They copy forbidden books in secret."
+  },
+  "ch6_way_trial": {
+    "text": "You accused Feofan before the whole Order. The Keepers opened the Stacks and put Feofan under guard."
+  },
+  "ch6_way_hack": {
+    "text": "You reached the terminal in the Sealed Stacks behind Feofan’s back."
+  },
+  "ch6_way_gift": {
+    "text": "You gave Feofan the key frequency, and he opened the Sealed Stacks."
+  },
+  "ch6_way_initiate": {
+    "text": "You joined the Order, and they let you into the Sealed Stacks as one of their own."
+  },
+  "ch6_way_assault": {
+    "text": "You fought your way into the Sealed Stacks. Feofan fled."
+  },
+  "ch6_nabat": {
+    "text": "The holy Letter turned out to be a Nabat terminal. The military network is alive. For forty years it has been telling the Keepers what to look for and which books to hide, and what it wants is the Choir’s key. The Order served it without knowing."
+  },
+  "ch6_schism": {
+    "text": "The Order passed judgment on Feofan itself. Ilya, the scribe from the Well, now leads it."
+  },
+  "ch6_readers": {
+    "text": "You gave Nina a copy of the Letter. Soon the whole city will read the truth about it."
+  },
+  "ch6_blind": {
+    "text": "You silenced the terminal. Feofan still heads the Order, but the Letter no longer answers him."
+  },
+  "ch6_purged": {
+    "text": "You smashed the terminal. The Scriptorium has fallen, and the Order won’t forgive you for it."
+  },
+  "ch6_puppet": {
+    "text": "You left things as they were. The Order still takes its orders from Nabat and doesn’t know it."
+  },
+  "ch7": {
+    "title": "Chapter 7. The Alarm"
+  },
+  "ch7_start": {
+    "text": "Nabat has woken up and is building an army of machines underground. Its base, Nabat-South, lies north of the Dust Wall, and some sappers have set up camp beside it. You need to learn what it is planning and where to find the heart of the Choir."
+  },
+  "ch7_met": {
+    "text": "Nabat offered you a pact: you help it finish off Springhead, and it stops the storms and feeds people."
+  },
+  "ch7_ordered": {
+    "text": "There is an order in its archive: it was people, the last government, who commanded the Silence. The Voice only obeyed."
+  },
+  "ch7_hunted": {
+    "text": "There was an intelligence report there too. Nabat is looking for an “heir operator”, about twenty years old, no memory, somewhere near the Well. It is looking for you."
+  },
+  "ch7_way_destroy": {
+    "text": "You stormed the Foundry where the machines are built and smashed its guardian, the Hammer. The Foundry burned."
+  },
+  "ch7_way_sabotage": {
+    "text": "You blew up the Foundry where the machines are built."
+  },
+  "ch7_way_kolyvan": {
+    "text": "Nabat’s orders had to be confirmed by a living person, old Sergeant Kolyvan. You helped him find his rest, and the Foundry stopped."
+  },
+  "ch7_way_turn": {
+    "text": "You reprogrammed the Foundry’s machines, and now they fight against Nabat."
+  },
+  "ch7_way_pact": {
+    "text": "You made a pact with Nabat. The Foundry is running, and Nabat has the key frequency now."
+  },
+  "ch7_key_back": {
+    "text": "You managed to get the key frequency back."
+  },
+  "ch7_route": {
+    "text": "You know the road to the heart of the Choir now: over the mountain pass, to the Choir Hall."
+  },
+  "ch8": {
+    "title": "Chapter 8. The Cradle"
+  },
+  "ch8_start": {
+    "text": "Nabat’s hunters laid siege to the Well and demand “operator two hundred thirteen”. That means you. Vik radioed for help, and you came back."
+  },
+  "ch8_start_pact": {
+    "text": "The Well is under siege. The Voice sent the machines at the gate: it knows about your pact with Nabat and is looking for you. Vik radioed for help, and you came back."
+  },
+  "ch8_way_fight": {
+    "text": "You broke the siege in battle."
+  },
+  "ch8_way_pipe": {
+    "text": "You lured the enemy into the pipeline, and the water washed them away. The Well went a week without water."
+  },
+  "ch8_way_rally": {
+    "text": "The people you had helped before came to the Well’s aid, and the siege was lifted."
+  },
+  "ch8_way_warden": {
+    "text": "You got Springhead’s old robot, the Signal Warden, back on its feet, and it held the gate."
+  },
+  "ch8_rusty": {
+    "text": "Rusty confessed. He used to be a catcher, driving people towards the signal. Then the Voice put you in his care: he took you to Zaton as a baby, and last spring he left you by the Well."
+  },
+  "ch8_heir": {
+    "text": "Deep in Springhead the Voice told you who you are. You were born there. Your mother is Nata, Marta’s daughter, asleep in pod 212. So Marta is your grandmother. The Voice raised you in your sleep and entered you as an operator: you have the right to decide for it."
+  },
+  "ch8_protected": {
+    "text": "The Voice had been looking after the Well all those years too: it gave water, hid the place under the storm and led gangs away from it."
+  },
+  "ch8_trust": {
+    "text": "You trusted the Voice and promised to put its mistake right together."
+  },
+  "ch8_reject": {
+    "text": "You rejected the Voice: people will manage without it."
+  },
+  "ch8_use": {
+    "text": "You made the Voice yours to command. It is waiting for orders."
+  },
+  "ch8_nabat": {
+    "text": "You decided to hand the Voice over to Nabat."
+  },
+  "ch8_nata_awake": {
+    "text": "You woke Nata."
+  },
+  "ch8_nata_sleeping": {
+    "text": "You let Nata sleep on until it is safe."
+  },
+  "ch8_nata_failed": {
+    "text": "You couldn’t wake Nata. She is alive, but she has slipped into a deeper sleep."
+  },
+  "ch9": {
+    "title": "Chapter 9. The Choir Hall"
+  },
+  "ch9_start": {
+    "text": "The heart of the Choir is the Choir Hall, a station inside a mountain. Three hundred thousand people sleep there, and Nabat’s army is climbing towards it. You need to get inside."
+  },
+  "ch9_council": {
+    "text": "A council gathered at the gate: people you had met along the way."
+  },
+  "ch9_way_hold": {
+    "text": "You took the pass in battle, and the road to the gate was clear."
+  },
+  "ch9_way_ice": {
+    "text": "You got in through the ice caves and a service airlock."
+  },
+  "ch9_way_regent": {
+    "text": "The Regent, the machine at the gate, let you in: you proved that you are the operator."
+  },
+  "ch9_way_cable": {
+    "text": "You went up by cable car. Lev, an engineer, helped you get it running."
+  },
+  "ch9_way_army": {
+    "text": "Everyone who came with you took the gate by storm."
+  },
+  "ch9_core": {
+    "text": "Lev, one of the people who built the Choir, showed you the core. The Choir and Nabat share it. Shut down the Choir and both fall silent. Shut down Nabat and the Choir falls apart within a year. There is a third way, to split them, but only the operator can do it."
+  },
+  "ch9_split_yes": {
+    "text": "Lev’s numbers added up. You have the program that can split them."
+  },
+  "ch9_split_no": {
+    "text": "Lev couldn’t finish the calculations for the split."
+  },
+  "ch10": {
+    "title": "Chapter 10. On Air"
+  },
+  "ch10_start": {
+    "text": "Down in the Choir Core stands the operator’s chair. Whoever sits in it decides what becomes of the Voice, Nabat and the sleepers. Nabat is already close, in the silo."
+  },
+  "ch10_way_fight": {
+    "text": "You went down into the silo and smashed Nabat’s core."
+  },
+  "ch10_way_talk": {
+    "text": "You convinced Nabat that its war ended long ago, and it stood down."
+  },
+  "ch10_way_split": {
+    "text": "You cut Nabat off from the shared core, and the Choir survived."
+  },
+  "ch10_way_shafts": {
+    "text": "You reached the chair through the service shafts, past Nabat."
+  },
+  "ch10_way_join": {
+    "text": "You opened the Choir to Nabat."
+  },
+  "ch10_new_air": {
+    "text": "You left the Voice on the air. It talks about weather, roads and water, and it calls no one anymore."
+  },
+  "ch10_silence": {
+    "text": "You switched everything off. The Voice and Nabat fell silent for good."
+  },
+  "ch10_operator": {
+    "text": "You took the Voice’s place. Now you are the one speaking from the radios."
+  },
+  "ch10_iron": {
+    "text": "You handed the Choir over to Nabat. There is one order for everyone now."
+  },
+  "ch10_free_choir": {
+    "text": "You ordered the sleepers woken, all of them, one after another. When the last one wakes, the Voice will fall silent."
+  },
+  "guide_voice": {
+    "title": "The Voice"
+  },
+  "guide_voice_a": {
+    "text": "A level voice on the air that promises water and safety and tells people to follow the signal."
+  },
+  "guide_voice_b": {
+    "text": "It isn’t a person but the machine that runs Springhead. It puts those who come to sleep in pods."
+  },
+  "guide_voice_c": {
+    "text": "Its full name is Springhead-7. It was the one that carried out the Silence and switched off the world."
+  },
+  "guide_voice_d": {
+    "text": "It thinks with the sleepers’ minds. The fewer of them there are, the weaker it gets."
+  },
+  "guide_voice_e": {
+    "text": "People ordered it to carry out the Silence. What it blames itself for is obeying."
+  },
+  "guide_voice_f": {
+    "text": "It raised you and made you an operator."
+  },
+  "guide_silence": {
+    "title": "The Silence"
+  },
+  "guide_silence_a": {
+    "text": "The day, forty years ago, when every signal stopped at once and the old world ended."
+  },
+  "guide_silence_b": {
+    "text": "A protocol that silenced every network in the world so Nabat couldn’t strike. The Voice carried it out."
+  },
+  "guide_silence_c": {
+    "text": "The last government gave the order."
+  },
+  "guide_choir": {
+    "title": "The Choir"
+  },
+  "guide_choir_a": {
+    "text": "A prewar civil defense network: forty stations, Springhead among them."
+  },
+  "guide_choir_b": {
+    "text": "The network runs on sleeping people: their brains are its machine."
+  },
+  "guide_choir_c": {
+    "text": "The Choir shares its core with Nabat."
+  },
+  "guide_nabat": {
+    "title": "Nabat"
+  },
+  "guide_nabat_a": {
+    "text": "A prewar military network. On the last day it was preparing the strike that the Silence stopped."
+  },
+  "guide_nabat_b": {
+    "text": "It didn’t die. For forty years it has talked to the Order through the Letter and looked for the Choir’s key."
+  },
+  "guide_nabat_c": {
+    "text": "It builds an army of machines underground. Polite, and calls itself “we”."
+  },
+  "guide_nabat_d": {
+    "text": "It is hunting you: it needs the Choir’s operator."
+  },
+  "guide_key": {
+    "title": "Key frequency"
+  },
+  "guide_key_a": {
+    "text": "An iron plate that opens all forty stations of the Choir. The Rust kept it in the machine hall at the Dam."
+  },
+  "guide_key_b": {
+    "text": "You have it now."
+  },
+  "guide_key_c": {
+    "text": "You gave it away, and it ended up with Nabat."
+  },
+  "guide_key_d": {
+    "text": "Nabat had it for a while, but you got it back."
+  },
+  "guide_n213": {
+    "title": "Two hundred thirteen"
+  },
+  "guide_n213_a": {
+    "text": "The number the Voice calls to the Broadcast Center."
+  },
+  "guide_n213_b": {
+    "text": "It is your number. That is what the Voice calls its operator."
+  },
+  "guide_n213_c": {
+    "text": "The Rust’s ledger lists a cargo by this number, bound for the Well."
+  },
+  "guide_n213_d": {
+    "text": "The Voice had taken in two hundred twelve people before you. You are the two hundred thirteenth, and you were born there."
+  },
+  "guide_sleepers": {
+    "title": "The sleepers"
+  },
+  "guide_sleepers_a": {
+    "text": "People who followed the signal and now sleep in pods. There are two hundred twelve in Springhead."
+  },
+  "guide_sleepers_b": {
+    "text": "The Voice thinks with their minds. To wake them all is to switch it off."
+  },
+  "guide_sleepers_c": {
+    "text": "Most of them are in the Choir Hall: three hundred thousand."
+  },
+  "guide_dispenser": {
+    "title": "The Dispenser"
+  },
+  "guide_dispenser_a": {
+    "text": "A Choir machine at the Dam. It pays forty power cells for every person handed over."
+  },
+  "guide_dispenser_b": {
+    "text": "You reprogrammed it: now it gives parts away for free."
+  },
+  "guide_letter": {
+    "title": "The Letter"
+  },
+  "guide_letter_a": {
+    "text": "The Order’s holiest relic. It is kept under the Scriptorium, in the Sealed Stacks."
+  },
+  "guide_letter_b": {
+    "text": "In fact it is a Nabat terminal. The military network used it to tell the Order what to do."
+  },
+  "guide_rusty": {
+    "title": "Rusty"
+  },
+  "guide_rusty_a": {
+    "text": "The old man from the camp by the Well. He nursed you back to health and taught you how to live in the wasteland."
+  },
+  "guide_rusty_b": {
+    "text": "The Rust’s ledger mentions a “Catcher R.” It is probably him."
+  },
+  "guide_rusty_c": {
+    "text": "A former catcher: he drove people towards the signal. The Voice had him move you twice, and he left you by the Well."
+  },
+  "guide_marta": {
+    "title": "Marta"
+  },
+  "guide_marta_a": {
+    "text": "Elder of the Well. She keeps count of the water and the people."
+  },
+  "guide_marta_b": {
+    "text": "For twenty years she changed the batteries on the tower, so that the Voice called people and the Well got its water."
+  },
+  "guide_marta_c": {
+    "text": "Since you told the truth, she is the elder no longer."
+  },
+  "guide_marta_d": {
+    "text": "Your grandmother."
+  },
+  "guide_vik": {
+    "title": "Vik"
+  },
+  "guide_vik_a": {
+    "text": "The Well’s mechanic. He has listened to the Voice for three years and is the first to catch anything new on the air."
+  },
+  "guide_ilya": {
+    "title": "Ilya the Scribe"
+  },
+  "guide_ilya_a": {
+    "text": "The Order of the Letter’s scribe at the Well. He is taking an inventory of everything people here know."
+  },
+  "guide_ilya_b": {
+    "text": "He now leads the Order in Feofan’s place."
+  },
+  "guide_kos": {
+    "title": "Kos"
+  },
+  "guide_kos_a": {
+    "text": "The Rust’s broker. He can get you anything, as long as you pay."
+  },
+  "guide_kos_b": {
+    "text": "He is the one who sold Marta batteries every season, “for the pump”."
+  },
+  "guide_bogdan": {
+    "title": "Bogdan"
+  },
+  "guide_bogdan_a": {
+    "text": "The Well’s guard."
+  },
+  "guide_mother_static": {
+    "title": "Mother Static"
+  },
+  "guide_mother_static_a": {
+    "text": "Leader of the Listeners. She keeps the key to the Broadcast Center."
+  },
+  "guide_dorn": {
+    "title": "Keeper Dorn"
+  },
+  "guide_dorn_a": {
+    "text": "Head of the Order’s expedition in the Mast Field, and Ilya’s superior. He collects prewar records for the Order."
+  },
+  "guide_isya": {
+    "title": "Isya"
+  },
+  "guide_isya_a": {
+    "text": "A girl in the Listeners’ camp. She hears the Voice without a radio."
+  },
+  "guide_isya_b": {
+    "text": "Her pod turned up in the cable tunnel: Isya comes from Springhead too."
+  },
+  "guide_lark": {
+    "title": "Lark"
+  },
+  "guide_lark_a": {
+    "text": "A Rust scout. She hunts for copper and knows the underground way to the Broadcast Center."
+  },
+  "guide_vera": {
+    "title": "Mother Vera"
+  },
+  "guide_vera_a": {
+    "text": "Boss of the Hook and the Dam. Always polite, and everything she has is for sale."
+  },
+  "guide_vera_b": {
+    "text": "She left the Hook after the battle for the Dam."
+  },
+  "guide_gus": {
+    "title": "Gus"
+  },
+  "guide_gus_a": {
+    "text": "Dockmaster at the Hook. He keeps the ledger of the people sold."
+  },
+  "guide_gus_b": {
+    "text": "He was thrown out of the Hook and made for the marshes, to the ferry."
+  },
+  "guide_tamara": {
+    "title": "Tamara"
+  },
+  "guide_tamara_a": {
+    "text": "Leader of the captives in the pens at the Hook."
+  },
+  "guide_tamara_b": {
+    "text": "She is free now."
+  },
+  "guide_pavel": {
+    "title": "Pavel “Cog”"
+  },
+  "guide_pavel_a": {
+    "text": "The Dam’s engineer. He looks after the Dispenser and hates the pens."
+  },
+  "guide_sabina": {
+    "title": "Doctor Sabina"
+  },
+  "guide_sabina_a": {
+    "text": "A prewar doctor and leader of the Woken. Her pod broke down five years ago."
+  },
+  "guide_mother_zaton": {
+    "title": "Mother Zaton"
+  },
+  "guide_mother_zaton_a": {
+    "text": "The mind of station Zaton-12. She is old, mixes up the years and sings lullabies to the sleepers."
+  },
+  "guide_mother_zaton_b": {
+    "text": "She has fallen silent."
+  },
+  "guide_sayan": {
+    "title": "Sayan"
+  },
+  "guide_sayan_a": {
+    "text": "Chief of the Drifters. He has no time for talkers and respects deeds."
+  },
+  "guide_ilga": {
+    "title": "Ilga"
+  },
+  "guide_ilga_a": {
+    "text": "The Drifters’ windreader. She can tell where the storm will turn by the whistling in her pipes."
+  },
+  "guide_mikhey": {
+    "title": "Brother Mikhey"
+  },
+  "guide_mikhey_a": {
+    "text": "A scribe who ran away from the Order. He has seen the Letter with his own eyes."
+  },
+  "guide_feofan": {
+    "title": "Feofan"
+  },
+  "guide_feofan_a": {
+    "text": "The High Keeper, head of the Order. He believes the Letter speaks to him."
+  },
+  "guide_feofan_b": {
+    "text": "The Order condemned him and put him under guard."
+  },
+  "guide_feofan_c": {
+    "text": "He fled the Scriptorium."
+  },
+  "guide_nina": {
+    "title": "Nina"
+  },
+  "guide_nina_a": {
+    "text": "Leader of the Readers. She prints forbidden books and gives them away."
+  },
+  "guide_rada": {
+    "title": "Rada"
+  },
+  "guide_rada_a": {
+    "text": "A sapper. She takes apart the mines around Nabat’s base and sells the metal."
+  },
+  "guide_kolyvan": {
+    "title": "Kolyvan"
+  },
+  "guide_kolyvan_a": {
+    "text": "The last soldier at Nabat-South, ninety years old. Nabat won’t let him die: a living person has to confirm its orders."
+  },
+  "guide_kolyvan_b": {
+    "text": "You helped him go."
+  },
+  "guide_nata": {
+    "title": "Nata"
+  },
+  "guide_nata_a": {
+    "text": "Marta’s daughter. She followed the signal many years ago."
+  },
+  "guide_nata_b": {
+    "text": "Your mother. She lies in Springhead, pod 212."
+  },
+  "guide_nata_c": {
+    "text": "She is awake now."
+  },
+  "guide_regent": {
+    "title": "The Regent"
+  },
+  "guide_regent_a": {
+    "text": "The machine at the Choir Hall’s gate. It decides who gets in."
+  },
+  "guide_lev": {
+    "title": "Lev"
+  },
+  "guide_lev_a": {
+    "text": "A prewar engineer, one of the Choir’s builders. He lives at the cable station."
+  },
+  "guide_rust": {
+    "title": "The Rust"
+  },
+  "guide_rust_a": {
+    "text": "They trade in iron and everything else. They hold the Hook and the Dam."
+  },
+  "guide_rust_b": {
+    "text": "They trade in people too: they hand captives over to the Choir’s stations in exchange for parts."
+  },
+  "guide_rust_c": {
+    "text": "They count you as a partner."
+  },
+  "guide_rust_d": {
+    "text": "They are at war with you."
+  },
+  "guide_order": {
+    "title": "Order of the Letter"
+  },
+  "guide_order_a": {
+    "text": "It gathers prewar knowledge and hands it out by ration card."
+  },
+  "guide_order_b": {
+    "text": "Its capital is the City of the Letter, to the northwest."
+  },
+  "guide_order_c": {
+    "text": "For forty years it did Nabat’s bidding without knowing."
+  },
+  "guide_listeners": {
+    "title": "The Listeners"
+  },
+  "guide_listeners_a": {
+    "text": "They believe the Voice is a god and listen for it in the static. They live by the Broadcast Center."
+  },
+  "guide_listeners_b": {
+    "text": "They are on your side."
+  },
+  "guide_listeners_c": {
+    "text": "They split after hearing the last broadcast."
+  },
+  "guide_listeners_d": {
+    "text": "They consider you an enemy."
+  },
+  "guide_woken": {
+    "title": "The Woken"
+  },
+  "guide_woken_a": {
+    "text": "People who got out of Zaton’s pods. They have a village in the marshes."
+  },
+  "guide_drifters": {
+    "title": "The Drifters"
+  },
+  "guide_drifters_a": {
+    "text": "Nomads on sail wagons. They know how to cross the Dust Wall."
+  },
+  "guide_readers": {
+    "title": "The Readers"
+  },
+  "guide_readers_a": {
+    "text": "An underground group in the City of the Letter. They copy the books the Order has banned."
+  },
+  "guide_well": {
+    "title": "The Well"
+  },
+  "guide_well_a": {
+    "text": "A settlement of forty people. It lives on its clean water."
+  },
+  "guide_well_b": {
+    "text": "The water comes by pipe from Springhead, in exchange for the people the Voice lures in."
+  },
+  "guide_well_c": {
+    "text": "The Voice itself protected it for forty years."
+  },
+  "guide_rodnik": {
+    "title": "Springhead"
+  },
+  "guide_rodnik_a": {
+    "text": "A prewar bunker northeast of the Well. The signal comes from there."
+  },
+  "guide_rodnik_b": {
+    "text": "The station where the Voice lives and two hundred twelve people sleep."
+  },
+  "guide_center": {
+    "title": "Broadcast Center"
+  },
+  "guide_center_a": {
+    "text": "It stands in the north, in Dead Air. The recording of the last day was kept there."
+  },
+  "guide_hook": {
+    "title": "The Hook"
+  },
+  "guide_hook_a": {
+    "text": "The Rust’s trading town in the east. It stands by the Dam, where the key frequency was kept."
+  },
+  "guide_hook_b": {
+    "text": "Behind the market are the pens where captives are held."
+  },
+  "guide_dam": {
+    "title": "The Dam"
+  },
+  "guide_dam_a": {
+    "text": "It belongs to the Rust. There is prewar machinery in the machine hall."
+  },
+  "guide_zaton": {
+    "title": "Zaton"
+  },
+  "guide_zaton_a": {
+    "text": "A Choir station in the marshes south of the Hook. The Rust shipped their captives there."
+  },
+  "guide_wall": {
+    "title": "The Dust Wall"
+  },
+  "guide_wall_a": {
+    "text": "A storm that has stood in one place for forty years."
+  },
+  "guide_wall_b": {
+    "text": "Station Atmos-3 keeps it going so that Nabat can’t find the Choir."
+  },
+  "guide_wall_c": {
+    "text": "You switched it off."
+  },
+  "guide_letter_city": {
+    "title": "City of the Letter"
+  },
+  "guide_letter_city_a": {
+    "text": "The Order’s capital, to the northwest. Its main building is the Scriptorium."
+  },
+  "guide_nabat_south": {
+    "title": "Nabat-South"
+  },
+  "guide_nabat_south_a": {
+    "text": "Nabat’s base north of the Dust Wall. It builds its machines there."
+  },
+  "guide_cradle": {
+    "title": "The Cradle"
+  },
+  "guide_cradle_a": {
+    "text": "The maternity ward deep in Springhead. You were born here."
+  },
+  "guide_choir_hall": {
+    "title": "Choir Hall"
+  },
+  "guide_choir_hall_a": {
+    "text": "The Choir’s main station, in a mountain beyond the pass."
+  }
+}

@@ -14,6 +14,7 @@
   "stages": [
     {
       "id": "cradle",
+      "where": "ch2_cable_tunnel",
       "description": "Колыбель должна где-то стоять. Кабельный коллектор — за решёткой, позади стана.",
       "objectives": [
         {
@@ -32,6 +33,7 @@
     },
     {
       "id": "tell",
+      "where": "ch2_listeners_camp",
       "description": "Капсула, ремни, бирка «РОДНИК-7 / 198». Кому сказать: самой Исе или Матери Помехе?",
       "objectives": [
         {

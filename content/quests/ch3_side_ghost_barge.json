@@ -14,6 +14,7 @@
   "stages": [
     {
       "id": "log",
+      "where": "ch3_ghost_barge",
       "description": "В корпусе — гнездо песчаных крабов, в рубке — журнал капитана.",
       "objectives": [
         {

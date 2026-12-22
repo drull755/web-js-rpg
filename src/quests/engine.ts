@@ -600,7 +600,7 @@ export interface QuestTarget {
   known: boolean;
 }
 
-/** Локация первой невыполненной цели текущей стадии. */
+/** Локация первой невыполненной цели текущей стадии; если цели места не знают — место стадии (`where`). */
 /** Что игрок может прямо сейчас отдать этому NPC по активным квестам (цели fetch с deliverTo). */
 export function pendingDeliveries(npcId: string): { questId: string; item: string; count: number }[] {
   const inv = hasGame() ? inventory() : undefined;
@@ -635,7 +635,7 @@ export function questTarget(id: string): QuestTarget | undefined {
     const t = objectiveLocation(o, def);
     if (t) return { ...t, known: isLocationKnown(t.locationId) };
   }
-  return undefined;
+  return stage.where ? { locationId: stage.where, known: isLocationKnown(stage.where) } : undefined;
 }
 
 function npcLocation(npcId: string, def: QuestDef): string | undefined {

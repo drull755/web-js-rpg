@@ -7,6 +7,7 @@
   "stages": [
     {
       "id": "find",
+      "where": "ch6_bell_tower",
       "description": "Книга № 1 числится в сейфе наблюдателя на Колокольне.",
       "objectives": [
         {
@@ -25,6 +26,7 @@
     },
     {
       "id": "give",
+      "where": "ch6_scriptorium",
       "description": "Книга № 1 — паспорт самого «Каталога». Стоит показать ему.",
       "objectives": [
         {

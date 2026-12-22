@@ -41,6 +41,7 @@
     },
     {
       "id": "capture",
+      "where": "ch10_nabat_silo",
       "description": "«Набат» хочет тебя живой.",
       "onEnter": [
         {
@@ -70,6 +71,7 @@
     },
     {
       "id": "officer",
+      "where": "ch10_nabat_silo",
       "description": "«Набат» считает тебя солдатом.",
       "onEnter": [
         {
@@ -99,6 +101,7 @@
     },
     {
       "id": "nabat",
+      "where": "ch10_nabat_silo",
       "mode": "anyOf",
       "description": "Пока «Набат» работает, последнее слово за ним. Уничтожить ядро в шахте, переспорить его по микрофону, отрезать с пульта контуров или обойти служебными шахтами.",
       "objectives": [
@@ -171,6 +174,7 @@
     },
     {
       "id": "joined",
+      "where": "ch10_core_hall",
       "description": "Голос замолчал. Контур у «Набата».",
       "onEnter": [
         {
@@ -201,6 +205,7 @@
     },
     {
       "id": "felled",
+      "where": "ch10_core_hall",
       "description": "Ядро «Набата» разбито.",
       "onEnter": [
         {
@@ -242,6 +247,7 @@
     },
     {
       "id": "unstable",
+      "where": "ch10_core_hall",
       "description": "Вместе с «Набатом» умер иммунитет сети.",
       "onEnter": [
         {
@@ -271,6 +277,7 @@
     },
     {
       "id": "seat",
+      "where": "ch10_core_hall",
       "description": "Кресло оператора в Зале хора. Решётку на вершине ещё можно настроить, чтобы услышали все.",
       "objectives": [
         {
@@ -297,6 +304,7 @@
     },
     {
       "id": "air",
+      "where": "ch10_core_hall",
       "mode": "anyOf",
       "description": "Горит лампа «ЭФИР».",
       "objectives": [

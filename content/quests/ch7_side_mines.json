@@ -7,6 +7,7 @@
   "stages": [
     {
       "id": "clear",
+      "where": "ch7_minefield",
       "description": "Проход через Минное поле перекрывают пять мин.",
       "onEnter": [
         {
@@ -32,6 +33,7 @@
     },
     {
       "id": "report",
+      "where": "ch7_sapper_camp",
       "description": "Проход чист. Рада захочет проверить сама.",
       "objectives": [
         {
