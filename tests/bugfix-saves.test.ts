@@ -110,3 +110,15 @@ describe('подписи на глобальной карте', () => {
       for (const b of boxes) if (a !== b) expect(a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + 14 && b.y < a.y + 14).toBe(false);
   });
 });
+
+describe('глава 3: штурм Плотины до разговора с Верой', () => {
+  it('старое сохранение, застрявшее на стадии «vera», чинится при загрузке', () => {
+    startQuest('ch3_main_hook');
+    setQuestStage('ch3_main_hook', 'vera');
+    getGame().flags.ch3_dam_storm = true; // флаг поставлен до того, как задание научилось его читать
+    getGame().flags.ch3_crane_down = true;
+    expect(getQuestState('ch3_main_hook')?.stage).toBe('vera');
+    reload();
+    expect(['vera', 'truth']).not.toContain(getQuestState('ch3_main_hook')?.stage);
+  });
+});

@@ -24,8 +24,9 @@ export interface ZoneRect {
 /**
  * Житель сюжетной локации: id или id с условием (выражение флагов, см. evalFlagExpr в worldgen/spawn.ts).
  * `knot` — узел ink для разговора именно здесь (гость из другой главы), вместо NpcDef.dialogue.
+ * `guest` — ходит туда и обратно: дома его по-прежнему можно застать (сдать задание, поторговать).
  */
-export type StoryNpc = string | { id: string; when: string; knot?: string };
+export type StoryNpc = string | { id: string; when: string; knot?: string; guest?: boolean };
 
 /** Отряд врагов локации (src/world/storyForces.ts): выходит, пока `when` истинно и `clearedFlag` не стоит. */
 export interface StoryForce {

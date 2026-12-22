@@ -274,11 +274,14 @@ function checkAwarenessOf(state: CombatState, map: CombatMap, h: Combatant): voi
   }
   if (!h.aware) return;
   // Потерял из виду: забывает, только если игрок далеко за пределом его зрения и сам его не видит.
-  if (chebyshev(h.pos, p.pos) > effectiveSight(h) * LOSE_TRACK_FACTOR && !canSee(state, map, p.id, h.id)) h.aware = false;
+  // Радиус берём без ран и ослепления: выстрел в глаза мешает видеть, но не заставляет забыть о бое.
+  // Босс не забывает никогда — иначе бой с ним кончался «победой» при живом боссе.
+  if (h.enemyDefId && getEnemyDef(h.enemyDefId).boss) return;
+  if (chebyshev(h.pos, p.pos) > h.sight * LOSE_TRACK_FACTOR && !canSee(state, map, p.id, h.id)) h.aware = false;
 }
 
 /**
- * Пересчёт `aware` враждебных: видит игрока — знает; знал, но игрок ушёл дальше 1,5 радиуса зрения
+ * Пересчёт `aware` враждебных: видит игрока — знает; знал, но игрок ушёл дальше 1,5 обычного радиуса зрения
  * и не видит врага сам — потерял. В раунде внезапности не меняется (игрок ещё скрыт).
  */
 export function checkAwareness(state: CombatState, map: CombatMap): void {

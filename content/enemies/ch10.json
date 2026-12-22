@@ -6,7 +6,7 @@
     "newSprite": "андроид со щитом",
     "level": 16,
     "faction": "hostile",
-    "ai": "tactical",
+    "ai": "aggressive",
     "mechanical": true,
     "attributes": {
       "str": 8,
@@ -38,7 +38,7 @@
     },
     "equipment": [],
     "lootTable": "ch10_corpse_praetorian",
-    "xp": 560,
+    "xp": 315,
     "sight": 9,
     "shield": {
       "reduction": 0.5,
@@ -84,7 +84,7 @@
     },
     "equipment": [],
     "lootTable": "ch10_corpse_swarm",
-    "xp": 480,
+    "xp": 290,
     "sight": 9,
     "evasion": {
       "value": 30,
@@ -146,7 +146,7 @@
     },
     "equipment": [],
     "lootTable": "ch10_corpse_core_turret",
-    "xp": 510,
+    "xp": 305,
     "sight": 10,
     "role": "стрелок (стационар)"
   },
@@ -188,7 +188,7 @@
     },
     "equipment": [],
     "lootTable": "ch10_corpse_assembler",
-    "xp": 480,
+    "xp": 290,
     "sight": 9,
     "build": {
       "enemy": "ch10_core_turret",
@@ -237,7 +237,7 @@
     },
     "equipment": [],
     "lootTable": "ch10_corpse_voice_warden",
-    "xp": 595,
+    "xp": 335,
     "sight": 11,
     "allyUnit": {
       "when": "ch8_voice_stance in {trust, use}",
@@ -279,7 +279,7 @@
     },
     "equipment": [],
     "lootTable": "ch10_corpse_hollow",
-    "xp": 480,
+    "xp": 290,
     "sight": 9,
     "nonLethal": true,
     "role": "рой"
@@ -323,7 +323,7 @@
     },
     "equipment": [],
     "lootTable": "ch10_corpse_thermite_spider",
-    "xp": 480,
+    "xp": 290,
     "sight": 11,
     "cellZone": {
       "kind": "burning",

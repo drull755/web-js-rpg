@@ -141,7 +141,8 @@ export interface PoiCheck {
  */
 export function poiSkills(poiId: string): PoiCheck[] {
   const out: PoiCheck[] = [];
-  const add = (o: { skill: SkillId; min?: number }, questId: string): void => {
+  const add = (o: { skill: SkillId; min?: number; alt?: { skill: SkillId; min: number }[] }, questId: string): void => {
+    for (const a of o.alt ?? []) add(a, questId);
     if (!out.some((c) => c.skill === o.skill)) out.push({ skill: o.skill, min: o.min ?? DEFAULT_SKILL_MIN, questId });
   };
   try {

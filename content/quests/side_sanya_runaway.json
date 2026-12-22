@@ -72,7 +72,17 @@
           "text": "Настроить приёмник на мачте",
           "skill": "electronics",
           "target": "hill_mast",
-          "min": 40
+          "min": 40,
+          "alt": [
+            {
+              "skill": "repair",
+              "min": 40
+            },
+            {
+              "skill": "survival",
+              "min": 35
+            }
+          ]
         }
       ],
       "next": [

@@ -6,8 +6,8 @@
     "max": 3
   },
   "money": {
-    "min": 110,
-    "max": 662
+    "min": 80,
+    "max": 380
   },
   "entries": [
     {

@@ -36,7 +36,7 @@
     },
     "equipment": [],
     "lootTable": "ch9_corpse_frost_crawler",
-    "xp": 490,
+    "xp": 295,
     "sight": 9,
     "slowOnHit": {
       "apLoss": 2
@@ -81,7 +81,7 @@
     },
     "equipment": [],
     "lootTable": "ch9_corpse_ridge_brute",
-    "xp": 525,
+    "xp": 315,
     "sight": 9,
     "role": "тяжёлый танк"
   },
@@ -125,7 +125,7 @@
     },
     "equipment": [],
     "lootTable": "ch9_corpse_strider",
-    "xp": 525,
+    "xp": 315,
     "sight": 11,
     "role": "танк-стрелок"
   },
@@ -167,7 +167,7 @@
     },
     "equipment": [],
     "lootTable": "ch9_corpse_spotter_drone",
-    "xp": 420,
+    "xp": 265,
     "sight": 11,
     "mark": {
       "hitBonus": 20,
@@ -214,7 +214,7 @@
     },
     "equipment": [],
     "lootTable": "ch9_corpse_choir_guard",
-    "xp": 525,
+    "xp": 315,
     "sight": 11,
     "allyUnit": {
       "when": "ch9_regent_trust >= 2",
@@ -261,7 +261,7 @@
     },
     "equipment": [],
     "lootTable": "ch9_corpse_echo",
-    "xp": 420,
+    "xp": 265,
     "sight": 11,
     "decoys": {
       "count": 2,
@@ -308,7 +308,7 @@
     },
     "equipment": [],
     "lootTable": "ch9_corpse_alpine_trooper",
-    "xp": 450,
+    "xp": 285,
     "sight": 14,
     "role": "стрелок"
   },
@@ -319,7 +319,7 @@
     "newSprite": "32x32",
     "level": 17,
     "faction": "hostile",
-    "ai": "tactical",
+    "ai": "brute",
     "mechanical": true,
     "attributes": {
       "str": 8,

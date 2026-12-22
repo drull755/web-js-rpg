@@ -105,6 +105,9 @@ VAR ch9_army_losses = false
 { quest_status("ch9_side_first_operators") == "active":
     ~ complete_quest("ch9_side_first_operators", "council")
 }
+{ get_flag("ch9_done"):
+    -> after_hub
+}
 -> hub
 
 = after
@@ -112,6 +115,8 @@ VAR ch9_army_losses = false
 -> after_hub
 
 = after_hub
+* {get_flag("ch9_first_operator") == "awake"} [Привести к огню первого оператора.]
+    -> witness
 * {ch10_farewells() >= 3 && not has_item("ch10_broadcast_script")} [Записать для последнего эфира всё, что они сказали.]
     Ты садишься у огня и пишешь. Без красивостей: кто что просил передать. Выходит полторы страницы и ни одного лишнего слова.
     Письма складывают тебе в руки сами: кому — не всегда ясно. «Кому-нибудь», — написано на одном.

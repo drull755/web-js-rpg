@@ -325,7 +325,7 @@ He turns the mug around. For a long time.
         ~ take_item("ch8_wire_toy", 1)
         He takes it with two fingers and stands it by the fire, so it’ll be warm.
         ~ set_flag("ch8_toy_done", "returned")
-* ->
++ ->
 - ->->
 
 // ── The cache under the tarp ───────────────────────────────────────

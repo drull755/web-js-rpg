@@ -1,7 +1,7 @@
 /** Особенности врагов глав: ноги Лавины, зов Послушника, разряд по воде, ОЗ и число врагов по флагам. */
 import { describe, expect, it } from 'vitest';
 import { Rng } from '../src/core/rng';
-import { applyAction, startCombat } from '../src/rules/combat/engine';
+import { applyAction, checkAwareness, isCombatOver, startCombat } from '../src/rules/combat/engine';
 import { getEnemyDef } from '../src/rules/combat/enemies';
 import { combatMapFrom } from '../src/rules/combat/map';
 import { applyHpMod } from '../src/world/storyForces';
@@ -107,4 +107,18 @@ describe('поправки по флагам', () => {
   });
 
   it('Фонящий пёс светится', () => expect(getEnemyDef('ch2_glow_hound').glow).toBe(true));
+});
+
+describe('босс и рана в голову', () => {
+  it('ослеплённый босс далеко от игрока не забывает о бое: «победы» при живом боссе нет', () => {
+    const p = player({ x: 0, y: 5 });
+    p.sight = 1;
+    const a = mk('ch9_boss_avalanche', { x: 19, y: 5 });
+    a.aware = true;
+    a.statuses.push({ id: 'crippledHead' });
+    const { state } = fight([p, a]);
+    checkAwareness(state, MAP);
+    expect(a.aware).toBe(true);
+    expect(isCombatOver(state)).toBe(false);
+  });
 });

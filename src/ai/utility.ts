@@ -28,6 +28,7 @@ import { sideOf } from '../rules/combat/types';
 import { distanceField, pathTo, reachable, type Passable } from './grid';
 import { PROFILES, type ProfileWeights } from './profiles';
 import {
+  lineOfFire,
   AIMED_EXTRA_AP, CROUCH_AP, RELOAD_AP, SWITCH_AP,
   type AttackMode, type UsableItem,
   attackModeOf, canWalk, chanceOf, cheb, damageEstimate, freeStepsOf, hasStatus, hitParams, isDry, meleeParams, otherSlot, secondaryModeOf,
@@ -243,7 +244,9 @@ class Ctx {
       const m = this.primary;
       const melee = !m || m.melee || w.meleeOnly;
       const desired = melee ? 1 : Math.max(1, Math.round(m.range * w.rangeFraction));
-      v -= w.approach * Math.max(0, path - desired);
+      // Стрелок за углом: дальность не помогает, пока цель не на линии огня, — идёт к ней, а не ждёт ход за ходом.
+      const reach = melee || this.seesAny(p) ? desired : 1;
+      v -= w.approach * Math.max(0, path - reach);
       if (!melee && m && w.keepRange > 0) {
         const lo = Math.max(2, Math.floor(m.range * 0.4));
         const hi = Math.max(lo, m.range);
@@ -258,6 +261,11 @@ class Ctx {
     v -= 1.5 * hazard;
     this.posCache.set(key, v);
     return v;
+  }
+
+  /** С клетки P есть линия огня хоть на одного врага. */
+  private seesAny(p: Point): boolean {
+    return this.enemies.some((e) => lineOfFire(this.map, p, e.pos).clear);
   }
 
   mostWoundedAlly(): Combatant | undefined {

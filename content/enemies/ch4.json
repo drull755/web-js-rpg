@@ -315,7 +315,7 @@
     "skills": {
       "lightGuns": 81
     },
-    "maxHp": 320,
+    "maxHp": 280,
     "naturalAttack": {
       "name": "Хобот",
       "damage": {
@@ -341,9 +341,9 @@
     "boss": true,
     "summon": {
       "enemy": "ch4_bog_leech",
-      "every": 2,
+      "every": 3,
       "count": 2,
-      "max": 6
+      "max": 4
     },
     "secondaryAttack": {
       "name": "Плевок",

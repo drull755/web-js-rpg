@@ -83,8 +83,7 @@ describe.each(GENDERS)('глава 3, путь за %s', (g) => {
     talk('ch3_mother_vera', 'Пойду.');
     talk('ch3_dh_gate', 'Дёрнуть рубильник');
     winForces('ch3_dam_hall');
-    expect(stage()).toBe('truth');
-    talk('ch3_captive_tamara', 'Держись.');
+    // Книга уже не нужна: пластина снята с Крановщика.
     expect(stage()).toBe('after');
     expect(items('ch3_choir_key')).toBe(1);
   });

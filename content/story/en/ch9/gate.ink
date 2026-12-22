@@ -298,7 +298,7 @@ The door slides into the wall. Behind it is glass the size of a cliff, and behin
 * [What if I switch off the Choir?]
     “Nabat goes blind and freezes. They both fall silent. For good.” He taps the glass with a fingernail. “One button. I painted it myself. Red, naturally.”
     -> q
-* -> third
++ -> third
 
 = third
 “There’s a third way. A split: cut off one hand without killing the body. Only an operator can start it. I spent twenty years working out how. I never finished.”

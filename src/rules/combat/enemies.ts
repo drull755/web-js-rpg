@@ -50,6 +50,8 @@ export interface OnHitEffect {
 export interface EnemyDefExt extends EnemyDef {
   immobile?: boolean;
   mechanical?: boolean;
+  /** Босс: в бою никогда не теряет игрока из виду. */
+  boss?: boolean;
   onHit?: OnHitEffect;
   /** Явные ОД (иначе 5 + Лов/2). */
   ap?: number;

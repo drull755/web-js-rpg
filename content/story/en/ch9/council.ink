@@ -105,6 +105,9 @@ Nobody shouts. Someone passes him a bowl without a word.
 { quest_status("ch9_side_first_operators") == "active":
     ~ complete_quest("ch9_side_first_operators", "council")
 }
+{ get_flag("ch9_done"):
+    -> after_hub
+}
 -> hub
 
 = after
@@ -112,6 +115,8 @@ The fire burns higher than before: nobody’s saving wood now. Tomorrow it eithe
 -> after_hub
 
 = after_hub
+* {get_flag("ch9_first_operator") == "awake"} [Bring the first operator to the fire.]
+    -> witness
 * {ch10_farewells() >= 3 && not has_item("ch10_broadcast_script")} [Write down what they all said, for the last broadcast.]
     You sit down by the fire and write. Nothing fancy, just who asked to pass on what. It comes to a page and a half without a single spare word.
     They press the letters into your hands themselves. It isn’t always clear who for. “To somebody,” one of them says.

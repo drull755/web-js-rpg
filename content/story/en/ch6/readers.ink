@@ -99,6 +99,9 @@ The press stops. In the silence you can hear the bridge dripping.
 ~ add_xp(120)
 The book goes from hand to hand, six pens scratching at once. An hour later the manual comes back to you, and Nina keeps its double, warm from the lamp.
 “Now it can’t be burned: they’d have to burn all of us. Take the real one to your farmer. And take the cloak. The nights are cold, and you’re one of us now.”
+{ get_flag("ch6_order_fate") != 0 && get_flag("clue_nabat_alive"):
+    -> END
+}
 -> hub
 
 = after
@@ -112,7 +115,13 @@ The book goes from hand to hand, six pens scratching at once. An hour later the 
 { get_flag("ch6_catalog_freed"):
     Between the crates, buzzing busily, the Catalog rolls around lending books to anyone who doesn’t dodge.
 }
--> END
+{ not (quest_status("ch6_side_forbidden_book") == "active" && has_item("ch6_agronomy_book") && not get_flag("ch6_book_copied")):
+    -> END
+}
++ [Here’s the Agronomist’s Manual.]
+    -> book_copy
++ [I'll be going. #exit]
+    -> END
 
 // ── Asya ───────────────────────────────────────────────────────────
 

@@ -44,7 +44,7 @@
     },
     "equipment": [],
     "lootTable": "ch8_corpse_seeker",
-    "xp": 390,
+    "xp": 260,
     "sight": 9,
     "priorityTarget": true,
     "role": "ассасин"
@@ -88,7 +88,7 @@
     },
     "equipment": [],
     "lootTable": "ch8_corpse_nabat_hound",
-    "xp": 390,
+    "xp": 260,
     "sight": 9,
     "role": "стая"
   },
@@ -130,7 +130,7 @@
     },
     "equipment": [],
     "lootTable": "ch8_corpse_siege_drone",
-    "xp": 420,
+    "xp": 280,
     "sight": 14,
     "telegraph": {
       "turns": 1
@@ -180,7 +180,7 @@
     },
     "equipment": [],
     "lootTable": "ch8_corpse_rodnik_sentinel",
-    "xp": 490,
+    "xp": 310,
     "sight": 11,
     "hpMod": {
       "when": "ch4_sleepers = woken",
@@ -229,7 +229,7 @@
     },
     "equipment": [],
     "lootTable": "ch8_corpse_pipe_eel",
-    "xp": 390,
+    "xp": 260,
     "sight": 9,
     "ambush": {
       "revealRange": 3,
@@ -272,7 +272,7 @@
     },
     "equipment": [],
     "lootTable": "ch8_corpse_sleepwalker",
-    "xp": 390,
+    "xp": 260,
     "sight": 9,
     "nonLethal": {
       "flag": "ch8_sleepers_spared"
@@ -308,7 +308,7 @@
       "ammo_10mm*30"
     ],
     "lootTable": "ch8_corpse_nabat_merc",
-    "xp": 390,
+    "xp": 260,
     "sight": 11,
     "secondaryAttack": {
       "name": "Очередь",

@@ -60,13 +60,22 @@
           "flag": "ch3_vera_met",
           "value": true,
           "text": "Поговорить с Матерью Верой на рынке"
+        },
+        {
+          "id": "storm",
+          "type": "flag",
+          "flag": "ch3_dam_storm",
+          "value": true,
+          "text": "Поднять тревогу на Плотине",
+          "hidden": true
         }
       ],
       "next": [
         {
           "stage": "truth"
         }
-      ]
+      ],
+      "mode": "anyOf"
     },
     {
       "id": "truth",
@@ -85,6 +94,14 @@
           "flag": "ch3_tamara_met",
           "value": true,
           "text": "Или поговорить с Тамарой в загонах"
+        },
+        {
+          "id": "crane",
+          "type": "flag",
+          "flag": "ch3_crane_down",
+          "value": true,
+          "text": "Одолеть Крановщика",
+          "hidden": true
         }
       ],
       "next": [

@@ -42,6 +42,9 @@ VAR kos_threatened = false
     “We think it’s a fine signal for business. People follow it down our highway, and they need water, ammo, boots.”
     “They don’t come back, true. But their things turn up sometimes. Don’t ask how. I don’t.”
     -> hub
++ [Show me what you’ve got.]
+    ~ start_trade("broker_kos")
+    -> END
 + [Take care. #exit]
     “Come back when you’re rich. Or when you’re broke. I’ve got something for that too.”
     -> END

@@ -162,7 +162,7 @@ export function questCardRows(q: QuestState, def: QuestDef, chars: number): List
 }
 
 function skillHint(o: Objective): string {
-  return o.type === 'skill' && o.min ? ` [${skillName(o.skill)} ${o.min}]` : '';
+  return o.type === 'skill' && o.min ? ` [${[{ skill: o.skill, min: o.min }, ...(o.alt ?? [])].map((s) => `${skillName(s.skill)} ${s.min}`).join(' / ')}]` : '';
 }
 
 /** Цель в текущей локации игрока — подсветить. */

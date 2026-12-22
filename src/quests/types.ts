@@ -72,7 +72,7 @@ export type Objective = ObjectiveBase &
     /** Поговорить. `report` — отчёт заказчику: в окне диалога своя строка, ответ — ветка в turnin.ink. */
     | { type: 'talk'; npc: string; knot?: string; report?: boolean }
     /** Успешная проверка навыка на объекте target (min — подсказка сложности для журнала). */
-    | { type: 'skill'; skill: SkillId; target: string; min?: number }
+    | { type: 'skill'; skill: SkillId; target: string; min?: number; /** Или другим навыком: цель засчитает любой. */ alt?: { skill: SkillId; min: number }[] }
     | { type: 'flag'; flag: string; value: number | boolean | string }
   );
 

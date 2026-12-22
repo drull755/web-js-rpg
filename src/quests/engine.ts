@@ -416,7 +416,8 @@ function reachedBySkill(q: QuestState, stage: QuestStage, def: QuestDef, locatio
 
 /**
  * Игрок вошёл в локацию или загрузил игру: засчитать цели «дойти до места». Сохранения, сделанные до
- * того, как карта стала сообщать о входе, лечатся здесь же: место засчитывается по пройденной в нём проверке.
+ * того, как карта стала сообщать о входе, лечатся здесь же: место засчитывается по пройденной в нём проверке,
+ * а цели-флаги, появившиеся в задании позже, — по уже стоящему флагу.
  */
 function onLocation(id: string | undefined): void {
   if (!hasGame()) return;
@@ -426,7 +427,12 @@ function onLocation(id: string | undefined): void {
     const stage = currentStage(q, def);
     if (!def || !stage) continue;
     for (const o of stage.objectives) {
-      if (o.type === 'goto' && !isObjectiveDone(q, o) && reachedBySkill(q, stage, def, o.location)) completeObjective(q.id, o.id);
+      if (q.stage !== stage.id) break;
+      if (isObjectiveDone(q, o)) continue;
+      const reached = o.type === 'goto' && reachedBySkill(q, stage, def, o.location);
+      // Флаг уже стоит, а цель о нём не знает: её добавили в задание после того, как игра была сохранена.
+      const flagged = o.type === 'flag' && getGame().flags[o.flag] === o.value;
+      if (reached || flagged) completeObjective(q.id, o.id);
     }
   }
 }
@@ -517,7 +523,7 @@ function applyEvent(q: QuestState, stage: QuestStage, ev: QuestEvent): boolean {
         if (ev.type === 'flag' && ev.name === o.flag && ev.value === o.value) mark(o);
         break;
       case 'skill':
-        if (ev.type === 'skillCheck' && ev.ok && ev.skill === o.skill && ev.target === o.target) mark(o);
+        if (ev.type === 'skillCheck' && ev.ok && ev.target === o.target && (ev.skill === o.skill || o.alt?.some((a) => a.skill === ev.skill))) mark(o);
         break;
       case 'fetch': {
         const inv = inventory();

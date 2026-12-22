@@ -519,7 +519,7 @@ describe('враги', () => {
     const crane = createEnemy('ch3_boss_crane', { x: 1, y: 1 }, new Rng(1), 1);
     expect(crane.secondaryAttack?.area).toEqual({ shape: 'cone', size: 3 });
     expect(createEnemy('ch9_boss_avalanche', { x: 1, y: 1 }, new Rng(1), 1).secondaryAttack).toBeUndefined();
-    expect(createEnemy('ch7_boss_hammer', { x: 1, y: 1 }, new Rng(1), 1).secondaryAttack?.shots).toBe(4);
+    expect(createEnemy('ch7_boss_hammer', { x: 1, y: 1 }, new Rng(1), 1).secondaryAttack?.shots).toBe(3);
   });
 
   it('ослепление цензора, облучение от удара, гранаты гренадёра, иммунитет к буре', () => {

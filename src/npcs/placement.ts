@@ -41,6 +41,11 @@ export function npcGone(npcId: string, locationId: string, flags: GameState['fla
   return own.length > 0 && own.every((n) => typeof n !== 'string' && !evalFlagExpr(n.when, flags));
 }
 
+/** NPC в этой локации — гость (`guest` в zones.json). */
+function isGuest(npcId: string, locationId: string): boolean {
+  return (storyLocationSpec(locationId)?.npcs ?? []).some((n) => typeof n !== 'string' && n.id === npcId && !!n.guest);
+}
+
 /** Какие NPC живут в локации. */
 export function rosterFor(game: Pick<GameState, 'world'> & Partial<Pick<GameState, 'flags'>>, locationId: string): readonly string[] {
   const loc = game.world.locations[locationId];
@@ -178,6 +183,11 @@ export function ensurePlacements(
     if (typeof n === 'string' || !evalFlagExpr(n.when, game.flags)) continue;
     const i = game.npcs.findIndex((p) => p.npcId === n.id && p.locationId !== locationId);
     if (i >= 0) game.npcs.splice(i, 1);
+  }
+  // Гость (`guest`) у себя дома: пришли к нему домой — он здесь, иначе домашние задания не сдать.
+  for (const id of baseRoster(game, locationId)) {
+    const i = game.npcs.findIndex((p) => p.npcId === id && p.locationId !== locationId && isGuest(id, p.locationId));
+    if (i >= 0 && !isGuest(id, locationId)) game.npcs.splice(i, 1);
   }
   // Условие жителя стало ложным — он отсюда ушёл.
   // Проверяем все локации: гость возвращается домой, даже если туда, где он гостил, больше не заходили.

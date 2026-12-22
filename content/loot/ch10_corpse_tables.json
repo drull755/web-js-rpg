@@ -251,10 +251,6 @@
       {
         "item": "canned_food",
         "weight": 10
-      },
-      {
-        "item": "ch10_farewell_letters",
-        "weight": 15
       }
     ],
     "money": {

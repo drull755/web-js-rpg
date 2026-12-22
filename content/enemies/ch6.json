@@ -36,7 +36,7 @@
     },
     "equipment": [],
     "lootTable": "ch6_corpse_letter_warden",
-    "xp": 385,
+    "xp": 300,
     "sight": 11,
     "secondaryAttack": {
       "name": "Меч",
@@ -85,7 +85,7 @@
     },
     "equipment": [],
     "lootTable": "ch6_corpse_acolyte",
-    "xp": 300,
+    "xp": 250,
     "sight": 11,
     "callsHelp": {
       "enemy": "ch6_letter_warden"
@@ -126,7 +126,7 @@
     },
     "equipment": [],
     "lootTable": "ch6_corpse_censor",
-    "xp": 330,
+    "xp": 275,
     "sight": 9,
     "blind": {
       "range": 6,
@@ -172,7 +172,7 @@
     },
     "equipment": [],
     "lootTable": "ch6_corpse_book_mite",
-    "xp": 300,
+    "xp": 250,
     "sight": 9,
     "role": "рой"
   },
@@ -216,7 +216,7 @@
     },
     "equipment": [],
     "lootTable": "ch6_corpse_stack_sentry",
-    "xp": 360,
+    "xp": 300,
     "sight": 10,
     "role": "стрелок (стационар)"
   },
@@ -260,7 +260,7 @@
     },
     "equipment": [],
     "lootTable": "ch6_corpse_ruin_stalker",
-    "xp": 330,
+    "xp": 275,
     "sight": 9,
     "stealth": {
       "revealRange": 2,
@@ -307,7 +307,7 @@
     },
     "equipment": [],
     "lootTable": "ch6_corpse_nabat_scout",
-    "xp": 330,
+    "xp": 275,
     "sight": 11,
     "summon": {
       "enemy": "ch6_nabat_scout",

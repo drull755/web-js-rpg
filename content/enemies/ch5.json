@@ -305,7 +305,7 @@
     "skills": {
       "melee": 84
     },
-    "maxHp": 360,
+    "maxHp": 330,
     "naturalAttack": {
       "name": "Укус",
       "damage": {

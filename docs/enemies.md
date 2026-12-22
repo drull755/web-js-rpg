@@ -11,6 +11,7 @@
 |---|---|---|
 | `id`, `name`, `sprite` | строки | `sprite` — ключ из `src/rules/combat/sprites.ts` |
 | `level`, `maxHp`, `xp`, `sight` | числа | `sight` — радиус зрения в клетках |
+| `boss` | bool | Босс: в бою никогда не теряет игрока из виду (бой не кончится, пока он жив и игрок не сбежал). Боссу с ударом только вблизи нужен `ai: "brute"` — «тактик» будет убегать. |
 | `faction` | `hostile` / `neutral` / `player` / `player_ally` | |
 | `ai` | `aggressive tactical coward beast support sniper brute turret` | профиль ИИ |
 | `attributes`, `skills` | объекты | атрибуты 1..10 (нет — 5), навыки — итоговые значения |

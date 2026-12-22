@@ -233,6 +233,8 @@ export class MapNpcs {
     }
     this.say(n);
     notifyQuests({ type: 'talk', npcId: n.def.id });
+    // Торговец без диалога (Мирон с дороги, Скоба с рынка): тап — сразу к товару.
+    if (this.canTrade(n)) this.trade(n);
   }
 
   /** Реплика в лог: по очереди из списка, чтобы повторный тап говорил другое. */

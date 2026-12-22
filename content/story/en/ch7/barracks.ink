@@ -174,7 +174,7 @@ Four men in rotted uniforms stand in formation. They’ve stood like that for as
     -> END
 }
 A board with nails, a name carved under each. An old garrison tradition: if a man doesn’t come back, hang up his tag. There was no one left to hang them.
-+ {item_count("ch7_dog_tag") >= 8 && get_flag("ch7_kolyvan_peace")} [Hang up the eight tags.]
++ {item_count("ch7_dog_tag") >= 8 && (get_flag("ch7_kolyvan_peace") || get_flag("ch7_done"))} [Hang up the eight tags.]
     ~ take_item("ch7_dog_tag", 8)
     ~ set_flag("ch7_tags_buried", true)
     You read the names aloud, since he never got the chance. The wind rocks the tags and they chime softly, like people finally allowed to talk in the ranks.

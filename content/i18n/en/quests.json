@@ -1319,12 +1319,14 @@
       "vera": {
         "description": "Mother Vera runs the Dam and everything around it.",
         "objectives": {
+          "storm": "Raise the alarm at the Dam",
           "vera": "Talk to Mother Vera at the market"
         }
       },
       "truth": {
         "description": "The Hook lives off the Dispenser at the Dam. Two parties know what they pay for it: Gus, who keeps the shipping ledger, and the people in the pens.",
         "objectives": {
+          "crane": "Beat the Craneman",
           "ledger": "Read Gus’s shipping ledger",
           "tamara": "Or talk to Tamara in the pens"
         }

@@ -121,7 +121,7 @@ export function runBattle(combatants: Combatant[], map: CombatMapWithExits, rng:
   const log = newLog();
   let maxActionsPerTurn = 0;
   let turns = 0;
-  while (!state.over && state.round <= maxRounds && turns < maxRounds * combatants.length + 10) {
+  while (!state.over && state.round <= maxRounds && turns < maxRounds * Object.keys(state.combatants).length + 10) {
     maxActionsPerTurn = Math.max(maxActionsPerTurn, runTurn(state, map, rng, log, { applyEnd: true }));
     turns++;
   }
