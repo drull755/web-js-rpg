@@ -1,5 +1,7 @@
 /** Скачивание и выбор файлов сохранений через DOM (экспорт / импорт). */
 
+import { holdFullscreen } from '../../platform/fullscreen';
+
 /** Мост Android WebView-клиента (android/MainActivity.kt, AppBridge): WebView не скачивает blob-ссылки. */
 interface AppBridge {
   saveFile?: (fileName: string, base64: string) => void;
@@ -23,7 +25,8 @@ export function downloadBlob(blob: Blob, fileName: string): void {
     void blobToBase64(blob).then((b64) => bridge.saveFile!(fileName, b64));
     return;
   }
-  const url = URL.createObjectURL(blob);
+  // Нейтральный тип: по application/gzip часть браузеров дописывает к имени .gz
+  const url = URL.createObjectURL(new Blob([blob], { type: 'application/octet-stream' }));
   const a = document.createElement('a');
   a.href = url;
   a.download = fileName;
@@ -55,6 +58,7 @@ export function pickFile(accept?: string): Promise<File | null> {
     });
     input.addEventListener('cancel', () => done(null), { once: true });
     document.body.appendChild(input);
+    holdFullscreen();
     input.click();
   });
 }

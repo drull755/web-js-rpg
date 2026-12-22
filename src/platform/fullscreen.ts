@@ -41,6 +41,18 @@ function unlockAudio(game: Phaser.Game): void {
 }
 
 /**
+ * Пауза перед полным экраном. `requestFullscreen` расходует жест пользователя, а `pointerup` приходит раньше
+ * `mouseup`/`touchend`, по которым Phaser разбирает тап: без паузы выбор файла (импорт) браузер молча блокирует.
+ */
+const FULLSCREEN_DELAY_MS = 60;
+let heldUntil = 0;
+
+/** Не уходить в полный экран: тап открыл системное окно (выбор файла, сохранение). Звать прямо из обработчика тапа. */
+export function holdFullscreen(ms = 1000): void {
+  heldUntil = performance.now() + ms;
+}
+
+/**
  * На каждом тапе, если мы не во весь экран, — входим в fullscreen и пытаемся зафиксировать ориентацию.
  * Fullscreen API требует жеста пользователя, поэтому только из обработчика касания.
  */
@@ -49,7 +61,9 @@ export function initFullscreen(game: Phaser.Game): void {
     'pointerup',
     () => {
       unlockAudio(game);
-      void enterFullscreen();
+      setTimeout(() => {
+        if (performance.now() >= heldUntil) void enterFullscreen();
+      }, FULLSCREEN_DELAY_MS);
     },
     { passive: true },
   );

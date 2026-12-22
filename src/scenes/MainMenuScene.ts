@@ -114,6 +114,7 @@ export class MainMenuScene extends Phaser.Scene {
             ? { label: t('term.continue'), action: () => this.continueLatest() }
             : { label: t('term.continue'), disabled: true, note: t('term.noData') },
           { label: t('save.load'), action: () => this.saveMenu.open('load') },
+          { label: t('save.files'), action: () => this.saveMenu.open('files') },
           {
             label: t('term.settings'),
             action: () => {
@@ -178,9 +179,8 @@ export class MainMenuScene extends Phaser.Scene {
     const items = this.items();
     const x = screen.x + 20;
     const colW = Math.min(screen.w - 40, 560);
-    const rowH = MIN_TOUCH;
     const titleH = FONT_SIZE.title + 6;
-    const fixed = 14 + titleH + LINE * 2 + items.length * rowH + 22 + 8;
+    const fixed = 14 + titleH + LINE * 2 + items.length * MIN_TOUCH + 22 + 8;
     const bootCount = Phaser.Math.Clamp(Math.floor((screen.h - fixed) / LINE), 0, 4);
 
     let y = screen.y + 14;
@@ -225,7 +225,9 @@ export class MainMenuScene extends Phaser.Scene {
 
     const small = this.screenId === 'load' && this.saveMenu.small;
     this.menu = new TermMenu(this, items, small ? FONT_SIZE.body : FONT_SIZE.large);
-    this.menu.layout(x - 6, y + rowH / 2, colW + 6, rowH);
+    // шесть строк на экране 375 px: строка может ужаться, но не ниже 40 px
+    const rowH = Phaser.Math.Clamp(Math.floor((screen.y + screen.h - 4 - y) / items.length), 40, MIN_TOUCH);
+    this.menu.layout(x - 6, y + rowH / 2, colW + 6, rowH, 40);
 
     const hint = glowShadow(
       makeTermText(this, x, screen.y + screen.h - 10, t('term.hint'), { fontSize: `${FONT_SIZE.small}px`, color: p.dim.css }).setOrigin(0, 1),
