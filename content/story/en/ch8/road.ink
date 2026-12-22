@@ -321,7 +321,7 @@ He turns the mug around. For a long time.
     * * [I’ll keep it.]
         “Keep it,” he nods. “It’s yours. It always was.”
         ~ set_flag("ch8_toy_done", "kept")
-    * * [You take it. You looked after it longer.]
+    * * [You take it. You remembered it longer.]
         ~ take_item("ch8_wire_toy", 1)
         He takes it with two fingers and stands it by the fire, so it’ll be warm.
         ~ set_flag("ch8_toy_done", "returned")
@@ -348,7 +348,7 @@ Not “found”. Not “picked up”. Dispatched. Like a parcel.
 * {attr("int") <= 3} [And the return address?]
     There is a return address. “Springhead-7, lower level.”
 * [Check the cradle.]
-- Something small is stuck in the gap between the cushions. Wire twisted into a beast. Four legs, one tail, and a face the maker will have to answer for. The wire is polished by a child’s palm.
+- Something small is stuck in the gap between the cushions. Wire twisted into a beast. Four legs, one tail, and a face the maker will have to answer for. The wire is old and dull. It’s the kind of thing you make for a child.
 ~ give_item("ch8_wire_toy", 1)
 ~ set_flag("poiDone:ch8_rusty_cache:ch8_rc_capsule", true)
 ~ add_xp(150)

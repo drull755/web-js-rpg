@@ -334,7 +334,7 @@ describe('глава 4: мир и последствия', () => {
 
   it('старые друзья говорят о «Хоре» и Нате', () => {
     startGame('m', { ...DONE, act1_choice: 'expose', clue_choir_minds: true, ch4_node_met: true, clue_heir_cradle: true });
-    expect(talk('radio_vik', 'radio_vik', 'Это люди в капсулах').lines.join(' ')).toContain('двести человек');
+    expect(talk('radio_vik', 'radio_vik', 'Это люди в капсулах').lines.join(' ')).toContain('триста человек');
     expect(talk('elder_marta', 'elder_marta', 'про Нату').lines.join(' ')).toContain('Она с рождения пела');
   });
 });

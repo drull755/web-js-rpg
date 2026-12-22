@@ -355,7 +355,7 @@ The toothed plate lies on velvet, next to somebody’s baby teeth in a matchbox.
     The searchlight stares lazily at the ceiling. You have the key, and there’s nobody to fight.
     -> END
 }
-An alarm switch and a microphone: “ALERT. CALL THE CRANEMAN.” When the plate goes out for maintenance, Mother Vera’s champion carries it in person, around his neck like a medallion.
+An alarm switch and a microphone: “ALERT. CALL THE CRANEMAN.” When the alarm goes, the first thing Mother Vera’s champion does is take the plate from the safe and hang it around his neck like a medallion.
 + [Throw the switch and take the key by force.]
     ~ ch3_storm()
     A siren. Below, an exoskeleton built from a harbor crane and a bad temper comes to life. There’s no way back, but there wasn’t one before either.

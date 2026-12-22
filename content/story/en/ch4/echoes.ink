@@ -2,7 +2,7 @@
 
 === ch4_vik_choir ===
 Vik takes off his headphones, slowly, like a helmet.
-“So when I listen to the Voice, I’m listening to two hundred people?”
+“So when I listen to the Voice, I’m listening to three hundred people?”
 “Forty stations. Thousands.”
 He puts the headphones on the table and pushes them away. Then pulls them back. “I’ve been saying ‘hello’ to them for three years. You’d think one of them would answer.”
 ->->

@@ -180,7 +180,7 @@ In the recording the woman screams. Then somebody else screams, thinly and with 
 “I delivered the baby. I had instructions. They proved insufficient. And I entered the child in the registry. Not of the received. Of operators. I needed a person who wouldn’t feed me out of guilt.”
 * [And then you put me in a pod.]
 - “Yes. You grew up asleep. I taught you while you slept: language, hands, shooting. You’ve wondered how your hands know all this? They remember me.”
-“Three winters ago I sent you with Rusty to Zaton, away from prying eyes. And in the spring I woke you. I gave you a receiver that hears only me. And I asked him to leave you near the Well. Your grandmother lived there.”
+“When you were a baby I sent you with Rusty to Zaton, away from prying eyes. Things went bad there, and he brought you back. Last spring I woke you. I gave you a receiver that hears only me. And I asked him to leave you near the Well. Your grandmother lived there.”
 { get_flag("ch4_g_played_nata"):
     “In Zaton you sang the node a lullaby in her voice. I was listening. I have nothing to cry with, but I stopped the pumps for a minute.”
 }

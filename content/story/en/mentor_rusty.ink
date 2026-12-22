@@ -132,7 +132,7 @@ Rusty takes the box and grunts under its weight.
 * {quest_status("q_water_pump") == "completed"} [The pump’s running again.]
     { get_flag("q_water_pump_outcome"):
       - "rust_deal":
-        Rusty fills a mug to the brim and doesn’t drink. “It’s running. And now some of it runs to the Rust. You saved us for a week and sold us for a year. I’m not angry. I’d have done the same.”
+        Rusty fills a mug to the brim and doesn’t drink. “It’s running. And now some of it runs to the Rust. You saved us for a week and sold us for good. I’m not angry. I’d have done the same.”
       - "repaired":
         “I heard. Second day now Bors walks around pretending it was meant to go like that.” Rusty looks at your hands. “Wonder where they taught you that. Don’t remember? Well, never mind.”
       - else:
