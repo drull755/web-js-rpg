@@ -17,6 +17,25 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Тесты делятся на 4 машины (vitest --shard), сборка идёт рядом; деплой ждёт и то, и другое
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install
+        run: npm ci
+      - name: Test
+        run: npx vitest run --shard=${{ matrix.shard }}/4
+
   build:
     runs-on: ubuntu-latest
     steps:
@@ -29,8 +48,6 @@ jobs:
           cache: npm
       - name: Install
         run: npm ci
-      - name: Test
-        run: npm test
       - name: Build
         run: npm run build
       - name: Setup Pages
@@ -41,7 +58,7 @@ jobs:
           path: dist
 
   deploy:
-    needs: build
+    needs: [test, build]
     runs-on: ubuntu-latest
     environment:
       name: github-pages

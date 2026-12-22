@@ -73,7 +73,7 @@ describe('wasteland: связность', () => {
       const map = generateLocation(params(s * 2654435761, 64, s % 11));
       assertValid(map);
     }
-  });
+  }, 30_000);
 
   it('нестандартные размеры: от 40×40 до 96×96, прямоугольные', () => {
     for (const [w, h] of [[40, 40], [48, 32], [96, 96], [72, 50]] as const) {

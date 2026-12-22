@@ -173,8 +173,24 @@ function syncFlagsIn(s: Story): void {
   }
 }
 
+/** Разобранная история и её источник: разбор всех глав дорогой, поэтому экземпляр один на язык. */
+let cached: { source: string | Record<string, unknown>; story: Story } | null = null;
+
+/** История с чистым состоянием: та же разобранная, пока не сменился язык (или источник в тестах). */
 function createStory(): Story {
-  const s = new Story(currentSource() as never);
+  const source = currentSource();
+  if (cached?.source === source) {
+    // сброс заново выполняет объявления VAR — их значения по умолчанию не должны попасть в флаги игры
+    syncingIn = true;
+    try {
+      cached.story.ResetState();
+    } finally {
+      syncingIn = false;
+    }
+    inkErrors = [];
+    return cached.story;
+  }
+  const s = new Story(source as never);
   s.allowExternalFunctionFallbacks = false;
   s.onError = (message: string, type: number) => {
     // ErrorType: 1 — предупреждение, 2 — ошибка
@@ -183,6 +199,7 @@ function createStory(): Story {
   };
   bindExternals(s);
   observeFlags(s);
+  cached = { source, story: s };
   return s;
 }
 
