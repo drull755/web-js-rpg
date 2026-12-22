@@ -4,7 +4,7 @@
  * не выбрано, слоты экипировки.
  */
 import { t } from '../../core/i18n';
-import { derivedStats } from '../../model/character';
+import { derivedStats, radiationCarryPenalty } from '../../model/character';
 import { getItemDef } from '../../model/content';
 import {
   canDrop,
@@ -87,7 +87,12 @@ export function buildInvTab(ctx: TabCtx): void {
   termText(ctx, r.x + r.w, r.y + 2, tf('inv.weight', { w: formatWeight(w), max }) + (over ? `  ${t('inv.overloaded')}` : ''), {
     color: over ? METAL.warning.css : p.bright.css,
   }).setOrigin(1, 0);
-  termText(ctx, r.x + r.w, r.y + 2 + LINE, tf('inv.money', { n: inventory.money })).setOrigin(1, 0);
+  const money = termText(ctx, r.x + r.w, r.y + 2 + LINE, tf('inv.money', { n: inventory.money })).setOrigin(1, 0);
+  // облучение отнимает силу, а с ней и вес: говорим, куда делись килограммы
+  const lost = radiationCarryPenalty(character, inventory);
+  if (lost > 0) {
+    termText(ctx, r.x + r.w - money.width - 16, r.y + 2 + LINE, tf('inv.radWeight', { n: lost }), { color: METAL.warning.css }).setOrigin(1, 0);
+  }
 
   // список
   const top = r.y + MIN_TOUCH + 2;

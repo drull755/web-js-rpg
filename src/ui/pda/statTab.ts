@@ -6,8 +6,8 @@
 import { t } from '../../core/i18n';
 import { canInvestSkillPoint, derivedStats, effectiveAttributes, investSkillPoint, skillValue, xpForLevel } from '../../model/character';
 import { findItemDef, getTrait } from '../../model/content';
-import { inWithdrawal } from '../../model/effects';
-import { totalWeight } from '../../model/inventory';
+import { inWithdrawal, RAD_MAX, radiationModifiers } from '../../model/effects';
+import { modifierName, totalWeight } from '../../model/inventory';
 import { getPlayer, hasPlayer, notifyPlayerChanged } from '../../model/session';
 import { ATTRIBUTES, SKILLS, type Character, type DerivedStats, type SkillId } from '../../model/types';
 import { log } from '../events';
@@ -121,8 +121,14 @@ export function buildStatTab(ctx: TabCtx): void {
 
 /** Что сейчас действует на героя: препараты с остатком ходов, облучение, зависимость. */
 function conditionList(c: Character): string[] {
-  const out = (c.effects ?? []).map((e) => `${findItemDef(e.id)?.name ?? e.id} (${Math.ceil(e.turnsLeft)})`);
-  if (Math.round(c.radiation ?? 0) > 0) out.push(tf('stat.radiation', { n: Math.round(c.radiation ?? 0) }));
+  const out: string[] = [];
+  // Облучение первым: строка одна, и длинный список препаратов не должен его вытеснить.
+  const rad = Math.floor(c.radiation ?? 0);
+  if (rad > 0) {
+    const mods = radiationModifiers(c).map((m) => `${modifierName(m.target)} ${m.add}`).join(', ');
+    out.push(tf('stat.radiation', { n: rad, max: RAD_MAX }) + (mods ? ` (${mods})` : ''));
+  }
+  out.push(...(c.effects ?? []).map((e) => `${findItemDef(e.id)?.name ?? e.id} (${Math.ceil(e.turnsLeft)})`));
   if (c.addictions) out.push(t(inWithdrawal(c) ? 'stat.withdrawal' : 'stat.addiction'));
   return out;
 }

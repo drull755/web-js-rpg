@@ -6,6 +6,7 @@ import { derivedStats } from '../model/character';
 import { activeWeapon, countItem, isOverloaded, reloadOutOfCombat, switchWeapon } from '../model/inventory';
 import type { DeathData } from './DeathScene';
 import { getFlag, getGame, hasGame } from '../model/game';
+import { RAD_LEVELS, RAD_MAX } from '../model/effects';
 import { levelUpPending } from '../model/leveling';
 import { getPlayer, hasPlayer, notifyPlayerChanged, playerEvents } from '../model/session';
 import { installHudFlash } from '../fx/hud';
@@ -47,6 +48,9 @@ const BUTTONS: { key: StringKey; tab: PdaTab; hotkey: string }[] = [
   { key: 'hud.journal', tab: 'journal', hotkey: 'J' },
   { key: 'hud.menu', tab: 'sys', hotkey: 'ESC' },
 ];
+/** Шкала облучения: деление — 25 единиц, штрафы начинаются с нижнего порога. */
+const RAD_SEGMENTS = RAD_MAX / 25;
+const RAD_WEAKENS = Math.min(...RAD_LEVELS.map((l) => l.from));
 /** Кнопка «ПЕРС»: на ней значок, пока есть нераспределённые очки или перк. */
 const CHAR_BUTTON = BUTTONS.findIndex((b) => b.tab === 'stat');
 
@@ -84,6 +88,10 @@ export class UIScene extends Phaser.Scene {
   private aim!: AimOverlay;
   private questBanner!: QuestBanner;
   private dying = false;
+  private radLabel!: Phaser.GameObjects.Text;
+  private radValue!: Phaser.GameObjects.Text;
+  /** Облучение на шкале; 0 — шкалы нет. */
+  private rad = 0;
 
   private logRect: Rect = { x: 0, y: 0, w: 1, h: 1 };
   private barsRect: Rect = { x: 0, y: 0, w: 1, h: 1 };
@@ -110,6 +118,8 @@ export class UIScene extends Phaser.Scene {
     const label = { fontSize: `${FONT_SIZE.small}px`, fontStyle: 'bold' };
     this.hpLabel = makeTermText(this, 0, 0, t('hud.hp'), label).setOrigin(0, 0.5);
     this.apLabel = makeTermText(this, 0, 0, t('hud.ap'), label).setOrigin(0, 0.5);
+    this.radLabel = makeTermText(this, 0, 0, t('hud.rad'), label).setOrigin(0, 0.5);
+    this.radValue = makeTermText(this, 0, 0, '', { fontSize: `${FONT_SIZE.small}px` }).setOrigin(1, 0.5);
     this.hpValue = makeTermText(this, 0, 0, '', { fontSize: `${FONT_SIZE.small}px` }).setOrigin(1, 0.5);
     this.apValue = makeTermText(this, 0, 0, '', { fontSize: `${FONT_SIZE.small}px` }).setOrigin(1, 0.5);
 
@@ -226,6 +236,12 @@ export class UIScene extends Phaser.Scene {
     this.questBanner.update(this.bannerFree());
     // Опыт приходит из боя, квестов и разговоров — проще смотреть на персонажа, чем ловить каждый источник.
     this.buttons[CHAR_BUTTON]?.setBadge(hasPlayer() && levelUpPending(getPlayer().character));
+    // Облучение тоже копится отовсюду: карта мира, лужи, укусы, время.
+    const rad = hasPlayer() ? Math.floor(getPlayer().character.radiation ?? 0) : 0;
+    if (rad !== this.rad) {
+      this.rad = rad;
+      this.renderBars();
+    }
   }
 
   /** Верх экрана свободен: нет боя, окна, разговора и подсказки обучения. */
@@ -378,24 +394,30 @@ export class UIScene extends Phaser.Scene {
     if (ap) rows.push({ label: this.apLabel, value: this.apValue, meter: ap, segments: Phaser.Math.Clamp(ap.max, 1, 14) });
     this.apLabel.setVisible(!!ap);
     this.apValue.setVisible(!!ap);
+    const rad: Meter = { current: this.rad, max: RAD_MAX };
+    if (this.rad > 0) rows.push({ label: this.radLabel, value: this.radValue, meter: rad, segments: RAD_SEGMENTS });
+    this.radLabel.setVisible(this.rad > 0);
+    this.radValue.setVisible(this.rad > 0);
 
     const p = theme.phosphor;
     const rowH = Math.min(30, (r.h - 8) / rows.length);
     const startY = r.y + r.h / 2 - (rowH * rows.length) / 2;
-    const labelW = 26;
+    const labelW = this.rad > 0 ? 32 : 26;
     const valueW = 46;
     rows.forEach((row, i) => {
       const cy = startY + rowH * (i + 0.5);
       row.label.setPosition(r.x + 6, cy);
-      row.value.setPosition(r.x + r.w - 6, cy).setText(`${row.meter.current}/${row.meter.max}`);
+      row.value.setPosition(r.x + r.w - 6, cy).setText(row.meter === rad ? String(rad.current) : `${row.meter.current}/${row.meter.max}`);
       const bx = r.x + 6 + labelW;
       const bw = r.w - 12 - labelW - valueW;
       const segGap = 2;
       const sw = (bw - segGap * (row.segments - 1)) / row.segments;
-      const sh = Math.min(14, rowH - 10);
-      const low = row.meter === hp && hp.max > 0 && hp.current / hp.max <= LOW_HP;
+      const sh = Math.max(6, Math.min(14, rowH - 10));
+      // красным — мало здоровья или облучение уже ослабляет
+      const low =
+        row.meter === rad ? rad.current >= RAD_WEAKENS : row.meter === hp && hp.max > 0 && hp.current / hp.max <= LOW_HP;
       // ОД всегда янтарные — отличаются от ОЗ при любом люминофоре
-      const tones = row.meter === ap ? PHOSPHORS.amber : p;
+      const tones = row.meter === ap || row.meter === rad ? PHOSPHORS.amber : p;
       const onColor = low ? METAL.warning.num : tones.main.num;
       segmentStates(row.meter.current, row.meter.max, row.segments).forEach((state, k) => {
         const color = state === 'on' ? onColor : state === 'half' ? tones.dim.num : tones.dark.num;

@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { Rng } from '../src/core/rng';
 import { decide } from '../src/ai';
 import { evaluate } from '../src/ai/utility';
-import { derivedStats, effectiveAttributes, newCharacter, skillValue } from '../src/model/character';
+import { derivedStats, effectiveAttributes, newCharacter, radiationCarryPenalty, skillValue } from '../src/model/character';
 import { getItemDef } from '../src/model/content';
 import { addRadiation, ADDICTION_MINUTES, inWithdrawal, linkGear, passMinutes, setSwamp, tickEffects, TURN_MINUTES } from '../src/model/effects';
 import { addItem, emptyInventory, equip, useConsumable } from '../src/model/inventory';
@@ -462,6 +462,18 @@ describe('расходники', () => {
 });
 
 describe('облучение и броня', () => {
+  it('потеря веса от облучения: с порога, который отнимает силу', () => {
+    const c = newCharacter('Тест');
+    const inv = emptyInventory();
+    linkGear(c, inv);
+    const lost = [0, 60, 100, 150].map((n) => {
+      c.radiation = n;
+      return radiationCarryPenalty(c, inv);
+    });
+    expect(lost).toEqual([0, 0, 10, 20]);
+    expect(c.radiation).toBe(150);
+  });
+
   it('йод гасит половину, костюм РХБЗ — всё, антирад выводит; штрафы с 50', () => {
     const c = newCharacter('Т');
     const inv = emptyInventory();

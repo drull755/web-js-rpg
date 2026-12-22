@@ -68,6 +68,11 @@ export function radiationLevel(c: Holder): number {
   return i < 0 ? 0 : RAD_LEVELS.length - i;
 }
 
+/** Что сейчас отнимает облучение (пусто — ничего). */
+export function radiationModifiers(c: Holder): readonly Modifier[] {
+  return RAD_LEVELS.find((l) => (c.radiation ?? 0) >= l.from)?.modifiers ?? [];
+}
+
 /** Идёт ли ломка: есть зависимость, а препарат сейчас не действует. */
 export function inWithdrawal(c: Holder): boolean {
   const ids = Object.keys(c.addictions ?? {});
@@ -78,8 +83,7 @@ export function inWithdrawal(c: Holder): boolean {
 export function effectModifiers(c: Holder): Modifier[] {
   const out: Modifier[] = [];
   for (const e of c.effects ?? []) if (e.modifiers) out.push(...e.modifiers);
-  const lvl = RAD_LEVELS.find((l) => (c.radiation ?? 0) >= l.from);
-  if (lvl) out.push(...lvl.modifiers);
+  out.push(...radiationModifiers(c));
   if (inWithdrawal(c)) out.push(...WITHDRAWAL);
   for (const a of wornBy(c)) {
     if (a.modifiers) out.push(...a.modifiers);

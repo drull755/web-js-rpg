@@ -5,7 +5,7 @@
 import { EventBus } from '../core/events';
 import { t as tr } from '../core/i18n';
 import { getTrait, sumModifiers } from './content';
-import { effectModifiers } from './effects';
+import { effectModifiers, linkGear } from './effects';
 import { totalWeight } from './inventory';
 import { perkModifiers, perkXpMult } from './perks';
 import {
@@ -36,6 +36,14 @@ const clamp = (v: number, lo: number, hi: number): number => Math.max(lo, Math.m
 
 function zeroSkills(): Record<SkillId, number> {
   return Object.fromEntries(SKILLS.map((s) => [s, 0])) as Record<SkillId, number>;
+}
+
+/** На сколько килограммов облучение уменьшает переносимый вес. */
+export function radiationCarryPenalty(c: Character, inv: Inventory): number {
+  if (!c.radiation) return 0;
+  const clean: Character = { ...c, radiation: 0 };
+  linkGear(clean, inv);
+  return derivedStats(clean).carryWeight - derivedStats(c).carryWeight;
 }
 
 /** Все модификаторы персонажа: черты, эффекты `mod` перков, препараты, облучение, ломка, надетая броня. */
