@@ -6,6 +6,7 @@ import { derivedStats } from '../model/character';
 import { activeWeapon, countItem, isOverloaded, reloadOutOfCombat, switchWeapon } from '../model/inventory';
 import type { DeathData } from './DeathScene';
 import { getFlag, getGame, hasGame } from '../model/game';
+import { levelUpPending } from '../model/leveling';
 import { getPlayer, hasPlayer, notifyPlayerChanged, playerEvents } from '../model/session';
 import { installHudFlash } from '../fx/hud';
 import { cssSize, fitCamera, getSafeArea } from '../platform/display';
@@ -46,6 +47,8 @@ const BUTTONS: { key: StringKey; tab: PdaTab; hotkey: string }[] = [
   { key: 'hud.journal', tab: 'journal', hotkey: 'J' },
   { key: 'hud.menu', tab: 'sys', hotkey: 'ESC' },
 ];
+/** Кнопка «ПЕРС»: на ней значок, пока есть нераспределённые очки или перк. */
+const CHAR_BUTTON = BUTTONS.findIndex((b) => b.tab === 'stat');
 
 /**
  * HUD поверх игровой сцены (spec 10.3): нижняя металлическая панель на HUD_HEIGHT_RATIO высоты экрана.
@@ -221,6 +224,8 @@ export class UIScene extends Phaser.Scene {
   override update(): void {
     this.fps?.setText(`FPS ${Math.round(this.game.loop.actualFps)}`);
     this.questBanner.update(this.bannerFree());
+    // Опыт приходит из боя, квестов и разговоров — проще смотреть на персонажа, чем ловить каждый источник.
+    this.buttons[CHAR_BUTTON]?.setBadge(hasPlayer() && levelUpPending(getPlayer().character));
   }
 
   /** Верх экрана свободен: нет боя, окна, разговора и подсказки обучения. */

@@ -4,6 +4,8 @@ import { FONT_SIZE, METAL, MIN_TOUCH } from './theme';
 
 /** Глубина хода кнопки, CSS px. */
 const TRAVEL = 3;
+/** Цвет значка — как у вспышки нового уровня (fx/hud.ts). */
+const BADGE_COLOR = 0xffd060;
 
 /**
  * «Физическая» кнопка на металлической панели: стоит в утопленном гнезде и при нажатии
@@ -15,6 +17,8 @@ export class MetalButton extends Phaser.GameObjects.Container {
   private readonly label: Phaser.GameObjects.Text;
   private pressed = false;
   private enabled = true;
+  private badge?: Phaser.GameObjects.Graphics;
+  private pulse?: Phaser.Tweens.Tween;
   private bw: number;
   private bh: number;
 
@@ -66,6 +70,26 @@ export class MetalButton extends Phaser.GameObjects.Container {
     return this;
   }
 
+  /** Значок «здесь новое» в правом верхнем углу: жёлтая стрелка вверх, мягко мигает. */
+  setBadge(on: boolean): this {
+    if (on === !!this.badge) return this;
+    if (!on) {
+      this.pulse?.remove();
+      this.badge?.destroy();
+      this.badge = this.pulse = undefined;
+      return this;
+    }
+    const g = this.scene.add.graphics();
+    g.fillStyle(METAL.darkest.num, 1).fillCircle(0, 0, 11);
+    g.fillStyle(BADGE_COLOR, 1).fillCircle(0, 0, 9);
+    g.fillStyle(METAL.darkest.num, 1).fillTriangle(-5, 0, 5, 0, 0, -6).fillRect(-2, 0, 4, 5);
+    this.badge = g;
+    this.add(g);
+    this.pulse = this.scene.tweens.add({ targets: g, alpha: 0.55, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    this.redraw();
+    return this;
+  }
+
   /** Нажать программно (горячие клавиши): кнопка коротко вдавливается. */
   click(): void {
     if (!this.enabled) return;
@@ -107,6 +131,7 @@ export class MetalButton extends Phaser.GameObjects.Container {
       g.fillStyle(METAL.rivet.num, 0.8);
       g.fillCircle(fx + 5, fy + 5, 1.5).fillCircle(fx + fw - 5, fy + 5, 1.5);
     }
+    this.badge?.setPosition(w / 2 - 11, y + 11 + dy);
     this.label.setPosition(0, -TRAVEL / 2 + dy + 1);
     this.label.setColor(this.pressed ? METAL.highlight.css : METAL.paint.css);
   }
