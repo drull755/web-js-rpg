@@ -16,6 +16,7 @@ export {
   locationName,
   notify,
   pendingDeliveries,
+  pendingReports,
   questEvents,
   questStatus,
   questTarget,

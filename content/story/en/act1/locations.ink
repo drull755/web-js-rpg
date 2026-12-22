@@ -240,6 +240,10 @@ The terminal in the middle of the hall comes alive on its own, as if it has want
 “LAST RELAY MAINTENANCE: OPERATOR WELL-1, 41 DAYS AGO.”
 Well-1. Two hundred and twelve people under frost, and water that hasn’t run dry in forty years.
 The Voice isn’t a person. The Voice is bait. And someone in the Well has been bringing it batteries for twenty years.
+{ attr("int") >= 6 || skill("electronics") >= 40:
+    Below, in small type, a line the terminal doesn’t read aloud: “REGISTER OF ADMITTED: 212. OPERATORS: 1 (ACTIVE: HEIR OPERATOR, NUMBER 213).”
+    ~ set_flag("clue_213", true)
+}
 ~ set_flag("act1_core_seen", true)
 -> core_hub
 

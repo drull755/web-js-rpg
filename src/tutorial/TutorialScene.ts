@@ -78,6 +78,11 @@ export class TutorialScene extends Phaser.Scene {
   private pulse = 0;
   private lastWorldAction = 0;
 
+  /** Подсказка на экране: плашка о квесте занимает то же место и ждёт. */
+  get busy(): boolean {
+    return !!this.shown;
+  }
+
   constructor() {
     super({ key: TUTORIAL_SCENE, active: false });
   }
@@ -147,7 +152,8 @@ export class TutorialScene extends Phaser.Scene {
         this.relayout(api);
       }
     }
-    if (!this.shown && ctx) {
+    const banner = this.scene.isActive('UI') && (this.scene.get('UI') as unknown as { questBanner?: { visible: boolean } }).questBanner?.visible;
+    if (!this.shown && ctx && !banner) {
       const def = this.director.pick(ctx);
       if (!def) this.candidate = undefined;
       else if (this.candidate?.id !== def.id) this.candidate = { id: def.id, since: time };

@@ -5,7 +5,7 @@
  * Чистый TS, без Phaser и без состояния игры (состояние открытия — src/world/zoneState.ts).
  */
 import raw from '../../content/world/zones.json';
-import type { Biome } from '../model/gameState';
+import type { Biome, QuestPoi } from '../model/gameState';
 import type { LocationKind } from '../worldgen/types';
 import type { LocationPreset } from '../worldgen/presets';
 
@@ -21,6 +21,41 @@ export interface ZoneRect {
   h: number;
 }
 
+/**
+ * Житель сюжетной локации: id или id с условием (выражение флагов, см. evalFlagExpr в worldgen/spawn.ts).
+ * `knot` — узел ink для разговора именно здесь (гость из другой главы), вместо NpcDef.dialogue.
+ */
+export type StoryNpc = string | { id: string; when: string; knot?: string };
+
+/** Отряд врагов локации (src/world/storyForces.ts): выходит, пока `when` истинно и `clearedFlag` не стоит. */
+export interface StoryForce {
+  id: string;
+  when?: string;
+  /** EnemyDef id, по одному на бойца. */
+  enemies: string[];
+  /** Где: у входа, в середине, в глубине или у объекта (`poi:<id>`). По умолчанию middle. */
+  at?: string;
+  /** Флаг, когда убиты (или оглушены) все. */
+  clearedFlag?: string;
+  /** Обычные враги локации ближе стольких клеток не появляются: бой с боссом без случайных соседей. */
+  clearAround?: number;
+}
+
+/** Союзный отряд: рядом с отрядом врагов `near` (id из forces) или у входа. `hp` — доля ОЗ. */
+export interface StoryAllySquad {
+  when: string;
+  units: string[];
+  near?: string;
+  hp?: number;
+}
+
+/** Поправка боя всем врагам локации: множитель урона, потеря ОД при попадании. */
+export interface StoryForceMod {
+  when: string;
+  damage?: number;
+  apLoss?: number;
+}
+
 /** Сюжетная локация главы: ставится в прямоугольник зоны при генерации мира. */
 export interface ZoneStoryLocation {
   id: string;
@@ -31,10 +66,48 @@ export interface ZoneStoryLocation {
   preset?: LocationPreset;
   /** Фиксированная опасность локальной карты (не по клетке). */
   danger: number;
+  /** Ручная карта content/maps/<id>.json вместо генератора (размер — из файла). */
+  handmadeMap?: string;
+  /** Мирная или ручная локация становится враждебной (враги по zoneTables) при истинном выражении. */
+  hostileWhen?: string;
+  /** Своя погода вместо погоды зоны (null — тихо: глаз бури, пещера). */
+  weather?: ZoneWeather;
   /** Мирная: обычный спавн врагов не появляется. */
   peaceful?: boolean;
   /** Видна сразу при открытии зоны; иначе — по флагу `reveal_<id>`. */
   revealedOnUnlock?: boolean;
+  /**
+   * Жители: стоят при входе без старта квеста. Форма `{ id, when }` — NPC появляется, когда условие
+   * истинно, и переселяется сюда, если раньше стоял в другой локации.
+   */
+  npcs?: StoryNpc[];
+  /** Объекты и тайники локации (узел ink = id): есть всегда, старт квеста не нужен. Без `npc` — для них `npcs`. */
+  pois?: QuestPoi[];
+  /** Босс в глубине карты; `offFlag` убирает его без боя. Поля — StoryBoss (src/world/storySpawns.ts). */
+  boss?: {
+    enemy: string;
+    offFlag?: string;
+    woundFlag?: string;
+    woundedHp?: number;
+    /** Выражение над флагами: босса нет, пока оно ложно; стало истинным при игроке — босс появляется. */
+    when?: string;
+    /** Флаг гибели: ставится при убийстве (src/npcs/questLink.ts), дальше босс не возвращается. */
+    deadFlag?: string;
+    /** Бой сразу с фазы `index` (phases[index]) при истинном выражении. */
+    startPhase?: { when: string; index: number };
+    /** Больше ОЗ на `pct` % при истинном выражении. */
+    hpBonus?: { when: string; pct: number };
+    /** Флаг: босс больше никого не призывает (`summon` отключён). */
+    noSummonFlag?: string;
+  };
+  /** Волна врагов у входа по флагу. */
+  alarm?: { flag: string; enemies: string[] };
+  /** Флаг истинен → враги этих типов уходят с карты без боя (трупов и опыта нет). */
+  calm?: { flag: string; enemies: string[] }[];
+  /** Отряды, союзники и поправки боя по флагам: docs/story/forces.md. */
+  forces?: StoryForce[];
+  allies?: StoryAllySquad[];
+  forceMods?: StoryForceMod[];
 }
 
 export interface ZoneDef {
@@ -58,6 +131,8 @@ export interface ZoneDef {
    */
   dangerStep?: number;
   weather: ZoneWeather;
+  /** Выражение флагов: пока истинно, погода зоны действует (нет — всегда). Гл. 5: бурю можно остановить. */
+  weatherWhen?: string;
   storyLocations: ZoneStoryLocation[];
   /** Сколько процедурных локаций поставить в прямоугольнике. */
   proceduralLocations: number;
@@ -91,6 +166,9 @@ export function validateZones(zones: readonly ZoneDef[], w = ZONE_MAP_W, h = ZON
     for (const l of z.storyLocations) {
       if (locIds.has(l.id)) errs.push(`${l.id}: повтор id локации`);
       locIds.add(l.id);
+      const poiIds = (l.pois ?? []).map((p) => p.id);
+      if (new Set(poiIds).size !== poiIds.length) errs.push(`${l.id}: повтор id объекта`);
+      if (l.pois?.some((p) => p.type === 'npc')) errs.push(`${l.id}: жители задаются полем npcs, а не pois`);
       if (!KINDS.includes(l.kind)) errs.push(`${l.id}: неизвестный kind ${l.kind}`);
       if (l.preset && !PRESETS.includes(l.preset)) errs.push(`${l.id}: неизвестный preset ${l.preset}`);
       if (!l.id.startsWith(`ch${z.chapter}_`)) errs.push(`${l.id}: id должен начинаться с ch${z.chapter}_`);
@@ -146,6 +224,12 @@ export function zoneAtCell(x: number, y: number): ZoneDef | undefined {
 /** Зона сюжетной локации главы (для слоя гл. 8 — сам слой, а не zone_ch1). */
 export function zoneOfStoryLocation(id: string): ZoneDef | undefined {
   return LOC_ZONE.get(id);
+}
+
+/** Узел ink, которым житель говорит в этой локации (гость с `knot`), иначе undefined. */
+export function storyNpcKnot(locationId: string, npcId: string): string | undefined {
+  for (const n of storyLocationSpec(locationId)?.npcs ?? []) if (typeof n !== 'string' && n.id === npcId) return n.knot;
+  return undefined;
 }
 
 export function storyLocationSpec(id: string): ZoneStoryLocation | undefined {

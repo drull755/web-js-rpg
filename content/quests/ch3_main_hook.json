@@ -1,0 +1,344 @@
+{
+  "id": "ch3_main_hook",
+  "title": "Цена железа",
+  "giverName": "Голос",
+  "summary": "Сорок узлов «Хора» заперты одной и той же пластиной. Она лежит в машинном зале Плотины, у Ржавых, и они не говорят, чем за неё платят.",
+  "autoStart": "ch2_done",
+  "onComplete": [
+    {
+      "type": "xp",
+      "amount": 3000
+    },
+    {
+      "type": "flag",
+      "flag": "ch3_done",
+      "value": true
+    }
+  ],
+  "stages": [
+    {
+      "id": "gate",
+      "description": "На Крюк пускают через Шлагбаум: сто жетонов, чьё-нибудь слово или кулаки. Говорят, под забором со стороны Ржавого моря есть канава.",
+      "objectives": [
+        {
+          "id": "passed",
+          "type": "flag",
+          "flag": "ch3_gate_passed",
+          "value": true,
+          "text": "Попасть на Крюк"
+        },
+        {
+          "id": "cleared",
+          "type": "flag",
+          "flag": "ch3_toll_cleared",
+          "value": true,
+          "text": "Перебить охрану Шлагбаума",
+          "hidden": true
+        }
+      ],
+      "next": [
+        {
+          "stage": "vera"
+        }
+      ],
+      "mode": "anyOf",
+      "onEnter": [
+        {
+          "type": "flag",
+          "flag": "reveal_ch3_scrap_sea",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "vera",
+      "description": "Плотиной и всем вокруг неё распоряжается Мать Вера.",
+      "objectives": [
+        {
+          "id": "vera",
+          "type": "flag",
+          "flag": "ch3_vera_met",
+          "value": true,
+          "text": "Поговорить с Матерью Верой на рынке"
+        }
+      ],
+      "next": [
+        {
+          "stage": "truth"
+        }
+      ]
+    },
+    {
+      "id": "truth",
+      "description": "Крюк живёт с «Распределителя» на Плотине. Чем за него платят, знают двое: Гусь, который ведёт книгу поставок, и люди в загонах.",
+      "objectives": [
+        {
+          "id": "ledger",
+          "type": "flag",
+          "flag": "ch3_ledger_read",
+          "value": true,
+          "text": "Прочитать книгу поставок Гуся"
+        },
+        {
+          "id": "tamara",
+          "type": "flag",
+          "flag": "ch3_tamara_met",
+          "value": true,
+          "text": "Или поговорить с Тамарой в загонах"
+        }
+      ],
+      "next": [
+        {
+          "stage": "key"
+        }
+      ],
+      "mode": "anyOf",
+      "onEnter": [
+        {
+          "type": "flag",
+          "flag": "reveal_ch3_pens",
+          "value": true
+        },
+        {
+          "type": "flag",
+          "flag": "reveal_ch3_dam_hall",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "key",
+      "description": "За каждого человека «Распределитель» выдаёт сорок элементов питания. Ключ-частота — в сейфе того же машинного зала.",
+      "objectives": [
+        {
+          "id": "crane",
+          "type": "flag",
+          "flag": "ch3_crane_down",
+          "value": true,
+          "text": "Поднять загоны или включить тревогу на Плотине и одолеть Крановщика"
+        },
+        {
+          "id": "theft",
+          "type": "flag",
+          "flag": "ch3_way_theft",
+          "value": true,
+          "text": "Или вскрыть сейф в машинном зале"
+        },
+        {
+          "id": "deal",
+          "type": "flag",
+          "flag": "ch3_way_deal",
+          "value": true,
+          "text": "Или выиграть Торг у Матери Веры"
+        },
+        {
+          "id": "engineer",
+          "type": "flag",
+          "flag": "ch3_way_engineer",
+          "value": true,
+          "text": "Или починить либо перепрошить «Распределитель»"
+        },
+        {
+          "id": "frame",
+          "type": "flag",
+          "flag": "ch3_way_frame",
+          "value": true,
+          "text": "Подставить Гуся",
+          "hidden": true
+        },
+        {
+          "id": "pit",
+          "type": "flag",
+          "flag": "ch3_way_pit",
+          "value": true,
+          "text": "Выиграть кулачный торг",
+          "hidden": true
+        }
+      ],
+      "next": [
+        {
+          "when": {
+            "any": [
+              {
+                "objective": "theft"
+              },
+              {
+                "objective": "deal"
+              },
+              {
+                "objective": "engineer"
+              },
+              {
+                "objective": "frame"
+              },
+              {
+                "objective": "pit"
+              }
+            ]
+          },
+          "stage": "after"
+        },
+        {
+          "stage": "storm_won"
+        }
+      ],
+      "mode": "anyOf"
+    },
+    {
+      "id": "storm_won",
+      "description": "Крановщик повержен, пластина висела у него на шее. Мать Вера собирает узлы.",
+      "objectives": [
+        {
+          "id": "way",
+          "type": "flag",
+          "flag": "ch3_way_uprising",
+          "value": true,
+          "text": "Забрать ключ-частоту"
+        }
+      ],
+      "next": [
+        {
+          "stage": "after"
+        }
+      ],
+      "onEnter": [
+        {
+          "type": "item",
+          "item": "ch3_choir_key",
+          "count": 1
+        },
+        {
+          "type": "flag",
+          "flag": "ch3_vera_fate",
+          "value": "exiled"
+        },
+        {
+          "type": "flag",
+          "flag": "ch3_gus_fate",
+          "value": "home"
+        },
+        {
+          "type": "flag",
+          "flag": "ch3_way",
+          "value": "uprising"
+        },
+        {
+          "type": "xp",
+          "amount": 500
+        },
+        {
+          "type": "flag",
+          "flag": "ch3_way_uprising",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "after",
+      "description": "Ключ у тебя. В загонах по-прежнему тридцать человек, и баржа ходит по расписанию.",
+      "objectives": [
+        {
+          "id": "pens",
+          "type": "flag",
+          "flag": "ch3_pens_decided",
+          "value": true,
+          "text": "Решить судьбу загонов: поговорить с Матерью Верой или Тамарой"
+        }
+      ],
+      "next": [
+        {
+          "when": {
+            "flag": "ch3_way",
+            "value": "uprising"
+          },
+          "complete": "uprising"
+        },
+        {
+          "when": {
+            "flag": "ch3_way",
+            "value": "theft"
+          },
+          "complete": "theft"
+        },
+        {
+          "when": {
+            "flag": "ch3_way",
+            "value": "deal"
+          },
+          "complete": "deal"
+        },
+        {
+          "when": {
+            "flag": "ch3_way",
+            "value": "engineer"
+          },
+          "complete": "engineer"
+        },
+        {
+          "when": {
+            "flag": "ch3_way",
+            "value": "frame"
+          },
+          "complete": "frame"
+        },
+        {
+          "complete": "pit"
+        }
+      ]
+    }
+  ],
+  "outcomes": {
+    "uprising": {
+      "title": "Плотина взята, загоны пусты",
+      "effects": [
+        {
+          "type": "rep",
+          "faction": "settlers",
+          "delta": 10
+        }
+      ]
+    },
+    "theft": {
+      "title": "Ключ украден, виноват Гусь"
+    },
+    "deal": {
+      "title": "Торг выигран, Ржавые — партнёры"
+    },
+    "engineer": {
+      "title": "«Распределитель» починен твоими руками"
+    },
+    "frame": {
+      "title": "Гусь изгнан, ключ — награда за верность"
+    },
+    "pit": {
+      "title": "Ключ выигран на ринге",
+      "effects": [
+        {
+          "type": "rep",
+          "faction": "rust",
+          "delta": 5
+        }
+      ]
+    }
+  },
+  "locations": {
+    "ch3_toll_gate": {
+      "name": "Шлагбаум"
+    },
+    "ch3_hook_market": {
+      "name": "Крюк"
+    },
+    "ch3_pens": {
+      "name": "Загоны",
+      "hidden": true
+    },
+    "ch3_dam_hall": {
+      "name": "Машинный зал Плотины",
+      "hidden": true
+    },
+    "ch3_scrap_sea": {
+      "name": "Ржавое море",
+      "hidden": true
+    }
+  }
+}

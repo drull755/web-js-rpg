@@ -1,0 +1,252 @@
+{
+  "id": "ch9_main_choir",
+  "title": "Хоровая",
+  "giverName": "Совет у ворот",
+  "summary": "В горе поют. Триста тысяч снов, сплетённых в одну сеть, — и к ней уже поднимается армия «Набата».",
+  "autoStart": "ch8_done",
+  "onStart": [
+    {
+      "type": "note",
+      "text": "На севере над перевалом стоит сияние. Рация ловит обрывки: «…мама, я дома…», «…хлеб пахнет…»."
+    }
+  ],
+  "stages": [
+    {
+      "id": "council",
+      "description": "У ворот Хоровой собираются те, кто готов прийти. Выслушать их у костра совета.",
+      "objectives": [
+        {
+          "id": "camp",
+          "type": "goto",
+          "location": "ch9_council_camp",
+          "text": "Подняться в лагерь у ворот"
+        },
+        {
+          "id": "heard",
+          "type": "flag",
+          "flag": "ch9_council_heard",
+          "value": true,
+          "text": "Начать совет у костра"
+        }
+      ],
+      "next": [
+        {
+          "stage": "breach"
+        }
+      ]
+    },
+    {
+      "id": "breach",
+      "mode": "anyOf",
+      "description": "Нужно попасть в Хоровую: удержать перевал, пройти ледяными пещерами, убедить Регента, запустить канатку или взять ворота всем миром.",
+      "objectives": [
+        {
+          "id": "hold",
+          "type": "flag",
+          "flag": "ch9_avalanche_down",
+          "value": true,
+          "text": "Удержать перевал и разбить «Лавину» (каменный тур на перевале)"
+        },
+        {
+          "id": "sally",
+          "type": "flag",
+          "flag": "ch9_sally_down",
+          "value": true,
+          "text": "Провести машины «Набата» через Стражей хора",
+          "hidden": true
+        },
+        {
+          "id": "ice",
+          "type": "flag",
+          "flag": "ch9_way_ice",
+          "value": true,
+          "text": "Или найти служебный шлюз в ледяных пещерах"
+        },
+        {
+          "id": "regent",
+          "type": "flag",
+          "flag": "ch9_way_regent",
+          "value": true,
+          "text": "Или доказать Регенту у ворот, что оператор — ты"
+        },
+        {
+          "id": "cable",
+          "type": "flag",
+          "flag": "ch9_way_cable",
+          "value": true,
+          "text": "Или запустить канатную дорогу вместе со Львом"
+        },
+        {
+          "id": "army",
+          "type": "flag",
+          "flag": "ch9_way_army",
+          "value": true,
+          "text": "Или поднять союзников у костра на штурм",
+          "hidden": true
+        }
+      ],
+      "next": [
+        {
+          "when": {
+            "any": [
+              {
+                "objective": "ice"
+              },
+              {
+                "objective": "regent"
+              },
+              {
+                "objective": "cable"
+              },
+              {
+                "objective": "army"
+              }
+            ]
+          },
+          "stage": "three_voices"
+        },
+        {
+          "stage": "held"
+        }
+      ]
+    },
+    {
+      "id": "held",
+      "description": "Дорога к воротам свободна.",
+      "onEnter": [
+        {
+          "type": "flag",
+          "flag": "ch9_way",
+          "value": "hold"
+        },
+        {
+          "type": "flag",
+          "flag": "ch9_way_hold",
+          "value": true
+        }
+      ],
+      "objectives": [
+        {
+          "id": "hold",
+          "type": "flag",
+          "flag": "ch9_way_hold",
+          "value": true,
+          "text": "Войти в ворота"
+        }
+      ],
+      "next": [
+        {
+          "stage": "three_voices"
+        }
+      ]
+    },
+    {
+      "id": "three_voices",
+      "description": "Внутреннюю дверь откроют три голоса: ладонь оператора, ключ-частота и согласие узлов. Говорить — с Регентом у ворот; частоту знает и инженер на станции канатки.",
+      "onEnter": [
+        {
+          "type": "flag",
+          "flag": "ch9_palm",
+          "value": true
+        },
+        {
+          "type": "flag",
+          "flag": "reveal_ch9_choir_gate",
+          "value": true
+        },
+        {
+          "type": "flag",
+          "flag": "reveal_ch9_cable_station",
+          "value": true
+        }
+      ],
+      "objectives": [
+        {
+          "id": "palm",
+          "type": "flag",
+          "flag": "ch9_palm",
+          "value": true,
+          "text": "Ладонь оператора"
+        },
+        {
+          "id": "key",
+          "type": "flag",
+          "flag": "ch9_key_voice",
+          "value": true,
+          "text": "Ключ-частота: железный ключ или подсказка инженера Льва"
+        },
+        {
+          "id": "nodes",
+          "type": "flag",
+          "flag": "ch9_nodes_consent",
+          "value": true,
+          "text": "Согласие старших узлов: спросить Регента"
+        }
+      ],
+      "next": [
+        {
+          "stage": "core_truth"
+        }
+      ]
+    },
+    {
+      "id": "core_truth",
+      "description": "Дверь в галерею над ядром открыта. Лев уже там и хочет что-то показать.",
+      "objectives": [
+        {
+          "id": "truth",
+          "type": "flag",
+          "flag": "ch9_core_truth",
+          "value": true,
+          "text": "Увидеть ядро (дверь в галерею у ворот Хоровой)"
+        }
+      ],
+      "next": [
+        {
+          "complete": "done"
+        }
+      ]
+    }
+  ],
+  "outcomes": {
+    "done": {
+      "title": "«Хор» и «Набат» — одно ядро. Дальше — только вниз"
+    }
+  },
+  "onComplete": [
+    {
+      "type": "xp",
+      "amount": 2800
+    },
+    {
+      "type": "flag",
+      "flag": "ch9_done",
+      "value": true
+    },
+    {
+      "type": "note",
+      "text": "Лев: «Перед этим зайдите к своим. К огню. Потом может не быть»."
+    }
+  ],
+  "locations": {
+    "ch9_pass": {
+      "name": "Перевал"
+    },
+    "ch9_council_camp": {
+      "name": "Лагерь у ворот",
+      "kind": "camp"
+    },
+    "ch9_ice_caves": {
+      "name": "Ледяные пещеры",
+      "hidden": true
+    },
+    "ch9_cable_station": {
+      "name": "Станция канатки",
+      "hidden": true
+    },
+    "ch9_choir_gate": {
+      "name": "Ворота Хоровой",
+      "hidden": true
+    }
+  }
+}

@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { nextLocale, setLocale, t } from '../core/i18n';
+import { VERSION } from '../version';
 import { exitApp, pushBackHandler } from '../platform/back';
 import { cssSize, fitCamera, getSafeArea } from '../platform/display';
 import { clearGame } from '../model/game';
@@ -180,16 +181,22 @@ export class MainMenuScene extends Phaser.Scene {
     const rowH = MIN_TOUCH;
     const titleH = FONT_SIZE.title + 6;
     const fixed = 14 + titleH + LINE * 2 + items.length * rowH + 22 + 8;
-    const bootCount = Phaser.Math.Clamp(Math.floor((screen.h - fixed) / LINE), 0, 3);
+    const bootCount = Phaser.Math.Clamp(Math.floor((screen.h - fixed) / LINE), 0, 4);
 
     let y = screen.y + 14;
-    const boot = ['term.boot1', 'term.boot2', 'term.boot3'] as const;
-    const bootTexts = boot.slice(0, bootCount).map((key) => {
-      const txt = makeTermText(this, x, y, t(key), { color: p.dim.css }).setOrigin(0, 0);
+    // версия — последней строкой; не хватает высоты — убираем верхние строки, а не её
+    const version = t('term.version', { v: VERSION });
+    const boot = [t('term.boot1'), t('term.boot2'), t('term.boot3'), version];
+    const bootTexts = boot.slice(boot.length - bootCount).map((line) => {
+      const txt = makeTermText(this, x, y, line, { color: p.dim.css }).setOrigin(0, 0);
       y += LINE;
       return glowShadow(txt, p.dim.css);
     });
     if (bootCount) y += 4;
+    else {
+      const txt = makeTermText(this, screen.x + screen.w - 20, screen.y + 14, version, { fontSize: `${FONT_SIZE.small}px`, color: p.dim.css });
+      glowShadow(txt.setOrigin(1, 0), p.dim.css);
+    }
 
     const title = makeTermText(this, x, y, t('term.title'), {
       fontSize: `${FONT_SIZE.title}px`,

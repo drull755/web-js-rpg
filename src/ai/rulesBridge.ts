@@ -13,11 +13,12 @@ import type { Point } from '../worldgen/types';
 import type { BodyPart, CombatMap, CombatState, Combatant, StatusId } from '../rules/combat/types';
 import { chebyshev, lineOfFire as engineLineOfFire } from '../rules/los';
 import { abilityHitModifier, freeSteps } from '../rules/combat/abilities';
+import { affects, beyondArea, targetMult } from '../rules/combat/area';
 import {
   AP_AIMED_EXTRA, AP_BACKPACK_EXTRA, AP_CROUCH, AP_RELOAD, AP_SWITCH, CRIT_TABLE, PRONE_MELEE_BONUS, PRONE_RANGED_DODGE,
   type AttackProfile, type HitParams,
-  applyArmor, armorFor, attackOf, attackerModifier, canMove, critChance, effectiveSight, hitChance as engineHitChance,
-  meleeDamageBonus, stepCost as engineStepCost,
+  applyArmor, armorFor, attackOf, attackerModifier, canMove, combatPer, critChance, effectiveSight, hitChance as engineHitChance,
+  meleeDamageBonus, secondaryOf, stepCost as engineStepCost,
 } from '../rules/combat/rules';
 
 export const RELOAD_AP = AP_RELOAD;
@@ -26,8 +27,6 @@ export const CROUCH_AP = AP_CROUCH;
 export const AIMED_EXTRA_AP = AP_AIMED_EXTRA;
 /** Ценность побочных эффектов крита по частям (оглушение, увечье) — доля сверх урона. */
 export const CRIT_EFFECT_VALUE: Partial<Record<BodyPart, number>> = { head: 0.3, eyes: 0.5, torso: 0.1 };
-/** Радиус поражения метательного (клетки). В движке бросок бьёт одну цель — 0. */
-export const BLAST_RADIUS = 0;
 
 const BELT: readonly EquipSlot[] = ['belt1', 'belt2', 'belt3'];
 
@@ -82,7 +81,7 @@ function holsteredProfile(c: Combatant, def: WeaponDef, stack: ItemStack): Attac
     name: def.name, kind: 'weapon', itemUid: stack.uid, weapon: def, skill: def.skill, damage: def.damage,
     damageType: def.damageType, apCost: def.apCost, range: def.range, accuracy: def.accuracy, melee,
     usesAmmo: def.magazine > 0, loaded: stack.loaded ?? 0, magazine: def.magazine,
-    damageBonus: melee ? meleeDamageBonus(effectiveAttributes(c.character).str) : 0,
+    damageBonus: melee ? meleeDamageBonus(effectiveAttributes(c.character).str) : 0, traits: def,
   };
   if (def.burst) p.burst = def.burst;
   return p;
@@ -101,6 +100,12 @@ export function attackModeOf(c: Combatant, slot: 'weapon1' | 'weapon2' = c.inven
   const def = stack ? findItemDef(stack.defId) : undefined;
   if (!stack || !def || !isWeapon(def) || def.skill === 'explosives') return null;
   return withReserve(c, holsteredProfile(c, def, stack));
+}
+
+/** Вторая атака врага (`secondaryAttack`), если есть и доступна в этой фазе. */
+export function secondaryModeOf(c: Combatant): AttackMode | null {
+  const p = secondaryOf(c);
+  return p ? withReserve(c, p) : null;
 }
 
 export function otherSlot(c: Combatant): 'weapon1' | 'weapon2' {
@@ -145,14 +150,15 @@ export function hitParams(
 ): HitParams | null {
   const distance = chebyshev(from, targetPos);
   if (distance === 0) return null;
-  if (m.melee && distance > m.range) return null;
+  if ((m.melee || m.traits.placed) && distance > m.range) return null;
+  if (beyondArea(m.traits, distance) || !affects(m.traits, t)) return null;
   if (!m.melee && distance > Math.max(effectiveSight(a), m.range)) return null;
   const lof = engineLineOfFire(map, from, targetPos);
   if (!lof.clear) return null;
   return {
     skill: opts.skill ?? skillValue(a.character, m.skill),
     accuracy: m.accuracy,
-    per: effectiveAttributes(a.character).per,
+    per: combatPer(a),
     distance,
     range: m.range,
     cover: m.melee ? 0 : lof.cover,
@@ -166,7 +172,7 @@ export function meleeParams(state: CombatState, a: Combatant, m: AttackMode, t: 
   return {
     skill: opts.skill ?? skillValue(a.character, m.skill),
     accuracy: m.accuracy,
-    per: effectiveAttributes(a.character).per,
+    per: combatPer(a),
     distance: 1,
     range: m.range,
     cover: 0,
@@ -208,14 +214,15 @@ export function damageEstimate(
   aimed?: BodyPart,
 ): { avg: number; max: number; value: number } {
   const part = aimed ?? 'torso';
-  const armor = armorFor(t, part, m.damageType);
-  const crit = critChance(state, a, aimed) / 100;
-  const mult = CRIT_TABLE[part].mult;
+  const armor = armorFor(t, part, m.damageType, m.traits.pierce);
+  const crit = critChance(state, a, aimed, m.traits.critBonus) / 100;
+  const by = targetMult(m.traits, t);
+  const mult = CRIT_TABLE[part].mult * by;
   let sum = 0;
   let critSum = 0;
   const { min, max } = m.damage;
   for (let d = min; d <= max; d++) {
-    sum += applyArmor(d + m.damageBonus, armor.threshold, armor.resist);
+    sum += applyArmor((d + m.damageBonus) * by, armor.threshold, armor.resist);
     critSum += applyArmor((d + m.damageBonus) * mult, armor.threshold, armor.resist);
   }
   const n = Math.max(1, max - min + 1);

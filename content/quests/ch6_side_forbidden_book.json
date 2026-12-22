@@ -1,0 +1,80 @@
+{
+  "id": "ch6_side_forbidden_book",
+  "title": "Запрещённая книга",
+  "giver": "ch6_reader_nina",
+  "giverName": "Нина",
+  "summary": "Нина просит вынести из хранилища Скриптория «Учебник агронома» и отдать его тому, кто умеет копать.",
+  "stages": [
+    {
+      "id": "take",
+      "description": "«Учебник агронома» лежит в хранилище запрещённых книг, третья полка слева.",
+      "objectives": [
+        {
+          "id": "book",
+          "type": "flag",
+          "flag": "ch6_book_taken",
+          "value": true,
+          "text": "Вынести «Учебник агронома» из хранилища Скриптория"
+        }
+      ],
+      "next": [
+        {
+          "stage": "copy"
+        }
+      ]
+    },
+    {
+      "id": "copy",
+      "description": "Книга у тебя. Читатели хотят снять копию.",
+      "objectives": [
+        {
+          "id": "copied",
+          "type": "flag",
+          "flag": "ch6_book_copied",
+          "value": true,
+          "text": "Показать книгу Нине"
+        }
+      ],
+      "next": [
+        {
+          "stage": "deliver"
+        }
+      ]
+    },
+    {
+      "id": "deliver",
+      "description": "Копия у Нины. Оригинал нужен тому, у кого есть земля: Глебу в Колодце.",
+      "objectives": [
+        {
+          "id": "gleb",
+          "type": "flag",
+          "flag": "ch6_agronomy_book",
+          "value": true,
+          "text": "Отдать «Учебник агронома» Глебу"
+        }
+      ],
+      "next": [
+        {
+          "complete": "grown"
+        }
+      ]
+    }
+  ],
+  "outcomes": {
+    "grown": {
+      "title": "Колодец научится растить еду почти без воды",
+      "effects": [
+        {
+          "type": "xp",
+          "amount": 600
+        },
+        {
+          "type": "rep",
+          "faction": "settlers",
+          "delta": 10
+        }
+      ]
+    }
+  },
+  "locations": {}
+}

@@ -1,0 +1,574 @@
+[
+  {
+    "id": "ally_militia",
+    "name": "Ополченец Колодца",
+    "sprite": "enemy-raider-gunner",
+    "tint": "#b8d090",
+    "level": 12,
+    "faction": "player_ally",
+    "allyUnit": true,
+    "ai": "tactical",
+    "attributes": {
+      "str": 6,
+      "agi": 6,
+      "end": 6,
+      "per": 7
+    },
+    "skills": {
+      "lightGuns": 75
+    },
+    "maxHp": 60,
+    "naturalAttack": {
+      "name": "Карабин",
+      "damage": {
+        "min": 11,
+        "max": 17
+      },
+      "damageType": "normal",
+      "apCost": 4,
+      "range": 12
+    },
+    "armor": {
+      "threshold": 5,
+      "resist": {
+        "normal": 0.3
+      }
+    },
+    "equipment": [],
+    "lootTable": "corpse_empty",
+    "xp": 0,
+    "sight": 12
+  },
+  {
+    "id": "ally_settler",
+    "name": "Житель Колодца",
+    "sprite": "enemy-raider-knife",
+    "tint": "#d8c890",
+    "level": 11,
+    "faction": "player_ally",
+    "allyUnit": true,
+    "ai": "aggressive",
+    "attributes": {
+      "str": 6,
+      "agi": 6,
+      "end": 6,
+      "per": 7
+    },
+    "skills": {
+      "melee": 72
+    },
+    "maxHp": 55,
+    "naturalAttack": {
+      "name": "Багор",
+      "damage": {
+        "min": 10,
+        "max": 16
+      },
+      "damageType": "normal",
+      "apCost": 3,
+      "range": 1
+    },
+    "armor": {
+      "threshold": 4,
+      "resist": {
+        "normal": 0.3
+      }
+    },
+    "equipment": [],
+    "lootTable": "corpse_empty",
+    "xp": 0,
+    "sight": 12
+  },
+  {
+    "id": "ally_listener",
+    "name": "Слушающий",
+    "sprite": "enemy-scavenger",
+    "tint": "#c0a0e0",
+    "level": 12,
+    "faction": "player_ally",
+    "allyUnit": true,
+    "ai": "tactical",
+    "attributes": {
+      "str": 6,
+      "agi": 6,
+      "end": 6,
+      "per": 7
+    },
+    "skills": {
+      "lightGuns": 75
+    },
+    "maxHp": 55,
+    "naturalAttack": {
+      "name": "Самопал",
+      "damage": {
+        "min": 11,
+        "max": 17
+      },
+      "damageType": "normal",
+      "apCost": 4,
+      "range": 10
+    },
+    "armor": {
+      "threshold": 4,
+      "resist": {
+        "normal": 0.3
+      }
+    },
+    "equipment": [],
+    "lootTable": "corpse_empty",
+    "xp": 0,
+    "sight": 12
+  },
+  {
+    "id": "ally_silent",
+    "name": "Немой брат",
+    "sprite": "enemy-scavenger",
+    "tint": "#707890",
+    "level": 13,
+    "faction": "player_ally",
+    "allyUnit": true,
+    "ai": "aggressive",
+    "attributes": {
+      "str": 6,
+      "agi": 8,
+      "end": 6,
+      "per": 7
+    },
+    "skills": {
+      "melee": 82
+    },
+    "maxHp": 65,
+    "naturalAttack": {
+      "name": "Железный посох",
+      "damage": {
+        "min": 13,
+        "max": 19
+      },
+      "damageType": "normal",
+      "apCost": 3,
+      "range": 1
+    },
+    "armor": {
+      "threshold": 5,
+      "resist": {
+        "normal": 0.3
+      }
+    },
+    "equipment": [],
+    "lootTable": "corpse_empty",
+    "xp": 0,
+    "sight": 12
+  },
+  {
+    "id": "ally_volnaya",
+    "name": "Боец Вольной",
+    "sprite": "enemy-raider-brute",
+    "tint": "#d0b080",
+    "level": 12,
+    "faction": "player_ally",
+    "allyUnit": true,
+    "ai": "aggressive",
+    "attributes": {
+      "str": 6,
+      "agi": 6,
+      "end": 6,
+      "per": 7
+    },
+    "skills": {
+      "melee": 76
+    },
+    "maxHp": 70,
+    "naturalAttack": {
+      "name": "Цеп",
+      "damage": {
+        "min": 12,
+        "max": 20
+      },
+      "damageType": "normal",
+      "apCost": 4,
+      "range": 1
+    },
+    "armor": {
+      "threshold": 5,
+      "resist": {
+        "normal": 0.3
+      }
+    },
+    "equipment": [],
+    "lootTable": "corpse_empty",
+    "xp": 0,
+    "sight": 12
+  },
+  {
+    "id": "ally_rust",
+    "name": "Ржавый наёмник",
+    "sprite": "enemy-raider-gunner",
+    "tint": "#e08050",
+    "level": 13,
+    "faction": "player_ally",
+    "allyUnit": true,
+    "ai": "tactical",
+    "attributes": {
+      "str": 6,
+      "agi": 6,
+      "end": 6,
+      "per": 7
+    },
+    "skills": {
+      "lightGuns": 80
+    },
+    "maxHp": 60,
+    "naturalAttack": {
+      "name": "Автомат",
+      "damage": {
+        "min": 12,
+        "max": 18
+      },
+      "damageType": "normal",
+      "apCost": 4,
+      "range": 12
+    },
+    "armor": {
+      "threshold": 5,
+      "resist": {
+        "normal": 0.3
+      }
+    },
+    "equipment": [],
+    "lootTable": "corpse_empty",
+    "xp": 0,
+    "sight": 12
+  },
+  {
+    "id": "ally_woken",
+    "name": "Проснувшийся",
+    "sprite": "enemy-raider-medic",
+    "tint": "#a0e0d0",
+    "level": 12,
+    "faction": "player_ally",
+    "allyUnit": true,
+    "ai": "tactical",
+    "attributes": {
+      "str": 6,
+      "agi": 6,
+      "end": 6,
+      "per": 7
+    },
+    "skills": {
+      "lightGuns": 76
+    },
+    "maxHp": 55,
+    "naturalAttack": {
+      "name": "Довоенный пистолет",
+      "damage": {
+        "min": 12,
+        "max": 18
+      },
+      "damageType": "normal",
+      "apCost": 4,
+      "range": 10
+    },
+    "armor": {
+      "threshold": 5,
+      "resist": {
+        "normal": 0.3
+      }
+    },
+    "equipment": [],
+    "lootTable": "corpse_empty",
+    "xp": 0,
+    "sight": 12
+  },
+  {
+    "id": "ally_drifter",
+    "name": "Сухоход",
+    "sprite": "enemy-raider-sniper",
+    "tint": "#e0d0a0",
+    "level": 13,
+    "faction": "player_ally",
+    "allyUnit": true,
+    "ai": "sniper",
+    "attributes": {
+      "str": 6,
+      "agi": 6,
+      "end": 6,
+      "per": 7
+    },
+    "skills": {
+      "lightGuns": 85
+    },
+    "maxHp": 55,
+    "naturalAttack": {
+      "name": "Арбалет",
+      "damage": {
+        "min": 16,
+        "max": 24
+      },
+      "damageType": "normal",
+      "apCost": 5,
+      "range": 14
+    },
+    "armor": {
+      "threshold": 4,
+      "resist": {
+        "normal": 0.3
+      }
+    },
+    "equipment": [],
+    "lootTable": "corpse_empty",
+    "xp": 0,
+    "sight": 12
+  },
+  {
+    "id": "ally_order",
+    "name": "Страж Литеры",
+    "sprite": "enemy-raider-sniper",
+    "tint": "#9090c0",
+    "level": 13,
+    "faction": "player_ally",
+    "allyUnit": true,
+    "ai": "tactical",
+    "attributes": {
+      "str": 6,
+      "agi": 6,
+      "end": 6,
+      "per": 7
+    },
+    "skills": {
+      "lightGuns": 82
+    },
+    "maxHp": 60,
+    "naturalAttack": {
+      "name": "Винтовка Ордена",
+      "damage": {
+        "min": 13,
+        "max": 20
+      },
+      "damageType": "normal",
+      "apCost": 4,
+      "range": 13
+    },
+    "armor": {
+      "threshold": 6,
+      "resist": {
+        "normal": 0.3
+      }
+    },
+    "equipment": [],
+    "lootTable": "corpse_empty",
+    "xp": 0,
+    "sight": 12
+  },
+  {
+    "id": "ally_sapper",
+    "name": "Сапёр Рады",
+    "sprite": "enemy-raider-gunner",
+    "tint": "#c0c060",
+    "level": 13,
+    "faction": "player_ally",
+    "allyUnit": true,
+    "ai": "tactical",
+    "attributes": {
+      "str": 6,
+      "agi": 6,
+      "end": 6,
+      "per": 7
+    },
+    "skills": {
+      "lightGuns": 80
+    },
+    "maxHp": 65,
+    "naturalAttack": {
+      "name": "Дробовик",
+      "damage": {
+        "min": 14,
+        "max": 22
+      },
+      "damageType": "normal",
+      "apCost": 4,
+      "range": 7
+    },
+    "armor": {
+      "threshold": 6,
+      "resist": {
+        "normal": 0.3,
+        "explosive": 0.4
+      }
+    },
+    "equipment": [],
+    "lootTable": "corpse_empty",
+    "xp": 0,
+    "sight": 12
+  },
+  {
+    "id": "ally_caravan",
+    "name": "Караванный стрелок",
+    "sprite": "enemy-raider-gunner",
+    "tint": "#80b0c0",
+    "level": 12,
+    "faction": "player_ally",
+    "allyUnit": true,
+    "ai": "tactical",
+    "attributes": {
+      "str": 6,
+      "agi": 6,
+      "end": 6,
+      "per": 7
+    },
+    "skills": {
+      "lightGuns": 78
+    },
+    "maxHp": 58,
+    "naturalAttack": {
+      "name": "Карабин",
+      "damage": {
+        "min": 12,
+        "max": 18
+      },
+      "damageType": "normal",
+      "apCost": 4,
+      "range": 12
+    },
+    "armor": {
+      "threshold": 5,
+      "resist": {
+        "normal": 0.3
+      }
+    },
+    "equipment": [],
+    "lootTable": "corpse_empty",
+    "xp": 0,
+    "sight": 12
+  },
+  {
+    "id": "ally_warden",
+    "name": "Страж Сигнала",
+    "sprite": "enemy-signal-warden",
+    "tint": "#c0ffd0",
+    "level": 14,
+    "faction": "player_ally",
+    "allyUnit": true,
+    "ai": "tactical",
+    "mechanical": true,
+    "attributes": {
+      "str": 6,
+      "agi": 8,
+      "end": 6,
+      "per": 7
+    },
+    "skills": {
+      "lightGuns": 85,
+      "melee": 70
+    },
+    "maxHp": 220,
+    "naturalAttack": {
+      "name": "Роторный пулемёт",
+      "damage": {
+        "min": 14,
+        "max": 22
+      },
+      "damageType": "normal",
+      "apCost": 4,
+      "range": 10
+    },
+    "armor": {
+      "threshold": 7,
+      "resist": {
+        "normal": 0.4,
+        "poison": 1,
+        "electric": -0.3
+      }
+    },
+    "equipment": [],
+    "lootTable": "corpse_empty",
+    "xp": 0,
+    "sight": 12
+  },
+  {
+    "id": "ally_drone",
+    "name": "Союзный дрон",
+    "sprite": "enemy-spotter-drone",
+    "tint": "#a0ffb0",
+    "level": 14,
+    "faction": "player_ally",
+    "allyUnit": true,
+    "ai": "tactical",
+    "mechanical": true,
+    "attributes": {
+      "str": 6,
+      "agi": 8,
+      "end": 6,
+      "per": 7
+    },
+    "skills": {
+      "lightGuns": 85,
+      "melee": 70
+    },
+    "maxHp": 60,
+    "naturalAttack": {
+      "name": "Импульс",
+      "damage": {
+        "min": 12,
+        "max": 18
+      },
+      "damageType": "electric",
+      "apCost": 4,
+      "range": 8
+    },
+    "armor": {
+      "threshold": 4,
+      "resist": {
+        "normal": 0.35,
+        "poison": 1
+      }
+    },
+    "equipment": [],
+    "lootTable": "corpse_empty",
+    "xp": 0,
+    "sight": 12,
+    "flying": true
+  },
+  {
+    "id": "ally_choir_guard",
+    "name": "Страж хора",
+    "sprite": "enemy-security-bot",
+    "tint": "#f0e0a0",
+    "level": 15,
+    "faction": "player_ally",
+    "allyUnit": true,
+    "ai": "tactical",
+    "mechanical": true,
+    "attributes": {
+      "str": 6,
+      "agi": 8,
+      "end": 6,
+      "per": 7
+    },
+    "skills": {
+      "lightGuns": 85,
+      "melee": 70
+    },
+    "maxHp": 110,
+    "naturalAttack": {
+      "name": "Разряд",
+      "damage": {
+        "min": 14,
+        "max": 22
+      },
+      "damageType": "electric",
+      "apCost": 4,
+      "range": 5
+    },
+    "armor": {
+      "threshold": 7,
+      "resist": {
+        "normal": 0.35,
+        "poison": 1
+      }
+    },
+    "equipment": [],
+    "lootTable": "corpse_empty",
+    "xp": 0,
+    "sight": 12
+  }
+]

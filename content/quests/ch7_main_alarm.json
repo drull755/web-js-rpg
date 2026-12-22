@@ -1,0 +1,260 @@
+{
+  "id": "ch7_main_alarm",
+  "title": "Набат",
+  "giver": "ch7_sapper_rada",
+  "giverName": "Рада",
+  "summary": "Военная сеть «Набат» проснулась и строит армию под землёй. Она тоже хочет поговорить.",
+  "autoStart": "ch6_done",
+  "onStart": [
+    {
+      "type": "note",
+      "text": "На терминале под «Литерой» был адрес передового узла: «НАБАТ-ЮГ». Литейная уже начала выпуск."
+    }
+  ],
+  "stages": [
+    {
+      "id": "perimeter",
+      "description": "Объект «Набат-Юг» — к северу от Пыльной стены. Сапёры разбили лагерь у периметра: спросить их, что внутри.",
+      "objectives": [
+        {
+          "id": "arrive",
+          "type": "goto",
+          "location": "ch7_sapper_camp",
+          "text": "Дойти до лагеря сапёров"
+        },
+        {
+          "id": "rada",
+          "type": "talk",
+          "npc": "ch7_sapper_rada",
+          "text": "Поговорить с Радой"
+        }
+      ],
+      "next": [
+        {
+          "stage": "voice"
+        }
+      ]
+    },
+    {
+      "id": "voice",
+      "description": "«Набат» зовёт на разговор в Шахту «Юг». Вежливо. Из каждого динамика.",
+      "onEnter": [
+        {
+          "type": "flag",
+          "flag": "reveal_ch7_silo_south",
+          "value": true
+        }
+      ],
+      "objectives": [
+        {
+          "id": "silo",
+          "type": "goto",
+          "location": "ch7_silo_south",
+          "text": "Спуститься в Шахту «Юг»"
+        },
+        {
+          "id": "met",
+          "type": "flag",
+          "flag": "ch7_nabat_met",
+          "value": true,
+          "text": "Поговорить с «Набатом» у терминала"
+        }
+      ],
+      "next": [
+        {
+          "stage": "foundry"
+        }
+      ]
+    },
+    {
+      "id": "foundry",
+      "description": "Литейный цех собирает машины день и ночь. Остановить его можно силой, тихо, словом или умом. А можно и не останавливать.",
+      "mode": "anyOf",
+      "onEnter": [
+        {
+          "type": "flag",
+          "flag": "reveal_ch7_foundry",
+          "value": true
+        },
+        {
+          "type": "flag",
+          "flag": "reveal_ch7_barracks",
+          "value": true
+        },
+        {
+          "type": "note",
+          "text": "«Набат»: «ПОРЯДОК — ЭТО ПРОСТО ОТСУТСТВИЕ ЛИШНИХ РЕШЕНИЙ»."
+        }
+      ],
+      "objectives": [
+        {
+          "id": "hammer",
+          "type": "flag",
+          "flag": "ch7_hammer_dead",
+          "value": true,
+          "text": "Войти через ворота и уничтожить Молот"
+        },
+        {
+          "id": "sabotage",
+          "type": "flag",
+          "flag": "ch7_way_sabotage",
+          "value": true,
+          "text": "Или пройти Минным полем и взорвать реактор (Скрытность 70, Взрывчатка или Ремонт)"
+        },
+        {
+          "id": "kolyvan",
+          "type": "flag",
+          "flag": "ch7_way_kolyvan",
+          "value": true,
+          "text": "Или найти в Казармах того, кто подтверждает приказы"
+        },
+        {
+          "id": "turn",
+          "type": "flag",
+          "flag": "ch7_way_turn",
+          "value": true,
+          "text": "Или перехватить дронов с пульта конвейера (Электроника)"
+        },
+        {
+          "id": "pact",
+          "type": "flag",
+          "flag": "ch7_way_pact",
+          "value": true,
+          "text": "Или принять предложение «Набата»"
+        }
+      ],
+      "next": [
+        {
+          "when": {
+            "objective": "hammer"
+          },
+          "stage": "wreck"
+        },
+        {
+          "stage": "map"
+        }
+      ]
+    },
+    {
+      "id": "wreck",
+      "description": "Молот лежит, литейная горит. Где-то в обломках остался журнал: куда «Набат» посылал колонны?",
+      "onEnter": [
+        {
+          "type": "flag",
+          "flag": "ch7_way",
+          "value": "destroy"
+        },
+        {
+          "type": "flag",
+          "flag": "ch7_foundry",
+          "value": "destroyed"
+        },
+        {
+          "type": "flag",
+          "flag": "ch7_way_any",
+          "value": true
+        },
+        {
+          "type": "flag",
+          "flag": "ch7_way_destroy",
+          "value": true
+        },
+        {
+          "type": "note",
+          "text": "Последний громкоговоритель: «НЕРАЦИОНАЛЬНО. МЫ ЗАПОМНИМ»."
+        }
+      ],
+      "objectives": [
+        {
+          "id": "route",
+          "type": "flag",
+          "flag": "ch7_choir_route",
+          "value": true,
+          "text": "Найти маршруты «Набата» у пульта конвейера или в архиве Шахты «Юг»"
+        }
+      ],
+      "next": [
+        {
+          "complete": "destroyed"
+        }
+      ]
+    },
+    {
+      "id": "map",
+      "description": "Судьба литейной решена. «Набат» сорок лет ходил к ядру «Хора», и дорога туда где-то записана.",
+      "objectives": [
+        {
+          "id": "route",
+          "type": "flag",
+          "flag": "ch7_choir_route",
+          "value": true,
+          "text": "Узнать путь к Хоровой"
+        }
+      ],
+      "next": [
+        {
+          "when": {
+            "flag": "ch7_foundry",
+            "value": "destroyed"
+          },
+          "complete": "destroyed"
+        },
+        {
+          "when": {
+            "flag": "ch7_foundry",
+            "value": "halted"
+          },
+          "complete": "halted"
+        },
+        {
+          "when": {
+            "flag": "ch7_foundry",
+            "value": "turned"
+          },
+          "complete": "turned"
+        },
+        {
+          "complete": "active"
+        }
+      ]
+    }
+  ],
+  "outcomes": {
+    "destroyed": {
+      "title": "Литейная уничтожена"
+    },
+    "halted": {
+      "title": "Литейная остановлена: приказы больше некому подтверждать"
+    },
+    "turned": {
+      "title": "Дроны литейной воюют против «Набата»"
+    },
+    "active": {
+      "title": "Союз с «Набатом»: литейная работает"
+    }
+  },
+  "onComplete": [
+    {
+      "type": "xp",
+      "amount": 2400
+    },
+    {
+      "type": "flag",
+      "flag": "ch7_done",
+      "value": true
+    }
+  ],
+  "locations": {
+    "ch7_sapper_camp": {
+      "kind": "camp",
+      "danger": 2,
+      "name": "Лагерь сапёров"
+    },
+    "ch7_silo_south": {
+      "kind": "bunker",
+      "danger": 8,
+      "hidden": true,
+      "name": "Шахта «Юг»"
+    }
+  }
+}

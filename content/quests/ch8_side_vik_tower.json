@@ -1,0 +1,86 @@
+{
+  "id": "ch8_side_vik_tower",
+  "title": "Последняя антенна",
+  "giver": "radio_vik",
+  "giverName": "Вик",
+  "summary": "Вышку Вика глушат. Починить её — и Колодец услышит вся пустошь.",
+  "stages": [
+    {
+      "id": "tower",
+      "description": "На старой ретрансляционной вышке сидят чужие и глушат эфир. Согнать их и починить ретранслятор.",
+      "objectives": [
+        {
+          "id": "clear",
+          "type": "flag",
+          "flag": "ch8_tower_clear",
+          "value": true,
+          "text": "Согнать чужих с вышки"
+        },
+        {
+          "id": "fix",
+          "type": "flag",
+          "flag": "ch8_tower_fixed",
+          "value": true,
+          "text": "Починить ретранслятор"
+        }
+      ],
+      "next": [
+        {
+          "stage": "report"
+        }
+      ]
+    },
+    {
+      "id": "report",
+      "description": "Ретранслятор гудит ровно. Вик должен это услышать.",
+      "objectives": [
+        {
+          "id": "on",
+          "type": "flag",
+          "flag": "ch8_tower_on",
+          "value": true,
+          "text": "Вернуться к Вику"
+        }
+      ],
+      "next": [
+        {
+          "complete": "on_air"
+        }
+      ]
+    }
+  ],
+  "outcomes": {
+    "on_air": {
+      "title": "Колодец слышит вся пустошь",
+      "effects": [
+        {
+          "type": "xp",
+          "amount": 600
+        },
+        {
+          "type": "rep",
+          "faction": "settlers",
+          "delta": 5
+        },
+        {
+          "type": "item",
+          "item": "ch8_vik_rifle",
+          "count": 1
+        }
+      ]
+    }
+  },
+  "locations": {
+    "radio_tower": {
+      "name": "Ретрансляционная вышка",
+      "kind": "ruins",
+      "danger": 2,
+      "pois": [
+        {
+          "id": "ch8_rt_mast",
+          "type": "object"
+        }
+      ]
+    }
+  }
+}

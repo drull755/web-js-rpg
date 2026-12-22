@@ -84,7 +84,9 @@ describe('компиляция ink', () => {
     const rel = (p: string) => p.slice(p.indexOf('/story/') + '/story/'.length);
     const included = res.includes.map(rel).sort();
     const sub = (dir: string) => fs.readdirSync(STORY_DIR + dir + '/').filter((f) => f.endsWith('.ink')).map((f) => `${dir}/${f}`);
-    const onDisk = [...fs.readdirSync(STORY_DIR).filter((f) => f.endsWith('.ink') && f !== 'main.ink'), ...sub('side'), ...sub('act1')].sort();
+    // Подкаталоги истории: side, act1, chN (en — зеркала, подключаются отдельно).
+    const storyDirs = fs.readdirSync(STORY_DIR).filter((d) => !d.includes('.') && d !== 'en');
+    const onDisk = [...fs.readdirSync(STORY_DIR).filter((f) => f.endsWith('.ink') && f !== 'main.ink'), ...storyDirs.flatMap(sub)].sort();
     expect(included).toEqual(onDisk);
     expect(JSON.parse(res.json)).toHaveProperty('inkVersion');
   });

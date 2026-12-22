@@ -16,6 +16,7 @@ import { localize } from '../../core/i18n';
 import { Rng } from '../../core/rng';
 import { derivedStats, skillBase } from '../../model/character';
 import { findItemDef, getItemDef, isArmor, isConsumable, isWeapon } from '../../model/content';
+import { linkGear } from '../../model/effects';
 import { addItem, emptyInventory, equip } from '../../model/inventory';
 import {
   ATTR_BASE,
@@ -122,7 +123,7 @@ function checkEnemy(o: Raw, where: string): string[] {
 
 /** Поля, которые переводятся (`content/i18n/en/enemies.json`). */
 function localFields(obj: Raw): string[] {
-  const f = ['name', 'naturalAttack.name'];
+  const f = ['name', 'naturalAttack.name', 'secondaryAttack.name'];
   if (Array.isArray(obj.phases)) obj.phases.forEach((_, i) => f.push(`phases.${i}.name`, `phases.${i}.log`, `phases.${i}.attack.name`));
   return f;
 }
@@ -280,7 +281,8 @@ function enemyInventory(def: EnemyDef): Inventory {
   const inv = emptyInventory();
   let weaponSlot: 'weapon1' | 'weapon2' | null = 'weapon1';
   let belt = 1;
-  for (const entry of def.equipment) {
+  const carried = [...(def.throws ? [`${def.throws}*2`] : []), ...(def.heals ? ['bandage*2'] : [])];
+  for (const entry of [...def.equipment, ...carried]) {
     const { id, count } = parseEquipment(entry);
     const item = getItemDef(id);
     const stack = addItem(inv, id, count, isWeapon(item) && item.magazine > 0 ? { loaded: item.magazine } : {});
@@ -327,6 +329,7 @@ export function createEnemy(defId: string, pos: Point, rng: Rng, idSuffix: strin
     sight: def.sight,
   };
   if (def.naturalAttack) c.naturalAttack = def.naturalAttack;
+  if (def.secondaryAttack) c.secondaryAttack = def.secondaryAttack;
   if (def.armor) c.naturalArmor = def.armor;
   if (def.tint) c.tint = def.tint;
   return c;
@@ -337,6 +340,7 @@ export function createEnemy(defId: string, pos: Point, rng: Rng, idSuffix: strin
  * урон, патроны и расходники сразу видны в модели игрока.
  */
 export function createPlayerCombatant(player: PlayerState, pos: Point): Combatant {
+  linkGear(player.character, player.inventory);
   const ds = derivedStats(player.character, player.inventory);
   return {
     id: PLAYER_ID,

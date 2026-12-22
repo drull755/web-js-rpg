@@ -9,6 +9,13 @@ VAR bogdan_inspected = false
 === guard_bogdan ===
 # speaker: Богдан
 # portrait: guard_bogdan
+// Глава 8: осада и строки после неё (ch8/well.ink).
+{ ch8_siege():
+    -> ch8_bogdan
+}
+{ get_flag("ch8_siege_over"):
+    -> ch8_bogdan_after ->
+}
 { bogdan_met:
     {~Стой, кто идёт. А, ты. Проходи.|Не шуми. Ночь была длинной.|Ворота на месте, я на месте. Говори.}
   - else:

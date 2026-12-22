@@ -1,0 +1,306 @@
+{
+  "id": "ch5_main_dustwall",
+  "title": "Пыльная стена",
+  "giver": "ch5_chief_sayan",
+  "giverName": "Вожак Саян",
+  "summary": "Дорога к «Хору» лежит через бурю, которая не стихает сорок лет.",
+  "autoStart": "ch4_done",
+  "stages": [
+    {
+      "id": "camp",
+      "description": "За Ветроломом стоит стена пыли. Сухоходы ходят сквозь неё, как по улице. Найти их кочевье и поговорить с вожаком.",
+      "objectives": [
+        {
+          "id": "camp",
+          "type": "goto",
+          "location": "ch5_drifter_camp",
+          "text": "Найти кочевье Сухоходов"
+        },
+        {
+          "id": "sayan",
+          "type": "talk",
+          "npc": "ch5_chief_sayan",
+          "text": "Поговорить с вожаком Саяном"
+        }
+      ],
+      "next": [
+        {
+          "stage": "cross"
+        }
+      ]
+    },
+    {
+      "id": "cross",
+      "mode": "anyOf",
+      "description": "Стену можно пройти по-разному: через логово Пасти, пешком по песне ветра, на повозке Саяна, через маяки. Ещё один способ знает беглый писарь с Ветролома.",
+      "onEnter": [
+        {
+          "type": "flag",
+          "flag": "reveal_ch5_glass_dunes",
+          "value": true
+        },
+        {
+          "type": "flag",
+          "flag": "reveal_ch5_beacon_line",
+          "value": true
+        }
+      ],
+      "objectives": [
+        {
+          "id": "maw",
+          "type": "flag",
+          "flag": "ch5_maw_dead",
+          "value": true,
+          "text": "Убить Пасть в Стеклянных дюнах и пройти напрямик"
+        },
+        {
+          "id": "assault",
+          "type": "flag",
+          "flag": "ch5_way_assault",
+          "value": true,
+          "hidden": true,
+          "text": "Дойти до купола через бурю"
+        },
+        {
+          "id": "walk",
+          "type": "flag",
+          "flag": "ch5_way_stormwalk",
+          "value": true,
+          "text": "Или пройти пешком по песне Ильги, с края Ветролома"
+        },
+        {
+          "id": "wagon",
+          "type": "flag",
+          "flag": "ch5_way_drifters",
+          "value": true,
+          "text": "Или заслужить место на повозке Саяна"
+        },
+        {
+          "id": "beacons",
+          "type": "flag",
+          "flag": "ch5_way_beacons",
+          "value": true,
+          "text": "Или перенастроить 4 метеомаяка"
+        },
+        {
+          "id": "code",
+          "type": "flag",
+          "flag": "ch5_way_nabat_code",
+          "value": true,
+          "text": "Или спросить Брата Михея, кого стена пропускает сама"
+        }
+      ],
+      "next": [
+        {
+          "when": {
+            "objective": "walk"
+          },
+          "stage": "eye"
+        },
+        {
+          "when": {
+            "objective": "wagon"
+          },
+          "stage": "eye"
+        },
+        {
+          "when": {
+            "objective": "beacons"
+          },
+          "stage": "eye"
+        },
+        {
+          "when": {
+            "objective": "code"
+          },
+          "stage": "eye"
+        },
+        {
+          "stage": "breach"
+        }
+      ]
+    },
+    {
+      "id": "breach",
+      "description": "Над дюнами больше никто не вздыхает. Дорога к куполу открыта.",
+      "onEnter": [
+        {
+          "type": "flag",
+          "flag": "ch5_way_assault",
+          "value": true
+        },
+        {
+          "type": "flag",
+          "flag": "ch5_way",
+          "value": "assault"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "assault",
+          "type": "flag",
+          "flag": "ch5_way_assault",
+          "value": true,
+          "text": "Прямая дорога через стену"
+        }
+      ],
+      "next": [
+        {
+          "stage": "eye"
+        }
+      ]
+    },
+    {
+      "id": "eye",
+      "description": "В глазе бури светит солнце. Под куполом живёт станция «Атмосфера-3», и она делает эту погоду.",
+      "onEnter": [
+        {
+          "type": "flag",
+          "flag": "reveal_ch5_storm_eye",
+          "value": true
+        }
+      ],
+      "objectives": [
+        {
+          "id": "eye",
+          "type": "goto",
+          "location": "ch5_storm_eye",
+          "optional": true,
+          "text": "Войти в «Атмосферу-3»"
+        },
+        {
+          "id": "priority",
+          "type": "flag",
+          "flag": "clue_well_priority",
+          "value": true,
+          "text": "Узнать у станции, зачем нужна буря"
+        }
+      ],
+      "next": [
+        {
+          "stage": "storm"
+        }
+      ]
+    },
+    {
+      "id": "storm",
+      "mode": "anyOf",
+      "description": "Буря прячет «Хор» от того, кто ищет. И гуще всего она над Колодцем. Пульт Заслона в твоих руках.",
+      "objectives": [
+        {
+          "id": "kept",
+          "type": "flag",
+          "flag": "ch5_storm",
+          "value": "kept",
+          "text": "Оставить бурю"
+        },
+        {
+          "id": "stopped",
+          "type": "flag",
+          "flag": "ch5_storm",
+          "value": "stopped",
+          "text": "Или выключить её"
+        },
+        {
+          "id": "narrowed",
+          "type": "flag",
+          "flag": "ch5_storm",
+          "value": "narrowed",
+          "text": "Или сжать стену вокруг узлов"
+        }
+      ],
+      "next": [
+        {
+          "when": {
+            "objective": "kept"
+          },
+          "complete": "kept"
+        },
+        {
+          "when": {
+            "objective": "stopped"
+          },
+          "complete": "stopped"
+        },
+        {
+          "complete": "narrowed"
+        }
+      ]
+    }
+  ],
+  "outcomes": {
+    "kept": {
+      "title": "Буря стоит, как стояла",
+      "effects": [
+        {
+          "type": "rep",
+          "faction": "voice",
+          "delta": 10
+        }
+      ]
+    },
+    "stopped": {
+      "title": "Небо чистое. Нас видно",
+      "effects": [
+        {
+          "type": "rep",
+          "faction": "drifters",
+          "delta": 10
+        },
+        {
+          "type": "rep",
+          "faction": "settlers",
+          "delta": 10
+        },
+        {
+          "type": "rep",
+          "faction": "voice",
+          "delta": -25
+        }
+      ]
+    },
+    "narrowed": {
+      "title": "Стена сжалась до колец",
+      "effects": [
+        {
+          "type": "rep",
+          "faction": "drifters",
+          "delta": 15
+        },
+        {
+          "type": "rep",
+          "faction": "voice",
+          "delta": 5
+        }
+      ]
+    }
+  },
+  "onComplete": [
+    {
+      "type": "xp",
+      "amount": 2000
+    },
+    {
+      "type": "note",
+      "text": "Кто такой «Набат», станция не сказала. Орден, судя по тетради Михея, разговаривает с ним каждую ночь. Дальше, в Город Литеры."
+    },
+    {
+      "type": "flag",
+      "flag": "ch5_done",
+      "value": true
+    }
+  ],
+  "locations": {
+    "ch5_drifter_camp": {
+      "name": "Кочевье Сухоходов",
+      "kind": "camp",
+      "danger": 2
+    },
+    "ch5_storm_eye": {
+      "name": "Атмосфера-3",
+      "kind": "bunker",
+      "danger": 7,
+      "hidden": true
+    }
+  }
+}

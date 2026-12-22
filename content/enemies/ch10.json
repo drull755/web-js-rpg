@@ -358,7 +358,7 @@
       "per": 7
     },
     "skills": {
-      "lightGuns": 90
+      "lightGuns": 72
     },
     "maxHp": 750,
     "naturalAttack": {
@@ -368,8 +368,8 @@
         "max": 24
       },
       "damageType": "electric",
-      "apCost": 5,
-      "range": 10
+      "apCost": 6,
+      "range": 13
     },
     "armor": {
       "threshold": 9,
@@ -381,15 +381,17 @@
     "equipment": [],
     "lootTable": "ch10_corpse_boss_nabat",
     "xp": 1140,
-    "sight": 10,
+    "sight": 14,
     "boss": true,
     "finalBoss": true,
     "summon": {
       "enemy": "ch10_swarm",
-      "every": 1,
+      "every": 2,
       "count": 2,
+      "max": 4,
       "phase": 3
     },
+    "guardedBy": { "enemy": "nabat_pylon", "hp": 0.667 },
     "phases": [
       {
         "phase": 1,
@@ -453,5 +455,48 @@
       "ch9_choir_guard"
     ],
     "role": "финальный босс"
+  },
+  {
+    "id": "nabat_pylon",
+    "name": "Щит-пилон",
+    "sprite": "enemy-auto-turret",
+    "tint": "#ffb060",
+    "level": 17,
+    "faction": "hostile",
+    "ai": "turret",
+    "immobile": true,
+    "mechanical": true,
+    "attributes": {
+      "str": 6,
+      "agi": 6,
+      "end": 6,
+      "per": 7
+    },
+    "skills": {
+      "lightGuns": 60
+    },
+    "maxHp": 60,
+    "naturalAttack": {
+      "name": "Разрядник",
+      "damage": {
+        "min": 16,
+        "max": 24
+      },
+      "damageType": "electric",
+      "apCost": 5,
+      "range": 12
+    },
+    "armor": {
+      "threshold": 6,
+      "resist": {
+        "normal": 0.3,
+        "poison": 1
+      }
+    },
+    "equipment": [],
+    "lootTable": "ch10_corpse_core_turret",
+    "xp": 200,
+    "sight": 14,
+    "role": "щит-пилон босса"
   }
 ]

@@ -184,6 +184,11 @@
       "type": "flag",
       "flag": "act1_done",
       "value": true
+    },
+    {
+      "type": "flag",
+      "flag": "ch1_done",
+      "value": true
     }
   ],
   "locations": {

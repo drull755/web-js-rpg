@@ -69,7 +69,8 @@ export type Objective = ObjectiveBase &
     | { type: 'kill'; npc?: string; enemyType?: string; count?: number; location?: string }
     /** Иметь count предметов; с deliverTo — отдать их NPC при разговоре (consume — забрать, по умолчанию да). */
     | { type: 'fetch'; item: string; count: number; deliverTo?: string; consume?: boolean }
-    | { type: 'talk'; npc: string; knot?: string }
+    /** Поговорить. `report` — отчёт заказчику: в окне диалога своя строка, ответ — ветка в turnin.ink. */
+    | { type: 'talk'; npc: string; knot?: string; report?: boolean }
     /** Успешная проверка навыка на объекте target (min — подсказка сложности для журнала). */
     | { type: 'skill'; skill: SkillId; target: string; min?: number }
     | { type: 'flag'; flag: string; value: number | boolean | string }
@@ -116,6 +117,8 @@ export interface QuestLocation {
   kind?: 'wasteland' | 'ruins' | 'bunker' | 'cave' | 'camp';
   danger?: number;
   pois?: QuestPoi[];
+  /** Не открывать на карте мира при старте квеста: локацию покажет флаг `reveal_<id>`. */
+  hidden?: boolean;
 }
 
 /** NPC, которого вводит квест (процедурные «пропавшие», получатели груза). */
@@ -137,6 +140,8 @@ export interface QuestDef {
   summary?: string;
   /** Первая стадия — stages[0]. */
   stages: QuestStage[];
+  /** Флаг, по которому квест начинается сам (сюжетный квест главы — по `chN_done` предыдущей). */
+  autoStart?: string;
   onStart?: Effect[];
   /** Общие эффекты любого успешного исхода. */
   onComplete?: Effect[];
@@ -177,7 +182,8 @@ export type QuestEvent =
   | { type: 'kill'; enemyDefId: string; npcId?: string }
   | { type: 'pickup'; itemId: string; count: number }
   | { type: 'enterLocation'; locationId: string }
-  | { type: 'talk'; npcId: string; knot?: string }
+  /** `deliver: false` — поговорили, но не отчитались и ничего не отдали (для этого в окне есть свои строки). */
+  | { type: 'talk'; npcId: string; knot?: string; deliver?: boolean }
   | { type: 'flag'; name: string; value: number | boolean | string | undefined }
   | { type: 'skillCheck'; skill: string; target: string; ok: boolean };
 

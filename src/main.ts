@@ -17,6 +17,8 @@ import { BoardScene } from './scenes/BoardScene';
 import { TradeScene } from './scenes/TradeScene';
 import { NpcMenuScene } from './ui/trade/NpcMenuScene';
 import { WorldMapScene } from './scenes/WorldMapScene';
+import { EpilogueScene } from './scenes/EpilogueScene';
+import { installEpilogue } from './epilogue/launcher';
 import { LevelUpScene } from './scenes/LevelUpScene';
 import { installLevelUpNotifier, LEVEL_UP_SCENE } from './ui/levelup/notify';
 import { installDebugConsole } from './ui/levelup/debug';
@@ -56,6 +58,9 @@ game.scene.add(CONFIRM_SCENE, ConfirmScene, false);
 game.scene.add(LEVEL_UP_SCENE, LevelUpScene, false);
 installLevelUpNotifier();
 installDebugConsole(game);
+// Эпилог (после финала, флаг `ending`): экран карточек и итогов.
+game.scene.add('Epilogue', EpilogueScene, false);
+installEpilogue(game);
 // Туториал (M7): оверлей подсказок поверх всех сцен.
 installTutorial(game);
 // Debug-меню (spec 16): только dev, отдельным чанком — в продакшен-бандл не попадает.

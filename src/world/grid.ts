@@ -16,12 +16,15 @@ export const cellIndex = (w: Pick<WorldMap, 'width'>, x: number, y: number): num
 export const inWorld = (w: Pick<WorldMap, 'width' | 'height'>, x: number, y: number): boolean =>
   x >= 0 && y >= 0 && x < w.width && y < w.height;
 
-/** Часов пути на клетку по биому (горы непроходимы). */
-export const TRAVEL_HOURS: Record<Biome, number> = {
-  wasteland: 1,
-  ruins: 1.5,
-  radiation: 1.5,
-  swamp: 2,
+/**
+ * Минут пути на клетку по биому (горы непроходимы). Соседний хаб — 15–35 клеток, то есть 3–7 часов;
+ * через всю карту — около полусуток.
+ */
+export const TRAVEL_MINUTES: Record<Biome, number> = {
+  wasteland: 10,
+  ruins: 15,
+  radiation: 15,
+  swamp: 20,
   mountains: Infinity,
 };
 
@@ -47,9 +50,9 @@ export function neighbors(w: Grid, x: number, y: number): Cell[] {
 
 /** Минут пути в клетку `to` (биом клетки назначения; диагональ дольше в √2). */
 export function stepMinutes(w: Grid, from: Cell, to: Cell): number {
-  const hours = TRAVEL_HOURS[w.cells[cellIndex(w, to.x, to.y)]!.biome];
+  const minutes = TRAVEL_MINUTES[w.cells[cellIndex(w, to.x, to.y)]!.biome];
   const diag = from.x !== to.x && from.y !== to.y ? Math.SQRT2 : 1;
-  return Math.round(hours * 60 * diag);
+  return Math.round(minutes * diag);
 }
 
 /**

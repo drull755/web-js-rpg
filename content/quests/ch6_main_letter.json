@@ -1,0 +1,272 @@
+{
+  "id": "ch6_main_letter",
+  "title": "Литера",
+  "giver": "scribe_ilya",
+  "giverName": "Илья",
+  "summary": "Высший Хранитель Ордена зовёт в Скрипторий: союз против Голоса в обмен на ключ-частоту «Хора». Под Скрипторием лежит «Литера», и она отвечает.",
+  "autoStart": "ch5_done",
+  "onStart": [
+    {
+      "type": "note",
+      "text": "Приглашение с печатью Ордена: «Высший Хранитель ждёт вас в Скриптории. Лично. Свечи за наш счёт»."
+    }
+  ],
+  "stages": [
+    {
+      "id": "invite",
+      "description": "Город Литеры — на северо-западе, за Мёртвым эфиром. Высший Хранитель Феофан ждёт в Скриптории.",
+      "objectives": [
+        {
+          "id": "arrive",
+          "type": "goto",
+          "location": "ch6_scriptorium",
+          "text": "Прийти в Скрипторий"
+        },
+        {
+          "id": "feofan",
+          "type": "talk",
+          "npc": "ch6_high_keeper_feofan",
+          "text": "Поговорить с Высшим Хранителем Феофаном"
+        }
+      ],
+      "next": [
+        {
+          "stage": "request"
+        }
+      ]
+    },
+    {
+      "id": "request",
+      "description": "Феофан просит ключ-частоту «для изучения». Илья, кажется, в этом сомневается. Стоит спросить его, прежде чем решать.",
+      "mode": "anyOf",
+      "objectives": [
+        {
+          "id": "ilya",
+          "type": "talk",
+          "npc": "scribe_ilya",
+          "text": "Поговорить с Писарем Ильёй"
+        },
+        {
+          "id": "way",
+          "type": "flag",
+          "flag": "ch6_way_any",
+          "value": true,
+          "text": "Попасть в Закрытый фонд",
+          "hidden": true
+        }
+      ],
+      "next": [
+        {
+          "stage": "stacks"
+        }
+      ]
+    },
+    {
+      "id": "stacks",
+      "description": "В Закрытом фонде под Скрипторием что-то гудит. Книги не гудят. Попасть туда можно по-разному.",
+      "mode": "anyOf",
+      "onEnter": [
+        {
+          "type": "note",
+          "text": "Илья: «Знаете, сколько взятых для изучения вещей вернулось на полку? Ни одной»."
+        }
+      ],
+      "objectives": [
+        {
+          "id": "readers",
+          "type": "flag",
+          "flag": "ch6_way_readers",
+          "value": true,
+          "text": "Пройти катакомбами с Читателями Нины"
+        },
+        {
+          "id": "trial",
+          "type": "flag",
+          "flag": "ch6_way_trial",
+          "value": true,
+          "text": "Или созвать Капитул и обвинить Феофана при всех (Красноречие, улики)"
+        },
+        {
+          "id": "hack",
+          "type": "flag",
+          "flag": "ch6_way_hack",
+          "value": true,
+          "text": "Или уговорить «Каталог» открыть служебный лифт (Красноречие 60 или Электроника 70)"
+        },
+        {
+          "id": "gift",
+          "type": "flag",
+          "flag": "ch6_way_gift",
+          "value": true,
+          "text": "Или отдать Феофану ключ-частоту"
+        },
+        {
+          "id": "initiate",
+          "type": "flag",
+          "flag": "ch6_way_initiate",
+          "value": true,
+          "text": "Стать Братом Литеры",
+          "hidden": true
+        },
+        {
+          "id": "assault",
+          "type": "flag",
+          "flag": "ch6_way_assault",
+          "value": true,
+          "text": "Или прорваться силой"
+        },
+        {
+          "id": "binder",
+          "type": "flag",
+          "flag": "ch6_binder_dead",
+          "value": true,
+          "text": "Уничтожить Переплётчика",
+          "hidden": true
+        }
+      ],
+      "next": [
+        {
+          "stage": "letter"
+        }
+      ]
+    },
+    {
+      "id": "letter",
+      "description": "Путь в Закрытый фонд открыт. Осталось увидеть «Литеру» своими глазами.",
+      "objectives": [
+        {
+          "id": "read",
+          "type": "flag",
+          "flag": "clue_nabat_alive",
+          "value": true,
+          "text": "Прочесть «Литеру» в Закрытом фонде"
+        }
+      ],
+      "next": [
+        {
+          "stage": "verdict"
+        }
+      ]
+    },
+    {
+      "id": "verdict",
+      "description": "«Литера» — терминал военной сети «Набат». Сорок лет Орден искал для неё ключ «Хора». Решить, что будет с Орденом.",
+      "mode": "anyOf",
+      "onEnter": [
+        {
+          "type": "note",
+          "text": "Терминал: «СБОР КНИГ: АГРОНОМИЯ — ИЗЪЯТЬ. НАСЕЛЕНИЕ ДОЛЖНО ЗАВИСЕТЬ ОТ СНАБЖЕНИЯ»."
+        }
+      ],
+      "objectives": [
+        {
+          "id": "schism",
+          "type": "flag",
+          "flag": "ch6_order_fate",
+          "value": "schism",
+          "text": "Созвать Капитул: пусть Орден судит сам себя"
+        },
+        {
+          "id": "readers",
+          "type": "flag",
+          "flag": "ch6_order_fate",
+          "value": "readers",
+          "text": "Или отдать копию «Литеры» Нине"
+        },
+        {
+          "id": "blind",
+          "type": "flag",
+          "flag": "ch6_order_fate",
+          "value": "blind",
+          "text": "Или заглушить терминал и оставить Феофана в тишине (Электроника)"
+        },
+        {
+          "id": "purged",
+          "type": "flag",
+          "flag": "ch6_order_fate",
+          "value": "purged",
+          "text": "Разбить терминал",
+          "hidden": true
+        },
+        {
+          "id": "puppet",
+          "type": "flag",
+          "flag": "ch6_order_fate",
+          "value": "puppet",
+          "text": "Оставить всё как есть",
+          "hidden": true
+        }
+      ],
+      "next": [
+        {
+          "when": {
+            "objective": "schism"
+          },
+          "complete": "schism"
+        },
+        {
+          "when": {
+            "objective": "readers"
+          },
+          "complete": "readers"
+        },
+        {
+          "when": {
+            "objective": "blind"
+          },
+          "complete": "blind"
+        },
+        {
+          "when": {
+            "objective": "purged"
+          },
+          "complete": "purged"
+        },
+        {
+          "complete": "puppet"
+        }
+      ]
+    }
+  ],
+  "outcomes": {
+    "schism": {
+      "title": "Капитул осудил Хранителя, во главе Ордена — Илья"
+    },
+    "readers": {
+      "title": "Копия «Литеры» пошла по рукам"
+    },
+    "blind": {
+      "title": "«Литера» замолчала, Феофан остался один"
+    },
+    "purged": {
+      "title": "Скрипторий взят штурмом"
+    },
+    "puppet": {
+      "title": "Орден служит «Набату» и не знает об этом"
+    }
+  },
+  "onComplete": [
+    {
+      "type": "xp",
+      "amount": 2200
+    },
+    {
+      "type": "flag",
+      "flag": "ch6_done",
+      "value": true
+    }
+  ],
+  "locations": {
+    "ch6_scriptorium": {
+      "kind": "ruins",
+      "danger": 3,
+      "name": "Скрипторий"
+    },
+    "ch6_sealed_stacks": {
+      "kind": "bunker",
+      "danger": 7,
+      "hidden": true,
+      "name": "Закрытый фонд"
+    }
+  }
+}

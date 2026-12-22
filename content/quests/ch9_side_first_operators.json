@@ -1,0 +1,95 @@
+{
+  "id": "ch9_side_first_operators",
+  "title": "Первые операторы",
+  "summary": "В нише ворот Хоровой спит человек, который подписал Приказ № 1.",
+  "onStart": [
+    {
+      "type": "note",
+      "text": "Журнал первого оператора: «Я подписал. Я подписал. Я подписал»."
+    }
+  ],
+  "stages": [
+    {
+      "id": "wake",
+      "mode": "anyOf",
+      "description": "Разбудить Авдеева: самому, по протоколу Сабины или с её помощью. Или оставить спать.",
+      "objectives": [
+        {
+          "id": "awake",
+          "type": "flag",
+          "flag": "ch9_first_operator",
+          "value": "awake",
+          "text": "Разбудить первого оператора"
+        },
+        {
+          "id": "asleep",
+          "type": "flag",
+          "flag": "ch9_first_operator",
+          "value": "asleep",
+          "text": "Или оставить его спать",
+          "hidden": true
+        }
+      ],
+      "next": [
+        {
+          "when": {
+            "objective": "awake"
+          },
+          "stage": "council"
+        },
+        {
+          "complete": "asleep"
+        }
+      ]
+    },
+    {
+      "id": "council",
+      "description": "Авдеев хочет рассказать правду тем, кто прожил его приказ.",
+      "objectives": [
+        {
+          "id": "told",
+          "type": "flag",
+          "flag": "ch9_operator_witness",
+          "value": true,
+          "text": "Привести Авдеева к костру совета"
+        }
+      ],
+      "next": [
+        {
+          "complete": "council"
+        }
+      ]
+    }
+  ],
+  "outcomes": {
+    "council": {
+      "title": "Авдеев рассказал Совету, кто подписал Тишину",
+      "effects": [
+        {
+          "type": "xp",
+          "amount": 700
+        },
+        {
+          "type": "rep",
+          "faction": "woken",
+          "delta": 5
+        }
+      ]
+    },
+    "asleep": {
+      "title": "Первый оператор спит дальше",
+      "effects": [
+        {
+          "type": "xp",
+          "amount": 200
+        }
+      ]
+    }
+  },
+  "locations": {
+    "ch9_choir_gate": {
+      "name": "Ворота Хоровой",
+      "hidden": true
+    }
+  }
+}

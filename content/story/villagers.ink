@@ -25,12 +25,22 @@ VAR npc_id = ""
     -> hub
 + {npc_id == "villager_mila" && quest_status("q_missing_scav") == "none"} [Ты будто кого-то ждёшь.]
     -> mila_offer
-+ {npc_id == "villager_mila" && quest_status("q_missing_scav") == "active"} [Про Филина ничего не слышно?]
++ {npc_id == "villager_mila" && quest_status("q_missing_scav") == "active" && not get_flag("filin_found_alive")} [Про Филина ничего не слышно?]
     «Ничего. Обвалившийся торговый центр, подвал. Он туда ушёл и не вернулся».
+    -> hub
+* {npc_id == "villager_mila" && get_flag("q_missing_scav_outcome") == "dead"} [Как ты?]
+    Мила трогает шнурок на шее. «Стираю. Когда руки заняты, легче». Она выжимает тряпку досуха и ещё раз. «Ты заходи. Просто так».
+    -> hub
+* {npc_id == "villager_mila" && get_flag("q_missing_scav_outcome") == "alive"} [Как Филин?]
+    «Хромает и врёт, что так и задумано. Про подвал молчит, а спит теперь со светом».
+    -> hub
+* {npc_id == "villager_bors" && get_flag("q_water_pump_outcome") == "repaired"} [Насос качает. Я {g("перебрал", "перебрала")} его на месте.]
+    Борс откладывает отвёртку и долго вытирает руки, хотя они чище не становятся. «Без запчастей? Руками?»
+    «Я ходил, слушал. Ровно идёт. Ладно. Если скажешь кому, что я завидую, — отопрусь».
     -> hub
 + {npc_id == "villager_bors" && quest_status("q_rat_nest") == "none"} [Помощь нужна?]
     -> bors_offer
-+ {npc_id == "villager_bors" && quest_status("q_rat_nest") == "active"} [Как там крысы?]
++ {npc_id == "villager_bors" && quest_status("q_rat_nest") == "active" && not get_flag("rat_nest_clear")} [Как там крысы?]
     «Пока ты тут стоишь — плодятся».
     -> hub
 + [Бывай. #exit]

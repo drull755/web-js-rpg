@@ -1,0 +1,559 @@
+{
+  "id": "ch8_main_cradle",
+  "title": "Колыбель",
+  "giverName": "Вик",
+  "summary": "Колодец в осаде. Машины у ворот требуют выдать «оператора двести тринадцать».",
+  "autoStart": "ch7_done",
+  "onStart": [
+    {
+      "type": "note",
+      "text": "Рация трещит голосом Вика: «Колодец… всем… у ворот машины. Возвращайся. Приём»."
+    }
+  ],
+  "stages": [
+    {
+      "id": "siege",
+      "mode": "anyOf",
+      "description": "Колодец в осаде. Вик у рации, Богдан на баррикаде, Марта у сруба. Отбить охотников, увести их, перетянуть числом или машиной — решать тебе.",
+      "objectives": [
+        {
+          "id": "fight",
+          "type": "flag",
+          "flag": "ch8_way_fight",
+          "value": true,
+          "text": "Отбить осаду у ворот вместе с Богданом"
+        },
+        {
+          "id": "pipe",
+          "type": "flag",
+          "flag": "ch8_way_pipe",
+          "value": true,
+          "text": "Или увести охотников в водовод через люк у колодца"
+        },
+        {
+          "id": "rally",
+          "type": "flag",
+          "flag": "ch8_way_rally",
+          "value": true,
+          "text": "Или созвать по рации Вика всех, кто тебе должен"
+        },
+        {
+          "id": "warden",
+          "type": "flag",
+          "flag": "ch8_way_warden",
+          "value": true,
+          "text": "Поднять Стража Сигнала и отбить осаду с ним",
+          "hidden": true
+        },
+        {
+          "id": "boss",
+          "type": "kill",
+          "enemyType": "ch8_boss_prime_seeker",
+          "count": 1,
+          "text": "Убить Ловчего «Набата»",
+          "hidden": true
+        }
+      ],
+      "next": [
+        {
+          "when": {
+            "objective": "pipe"
+          },
+          "stage": "won_pipe"
+        },
+        {
+          "when": {
+            "objective": "rally"
+          },
+          "stage": "won_rally"
+        },
+        {
+          "when": {
+            "objective": "warden"
+          },
+          "stage": "won_warden"
+        },
+        {
+          "when": {
+            "objective": "fight"
+          },
+          "stage": "won_fight"
+        },
+        {
+          "when": {
+            "flag": "ch8_siege_battle",
+            "value": true
+          },
+          "stage": "gate"
+        },
+        {
+          "stage": "broken"
+        }
+      ]
+    },
+    {
+      "id": "gate",
+      "description": "Ловчий пал у ворот. Осталось добить его свиту.",
+      "onEnter": [
+        {
+          "type": "rep",
+          "faction": "settlers",
+          "delta": 15
+        },
+        {
+          "type": "xp",
+          "amount": 600
+        }
+      ],
+      "objectives": [
+        {
+          "id": "over",
+          "type": "flag",
+          "flag": "ch8_siege_over",
+          "value": true,
+          "text": "Закончить бой у ворот"
+        }
+      ],
+      "next": [
+        {
+          "stage": "rusty"
+        }
+      ]
+    },
+    {
+      "id": "broken",
+      "description": "Ловчий мёртв в собственном стане. Без него охотники уходят от ворот.",
+      "onEnter": [
+        {
+          "type": "note",
+          "text": "Стая без вожака расходится по пустоши. У ворот Колодца впервые за неделю слышно ветер."
+        },
+        {
+          "type": "flag",
+          "flag": "ch8_way",
+          "value": "fight"
+        },
+        {
+          "type": "flag",
+          "flag": "ch8_siege_broken",
+          "value": true
+        },
+        {
+          "type": "flag",
+          "flag": "ch8_siege_over",
+          "value": true
+        },
+        {
+          "type": "flag",
+          "flag": "ch8_way_fight",
+          "value": true
+        },
+        {
+          "type": "rep",
+          "faction": "settlers",
+          "delta": 15
+        },
+        {
+          "type": "xp",
+          "amount": 600
+        }
+      ],
+      "objectives": [
+        {
+          "id": "over",
+          "type": "flag",
+          "flag": "ch8_siege_over",
+          "value": true,
+          "text": "Осада снята"
+        }
+      ],
+      "next": [
+        {
+          "stage": "rusty"
+        }
+      ]
+    },
+    {
+      "id": "won_fight",
+      "description": "Осада отбита у ворот.",
+      "onEnter": [
+        {
+          "type": "note",
+          "text": "Ворота стоят. Богдан считает своих и сбивается: сошлось больше, чем он надеялся."
+        },
+        {
+          "type": "rep",
+          "faction": "settlers",
+          "delta": 15
+        },
+        {
+          "type": "xp",
+          "amount": 600
+        }
+      ],
+      "objectives": [
+        {
+          "id": "over",
+          "type": "flag",
+          "flag": "ch8_siege_over",
+          "value": true,
+          "text": "Осада снята"
+        }
+      ],
+      "next": [
+        {
+          "stage": "rusty"
+        }
+      ]
+    },
+    {
+      "id": "won_pipe",
+      "description": "Охотников смыло в водоводе.",
+      "onEnter": [
+        {
+          "type": "note",
+          "text": "Колодец цел. Воды в нём нет: неделю пить из бочек."
+        },
+        {
+          "type": "rep",
+          "faction": "settlers",
+          "delta": -5
+        },
+        {
+          "type": "xp",
+          "amount": 600
+        }
+      ],
+      "objectives": [
+        {
+          "id": "over",
+          "type": "flag",
+          "flag": "ch8_siege_over",
+          "value": true,
+          "text": "Осада снята"
+        }
+      ],
+      "next": [
+        {
+          "stage": "rusty"
+        }
+      ]
+    },
+    {
+      "id": "won_rally",
+      "description": "К Колодцу пришли все, кто тебе должен.",
+      "onEnter": [
+        {
+          "type": "note",
+          "text": "На холмах горят костры союзников. Машины посчитали и ушли."
+        },
+        {
+          "type": "rep",
+          "faction": "settlers",
+          "delta": 15
+        },
+        {
+          "type": "xp",
+          "amount": 600
+        }
+      ],
+      "objectives": [
+        {
+          "id": "over",
+          "type": "flag",
+          "flag": "ch8_siege_over",
+          "value": true,
+          "text": "Осада снята"
+        }
+      ],
+      "next": [
+        {
+          "stage": "rusty"
+        }
+      ]
+    },
+    {
+      "id": "won_warden",
+      "description": "Страж Сигнала отстоял Колодец.",
+      "onEnter": [
+        {
+          "type": "note",
+          "text": "У ворот стоит Страж. Дети повесили на него венок."
+        },
+        {
+          "type": "rep",
+          "faction": "settlers",
+          "delta": 15
+        },
+        {
+          "type": "xp",
+          "amount": 600
+        }
+      ],
+      "objectives": [
+        {
+          "id": "over",
+          "type": "flag",
+          "flag": "ch8_siege_over",
+          "value": true,
+          "text": "Осада снята"
+        }
+      ],
+      "next": [
+        {
+          "stage": "rusty"
+        }
+      ]
+    },
+    {
+      "id": "rusty",
+      "mode": "anyOf",
+      "description": "Охотники кричали номер: «двести тринадцать». Расти в стартовом лагере выронил кружку, когда его услышал. И всё ходит вокруг какого-то брезента.",
+      "onEnter": [
+        {
+          "type": "flag",
+          "flag": "reveal_ch8_rusty_cache",
+          "value": true
+        },
+        {
+          "type": "flag",
+          "flag": "poiDone:hub_well:ch8_hub_hatch",
+          "value": true
+        }
+      ],
+      "objectives": [
+        {
+          "id": "confess",
+          "type": "flag",
+          "flag": "ch8_rusty_confessed",
+          "value": true,
+          "text": "Поговорить со Стариком Расти в лагере"
+        },
+        {
+          "id": "capsule",
+          "type": "flag",
+          "flag": "ch8_capsule_found",
+          "value": true,
+          "text": "Или заглянуть под брезент за старым лагерем"
+        }
+      ],
+      "next": [
+        {
+          "stage": "depths"
+        }
+      ]
+    },
+    {
+      "id": "depths",
+      "description": "Тебя привезли с «Родника», с нижних уровней. Туда и дорога: лифт откроется только на твою ладонь.",
+      "onEnter": [
+        {
+          "type": "flag",
+          "flag": "reveal_ch8_rodnik_deep",
+          "value": true
+        }
+      ],
+      "objectives": [
+        {
+          "id": "deep",
+          "type": "goto",
+          "location": "ch8_rodnik_deep",
+          "text": "Спуститься в глубины «Родника»",
+          "optional": true
+        },
+        {
+          "id": "door",
+          "type": "flag",
+          "flag": "ch8_cradle_open",
+          "value": true,
+          "text": "Найти лифт на нижний уровень"
+        },
+        {
+          "id": "cradle",
+          "type": "goto",
+          "location": "ch8_cradle",
+          "text": "Войти в Колыбель"
+        }
+      ],
+      "next": [
+        {
+          "stage": "cradle"
+        }
+      ]
+    },
+    {
+      "id": "cradle",
+      "description": "Родильное отделение станции. Над водой стоит женщина из света, и у неё знакомый голос.",
+      "objectives": [
+        {
+          "id": "voice",
+          "type": "flag",
+          "flag": "ch8_voice_met",
+          "value": true,
+          "text": "Поговорить с Голосом"
+        }
+      ],
+      "next": [
+        {
+          "stage": "choice"
+        }
+      ]
+    },
+    {
+      "id": "choice",
+      "description": "Ты — двести тринадцат{g:ый|ая}. Не принят{g:ый|ая} — рождённ{g:ый|ая} здесь. Осталось решить, что делать с той, кто тебя вырастила, и с той, кто родила.",
+      "objectives": [
+        {
+          "id": "stance",
+          "type": "flag",
+          "flag": "ch8_stance_set",
+          "value": true,
+          "text": "Решить, как быть с Голосом"
+        },
+        {
+          "id": "nata",
+          "type": "flag",
+          "flag": "ch8_nata_decided",
+          "value": true,
+          "text": "Решить судьбу Наты (капсула 212)"
+        }
+      ],
+      "next": [
+        {
+          "stage": "home"
+        }
+      ]
+    },
+    {
+      "id": "home",
+      "description": "Марта ждёт на пороге. У неё теперь есть {g:внук|внучка}, и она ещё не знает об этом. Или знает.",
+      "onEnter": [
+        {
+          "type": "flag",
+          "flag": "ch8_core_done",
+          "value": true
+        }
+      ],
+      "objectives": [
+        {
+          "id": "home",
+          "type": "flag",
+          "flag": "ch8_home_done",
+          "value": true,
+          "text": "Вернуться в Колодец и поговорить с Мартой"
+        }
+      ],
+      "next": [
+        {
+          "when": {
+            "flag": "ch8_voice_stance",
+            "value": "trust"
+          },
+          "complete": "trust"
+        },
+        {
+          "when": {
+            "flag": "ch8_voice_stance",
+            "value": "reject"
+          },
+          "complete": "reject"
+        },
+        {
+          "when": {
+            "flag": "ch8_voice_stance",
+            "value": "use"
+          },
+          "complete": "use"
+        },
+        {
+          "complete": "nabat"
+        }
+      ]
+    }
+  ],
+  "outcomes": {
+    "trust": {
+      "title": "Ты {g:поверил|поверила} Голосу: исправлять ошибку вместе",
+      "effects": [
+        {
+          "type": "rep",
+          "faction": "voice",
+          "delta": 30
+        }
+      ]
+    },
+    "reject": {
+      "title": "Ты {g:отверг|отвергла} Голос: люди справятся сами",
+      "effects": [
+        {
+          "type": "rep",
+          "faction": "voice",
+          "delta": -30
+        }
+      ]
+    },
+    "use": {
+      "title": "Голос работает на тебя",
+      "effects": []
+    },
+    "nabat": {
+      "title": "Голос обещан «Набату»",
+      "effects": [
+        {
+          "type": "rep",
+          "faction": "voice",
+          "delta": -60
+        }
+      ]
+    }
+  },
+  "onComplete": [
+    {
+      "type": "xp",
+      "amount": 2000
+    },
+    {
+      "type": "flag",
+      "flag": "ch8_done",
+      "value": true
+    }
+  ],
+  "locations": {
+    "hub_well": {
+      "name": "Колодец",
+      "kind": "camp",
+      "danger": 1,
+      "pois": [
+        {
+          "id": "ch8_hub_hatch",
+          "type": "object",
+          "x": 34,
+          "y": 25
+        }
+      ]
+    },
+    "signal_bunker": {
+      "name": "Бункер «Родник»",
+      "kind": "bunker",
+      "danger": 3,
+      "pois": [
+        {
+          "id": "ch8_sb_warden",
+          "type": "object"
+        }
+      ]
+    },
+    "ch8_rodnik_deep": {
+      "name": "Глубины «Родника»",
+      "kind": "bunker",
+      "danger": 8,
+      "hidden": true
+    },
+    "ch8_cradle": {
+      "name": "Колыбель",
+      "kind": "bunker",
+      "danger": 6,
+      "hidden": true
+    }
+  }
+}

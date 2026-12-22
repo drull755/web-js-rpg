@@ -1,0 +1,69 @@
+{
+  "id": "ch4_side_lullaby",
+  "title": "Колыбельная",
+  "giver": "ch4_node_zaton",
+  "giverName": "Мама-Затон",
+  "summary": "Мама-Затон забыла последний куплет.",
+  "stages": [
+    {
+      "id": "pages",
+      "description": "Спящие когда-то записывали колыбельную на бумажках. Три лежат в капсулах станции, одну унесло в шахты.",
+      "objectives": [
+        {
+          "id": "pages",
+          "type": "fetch",
+          "item": "ch4_lullaby_page",
+          "count": 4,
+          "text": "Найти 4 страницы колыбельной"
+        }
+      ],
+      "next": [
+        {
+          "stage": "sing"
+        }
+      ]
+    },
+    {
+      "id": "sing",
+      "description": "Все страницы у тебя. Осталось допеть.",
+      "objectives": [
+        {
+          "id": "sing",
+          "type": "flag",
+          "flag": "ch4_lullaby_sung",
+          "value": true,
+          "text": "Отнести страницы Маме-Затон"
+        }
+      ],
+      "next": [
+        {
+          "complete": "sung"
+        }
+      ]
+    }
+  ],
+  "outcomes": {
+    "sung": {
+      "title": "Колыбельная допета",
+      "effects": [
+        {
+          "type": "xp",
+          "amount": 400
+        },
+        {
+          "type": "item",
+          "item": "ch4_diving_suit",
+          "count": 1
+        }
+      ]
+    }
+  },
+  "failOn": {
+    "flags": [
+      {
+        "flag": "ch4_sleepers",
+        "value": "core_taken"
+      }
+    ]
+  }
+}

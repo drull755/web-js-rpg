@@ -17,7 +17,7 @@ import { log } from '../ui/events';
 import { locName } from '../world/names';
 import { attachQuestPois } from './procedural';
 import { ensureQuestLocations } from '../world/questLocations';
-import { getQuestDef, persistQuestDef } from './registry';
+import { getQuestDef, manualQuestDefs, persistQuestDef } from './registry';
 import type { Condition, Effect, Objective, QuestDef, QuestEvent, QuestStage, QuestStatusName } from './types';
 
 export type QuestEvents = {
@@ -511,7 +511,7 @@ function applyEvent(q: QuestState, stage: QuestStage, ev: QuestEvent): boolean {
         if (ev.type === 'enterLocation' && ev.locationId === o.location) mark(o);
         break;
       case 'talk':
-        if (ev.type === 'talk' && ev.npcId === o.npc && (!o.knot || o.knot === ev.knot)) mark(o);
+        if (ev.type === 'talk' && ev.npcId === o.npc && (!o.knot || o.knot === ev.knot) && !(o.report && ev.deliver === false)) mark(o);
         break;
       case 'flag':
         if (ev.type === 'flag' && ev.name === o.flag && ev.value === o.value) mark(o);
@@ -523,7 +523,7 @@ function applyEvent(q: QuestState, stage: QuestStage, ev: QuestEvent): boolean {
         const inv = inventory();
         if (!inv) break;
         if (ev.type === 'pickup' && ev.itemId === o.item) dirty = syncStage(q, { ...stage, objectives: [o] }) || dirty;
-        if (ev.type === 'talk' && o.deliverTo && ev.npcId === o.deliverTo && countItem(inv, o.item) >= o.count) {
+        if (ev.type === 'talk' && ev.deliver !== false && o.deliverTo && ev.npcId === o.deliverTo && countItem(inv, o.item) >= o.count) {
           if (o.consume !== false) {
             removeItemsByDef(inv, o.item, o.count);
             log(tx('quest.log.itemLost', { item: findItemDef(o.item)?.name ?? o.item, n: o.count }));
@@ -582,6 +582,13 @@ export function pendingDeliveries(npcId: string): { questId: string; item: strin
   return out;
 }
 
+/** О чём игрок может прямо сейчас отчитаться этому NPC (цели talk с report). */
+export function pendingReports(npcId: string): { questId: string; text: string }[] {
+  return activeQuests().flatMap((q) =>
+    (currentStage(q)?.objectives ?? []).flatMap((o) => (o.type === 'talk' && o.report && o.npc === npcId && !isObjectiveDone(q, o) ? [{ questId: q.id, text: o.text }] : [])),
+  );
+}
+
 export function questTarget(id: string): QuestTarget | undefined {
   const q = findState(id);
   const def = getQuestDef(id);
@@ -598,7 +605,8 @@ export function questTarget(id: string): QuestTarget | undefined {
 
 function npcLocation(npcId: string, def: QuestDef): string | undefined {
   if (hasGame()) {
-    const p = getGame().npcs.find((n) => n.npcId === npcId);
+    const placed = getGame().npcs.filter((n) => n.npcId === npcId);
+    const p = placed.find((n) => def.locations?.[n.locationId]) ?? placed[0];
     if (p) return p.locationId;
   }
   for (const [loc, l] of Object.entries(def.locations ?? {})) if (l.pois?.some((p) => p.npcId === npcId)) return loc;
@@ -647,5 +655,15 @@ function isLocationKnown(id: string): boolean {
 gameEvents.on('flagChanged', ({ name, value }) => {
   if (name === TRACKED_FLAG || name.startsWith('qdef_')) return;
   notify({ type: 'flag', name, value });
+  if (flagTruthy(value)) autoStart((f) => f === name);
 });
-gameEvents.on('changed', () => checkTimers());
+gameEvents.on('changed', (g) => {
+  checkTimers();
+  autoStart((f) => flagTruthy(g.flags[f]));
+});
+
+/** Начать сюжетные квесты, чей флаг `autoStart` выставлен (новый флаг или загрузка сохранения). */
+function autoStart(due: (flag: string) => boolean): void {
+  if (!hasGame()) return;
+  for (const d of manualQuestDefs()) if (d.autoStart && due(d.autoStart)) startQuest(d.id);
+}

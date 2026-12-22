@@ -6,6 +6,13 @@ VAR clue_rusty_radio = false
 === mentor_rusty ===
 # speaker: Old Rusty
 # portrait: mentor_rusty
+// Chapter 8: the confession and lines after it (ch8/road.ink).
+{ quest_status("ch8_main_cradle") == "active" && get_flag("ch8_siege_over") && not get_flag("ch8_rusty_confessed"):
+    -> rusty_confession
+}
+{ get_flag("ch8_rusty_confessed"):
+    -> ch8_rusty_after ->
+}
 { rusty_met:
     {~You again. Well, talk.|Ah, it’s you. Water won’t pump itself.|What are you standing there for? Ask.}
     -> tut_router
@@ -122,9 +129,29 @@ Rusty takes the box and grunts under its weight.
     -> hub
 * [You’re holding something back. #check: speech 60 #lock]
     -> radio_slip
+* {quest_status("q_water_pump") == "completed"} [The pump’s running again.]
+    { get_flag("q_water_pump_outcome"):
+      - "rust_deal":
+        Rusty fills a mug to the brim and doesn’t drink. “It’s running. And now some of it runs to the Rust. You saved us for a week and sold us for a year. I’m not angry. I’d have done the same.”
+      - "repaired":
+        “I heard. Second day now Bors walks around pretending it was meant to go like that.” Rusty looks at your hands. “Wonder where they taught you that. Don’t remember? Well, never mind.”
+      - else:
+        Rusty holds a mug under the chute, tastes it and squints. “Hardly any sand. Know what that means? Means we’ll live a while yet.”
+    }
+    -> hub
 * {attr("int") <= 3} [Are you my dad?]
     Rusty chokes on his water and coughs for a long time.
     “I wish. My kid would’ve fixed the pump by now.”
+    -> hub
+* {get_flag("clue_213") && get_flag("ch2_done")} [The Voice calls me “two hundred thirteen.”]
+    -> ch2_rusty_213
+* {get_flag("clue_rusty_ledger")} [The Rust ledger lists a “Catcher R.” Is that you?]
+    -> ch3_rusty_ledger
+* {get_flag("clue_heir_cradle") && quest_status("ch4_side_ferry") == "completed" && not get_flag("ch8_rusty_confessed")} [Yakov at the ferry remembers a man in a jacket made from a tire.]
+    -> ch4_rusty_boat ->
+    -> hub
+* {get_flag("clue_well_priority") && not get_flag("ch8_rusty_confessed")} [Why is it always calm over the Well when there’s a storm all around?]
+    -> ch5_rusty_weather ->
     -> hub
 + [I’ll be going. #exit]
     “Go. And watch your feet: the wastes love a yawner.”

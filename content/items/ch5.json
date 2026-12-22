@@ -6,7 +6,7 @@
     "name": "Стеклянное копьё",
     "rarity": "rare",
     "stackable": false,
-    "description": "Наконечник из дюнного стекла. Остро, красиво, хрупко.",
+    "description": "Наконечник из дюнного стекла. Остро, красиво, хрупко. Чаще бьёт критически: +10 %.",
     "weight": 2.5,
     "value": 400,
     "skill": "melee",
@@ -21,7 +21,8 @@
     "magazine": 0,
     "strRequired": 5,
     "twoHanded": false,
-    "maxCondition": 90
+    "maxCondition": 90,
+    "critBonus": 10
   },
   {
     "id": "ch5_drifter_arbalest",
@@ -30,7 +31,7 @@
     "name": "Тяжёлый арбалет Сухоходов",
     "rarity": "rare",
     "stackable": false,
-    "description": "Стальные плечи от рессоры. Взводится воротом и терпением.",
+    "description": "Стальные плечи от рессоры. Взводится воротом и терпением. Бьёт бесшумно.",
     "weight": 6,
     "value": 640,
     "skill": "improvised",
@@ -46,7 +47,8 @@
     "strRequired": 5,
     "twoHanded": true,
     "maxCondition": 120,
-    "ammo": "ammo_bolt"
+    "ammo": "ammo_bolt",
+    "silent": true
   },
   {
     "id": "ch5_slug_gun",
@@ -134,7 +136,7 @@
     "name": "Пескоструйная граната",
     "rarity": "uncommon",
     "stackable": true,
-    "description": "Жестянка с песком и зарядом. Режет кожу и слепит.",
+    "description": "Жестянка с песком и зарядом. Режет кожу и слепит. Восприятие -2 на два хода всем, кого задело.",
     "weight": 0.5,
     "value": 90,
     "skill": "explosives",
@@ -149,7 +151,15 @@
     "magazine": 0,
     "strRequired": 3,
     "twoHanded": false,
-    "maxCondition": 1
+    "maxCondition": 1,
+    "area": {
+      "shape": "blast",
+      "size": 1
+    },
+    "blind": {
+      "per": 2,
+      "turns": 2
+    }
   },
   {
     "id": "ch5_buran_rifle",
@@ -244,13 +254,14 @@
     "name": "Очки бури",
     "rarity": "uncommon",
     "stackable": false,
-    "description": "Тёмные линзы в резиновой оправе. Буря ест глаза меньше.",
+    "description": "Тёмные линзы в резиновой оправе. Буря ест глаза меньше. В бурю обзор меньше на 1 клетку, а не на 3.",
     "weight": 0.3,
     "value": 220,
     "threshold": 1,
     "resist": {},
     "stealthPenalty": 0,
-    "maxCondition": 80
+    "maxCondition": 80,
+    "stormSight": 1
   },
   {
     "id": "ch5_cactus_water",
@@ -277,7 +288,7 @@
     "name": "«Порыв»",
     "rarity": "uncommon",
     "stackable": true,
-    "description": "Порошок Буревых. Всё быстрее, всё тусклее.",
+    "description": "Порошок Буревых. Всё быстрее, всё тусклее. ОД +2, Восприятие -1 на 3 хода, есть риск зависимости.",
     "weight": 0.2,
     "value": 160,
     "apCost": 2,
@@ -295,7 +306,8 @@
         ],
         "durationTurns": 3
       }
-    ]
+    ],
+    "addiction": 0.2
   },
   {
     "id": "ch5_surgery_kit",
@@ -304,13 +316,16 @@
     "name": "Полевой набор хирурга",
     "rarity": "uncommon",
     "stackable": true,
-    "description": "Скальпель, нить и спирт. Остальное зависит от рук.",
+    "description": "Скальпель, нить и спирт. Остальное зависит от рук. Лечит покалеченные руки, ноги и голову.",
     "weight": 0.2,
     "value": 250,
     "apCost": 4,
     "effects": [
       {
-        "heal": 45
+        "heal": 45,
+        "cure": [
+          "limbs"
+        ]
       }
     ]
   },

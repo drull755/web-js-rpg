@@ -1,0 +1,61 @@
+{
+  "id": "ch9_side_hermit",
+  "title": "Отшельник перевала",
+  "giver": "ch9_hermit",
+  "giverName": "Отшельник",
+  "summary": "Разведка «Набата» каждую ночь подходит к хижине отшельника ближе.",
+  "stages": [
+    {
+      "id": "defend",
+      "description": "Трое разведчиков у хижины. Отбить их.",
+      "objectives": [
+        {
+          "id": "raid",
+          "type": "flag",
+          "flag": "ch9_hermit_saved",
+          "value": true,
+          "text": "Отбить разведку «Набата» на перевале"
+        }
+      ],
+      "next": [
+        {
+          "stage": "report"
+        }
+      ]
+    },
+    {
+      "id": "report",
+      "description": "У хижины тихо. Поговорить с отшельником.",
+      "objectives": [
+        {
+          "id": "told",
+          "type": "flag",
+          "flag": "ch9_hermit_friend",
+          "value": true,
+          "text": "Сказать отшельнику, что они не придут"
+        }
+      ],
+      "next": [
+        {
+          "complete": "saved"
+        }
+      ]
+    }
+  ],
+  "outcomes": {
+    "saved": {
+      "title": "Длинную дорогу по-прежнему есть кому показать",
+      "effects": [
+        {
+          "type": "xp",
+          "amount": 500
+        }
+      ]
+    }
+  },
+  "locations": {
+    "ch9_pass": {
+      "name": "Перевал"
+    }
+  }
+}

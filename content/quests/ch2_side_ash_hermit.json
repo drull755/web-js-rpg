@@ -1,0 +1,64 @@
+{
+  "id": "ch2_side_ash_hermit",
+  "title": "Пепельный отшельник",
+  "giver": "ch2_ash_hermit",
+  "giverName": "Пепельный отшельник",
+  "summary": "Старик в бетонной трубе варит отвар от радиации. Для отвара нужен лишайник, а у старика колени.",
+  "onStart": [
+    {
+      "type": "flag",
+      "flag": "reveal_ch2_relay_field",
+      "value": true
+    }
+  ],
+  "stages": [
+    {
+      "id": "lichen",
+      "description": "Лишайник растёт у светящихся луж: одна на Пепельном тракте, другая на Поле мачт.",
+      "objectives": [
+        {
+          "id": "lichen",
+          "type": "fetch",
+          "item": "ch2_ash_lichen",
+          "count": 5,
+          "deliverTo": "ch2_ash_hermit",
+          "text": "Принести отшельнику пять пучков пепельного лишайника"
+        }
+      ],
+      "next": [
+        {
+          "complete": "done"
+        }
+      ]
+    }
+  ],
+  "outcomes": {
+    "done": {
+      "title": "Отвар сварен",
+      "effects": [
+        {
+          "type": "xp",
+          "amount": 300
+        },
+        {
+          "type": "item",
+          "item": "ch2_rad_brew",
+          "count": 2
+        },
+        {
+          "type": "rep",
+          "faction": "settlers",
+          "delta": 3
+        }
+      ]
+    }
+  },
+  "locations": {
+    "ch2_ash_road": {
+      "name": "Пепельный тракт"
+    },
+    "ch2_relay_field": {
+      "name": "Поле мачт"
+    }
+  }
+}

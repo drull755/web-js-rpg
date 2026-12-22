@@ -5,6 +5,7 @@
  */
 import { EventBus } from '../core/events';
 import { clearGame, getGame, hasGame, newGame, notifyGameChanged, randomWorldSeed } from './game';
+import { linkGear } from './effects';
 import { addItem, emptyInventory, equip } from './inventory';
 import type { Character, Inventory, PlayerState } from './types';
 
@@ -20,7 +21,9 @@ export function hasPlayer(): boolean {
 
 export function getPlayer(): PlayerState {
   if (!hasGame()) throw new Error('Игрок ещё не создан');
-  return getGame().player;
+  const p = getGame().player;
+  linkGear(p.character, p.inventory);
+  return p;
 }
 
 /** Поставить игрока; если игры ещё нет — начинает новую со случайным сидом мира. */

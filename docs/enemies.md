@@ -72,6 +72,19 @@
 | `scale` | число 0..4 | Масштаб спрайта на карте (не из §5.10). |
 | `alpha` | число 0..1 | Прозрачность спрайта, «эхо» — 0.5 (не из §5.10). |
 | `slowOnHit` | `{ apLoss }` | Попадание отнимает `apLoss` ОД в начале следующего хода цели (как сеть, не суммируется). Не из §5.10. |
+| `secondaryAttack` | как `naturalAttack` + `fromPhase?` | Вторая атака: ИИ каждый раз сравнивает обе (дальность, ОД, ожидаемый урон) и бьёт выгодной. `fromPhase` — только с этой фазы. |
+| `blind` | `{ range, every, per, turns }` | Раз в `every` ходов ослепляет цель: Восприятие и обзор −`per` на `turns` ходов. |
+| `ignoresStorm` | `true` | Буря не снижает ему ни обзор, ни меткость. |
+| `radOnHit` | число | Каждое попадание добавляет игроку столько облучения (уровни — `src/model/effects.ts`). |
+| `throws` | id метательного предмета | Носит две штуки, ИИ кидает их сам. |
+| `heals` | `"humans"` или `true` | Носит два бинта, ИИ перевязывает себя и своих. |
+
+**Свойства атак.** `naturalAttack` и `secondaryAttack` понимают те же поля, что и оружие (`AttackTraits` в
+`src/model/types.ts`), плюс `shots` — очередь за ту же цену: `silent`, `critBonus`, `knockback`, `pierce` (снижение порога
+брони), `area: { shape: "blast" | "cone" | "line", size }`, `chain` (сколько всего целей), `machineOnly`, `machineMult`,
+`machineStun` (число ОД или `"all"`), `blind: { per, turns }`, `cloud: { radius, turns }`, `placed: "mine" | "charge"` (только
+предметы). Взрыв вне центра наносит 60 % урона и задевает своих, включая бросившего; нейтралов — нет.
+Потеря ОД от ЭМИ, сети и холода действует в начале следующего хода цели.
 
 **Погода.** `src/rules/weather.ts`: `getWeather(): 'storm' | null`, `setWeather(w)`. В буре у всех в бою
 −3 к радиусу зрения и −10 к попаданию дальше 6 клеток. Это не поле врага: погоду ставит сессия зон.
@@ -79,19 +92,16 @@
 **Неподвижные враги** — только `immobile: true` в определении (турели, гнёзда, ядро). Отдельного списка id больше нет.
 
 **Пометки, которые движок принимает молча:** `boss`, `finalBoss`, `flying`, `newSprite` (описание будущего кадра),
-`description`, `notes`, `chapter`, `family`, `role`, `essential`.
+`description`, `notes`, `chapter`, `family`, `role`, `essential`, `immuneRad` (облучается только игрок).
 
 **Чего движок не делает** (поле даёт предупреждение «неизвестное поле», загрузка не падает):
 
 | Поле | У кого | Почему нет |
 |---|---|---|
-| `secondaryAttack` | 11 врагов (боссы, рой, гнездо) | Нужен выбор атаки в ИИ и в превью; одна `naturalAttack` на врага. Для босса — `phases[].attack`. |
-| `area` без `telegraph`/`cellZone` | `ch8_siege_drone` | Атаки по площади нет в движке; есть `telegraph` (удар по квадрату через ход). |
 | `weakPoints` | `ch9_boss_avalanche` | Прицельные части тела у врагов не дают эффектов. |
-| `radOnHit`, `immuneRad` | `ch2_ash_walker`, `ch7_glowing_grunt` | Радиация — система зон, в бою её нет. |
-| `weakTo`, `emp_kills` | рой, глушилка | Нет типа урона/предмета «ЭМИ» в бою. |
-| `throws`, `heals`, `callsHelp` | `ch3_rust_wrench`, `ch7_letter_zealot`, `ch6_acolyte` | Нужны ИИ-действия «бросок»/«лечение»; `callsHelp` можно заменить `summon`. |
-| `glow`, `waterArc`, `blind`, `ignoresStorm` | гл. 2, 4, 5, 6 | Свечение в тумане, разряд по воде, ослепление, иммунитет к буре — отдельные механики. |
+| `weakTo`, `emp_kills` | рой, глушилка | Особой уязвимости по типу урона нет. ЭМИ-предметы действуют на все машины (`machineMult`, `machineStun`). |
+| `callsHelp` | `ch6_acolyte` | Подкрепление посреди боя меняет баланс; можно заменить `summon`. |
+| `glow`, `waterArc` | гл. 2, 4 | Свечение в тумане и разряд по воде — отдельные механики. |
 | `hpBonus`, `hpMod`, `countBoost`, `spawnBoost`, `spawnWhen`, `hostileWhen`, `peacefulWhen`, `extraNestWhen`, `squad`, `alliesFromFlags` | разные | Условия по флагам — работа главы при расстановке (меняет def/спавн до боя). |
 | фаза `pylons`, `coreInvulnerable`, `skipWhen`, `allAttacks`, `shape` | `ch10_boss_nabat` | Пилоны — отдельные враги рядом с боссом (`immobile`, `mechanical`); пропуск фазы — `applyPhase` (ниже). |
 

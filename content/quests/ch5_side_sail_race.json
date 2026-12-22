@@ -1,0 +1,62 @@
+{
+  "id": "ch5_side_sail_race",
+  "title": "Гонка парусов",
+  "giver": "ch5_chief_sayan",
+  "giverName": "Вожак Саян",
+  "summary": "Саян даёт место на повозке тому, кто умеет держать парус.",
+  "stages": [
+    {
+      "id": "race",
+      "mode": "anyOf",
+      "description": "«Хромая» ждёт у столба на краю кочевья: три колеса и характер.",
+      "objectives": [
+        {
+          "id": "won",
+          "type": "flag",
+          "flag": "ch5_race_done",
+          "value": "won",
+          "text": "Выиграть гонку парусов"
+        },
+        {
+          "id": "skipped",
+          "type": "flag",
+          "flag": "ch5_race_done",
+          "value": "skipped",
+          "hidden": true,
+          "text": "Заслужить место на повозке иначе"
+        }
+      ],
+      "next": [
+        {
+          "when": {
+            "objective": "won"
+          },
+          "complete": "won"
+        },
+        {
+          "complete": "skipped"
+        }
+      ]
+    }
+  ],
+  "outcomes": {
+    "won": {
+      "title": "На столбе твоя зарубка",
+      "effects": [
+        {
+          "type": "xp",
+          "amount": 500
+        }
+      ]
+    },
+    "skipped": {
+      "title": "Место на повозке заслужено без гонки",
+      "effects": [
+        {
+          "type": "xp",
+          "amount": 100
+        }
+      ]
+    }
+  }
+}

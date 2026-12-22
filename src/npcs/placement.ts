@@ -11,6 +11,9 @@ import { idx, inBounds, isWalkable, type MapData, type Point } from '../worldgen
 import { findNpcDef } from './content';
 import { handmadeNpcSpots } from '../maps/handmade';
 import { STORY_ROSTERS } from '../world/story';
+import { scenarioFor, settleScenarioNpcs } from '../world/scenarios';
+import { storyLocationSpec } from '../world/zones';
+import { evalFlagExpr } from '../worldgen/spawn';
 
 export const START_LOCATION = 'start';
 
@@ -32,8 +35,14 @@ const MIN_ENTRANCE_DIST = 2;
 /** Дальше этого — не «у входа». */
 const MAX_ENTRANCE_DIST = 9;
 
+/** Житель локации главы с условием (`{ id, when }`), которое сейчас ложно: его здесь быть не должно. */
+export function npcGone(npcId: string, locationId: string, flags: GameState['flags']): boolean {
+  const own = (storyLocationSpec(locationId)?.npcs ?? []).filter((n) => (typeof n === 'string' ? n : n.id) === npcId);
+  return own.length > 0 && own.every((n) => typeof n !== 'string' && !evalFlagExpr(n.when, flags));
+}
+
 /** Какие NPC живут в локации. */
-export function rosterFor(game: Pick<GameState, 'world'>, locationId: string): readonly string[] {
+export function rosterFor(game: Pick<GameState, 'world'> & Partial<Pick<GameState, 'flags'>>, locationId: string): readonly string[] {
   const loc = game.world.locations[locationId];
   // Квестовые NPC (POI type 'npc' из LocationDef.pois: пропавшие, получатели груза) — поверх состава.
   const quest = (loc?.pois ?? []).filter((p) => p.type === 'npc' && p.npcId).map((p) => p.npcId!);
@@ -41,7 +50,10 @@ export function rosterFor(game: Pick<GameState, 'world'>, locationId: string): r
   return quest.length === 0 ? base : [...new Set([...base, ...quest])];
 }
 
-function baseRoster(game: Pick<GameState, 'world'>, locationId: string): readonly string[] {
+function baseRoster(game: Pick<GameState, 'world'> & Partial<Pick<GameState, 'flags'>>, locationId: string): readonly string[] {
+  // Сюжетная локация главы (zones.json → npcs).
+  const story = storyLocationSpec(locationId)?.npcs;
+  if (story) return story.flatMap((n) => (typeof n === 'string' ? [n] : evalFlagExpr(n.when, game.flags ?? {}) ? [n.id] : []));
   if (locationId === START_LOCATION) return START_ROSTER;
   const loc = game.world.locations[locationId];
   // Ручная карта (хаб M6): состав — NPC, отмеченные на карте (`@npcId`).
@@ -161,6 +173,18 @@ export function ensurePlacements(
   blocked?: (x: number, y: number) => boolean,
 ): NpcPlacement[] {
   const killed = new Set(game.locations[locationId]?.killed ?? []);
+  // Житель с условием (`{ id, when }`) переселяется: прежнее место в другой локации снимается.
+  for (const n of storyLocationSpec(locationId)?.npcs ?? []) {
+    if (typeof n === 'string' || !evalFlagExpr(n.when, game.flags)) continue;
+    const i = game.npcs.findIndex((p) => p.npcId === n.id && p.locationId !== locationId);
+    if (i >= 0) game.npcs.splice(i, 1);
+  }
+  // Условие жителя стало ложным — он отсюда ушёл.
+  // Проверяем все локации: гость возвращается домой, даже если туда, где он гостил, больше не заходили.
+  if (game.npcs.some((p) => npcGone(p.npcId, p.locationId, game.flags)))
+    game.npcs = game.npcs.filter((p) => !npcGone(p.npcId, p.locationId, game.flags));
+  // Сценарий по флагам (осада Колодца): кто здесь появился, кого сейчас нет и где стоят остальные.
+  settleScenarioNpcs(game, locationId, (id) => !!findNpcDef(id), rosterFor(game, locationId));
   const here = game.npcs.filter((p) => p.locationId === locationId);
   const placedIds = new Set(game.npcs.map((p) => p.npcId));
   const wanted = rosterFor(game, locationId).filter((id) => !placedIds.has(id) && findNpcDef(id));
@@ -198,5 +222,10 @@ export function ensurePlacements(
     const s = got[broken.length + i];
     if (s) game.npcs.push({ npcId, locationId, x: s.x, y: s.y });
   });
-  return game.npcs.filter((p) => p.locationId === locationId && !killed.has(p.npcId));
+  const scenario = scenarioFor(locationId);
+  const hidden = new Set(scenario?.hidden?.(game.flags) ?? []);
+  const places = scenario?.places?.(game.flags) ?? {};
+  return game.npcs
+    .filter((p) => p.locationId === locationId && !killed.has(p.npcId) && !hidden.has(p.npcId))
+    .map((p) => (places[p.npcId] ? { ...p, ...places[p.npcId] } : p));
 }

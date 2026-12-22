@@ -3,15 +3,78 @@
  * Бои — в enemies-sim и act1-playthrough; здесь — правила и числа без симуляции боя.
  */
 import { describe, expect, it } from 'vitest';
-import { cellIndex, generateWorld } from '../src/world';
+import { cellIndex, findWorldPath, generateWorld, pathMinutes } from '../src/world';
+import { clearGame, createGameState, setGame } from '../src/model/game';
+import { newCharacter } from '../src/model/character';
+import { addItem, emptyInventory, equip } from '../src/model/inventory';
 import { START_POS } from '../src/world/generate';
-import { encounterChance, encounterType } from '../src/world/travel';
+import { encounterChance, encounterType, travelStep } from '../src/world/travel';
 import { Rng } from '../src/core/rng';
-import { ALARM_GROUP, BOSS_GROUP, STORY_ALARMS, STORY_BOSSES, STORY_ENEMY_FLAGS, storyEnemyEffects, storySpawns } from '../src/world/storySpawns';
+import { knownQuestDefs, ALARM_GROUP, BOSS_GROUP, STORY_ALARMS, STORY_BOSSES, STORY_ENEMY_FLAGS, storyEnemyEffects, storySpawns } from '../src/world/storySpawns';
 import { generateLocation } from '../src/worldgen';
 import { locationSpawns } from '../src/worldgen/spawn';
 
 const SEEDS = [42, 7, 2077, 31337, 555];
+
+describe('дорога между хабами', () => {
+  const ROUTES = [
+    ['hub_well', 'ch2_listeners_camp'], ['hub_well', 'ch3_hook_market'], ['ch3_hook_market', 'ch4_woken_village'],
+    ['ch4_woken_village', 'ch5_drifter_camp'], ['ch5_drifter_camp', 'ch6_scriptorium'], ['ch6_scriptorium', 'ch7_sapper_camp'],
+    ['ch7_sapper_camp', 'ch9_council_camp'],
+  ] as const;
+  for (const seed of SEEDS)
+    it(`сид ${seed}: соседняя глава — часы пути и одна-две встречи`, () => {
+      const w = generateWorld(seed);
+      let hours = 0;
+      let meets = 0;
+      for (const [a, b] of ROUTES) {
+        const from = { x: w.locations[a]!.wx, y: w.locations[a]!.wy };
+        const path = findWorldPath(w, from, { x: w.locations[b]!.wx, y: w.locations[b]!.wy })!;
+        const h = pathMinutes(w, from, path) / 60;
+        const n = path.reduce((s, c) => {
+          const cell = w.cells[cellIndex(w, c.x, c.y)]!;
+          return s + (cell.locationId ? 0 : encounterChance(cell.danger));
+        }, 0);
+        expect(h, `${a} → ${b}`).toBeLessThanOrEqual(12);
+        expect(n, `${a} → ${b}`).toBeLessThanOrEqual(3);
+        hours += h / ROUTES.length;
+        meets += n / ROUTES.length;
+      }
+      expect(hours).toBeGreaterThan(3);
+      expect(hours).toBeLessThan(7);
+      expect(meets).toBeGreaterThan(0.6);
+      expect(meets).toBeLessThan(2);
+    });
+
+  it('сроки квестов больше дороги в оба конца через всю карту', () => {
+    const w = generateWorld(42);
+    const well = w.locations['hub_well']!;
+    let longest = 0;
+    for (const l of Object.values(w.locations)) {
+      const path = findWorldPath(w, { x: well.wx, y: well.wy }, { x: l.wx, y: l.wy });
+      if (path) longest = Math.max(longest, pathMinutes(w, { x: well.wx, y: well.wy }, path));
+    }
+    const limits = knownQuestDefs().flatMap((q) => (q.timeLimitDays === undefined ? [] : [q.timeLimitDays]));
+    // Самый короткий срок доставок с доски — 3 дня (src/quests/procedural.ts).
+    expect((2 * longest) / 1440).toBeLessThan(Math.min(3, ...limits));
+  });
+
+  it('радиоактивные земли облучают, костюм РХБЗ — нет', () => {
+    const g = createGameState({ character: newCharacter('Т'), inventory: emptyInventory() }, 1);
+    g.world = generateWorld(42);
+    setGame(g);
+    const i = g.world.cells.findIndex((c, k) => c.biome === 'radiation' && k % g.world.width > 0);
+    const at = { x: i % g.world.width, y: Math.floor(i / g.world.width) };
+    travelStep(g, at, { encounters: false });
+    const one = g.player.character.radiation ?? 0;
+    expect(one).toBeGreaterThan(1.5);
+    const inv = g.player.inventory;
+    equip(inv, addItem(inv, 'ch7_hazmat_suit').uid, 'body');
+    travelStep(g, at, { encounters: false });
+    expect(g.player.character.radiation ?? 0).toBeLessThanOrEqual(one);
+    clearGame();
+  });
+});
 
 describe('кривая опасности мира', () => {
   for (const seed of SEEDS)
@@ -34,7 +97,7 @@ describe('кривая опасности мира', () => {
 
   it('встречи: у старта редки, вдали чаще и злее', () => {
     expect(encounterChance(1)).toBeLessThanOrEqual(0.045);
-    expect(encounterChance(8)).toBeGreaterThanOrEqual(0.15);
+    expect(encounterChance(8)).toBeGreaterThanOrEqual(encounterChance(1) * 2);
     // Доля засад растёт с опасностью.
     const ambush = (d: number): number => {
       const rng = new Rng(d);

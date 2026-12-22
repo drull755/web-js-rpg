@@ -51,6 +51,8 @@ export interface MapSign {
   x: number;
   y: number;
   text: string;
+  /** Английская подпись; нет — показывается `text`. */
+  en?: string;
 }
 
 /** Файл ручной карты (content/maps/<id>.json). */

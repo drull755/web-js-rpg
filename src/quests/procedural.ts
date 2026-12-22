@@ -103,7 +103,7 @@ function build(template: ProceduralTemplate, id: string, loc: LocationDef, giver
   const returnStage = (stageId: string, complete = 'done') => ({
     id: stageId,
     description: '',
-    objectives: [{ id: 'report', type: 'talk' as const, npc: giver.id, text: '' }],
+    objectives: [{ id: 'report', type: 'talk' as const, npc: giver.id, report: true, text: '' }],
     next: [{ complete }],
   });
   const location = (pois: QuestPoi[] = []): Record<string, QuestLocation> => ({

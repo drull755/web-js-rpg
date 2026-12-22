@@ -1,0 +1,68 @@
+{
+  "id": "ch6_side_bell_tower",
+  "title": "Колокольня",
+  "giver": "ch6_reader_asya",
+  "giverName": "Ася",
+  "summary": "С Колокольни стреляют по патрулям Ордена. Стрелок — Лука, брат Аси, бывший переписчик.",
+  "stages": [
+    {
+      "id": "climb",
+      "description": "Лука сидит на верхней площадке Колокольни. Снять его оттуда — живым.",
+      "mode": "anyOf",
+      "objectives": [
+        {
+          "id": "surrendered",
+          "type": "flag",
+          "flag": "ch6_luka_outcome",
+          "value": "surrendered",
+          "text": "Убедить Луку сложить винтовку (Красноречие 70 или помощь Аси)"
+        },
+        {
+          "id": "redirected",
+          "type": "flag",
+          "flag": "ch6_luka_outcome",
+          "value": "redirected",
+          "text": "Или подменить ему цели (Скрытность 70)"
+        }
+      ],
+      "next": [
+        {
+          "when": {
+            "objective": "surrendered"
+          },
+          "complete": "surrendered"
+        },
+        {
+          "complete": "redirected"
+        }
+      ]
+    }
+  ],
+  "outcomes": {
+    "surrendered": {
+      "title": "Лука спустился",
+      "effects": [
+        {
+          "type": "xp",
+          "amount": 600
+        }
+      ]
+    },
+    "redirected": {
+      "title": "Лука стреляет по разведчикам «Набата»",
+      "effects": [
+        {
+          "type": "xp",
+          "amount": 600
+        }
+      ]
+    }
+  },
+  "locations": {
+    "ch6_bell_tower": {
+      "kind": "ruins",
+      "danger": 6,
+      "name": "Колокольня"
+    }
+  }
+}

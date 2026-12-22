@@ -3,6 +3,7 @@
  * неизвестное поле или кривые параметры — предупреждение (в dev — console.warn), а сама возможность
  * у такого врага отключается (поле удаляется из определения). Ошибки «старых» полей — в enemies.ts.
  */
+import { attackTraitErrors, findItemDef } from '../../model/content';
 import { ENEMY_SPRITES } from './sprites';
 
 type Raw = Record<string, unknown>;
@@ -26,7 +27,7 @@ export const BASE_FIELDS = new Set([
   // Описательные поля контента (движок не читает, но они законны).
   'description', 'notes', 'chapter', 'family', 'role', 'boss', 'essential', 'ap',
   // Пометки контента глав: движок их не исполняет (см. docs/enemies.md, «Чего движок не делает»).
-  'finalBoss', 'flying', 'newSprite',
+  'finalBoss', 'flying', 'newSprite', 'immuneRad',
 ]);
 
 type Check = (v: unknown) => string | null;
@@ -44,6 +45,7 @@ const zone = (v: unknown, periodic: boolean): string | null => {
 const summon = (v: unknown): string | null => {
   if (!isObj(v) || !isStr(v.enemy) || !isPos(v.every)) return '{ enemy, every }';
   if (!optPos(v.count) || !optPos(v.max) || !optPos(v.first)) return 'count/max/first > 0';
+  if (!optPos(v.phase)) return 'phase > 0';
   if (v.hpFraction !== undefined && (!isPos(v.hpFraction) || (v.hpFraction as number) > 1)) return 'hpFraction 0..1';
   return null;
 };
@@ -84,6 +86,7 @@ export const ABILITY_CHECKS: Record<string, Check> = {
     }
     return null;
   },
+  guardedBy: (v) => (isObj(v) && isStr(v.enemy) && (v.hp === undefined || (isPos(v.hp) && (v.hp as number) <= 1)) ? null : '{ enemy, hp? 0..1 }'),
   telegraph: (v) =>
     isObj(v) && isPos(v.every) && isNum(v.radius) && isPos(v.range) && isRange(v.damage) && optDamageType(v.damageType) && optPos(v.first)
       ? null
@@ -104,6 +107,17 @@ export const ABILITY_CHECKS: Record<string, Check> = {
       : 'true или { loot?, flag? }',
   scale: (v) => (isNum(v) && v > 0 && v <= 4 ? null : 'число 0..4'),
   alpha: (v) => (isNum(v) && v > 0 && v <= 1 ? null : 'число 0..1'),
+  secondaryAttack: (v) => {
+    if (!isObj(v) || !isStr(v.name) || !isRange(v.damage) || !DAMAGE_TYPES.includes(v.damageType as string) || !isPos(v.apCost) || !isPos(v.range))
+      return '{ name, damage{min,max}, damageType, apCost, range, shots?, fromPhase? }';
+    if (!optPos(v.shots) || !optNum(v.fromPhase)) return 'shots/fromPhase';
+    return attackTraitErrors(v)[0] ?? null;
+  },
+  blind: (v) => (isObj(v) && isPos(v.range) && isPos(v.every) && isPos(v.per) && isPos(v.turns) ? null : '{ range, every, per, turns }'),
+  ignoresStorm: (v) => (typeof v === 'boolean' ? null : 'true/false'),
+  radOnHit: (v) => (isPos(v) ? null : 'число > 0'),
+  throws: (v) => (isStr(v) && !!findItemDef(v) ? null : 'id метательного предмета'),
+  heals: (v) => (v === 'humans' || v === true ? null : '"humans" или true'),
   slowOnHit: (v) => (isObj(v) && isPos(v.apLoss) ? null : '{ apLoss }'),
   allyUnit: (v) => (typeof v === 'boolean' || isObj(v) ? null : 'true или { when… } (условие — дело главы)'),
 };
@@ -167,6 +181,23 @@ export function normalizeAbilities(o: Raw): void {
     o.zone = r;
     delete o.cellZone;
     if (isObj(o.area)) delete o.area; // площадь плевка = площадь зоны
+  }
+  if (isObj(o.blind) && isNum(o.blind.perception)) rename(o.blind, 'perception', 'per'), (o.blind.per = Math.abs(o.blind.per as number));
+  if (isObj(o.secondaryAttack)) {
+    const s = o.secondaryAttack;
+    delete s.name_en;
+    // «phase: 2» считает исходное состояние первой фазой: это phases[0].
+    if (isNum(s.phase)) (s.fromPhase = Math.max(0, s.phase - 2)), delete s.phase;
+    if (isStr(s.shape)) (s.area = { shape: s.shape, size: s.size ?? 3 }), delete s.shape, delete s.size;
+    // Артиллерия с предупреждением — это telegraph, а не обычная атака.
+    if (s.telegraph && isObj(o.telegraph)) {
+      const t = o.telegraph;
+      t.damage ??= s.damage;
+      t.damageType ??= s.damageType;
+      t.range ??= s.range;
+      t.radius ??= half(s.area);
+      delete o.secondaryAttack;
+    } else if (isNum(s.area)) s.area = { shape: 'blast', size: half(s.area) };
   }
   if (isObj(o.burrow)) {
     const b = o.burrow;

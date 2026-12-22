@@ -37,7 +37,7 @@
     "lootTable": "ch4_corpse_drowned",
     "xp": 240,
     "sight": 9,
-    "nonLethal": true,
+    "nonLethal": { "flag": "ch4_drowned_spared" },
     "role": "рядовой"
   },
   {

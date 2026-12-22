@@ -66,6 +66,11 @@
         {
           "type": "note",
           "text": "Филин: «В подвале не крысы. Там кто-то ходит. Со светом»."
+        },
+        {
+          "type": "flag",
+          "flag": "filin_found_alive",
+          "value": true
         }
       ],
       "objectives": [
@@ -73,6 +78,7 @@
           "id": "report",
           "type": "talk",
           "npc": "villager_mila",
+          "report": true,
           "text": "Рассказать Миле, что Филин жив"
         }
       ],

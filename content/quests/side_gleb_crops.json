@@ -83,6 +83,11 @@
         {
           "type": "note",
           "text": "Под источником проходит старая труба — она идёт на запад, в сторону бункера. Что-то в ней гниёт."
+        },
+        {
+          "type": "flag",
+          "flag": "gleb_stream_done",
+          "value": true
         }
       ],
       "objectives": [
@@ -90,7 +95,8 @@
           "id": "tell",
           "type": "talk",
           "text": "Рассказать Глебу про фильтр",
-          "npc": "farmer_gleb"
+          "npc": "farmer_gleb",
+          "report": true
         }
       ],
       "next": [
@@ -102,12 +108,20 @@
     {
       "id": "report_channel",
       "description": "Жила отведена. Сказать Глебу, что вода скоро очистится.",
+      "onEnter": [
+        {
+          "type": "flag",
+          "flag": "gleb_stream_done",
+          "value": true
+        }
+      ],
       "objectives": [
         {
           "id": "tell",
           "type": "talk",
           "text": "Рассказать Глебу про новое русло",
-          "npc": "farmer_gleb"
+          "npc": "farmer_gleb",
+          "report": true
         }
       ],
       "next": [
@@ -119,12 +133,20 @@
     {
       "id": "report_beetles",
       "description": "Жуки перебиты, но сама жила осталась. Рассказать Глебу.",
+      "onEnter": [
+        {
+          "type": "flag",
+          "flag": "gleb_stream_done",
+          "value": true
+        }
+      ],
       "objectives": [
         {
           "id": "tell",
           "type": "talk",
           "text": "Рассказать Глебу про жуков",
-          "npc": "farmer_gleb"
+          "npc": "farmer_gleb",
+          "report": true
         }
       ],
       "next": [

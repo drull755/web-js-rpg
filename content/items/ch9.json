@@ -54,7 +54,7 @@
     "name": "Рельсовая винтовка",
     "rarity": "rare",
     "stackable": false,
-    "description": "Электромагнитная винтовка Хоровой. Пробивает всё, что ставят на пути.",
+    "description": "Электромагнитная винтовка Хоровой. Пробивает всё, что ставят на пути. Порог брони цели -4.",
     "weight": 6,
     "value": 4500,
     "skill": "lightGuns",
@@ -70,7 +70,8 @@
     "strRequired": 5,
     "twoHanded": true,
     "maxCondition": 120,
-    "ammo": "ammo_heavy_cell"
+    "ammo": "ammo_heavy_cell",
+    "pierce": 4
   },
   {
     "id": "ch9_squall_minigun",
@@ -108,7 +109,7 @@
     "name": "Пушка шагохода",
     "rarity": "rare",
     "stackable": false,
-    "description": "Ручная пушка шагохода, переделанная под человека. Бьёт и по ушам.",
+    "description": "Ручная пушка шагохода, переделанная под человека. Бьёт и по ушам. Взрыв задевает соседние клетки.",
     "weight": 16,
     "value": 3800,
     "skill": "heavyGuns",
@@ -124,7 +125,11 @@
     "strRequired": 8,
     "twoHanded": true,
     "maxCondition": 120,
-    "ammo": "ammo_rocket"
+    "ammo": "ammo_rocket",
+    "area": {
+      "shape": "blast",
+      "size": 1
+    }
   },
   {
     "id": "ch9_emp_mine",
@@ -133,7 +138,7 @@
     "name": "ЭМИ-мина",
     "rarity": "uncommon",
     "stackable": true,
-    "description": "Плоская мина с катушкой. Машины глохнут вокруг.",
+    "description": "Плоская мина с катушкой. Машины глохнут вокруг. Ставится рядом, ждёт машину; люди её не тревожат.",
     "weight": 0.5,
     "value": 200,
     "skill": "explosives",
@@ -148,7 +153,14 @@
     "magazine": 0,
     "strRequired": 4,
     "twoHanded": false,
-    "maxCondition": 1
+    "maxCondition": 1,
+    "placed": "mine",
+    "machineOnly": true,
+    "area": {
+      "shape": "blast",
+      "size": 1
+    },
+    "machineStun": 4
   },
   {
     "id": "ch9_lev_pistol",
@@ -194,7 +206,7 @@
     "name": "Термоброня",
     "rarity": "rare",
     "stackable": false,
-    "description": "Многослойный комплект с подогревом. Горные ветра не страшны.",
+    "description": "Многослойный комплект с подогревом. Горные ветра не страшны. Холод не замедляет.",
     "weight": 15,
     "value": 4000,
     "threshold": 9,
@@ -203,7 +215,8 @@
       "fire": 0.3
     },
     "stealthPenalty": 20,
-    "maxCondition": 280
+    "maxCondition": 280,
+    "slowImmune": true
   },
   {
     "id": "ch9_choir_mantle",
@@ -249,13 +262,18 @@
     "name": "Грелка",
     "rarity": "common",
     "stackable": true,
-    "description": "Химическая грелка. Горячая и добрая.",
+    "description": "Химическая грелка. Горячая и добрая. Возвращает ОД, отнятые холодом, и греет ещё 5 ходов.",
     "weight": 0.2,
     "value": 40,
     "apCost": 2,
     "effects": [
       {
-        "heal": 10
+        "heal": 10,
+        "cure": [
+          "slow"
+        ],
+        "slowImmune": true,
+        "durationTurns": 5
       }
     ]
   },
@@ -266,7 +284,7 @@
     "name": "«Доза хора»",
     "rarity": "uncommon",
     "stackable": true,
-    "description": "Шприц с голубым свечением. Всё ясно и громко.",
+    "description": "Шприц с голубым свечением. Всё ясно и громко. Интеллект и Восприятие +2 на 20 ходов, высокий риск зависимости.",
     "weight": 0.2,
     "value": 300,
     "apCost": 2,
@@ -284,7 +302,8 @@
         ],
         "durationTurns": 20
       }
-    ]
+    ],
+    "addiction": 0.3
   },
   {
     "id": "ch9_trauma_kit",
@@ -293,13 +312,16 @@
     "name": "Травмонабор",
     "rarity": "rare",
     "stackable": true,
-    "description": "Набор для тяжёлых ран. Всё на месте.",
+    "description": "Набор для тяжёлых ран. Всё на месте. Лечит и покалеченные конечности.",
     "weight": 0.8,
     "value": 400,
     "apCost": 3,
     "effects": [
       {
-        "heal": 55
+        "heal": 55,
+        "cure": [
+          "limbs"
+        ]
       }
     ]
   },

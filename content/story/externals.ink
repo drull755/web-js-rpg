@@ -21,6 +21,8 @@ EXTERNAL set_quest_stage(id, stage)
 EXTERNAL complete_objective(quest, objective)
 EXTERNAL complete_quest(id, outcome)
 EXTERNAL fail_quest(id)
+EXTERNAL hurt(n)                // отнять ОЗ у игрока вне боя; ниже 1 не опускается
+EXTERNAL debuff(id, attr, add, hours) // временная поправка атрибута, имя — effect.<id> в ru/en.json
 EXTERNAL add_xp(n)
 EXTERNAL start_trade(npc_id)    // торговля откроется после закрытия диалога
 EXTERNAL start_combat()         // бой с собеседником после закрытия диалога

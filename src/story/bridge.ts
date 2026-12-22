@@ -6,7 +6,9 @@
  * Тесты могут подменить мост целиком или частично: `setStoryBridge({ skill: () => 80 })`.
  */
 import { addXp, effectiveAttributes, skillValue } from '../model/character';
+import { t, tk } from '../core/i18n';
 import { findItemDef } from '../model/content';
+import { TURN_MINUTES } from '../model/effects';
 import { addRep, getFlag, getRep, hasGame, setFlag, type FlagValue } from '../model/game';
 import { addItem, countItem, removeItem } from '../model/inventory';
 import { getPlayer, notifyPlayerChanged } from '../model/session';
@@ -40,6 +42,10 @@ export interface StoryBridge {
   completeObjective(quest: string, objective: string): void;
   completeQuest(id: string, outcome?: string): void;
   failQuest(id: string): void;
+  /** Урон вне боя: ОЗ не ниже 1. */
+  hurt(n: number): void;
+  /** Временная поправка атрибута на `hours` часов (src/model/effects.ts). */
+  debuff(id: string, attr: string, add: number, hours: number): void;
   addXp(n: number): void;
 }
 
@@ -147,6 +153,25 @@ export const gameBridge: StoryBridge = {
   },
   failQuest(id) {
     quests.failQuest(id);
+  },
+  hurt(n) {
+    if (!hasGame() || n <= 0) return;
+    const c = getPlayer().character;
+    const lost = Math.min(Math.floor(n), c.hp - 1);
+    if (lost <= 0) return;
+    c.hp -= lost;
+    log(t('story.log.hurt', { n: lost }));
+    playerChanged();
+  },
+  debuff(id, a, add, hours) {
+    if (!hasGame() || !isAttr(a) || hours <= 0) return;
+    const c = getPlayer().character;
+    c.effects = [
+      ...(c.effects ?? []).filter((e) => e.id !== id),
+      { id, turnsLeft: Math.round((hours * 60) / TURN_MINUTES), modifiers: [{ target: a, add }] },
+    ];
+    log(tk(`effect.${id}.start`, { n: add, h: hours }));
+    playerChanged();
   },
   addXp(n) {
     if (!hasGame() || n <= 0) return;

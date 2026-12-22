@@ -21,7 +21,9 @@ describe('квестовые локации на глобальной карте
       for (const r of questLocationRequests()) {
         const l = w.locations[r.locationId];
         expect(l, `${r.questId}: нет локации ${r.locationId} (сид ${seed})`).toBeDefined();
-        expect(l!.discovered).toBe(true);
+        // скрытую (hidden) показывает потом флаг reveal_<id>
+        const hidden = manualQuestDefs().find((d) => d.id === r.questId)?.locations?.[r.locationId]?.hidden;
+        if (!hidden) expect(l!.discovered, `${r.questId}: ${r.locationId}`).toBe(true);
         expect(w.cells[l!.wy * w.width + l!.wx]!.locationId).toBe(r.locationId);
       }
       // на одной клетке — одна локация

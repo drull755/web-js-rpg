@@ -140,6 +140,8 @@ function bindExternals(s: Story): void {
     complete_objective: (q, o) => b().completeObjective(str(q), str(o)),
     complete_quest: (id, outcome) => b().completeQuest(str(id), str(outcome) || undefined),
     fail_quest: (id) => b().failQuest(str(id)),
+    hurt: (n) => b().hurt(num(n)),
+    debuff: (id, a, add, h) => b().debuff(str(id), str(a), num(add), num(h)),
     add_xp: (n) => b().addXp(num(n)),
     start_trade: (npcId) => void pending.push({ type: 'trade', npcId: str(npcId) || view?.npcId || '' }),
     start_combat: () => void pending.push({ type: 'combat' }),
@@ -270,6 +272,32 @@ export function choose(index: number): DialogueView {
   }
   s.ChooseChoiceIndex(index);
   return advance(s);
+}
+
+/** Узел-меню разговора: к нему возвращаемся, когда варианты устарели. */
+const HUBS = ['hub', 'trade_hub'] as const;
+
+/**
+ * Ответ на сдачу предметов и на отчёт: реплики из ink-функции `turnin(квест)`, без них — `fallback(квест)`.
+ * Звать после того, как квесты продвинуты. Варианты собираются заново: вопросы о закрытом квесте уходят.
+ */
+export function deliveryReply(questIds: readonly string[], fallback: (questId: string) => string): DialogueView {
+  if (!view) throw new Error('Диалог не начат');
+  const s = getStory();
+  const lines: string[] = [];
+  for (const id of questIds) {
+    const r = hasKnot('turnin') ? (s.EvaluateFunction('turnin', [id], true) as { output?: string } | null) : null;
+    const own = (r?.output ?? '').split('\n').map((l) => l.trim()).filter(Boolean);
+    lines.push(...(own.length ? own : [fallback(id)]));
+  }
+  const root = view.knot.split('.')[0]!;
+  const hub = view.ended ? undefined : HUBS.find((h) => s.KnotContainerWithName(root)?.namedContent.has(h));
+  if (hub) {
+    s.ChoosePathString(`${root}.${hub}`);
+    advance(s);
+    view.lines = [...lines, ...view.lines];
+  } else view.lines = lines;
+  return view;
 }
 
 /** Есть ли в истории узел (knot) с таким именем — например, пока сюжет M6 не написан. */

@@ -11,6 +11,9 @@ VAR sanya_back = false
 === kid_sanya ===
 # speaker: Sanya
 # portrait: kid_sanya
+{ get_flag("ch7_done"):
+    -> ch8_line_sanya ->
+}
 { sanya_met:
     {~Oh, it’s you.|Shh, I’m listening.|Hey. Want a listen?}
   - else:

@@ -12,6 +12,7 @@
   и JSON истории.
 - Ошибка ink валит сборку с файлом и строкой, например
   `Ошибка компиляции ink (main.ink): ERROR: 'raider_gate.ink' line 12: Divert target not found`.
+- Ответ на «Отдать» (цели `fetch` с `deliverTo`) и на отчёт заказчику (цели `talk` с `report: true`) — ветка с id квеста в `turnin.ink`; нет ветки — общая фраза.
 - Новый файл: положите `*.ink` сюда и добавьте `INCLUDE имя.ink` в `main.ink`. Тест проверяет,
   что подключены все файлы каталога.
 
@@ -105,6 +106,8 @@
 | `start_quest(id)`, `quest_status(id)` | статус: `"none"`, `"active"`, `"completed"`, `"failed"` |
 | `set_quest_stage(id, stage)`, `complete_objective(quest, obj)` | продвинуть квест |
 | `complete_quest(id, outcome)`, `fail_quest(id)` | `outcome` может быть `""` |
+| `hurt(n)` | отнять ОЗ вне боя, не ниже 1 |
+| `debuff(id, attr, add, hours)` | временная поправка атрибута; тексты — `effect.<id>` и `effect.<id>.start` в `ru.json`/`en.json` |
 | `add_xp(n)` | опыт |
 | `start_trade(npc_id)` | торговля: `storyEvents.tradeRequested` после закрытия окна |
 | `start_combat()` | бой с собеседником: `storyEvents.combatRequested` после закрытия окна |

@@ -6,7 +6,7 @@
     "name": "Силовой кулак",
     "rarity": "rare",
     "stackable": false,
-    "description": "Гидравлическая перчатка из брони. Рукопожатие запоминается надолго.",
+    "description": "Гидравлическая перчатка из брони. Рукопожатие запоминается надолго. Отбрасывает на клетку.",
     "weight": 7,
     "value": 1600,
     "skill": "melee",
@@ -21,7 +21,8 @@
     "magazine": 0,
     "strRequired": 6,
     "twoHanded": false,
-    "maxCondition": 130
+    "maxCondition": 130,
+    "knockback": 1
   },
   {
     "id": "ch7_broom_shotgun",
@@ -59,7 +60,7 @@
     "name": "Гранатомёт «Тубус»",
     "rarity": "rare",
     "stackable": false,
-    "description": "Один заряд на выстрел. Каждый выстрел оставляет память.",
+    "description": "Один заряд на выстрел. Каждый выстрел оставляет память. Взрыв накрывает две клетки вокруг.",
     "weight": 9,
     "value": 2200,
     "skill": "heavyGuns",
@@ -75,7 +76,11 @@
     "strRequired": 6,
     "twoHanded": true,
     "maxCondition": 120,
-    "ammo": "ammo_rocket"
+    "ammo": "ammo_rocket",
+    "area": {
+      "shape": "blast",
+      "size": 2
+    }
   },
   {
     "id": "ch7_service_rifle",
@@ -134,7 +139,7 @@
     "name": "Осколочная граната",
     "rarity": "uncommon",
     "stackable": true,
-    "description": "Довоенная, штатная. Тянет к земле и головам.",
+    "description": "Довоенная, штатная. Тянет к земле и головам. Осколки летят на две клетки.",
     "weight": 0.5,
     "value": 100,
     "skill": "explosives",
@@ -149,7 +154,11 @@
     "magazine": 0,
     "strRequired": 4,
     "twoHanded": false,
-    "maxCondition": 1
+    "maxCondition": 1,
+    "area": {
+      "shape": "blast",
+      "size": 2
+    }
   },
   {
     "id": "ch7_shaped_charge",
@@ -158,7 +167,7 @@
     "name": "Кумулятивный заряд",
     "rarity": "uncommon",
     "stackable": true,
-    "description": "Ставится, поджигается, проверяется издалека. Живым не пробовал никто.",
+    "description": "Ставится, поджигается, проверяется издалека. Живым не пробовал никто. Ставится рядом, взрывается через ход, пробивает только машины.",
     "weight": 0.5,
     "value": 150,
     "skill": "explosives",
@@ -173,7 +182,9 @@
     "magazine": 0,
     "strRequired": 4,
     "twoHanded": false,
-    "maxCondition": 1
+    "maxCondition": 1,
+    "placed": "charge",
+    "machineOnly": true
   },
   {
     "id": "ammo_rocket",
@@ -231,7 +242,7 @@
     "name": "Костюм РХБЗ",
     "rarity": "rare",
     "stackable": false,
-    "description": "Герметичный костюм медблока. Дышится плохо, живётся долго.",
+    "description": "Герметичный костюм медблока. Дышится плохо, живётся долго. Облучение не проходит.",
     "weight": 8,
     "value": 1500,
     "threshold": 4,
@@ -240,7 +251,8 @@
       "poison": 0.8
     },
     "stealthPenalty": 20,
-    "maxCondition": 180
+    "maxCondition": 180,
+    "radResist": 1
   },
   {
     "id": "ch7_mil_antirad",
@@ -266,7 +278,7 @@
     "name": "Боевой стимулятор",
     "rarity": "uncommon",
     "stackable": true,
-    "description": "Укол в бедро. Боль потом, сначала дело.",
+    "description": "Укол в бедро. Боль потом, сначала дело. ОЗ +40, ОД +1 на этот ход, есть риск зависимости.",
     "weight": 0.2,
     "value": 260,
     "apCost": 2,
@@ -281,7 +293,8 @@
         ],
         "durationTurns": 1
       }
-    ]
+    ],
+    "addiction": 0.1
   },
   {
     "id": "ch7_field_ration",

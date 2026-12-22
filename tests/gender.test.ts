@@ -65,9 +65,9 @@ describe('пол героя: ink', () => {
     setLocale('en');
     start('f');
     const { json } = compileInk(
-      'INCLUDE common.ink\n=== t ===\nGood to see you, {g("sir", "ma\'am")}.\n-> END',
+      'INCLUDE externals.ink\nINCLUDE common.ink\n=== t ===\nGood to see you, {g("sir", "ma\'am")}.\n-> END',
       't.ink',
-      { resolve: (n) => new URL(`../content/story/en/${n}`, import.meta.url).pathname, read: (p) => nodeRead(p) },
+      { resolve: (n) => new URL(`../content/story/${n === 'externals.ink' ? '' : 'en/'}${n}`, import.meta.url).pathname, read: (p) => nodeRead(p) },
     );
     setStorySource(json);
     expect(startDialogue('t').lines).toEqual(["Good to see you, ma'am."]);

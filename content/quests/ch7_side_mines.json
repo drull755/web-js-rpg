@@ -1,0 +1,74 @@
+{
+  "id": "ch7_side_mines",
+  "title": "Металл и мины",
+  "giver": "ch7_sapper_rada",
+  "giverName": "Рада",
+  "summary": "Раде нужен чистый проход через Минное поле. Пять мин: руками или её счётчиком.",
+  "stages": [
+    {
+      "id": "clear",
+      "description": "Проход через Минное поле перекрывают пять мин.",
+      "onEnter": [
+        {
+          "type": "flag",
+          "flag": "reveal_ch7_minefield",
+          "value": true
+        }
+      ],
+      "objectives": [
+        {
+          "id": "passed",
+          "type": "flag",
+          "flag": "ch7_minefield_passed",
+          "value": true,
+          "text": "Расчистить проход (Взрывчатка 60 или счётчик Рады)"
+        }
+      ],
+      "next": [
+        {
+          "stage": "report"
+        }
+      ]
+    },
+    {
+      "id": "report",
+      "description": "Проход чист. Рада захочет проверить сама.",
+      "objectives": [
+        {
+          "id": "ally",
+          "type": "flag",
+          "flag": "ch7_rada_ally",
+          "value": true,
+          "text": "Сказать Раде"
+        }
+      ],
+      "next": [
+        {
+          "complete": "clear"
+        }
+      ]
+    }
+  ],
+  "outcomes": {
+    "clear": {
+      "title": "Проход разминирован, Рада на твоей стороне",
+      "effects": [
+        {
+          "type": "xp",
+          "amount": 700
+        },
+        {
+          "type": "money",
+          "amount": 250
+        }
+      ]
+    }
+  },
+  "locations": {
+    "ch7_minefield": {
+      "kind": "wasteland",
+      "danger": 7,
+      "name": "Минное поле"
+    }
+  }
+}

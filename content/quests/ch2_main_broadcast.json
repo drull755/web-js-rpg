@@ -1,0 +1,355 @@
+{
+  "id": "ch2_main_broadcast",
+  "title": "Последний выпуск",
+  "giver": "radio_vik",
+  "giverName": "Вик",
+  "summary": "Вик поймал на краю диапазона новое сообщение. Голос зовёт к Телецентру и называет номер: двести тринадцать.",
+  "autoStart": "act1_done",
+  "onStart": [
+    {
+      "type": "flag",
+      "flag": "ch2_ash_road",
+      "value": true
+    }
+  ],
+  "onComplete": [
+    {
+      "type": "xp",
+      "amount": 2200
+    },
+    {
+      "type": "flag",
+      "flag": "ch2_done",
+      "value": true
+    }
+  ],
+  "stages": [
+    {
+      "id": "vik",
+      "description": "Вик ищет тебя: на севере что-то заговорило.",
+      "objectives": [
+        {
+          "id": "vik",
+          "type": "talk",
+          "npc": "radio_vik",
+          "text": "Поговорить с Виком в Колодце"
+        }
+      ],
+      "next": [
+        {
+          "stage": "call"
+        }
+      ]
+    },
+    {
+      "id": "call",
+      "description": "Голос зовёт к Телецентру. По дороге, у Пепельного тракта, стоят Слушающие: у них приёмников больше, чем у Вика.",
+      "objectives": [
+        {
+          "id": "camp",
+          "type": "goto",
+          "location": "ch2_listeners_camp",
+          "text": "Добраться до Стана Слушающих"
+        },
+        {
+          "id": "inside",
+          "type": "flag",
+          "flag": "ch2_inside",
+          "value": true,
+          "text": "Или попасть в Телецентр без них",
+          "hidden": true
+        },
+        {
+          "id": "jammer",
+          "type": "flag",
+          "flag": "ch2_jammer_down",
+          "value": true,
+          "text": "Уничтожить Глушитель",
+          "hidden": true
+        }
+      ],
+      "next": [
+        {
+          "stage": "door"
+        }
+      ],
+      "mode": "anyOf"
+    },
+    {
+      "id": "door",
+      "description": "В Телецентр ведут главная дверь (ключ носит Мать Помеха, сторожит — Глушитель), кабельный коллектор под станом и питание с Поля мачт, где стоит экспедиция Ордена.",
+      "objectives": [
+        {
+          "id": "assault",
+          "type": "flag",
+          "flag": "ch2_jammer_down",
+          "value": true,
+          "text": "Уничтожить Глушитель у главной двери"
+        },
+        {
+          "id": "listeners",
+          "type": "flag",
+          "flag": "ch2_way_listeners",
+          "value": true,
+          "text": "Или убедить Мать Помеху и открыть дверь её ключом"
+        },
+        {
+          "id": "tunnel",
+          "type": "flag",
+          "flag": "ch2_way_tunnel",
+          "value": true,
+          "text": "Или пройти коллектором с картой Жаворонка"
+        },
+        {
+          "id": "order",
+          "type": "flag",
+          "flag": "ch2_way_order",
+          "value": true,
+          "text": "Или запитать дверь от генераторов Поля мачт"
+        },
+        {
+          "id": "deceit",
+          "type": "flag",
+          "flag": "ch2_way_deceit",
+          "value": true,
+          "text": "Назваться курьером Ордена",
+          "hidden": true
+        },
+        {
+          "id": "vow",
+          "type": "flag",
+          "flag": "ch2_way_vow",
+          "value": true,
+          "text": "Принять обет немоты",
+          "hidden": true
+        }
+      ],
+      "next": [
+        {
+          "when": {
+            "any": [
+              {
+                "objective": "listeners"
+              },
+              {
+                "objective": "tunnel"
+              },
+              {
+                "objective": "order"
+              },
+              {
+                "objective": "deceit"
+              },
+              {
+                "objective": "vow"
+              }
+            ]
+          },
+          "stage": "power"
+        },
+        {
+          "stage": "assault"
+        }
+      ],
+      "mode": "anyOf",
+      "onEnter": [
+        {
+          "type": "flag",
+          "flag": "reveal_ch2_broadcast_center",
+          "value": true
+        },
+        {
+          "type": "flag",
+          "flag": "reveal_ch2_relay_field",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "assault",
+      "description": "Глушитель молчит. Дверь Телецентра больше никто не сторожит.",
+      "objectives": [
+        {
+          "id": "open",
+          "type": "flag",
+          "flag": "ch2_inside",
+          "value": true,
+          "text": "Войти в студийный блок"
+        }
+      ],
+      "next": [
+        {
+          "stage": "power"
+        }
+      ],
+      "onEnter": [
+        {
+          "type": "flag",
+          "flag": "ch2_way",
+          "value": "assault"
+        },
+        {
+          "type": "flag",
+          "flag": "ch2_way_assault",
+          "value": true
+        },
+        {
+          "type": "flag",
+          "flag": "ch2_inside",
+          "value": true
+        },
+        {
+          "type": "rep",
+          "faction": "voice",
+          "delta": 5
+        },
+        {
+          "type": "xp",
+          "amount": 400
+        }
+      ]
+    },
+    {
+      "id": "power",
+      "description": "Аппаратная обесточена. Щит питания нужно починить, обойти или подключить к нему три батарейки: в студиях остались ящики с запасом.",
+      "objectives": [
+        {
+          "id": "power",
+          "type": "flag",
+          "flag": "ch2_archive_powered",
+          "value": true,
+          "text": "Подать питание на Аппаратную Телецентра"
+        }
+      ],
+      "next": [
+        {
+          "stage": "watch"
+        }
+      ]
+    },
+    {
+      "id": "watch",
+      "description": "Диктор проснулся и готов показать последний выпуск.",
+      "objectives": [
+        {
+          "id": "watch",
+          "type": "flag",
+          "flag": "ch2_broadcast_seen",
+          "value": true,
+          "text": "Посмотреть запись вместе с Диктором"
+        }
+      ],
+      "next": [
+        {
+          "stage": "answer"
+        }
+      ]
+    },
+    {
+      "id": "answer",
+      "description": "Мир выключил «Родник-7». Голос это подтвердил и просит оператора. Остались ответ и запись: её можно пустить в эфир, оставить себе, отдать Матери Помехе или Хранителю Дорну.",
+      "objectives": [
+        {
+          "id": "answer",
+          "type": "flag",
+          "flag": "ch2_voice_answered",
+          "value": true,
+          "text": "Ответить Голосу"
+        },
+        {
+          "id": "record",
+          "type": "flag",
+          "flag": "ch2_record_done",
+          "value": true,
+          "text": "Решить судьбу записи"
+        }
+      ],
+      "next": [
+        {
+          "when": {
+            "flag": "ch2_record",
+            "value": "order"
+          },
+          "complete": "order"
+        },
+        {
+          "when": {
+            "flag": "ch2_record",
+            "value": "broadcast"
+          },
+          "complete": "broadcast"
+        },
+        {
+          "when": {
+            "flag": "ch2_record",
+            "value": "listeners"
+          },
+          "complete": "listeners"
+        },
+        {
+          "complete": "kept"
+        }
+      ],
+      "onEnter": [
+        {
+          "type": "note",
+          "text": "Экран: «ПРОТОКОЛ „ТИШИНА“. ИСПОЛНИТЕЛЬ: УЗЕЛ „РОДНИК-7“»."
+        }
+      ]
+    }
+  ],
+  "outcomes": {
+    "order": {
+      "title": "Запись ушла в Город Литеры",
+      "effects": [
+        {
+          "type": "rep",
+          "faction": "order",
+          "delta": 15
+        }
+      ]
+    },
+    "broadcast": {
+      "title": "Последний выпуск услышала вся пустошь",
+      "effects": [
+        {
+          "type": "rep",
+          "faction": "voice",
+          "delta": -10
+        },
+        {
+          "type": "rep",
+          "faction": "settlers",
+          "delta": 5
+        }
+      ]
+    },
+    "listeners": {
+      "title": "Запись хранят Слушающие",
+      "effects": [
+        {
+          "type": "rep",
+          "faction": "voice",
+          "delta": 10
+        },
+        {
+          "type": "rep",
+          "faction": "order",
+          "delta": -10
+        }
+      ]
+    },
+    "kept": {
+      "title": "Правда о конце света лежит во внутреннем кармане"
+    }
+  },
+  "locations": {
+    "ch2_listeners_camp": {
+      "name": "Стан Слушающих"
+    },
+    "ch2_broadcast_center": {
+      "name": "Телецентр",
+      "hidden": true
+    }
+  }
+}

@@ -4,6 +4,7 @@
  */
 import { EventBus } from '../core/events';
 import { setGenderProvider } from '../core/i18n';
+import { passMinutes } from './effects';
 import { GAME_STATE_VERSION } from './gameState';
 import type { GameState, LocationDiff, QuestState, WorldMap } from './gameState';
 import type { PlayerState } from './types';
@@ -200,6 +201,7 @@ const DAY_MINUTES = 24 * 60;
 export function advanceTime(minutes: number): void {
   if (minutes <= 0) return;
   const g = getGame();
+  passMinutes(g.player.character, minutes);
   const total = g.time.minute + Math.floor(minutes);
   const days = Math.floor(total / DAY_MINUTES);
   g.time.minute = total % DAY_MINUTES;

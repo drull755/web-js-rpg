@@ -10,6 +10,9 @@ VAR zoya_board_asked = false
 === barkeep_zoya ===
 # speaker: Зоя
 # portrait: barkeep_zoya
+{ get_flag("ch7_done"):
+    -> ch8_line_zoya ->
+}
 { zoya_met:
     {~Что будешь? Только не говори «воды», она у меня и так в крыше.|Садись, не стой над душой.|А, постоянный клиент. Так, где мои деньги?}
   - else:
@@ -30,6 +33,10 @@ VAR zoya_board_asked = false
     -> still_offer
 + {quest_status("side_zoya_still") == "active"} [Как самогон?]
     «Мякоть кактуса. Три куска. Отмели в часе ходьбы. Или перегнать на месте, если знаешь как».
+    -> hub
+* {get_flag("side_zoya_still_outcome") == "brewed"} [Самогон готов. Я {g("перегнал", "перегнала")} мякоть прямо на отмели.]
+    Зоя капает из твоей бутылки на стойку и подносит спичку. Горит синим, ровно. Она смотрит на огонь, потом на тебя.
+    «Без меня. В поле. Из ведра, поди». Она задувает стойку. «Рецепт продашь? Нет? Тогда хоть никому не показывай».
     -> hub
 + {quest_status("side_zoya_debt") == "completed" && get_flag("side_zoya_debt_outcome") != "failed"} [Как забегаловка?]
     -> aftermath

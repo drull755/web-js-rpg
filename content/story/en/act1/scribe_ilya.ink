@@ -10,6 +10,13 @@ VAR ilya_scorned = false          // promise broken, the Order remembers
 === scribe_ilya ===
 # speaker: Ilya the Scribe
 # portrait: scribe_ilya
+{ get_flag("ch7_done"):
+    -> ch8_line_ilya ->
+}
+// Chapter 6: the invitation to the Scriptorium (once); after that Ilya lives there, knot ch6_ilya.
+{ get_flag("ch5_done") && not get_flag("ch6_ilya_invited"):
+    -> ch6_ilya.invite
+}
 { ilya_met:
     { rep("order") >= 20:
         {~Ilya sets down his pen. “Ah, a friend of the Order. How can I help?”|“For you, no waiting. I’m listening.”}

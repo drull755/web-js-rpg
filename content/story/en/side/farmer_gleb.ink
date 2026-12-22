@@ -5,6 +5,9 @@ VAR gleb_met = false
 === farmer_gleb ===
 # speaker: Gleb
 # portrait: farmer_gleb
+{ get_flag("ch7_done"):
+    -> ch8_line_gleb ->
+}
 { gleb_met:
     {~Hey. If you brought water — thanks. If not — thanks anyway.|Beds have gone yellow again. Talk.|What’s new, besides the drought?}
   - else:
@@ -17,11 +20,18 @@ VAR gleb_met = false
 = hub
 + {quest_status("side_gleb_crops") == "none"} [What’s wrong with the crops?]
     -> offer
-+ {quest_status("side_gleb_crops") == "active"} [How’s the creek?]
++ {quest_status("side_gleb_crops") == "active" && not get_flag("gleb_stream_done")} [How’s the creek?]
     “Water smells sour. The source is in a washout northwest, an hour’s walk. Beetles live there, but the poison’s not from beetles, I reckon.”
     -> hub
 + {quest_status("side_gleb_crops") == "completed"} [How are the beds?]
     -> aftermath
++ {has_item("ch6_agronomy_book") && get_flag("ch6_book_copied")} [A book for you. The Agronomist’s Manual.]
+    ~ take_item("ch6_agronomy_book", 1)
+    ~ set_flag("ch6_agronomy_book", true)
+    Gleb wipes his hands on his trousers, then on his shirt, then on his trousers again, and only then takes the book.
+    “'Watering: once every nine days.' Nine,” he reads, syllable by syllable. “And I’ve been hauling a bucket every day.” He turns the pages, and his lips tremble. “There are pictures. They drew a squash. Alive. Green.”
+    “If the well ever goes quiet, we won’t die. Do you understand what you’ve brought?”
+    -> hub
 + [What’s the word?]
     -> rumors
 + [I’ll be going. #exit]

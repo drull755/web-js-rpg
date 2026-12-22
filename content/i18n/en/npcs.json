@@ -150,5 +150,339 @@
       "Guns, ammo, armor. All clean, barely stolen.",
       "No shooting at the market. Past the market, shoot all you like."
     ]
+  },
+  "ch8_quartermaster": {
+    "name": "Frosya",
+    "title": "militia quartermaster",
+    "lines": [
+      "Sign for the ammo. An X counts as a signature.",
+      "Bring back whatever doesn’t blow up."
+    ]
+  },
+  "ch8_nata": {
+    "name": "Nata",
+    "title": "received no. 212",
+    "lines": [
+      "…"
+    ]
+  },
+  "ch8_rodnik_avatar": {
+    "name": "The Voice",
+    "title": "Springhead-7",
+    "lines": [
+      "This is Springhead."
+    ]
+  },
+  "ch9_regent": {
+    "name": "The Regent",
+    "title": "arbiter of the Choir",
+    "lines": [
+      "Forty nodes. One beat.",
+      "You are losing the rhythm, claimant."
+    ]
+  },
+  "ch9_engineer_lev": {
+    "name": "Lev",
+    "title": "engineer of the Choir",
+    "lines": [
+      "Don’t step on the diagram. It’s in the snow, but it works.",
+      "I’m afraid of heights. The end of the world, not any more."
+    ]
+  },
+  "ch9_hermit": {
+    "name": "The Hermit",
+    "title": "keeper of the pass",
+    "lines": [
+      "The long road’s that way. There is no short one.",
+      "The spirit’s not for sale."
+    ]
+  },
+  "ch9_sutler_dunya": {
+    "name": "Dunya",
+    "title": "sutler",
+    "lines": [
+      "Heat pack’s forty. Conscience is free, help yourself.",
+      "Hot water! Who wants hot water!"
+    ]
+  },
+  "ch9_gunsmith_kuzma": {
+    "name": "Kuzma",
+    "title": "gunsmith",
+    "lines": [
+      "Closing-down sale.",
+      "Guaranteed until tomorrow."
+    ]
+  },
+  "ch6_high_keeper_feofan": {
+    "name": "Feofan",
+    "title": "High Keeper",
+    "lines": [
+      "Quiet. The book is asleep.",
+      "Knowledge is issued by coupon. We are out of coupons."
+    ]
+  },
+  "ch6_catalog": {
+    "name": "The Catalog",
+    "title": "librarian robot",
+    "lines": [
+      "QUIET, PLEASE.",
+      "OVERDUE BOOKS: ONE. SEARCHING."
+    ]
+  },
+  "ch6_steward_pakhom": {
+    "name": "Pakhom",
+    "title": "Scriptorium steward",
+    "lines": [
+      "Blow out the candle if you’re not reading.",
+      "Ink costs more than blood. We have more blood."
+    ]
+  },
+  "ch6_reader_nina": {
+    "name": "Nina",
+    "title": "leader of the Readers",
+    "lines": [
+      "Hold the edge of the sheet. Straighter.",
+      "Read aloud if there’s someone nearby who can’t."
+    ]
+  },
+  "ch6_reader_asya": {
+    "name": "Asya",
+    "title": "Reader, trader",
+    "lines": [
+      "Books are free. The rest isn’t.",
+      "Take a leaflet. It’s light."
+    ]
+  },
+  "ch6_heretic_luka": {
+    "name": "Luka",
+    "title": "heretic sniper",
+    "lines": [
+      "Don’t block my sector.",
+      "Forty thousand words. I remember them all."
+    ]
+  },
+  "ch4_doctor_sabina": {
+    "name": "Doctor Sabina",
+    "title": "doctor of the Woken",
+    "lines": [
+      "Breathe. Not so loud.",
+      "Boil everything. Yourself too, if you can manage."
+    ]
+  },
+  "ch4_ferryman_yakov": {
+    "name": "Yakov",
+    "title": "ferryman",
+    "lines": [
+      "A bite. No, false alarm.",
+      "The water’s standing still. That’s what’s wrong with it."
+    ]
+  },
+  "ch4_node_zaton": {
+    "name": "Mother Zaton",
+    "title": "node Zaton-12",
+    "lines": [
+      "Hush now, my dears…",
+      "Quiet. The third row only just fell asleep."
+    ]
+  },
+  "ch4_pirate_reed": {
+    "name": "Reed",
+    "title": "boss of the marsh pirates",
+    "lines": [
+      "Forgot the salt. No salt again.",
+      "Boys, who ate my frog?"
+    ]
+  },
+  "ch4_trader_fedot": {
+    "name": "Fedot",
+    "title": "department store manager",
+    "lines": [
+      "Don’t touch. All right, touch.",
+      "Lunch break is cancelled."
+    ]
+  },
+  "ch4_woken_lida": {
+    "name": "Lida",
+    "title": "one of the woken",
+    "lines": [
+      "The light. Did I turn off the light?",
+      "I dreamed I was talking into a big pipe."
+    ]
+  },
+  "ch4_woken_arkady": {
+    "name": "Arkady",
+    "title": "one of the woken",
+    "lines": [
+      "They promised clear skies.",
+      "Forty years. And not one quarterly report."
+    ]
+  },
+  "ch5_chief_sayan": {
+    "name": "Sayan",
+    "title": "chief of the Drifters",
+    "lines": [
+      "The wind will turn by night.",
+      "Don’t sit on the wheel. That’s not what it’s for."
+    ]
+  },
+  "ch5_windreader_ilga": {
+    "name": "Ilga",
+    "title": "windreader",
+    "lines": [
+      "Shh. It’s lying again.",
+      "Eight bars. A breath."
+    ]
+  },
+  "ch5_brother_mikhey": {
+    "name": "Brother Mikhey",
+    "title": "runaway scribe",
+    "lines": [
+      "Chapter twelve… or thirteen.",
+      "Out of ink. I’m writing with tea."
+    ]
+  },
+  "ch5_trader_rosa": {
+    "name": "Rosa",
+    "title": "Windbreak trader",
+    "lines": [
+      "Goggles. Scarf. Then we talk.",
+      "Hear that? Knocking. No, my mistake."
+    ]
+  },
+  "ch5_trader_temir": {
+    "name": "Temir",
+    "title": "Drifter weaponsmith",
+    "lines": [
+      "Triple knot. Always triple.",
+      "The string’s dry. Good."
+    ]
+  },
+  "ch5_station_atmos": {
+    "name": "Atmos-3",
+    "title": "climate station",
+    "lines": [
+      "Plus twenty-one. No precipitation.",
+      "No change in the forecast."
+    ]
+  },
+  "ch2_mother_static": {
+    "name": "Mother Static",
+    "title": "leader of the Listeners",
+    "lines": [
+      "Don’t interrupt Him.",
+      "Static doesn’t lie. Words do."
+    ]
+  },
+  "ch2_static_child": {
+    "name": "Isya",
+    "title": "the girl who hears",
+    "lines": [
+      "Shh. There’s a pause coming.",
+      "He’s always late."
+    ]
+  },
+  "ch2_scav_lark": {
+    "name": "Lark",
+    "title": "Rust scout",
+    "lines": [
+      "Don’t step on the wire. It’s mine.",
+      "Ears are free, the rest is on the price list."
+    ]
+  },
+  "ch2_quartermaster": {
+    "name": "Tikhon",
+    "title": "camp storekeeper",
+    "lines": [
+      "Quietly. I give change quietly, too.",
+      "My vow’s on even days."
+    ]
+  },
+  "ch2_keeper_dorn": {
+    "name": "Keeper Dorn",
+    "title": "head of the Order’s expedition",
+    "lines": [
+      "Briefly. The log has a finite number of pages.",
+      "Recorded."
+    ]
+  },
+  "ch2_ash_hermit": {
+    "name": "Ash Hermit",
+    "title": "old man in the pipe",
+    "lines": [
+      "Keep your mouth shut when it’s windy!",
+      "Don’t breathe yet."
+    ]
+  },
+  "ch3_toll_keeper": {
+    "name": "Splinter",
+    "title": "toll collector",
+    "lines": [
+      "Move along, you’re holding up the freight.",
+      "Without a tag, around here you’re merchandise."
+    ]
+  },
+  "ch3_mother_vera": {
+    "name": "Mother Vera",
+    "title": "boss of the Hook",
+    "lines": [
+      "Tea? It’s real.",
+      "A bad deal is worse than none."
+    ]
+  },
+  "ch3_dockmaster_gus": {
+    "name": "Gus",
+    "title": "dockmaster",
+    "lines": [
+      "I didn’t say anything!",
+      "There’s no shortfall. And if there is, it was before my time."
+    ]
+  },
+  "ch3_hook_trader": {
+    "name": "Rivet",
+    "title": "guns and scrap",
+    "lines": [
+      "It all shoots. What doesn’t shoot is heavy.",
+      "A filter is money."
+    ]
+  },
+  "ch3_captive_tamara": {
+    "name": "Tamara",
+    "title": "leader of the captives",
+    "lines": [
+      "Don’t look at me. Look at the bowl.",
+      "Still alive. All thirty."
+    ]
+  },
+  "ch3_engineer_pavel": {
+    "name": "Pavel “Cog”",
+    "title": "Dam engineer",
+    "lines": [
+      "Quietly. He doesn’t like noise.",
+      "Technically, I fix refrigerators."
+    ]
+  },
+  "ch7_sapper_rada": {
+    "name": "Rada",
+    "title": "sapper",
+    "lines": [
+      "Watch your feet. Better yet, watch mine.",
+      "If it clicks, freeze. If it doesn’t click, freeze anyway."
+    ]
+  },
+  "ch7_medic_frol": {
+    "name": "Frol",
+    "title": "medic",
+    "lines": [
+      "Quit moaning, you’re not wounded.",
+      "Sip the antirad. It isn’t tea."
+    ]
+  },
+  "ch7_sergeant_kolyvan": {
+    "name": "Kolyvan",
+    "title": "sergeant, South garrison",
+    "lines": [
+      "Yes, sir. Yes, sir.",
+      "Changing of the guard? No? Pity."
+    ]
   }
 }

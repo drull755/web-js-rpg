@@ -6,7 +6,7 @@
     "name": "Огнемёт «Сушильщик»",
     "rarity": "rare",
     "stackable": false,
-    "description": "Баллон за спиной и форсунка. Болото после него сохнет.",
+    "description": "Баллон за спиной и форсунка. Болото после него сохнет. Жжёт всех в конусе на три клетки.",
     "weight": 12,
     "value": 680,
     "skill": "heavyGuns",
@@ -22,7 +22,11 @@
     "strRequired": 6,
     "twoHanded": true,
     "maxCondition": 120,
-    "ammo": "ammo_fuel"
+    "ammo": "ammo_fuel",
+    "area": {
+      "shape": "cone",
+      "size": 3
+    }
   },
   {
     "id": "ch4_boat_hook",
@@ -134,13 +138,13 @@
     "name": "Газовая граната",
     "rarity": "uncommon",
     "stackable": true,
-    "description": "Баллон со смесью, которой травят крыс. Люди чувствуют себя не лучше.",
+    "description": "Баллон со смесью, которой травят крыс. Люди чувствуют себя не лучше. Ядовитое облако 3×3 держится три хода; машинам всё равно.",
     "weight": 0.5,
     "value": 70,
     "skill": "explosives",
     "damage": {
       "min": 6,
-      "max": 12
+      "max": 6
     },
     "damageType": "poison",
     "apCost": 4,
@@ -149,7 +153,11 @@
     "magazine": 0,
     "strRequired": 2,
     "twoHanded": false,
-    "maxCondition": 1
+    "maxCondition": 1,
+    "cloud": {
+      "radius": 1,
+      "turns": 3
+    }
   },
   {
     "id": "ammo_fuel",
@@ -170,7 +178,7 @@
     "name": "Водолазный костюм",
     "rarity": "unique",
     "stackable": false,
-    "description": "Тяжёлый герметичный костюм с шлемом. В воде работает как вторая кожа.",
+    "description": "Тяжёлый герметичный костюм с шлемом. В воде работает как вторая кожа. На болоте Выживание +20.",
     "weight": 14,
     "value": 0,
     "threshold": 4,
@@ -179,7 +187,13 @@
       "poison": 0.6
     },
     "stealthPenalty": 10,
-    "maxCondition": 180
+    "maxCondition": 180,
+    "swampModifiers": [
+      {
+        "target": "survival",
+        "add": 20
+      }
+    ]
   },
   {
     "id": "ch4_marsh_waders",
@@ -226,13 +240,19 @@
     "name": "Антитоксин",
     "rarity": "uncommon",
     "stackable": true,
-    "description": "Ампула Сабины. Быстро и без вопросов.",
+    "description": "Ампула Сабины. Быстро и без вопросов. Снимает яд и вдвое ослабляет его на 60 ходов.",
     "weight": 0.2,
     "value": 70,
     "apCost": 2,
     "effects": [
       {
-        "heal": 10
+        "cure": [
+          "poisoned"
+        ],
+        "resist": {
+          "poison": 0.5
+        },
+        "durationTurns": 60
       }
     ]
   },
@@ -277,13 +297,16 @@
     "name": "Пиявочная мазь",
     "rarity": "common",
     "stackable": true,
-    "description": "Мазь на основе пиявок. Пахнет хуже, чем работает.",
+    "description": "Мазь на основе пиявок. Пахнет хуже, чем работает. Останавливает кровотечение.",
     "weight": 0.2,
     "value": 50,
     "apCost": 3,
     "effects": [
       {
-        "heal": 20
+        "heal": 20,
+        "cure": [
+          "bleeding"
+        ]
       }
     ]
   },

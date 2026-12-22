@@ -6,7 +6,7 @@
     "name": "Винтовка оператора",
     "rarity": "unique",
     "stackable": false,
-    "description": "Лучшая из рельсовых винтовок. Её создали, чтобы говорить в последний раз.",
+    "description": "Лучшая из рельсовых винтовок. Её создали, чтобы говорить в последний раз. Порог брони цели -4.",
     "weight": 6,
     "value": 0,
     "skill": "lightGuns",
@@ -22,7 +22,8 @@
     "strRequired": 5,
     "twoHanded": true,
     "maxCondition": 120,
-    "ammo": "ammo_heavy_cell"
+    "ammo": "ammo_heavy_cell",
+    "pierce": 4
   },
   {
     "id": "ch10_praetorian_maul",
@@ -31,7 +32,7 @@
     "name": "Молот Преторианца",
     "rarity": "rare",
     "stackable": false,
-    "description": "Молот на гидравлике. Преторианцы бьют им сверху.",
+    "description": "Молот на гидравлике. Преторианцы бьют им сверху. Отбрасывает на две клетки.",
     "weight": 11,
     "value": 4800,
     "skill": "melee",
@@ -46,7 +47,8 @@
     "magazine": 0,
     "strRequired": 8,
     "twoHanded": true,
-    "maxCondition": 130
+    "maxCondition": 130,
+    "knockback": 2
   },
   {
     "id": "ch10_swarm_caster",
@@ -55,7 +57,7 @@
     "name": "Роевик",
     "rarity": "rare",
     "stackable": false,
-    "description": "Излучатель роя. Дуга ищет цели сама.",
+    "description": "Излучатель роя. Дуга ищет цели сама. Бьёт до трёх врагов рядом друг с другом.",
     "weight": 5,
     "value": 4000,
     "skill": "improvised",
@@ -71,7 +73,8 @@
     "strRequired": 4,
     "twoHanded": false,
     "maxCondition": 120,
-    "ammo": "ammo_cell"
+    "ammo": "ammo_cell",
+    "chain": 3
   },
   {
     "id": "ch10_thermite_lance",
@@ -80,7 +83,7 @@
     "name": "Термитное копьё",
     "rarity": "rare",
     "stackable": false,
-    "description": "Копьё с термитной струёй. Прожигает до самой стали.",
+    "description": "Копьё с термитной струёй. Прожигает до самой стали. Бьёт по всем на прямой в шесть клеток.",
     "weight": 12,
     "value": 5000,
     "skill": "heavyGuns",
@@ -96,7 +99,11 @@
     "strRequired": 7,
     "twoHanded": true,
     "maxCondition": 120,
-    "ammo": "ammo_fuel"
+    "ammo": "ammo_fuel",
+    "area": {
+      "shape": "line",
+      "size": 6
+    }
   },
   {
     "id": "ch10_core_pistol",
@@ -130,7 +137,7 @@
     "name": "Граната «Тишина»",
     "rarity": "uncommon",
     "stackable": true,
-    "description": "Накрывает всё, что умеет слушать. Машины замирают.",
+    "description": "Накрывает всё, что умеет слушать. Машины замирают. Они пропускают ход, боссы теряют половину ОД.",
     "weight": 0.5,
     "value": 300,
     "skill": "explosives",
@@ -145,7 +152,12 @@
     "magazine": 0,
     "strRequired": 3,
     "twoHanded": false,
-    "maxCondition": 1
+    "maxCondition": 1,
+    "area": {
+      "shape": "blast",
+      "size": 3
+    },
+    "machineStun": "all"
   },
   {
     "id": "ch10_operator_suit",
@@ -194,7 +206,7 @@
     "name": "Обруч оператора",
     "rarity": "unique",
     "stackable": false,
-    "description": "Тонкий обруч с контактами. Голова гудит.",
+    "description": "Тонкий обруч с контактами. Голова гудит. Электроника +10.",
     "weight": 0.4,
     "value": 0,
     "threshold": 3,
@@ -202,7 +214,13 @@
       "normal": 0.3
     },
     "stealthPenalty": 0,
-    "maxCondition": 100
+    "maxCondition": 100,
+    "modifiers": [
+      {
+        "target": "electronics",
+        "add": 10
+      }
+    ]
   },
   {
     "id": "ch10_nabat_helm",
@@ -246,21 +264,16 @@
     "name": "«Дыхание хора»",
     "rarity": "rare",
     "stackable": true,
-    "description": "Вдох, после которого всё успеваешь.",
+    "description": "Вдох, после которого всё успеваешь. Возвращает все ОД, но только раз за бой.",
     "weight": 0.2,
     "value": 600,
     "apCost": 2,
     "effects": [
       {
-        "modifiers": [
-          {
-            "target": "ap",
-            "add": 10
-          }
-        ],
-        "durationTurns": 1
+        "restoreAp": true
       }
-    ]
+    ],
+    "oncePerCombat": true
   },
   {
     "id": "ch10_coolant",
@@ -269,13 +282,16 @@
     "name": "Хладагент",
     "rarity": "uncommon",
     "stackable": true,
-    "description": "Холодная жидкость из системы охлаждения.",
+    "description": "Холодная жидкость из системы охлаждения. Огонь вдвое слабее на 5 ходов.",
     "weight": 0.2,
     "value": 150,
     "apCost": 2,
     "effects": [
       {
-        "heal": 10
+        "resist": {
+          "fire": 0.5
+        },
+        "durationTurns": 5
       }
     ]
   },

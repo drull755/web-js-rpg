@@ -1,0 +1,131 @@
+{
+  "id": "ch2_side_mast_salvage",
+  "title": "Медь с мачт",
+  "giver": "ch2_scav_lark",
+  "giverName": "Жаворонок",
+  "summary": "Триста метров меди на Поле мачт, три десятка серых плащей вокруг и одна рыжая, которая не хочет лезть сама.",
+  "onStart": [
+    {
+      "type": "flag",
+      "flag": "reveal_ch2_relay_field",
+      "value": true
+    }
+  ],
+  "failOn": {
+    "flags": [
+      {
+        "flag": "ch2_masts_powered"
+      }
+    ]
+  },
+  "stages": [
+    {
+      "id": "copper",
+      "description": "Снять катушки с главной мачты для Жаворонка. Или рассказать о ней Хранителю Дорну: если мачты запитают, меди не видать.",
+      "objectives": [
+        {
+          "id": "copper",
+          "type": "flag",
+          "flag": "ch2_copper_taken",
+          "value": true,
+          "text": "Снять медь с главной мачты"
+        },
+        {
+          "id": "betray",
+          "type": "flag",
+          "flag": "ch2_lark_betrayed",
+          "value": true,
+          "text": "Или сдать Жаворонка Дорну"
+        }
+      ],
+      "next": [
+        {
+          "when": {
+            "objective": "betray"
+          },
+          "complete": "betrayed"
+        },
+        {
+          "stage": "pay"
+        }
+      ],
+      "mode": "anyOf"
+    },
+    {
+      "id": "pay",
+      "description": "Медь у тебя. Жаворонок ждёт в стане или на тракте.",
+      "objectives": [
+        {
+          "id": "paid",
+          "type": "flag",
+          "flag": "ch2_lark_paid",
+          "value": true,
+          "text": "Отдать катушки Жаворонку"
+        },
+        {
+          "id": "betray",
+          "type": "flag",
+          "flag": "ch2_lark_betrayed",
+          "value": true,
+          "text": "Или всё-таки сдать её Дорну",
+          "hidden": true
+        }
+      ],
+      "next": [
+        {
+          "when": {
+            "objective": "paid"
+          },
+          "complete": "copper"
+        },
+        {
+          "complete": "betrayed"
+        }
+      ],
+      "mode": "anyOf"
+    }
+  ],
+  "outcomes": {
+    "copper": {
+      "title": "Медь уехала на Крюк",
+      "effects": [
+        {
+          "type": "xp",
+          "amount": 300
+        },
+        {
+          "type": "rep",
+          "faction": "rust",
+          "delta": 10
+        },
+        {
+          "type": "rep",
+          "faction": "order",
+          "delta": -10
+        }
+      ]
+    },
+    "betrayed": {
+      "title": "Жаворонок сидит под присмотром Ордена",
+      "effects": [
+        {
+          "type": "xp",
+          "amount": 200
+        },
+        {
+          "type": "rep",
+          "faction": "order",
+          "delta": 10
+        }
+      ]
+    }
+  },
+  "locations": {
+    "ch2_relay_field": {
+      "name": "Поле мачт"
+    },
+    "ch2_listeners_camp": {
+      "name": "Стан Слушающих"
+    }
+  }
+}

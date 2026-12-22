@@ -6,6 +6,13 @@ VAR clue_rusty_radio = false
 === mentor_rusty ===
 # speaker: Старик Расти
 # portrait: mentor_rusty
+// Глава 8: признание и строки после него (ch8/road.ink).
+{ quest_status("ch8_main_cradle") == "active" && get_flag("ch8_siege_over") && not get_flag("ch8_rusty_confessed"):
+    -> rusty_confession
+}
+{ get_flag("ch8_rusty_confessed"):
+    -> ch8_rusty_after ->
+}
 { rusty_met:
     {~Опять ты. Ну, говори.|А, это ты. Вода сама себя не накачает.|Чего встал? Спрашивай.}
     -> tut_router
@@ -122,9 +129,29 @@ VAR clue_rusty_radio = false
     -> hub
 * [Ты что-то недоговариваешь. #check: speech 60 #lock]
     -> radio_slip
+* {quest_status("q_water_pump") == "completed"} [Насос снова качает.]
+    { get_flag("q_water_pump_outcome"):
+      - "rust_deal":
+        Расти наливает кружку до краёв и не пьёт. «Качает. И Ржавым теперь капает. Ты {g("спас", "спасла")} нас на неделю и {g("продал", "продала")} на год. Не сержусь. Сам бы так сделал».
+      - "repaired":
+        «Слышал. Борс второй день ходит и делает вид, что так и надо». Расти смотрит на твои руки. «Интересно, где тебя такому учили. Не помнишь? Ну и ладно».
+      - else:
+        Расти подставляет кружку под жёлоб, пробует и щурится. «Песка почти нет. Знаешь, что это значит? Что мы ещё поживём».
+    }
+    -> hub
 * {attr("int") <= 3} [Ты мой папа?]
     Расти давится водой и долго кашляет.
     «Если бы. Мой бы уже насос починил».
+    -> hub
+* {get_flag("clue_213") && get_flag("ch2_done")} [Голос зовёт меня «двести тринадцать».]
+    -> ch2_rusty_213
+* {get_flag("clue_rusty_ledger")} [В книге Ржавых записан «Ловчий Р.» — это ты?]
+    -> ch3_rusty_ledger
+* {get_flag("clue_heir_cradle") && quest_status("ch4_side_ferry") == "completed" && not get_flag("ch8_rusty_confessed")} [Яков с переправы помнит человека в куртке из покрышки.]
+    -> ch4_rusty_boat ->
+    -> hub
+* {get_flag("clue_well_priority") && not get_flag("ch8_rusty_confessed")} [Почему над Колодцем всегда тихо, когда вокруг буря?]
+    -> ch5_rusty_weather ->
     -> hub
 + [Пойду я. #exit]
     «Иди. И под ноги смотри: пустошь любит тех, кто зевает».

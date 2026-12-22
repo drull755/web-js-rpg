@@ -20,6 +20,7 @@ import type { Biome, LocationDef, WorldCell, WorldMap } from '../model/gameState
 import type { LocationKind } from '../worldgen/types';
 import { PRESETS } from '../worldgen/presets';
 import { cellIndex, isPassable, neighbors, revealAround } from './grid';
+import { loadHandmade } from '../maps/handmade';
 import { HUB_DIST, HUB_ID, HUB_MAP, HUB_NAME, HUB_SIZE, RESERVED_NAMES, STORY_LOCATIONS } from './story';
 import { FIRST_ZONE_ID, getZone, inRect, ZONE_MAP_H, ZONE_MAP_W, ZONES, zoneAtCell, zoneRect, type ZoneRect } from './zones';
 
@@ -555,6 +556,7 @@ function placeZoneLocations(world: WorldMap, seed: number, nameFor: (kind: Locat
       placed.push(c);
       const def = makeLocation(seed, spec.id, c.x, c.y, spec.kind, spec.name, spec.danger);
       def.story = true;
+      if (spec.handmadeMap) useHandmade(def, spec.handmadeMap);
       if (spec.preset) {
         def.preset = spec.preset;
         const size = PRESETS[spec.preset].size;
@@ -696,11 +698,25 @@ export function upgradeWorld(world: WorldMap, seed: number): string[] {
       added.push(spec.id);
     });
   }
+  // Ручная карта появилась позже мира: ставим её, пока игрок в локации не был.
+  for (const z of ZONES)
+    for (const s of z.storyLocations) {
+      const def = world.locations[s.id];
+      if (s.handmadeMap && def && !def.handmadeMap && !def.visited) useHandmade(def, s.handmadeMap);
+    }
   if (world.width === WORLD_W && world.height === WORLD_H && missingZoneLocations(world)) {
     const taken = new Set(Object.values(world.locations).map((l) => l.name));
     added.push(...placeZoneLocations(world, seed, nameSource(new Rng(hashSeed(seed, 'world-upgrade-zones')), taken)));
   }
   return added;
+}
+
+/** Локация главы на ручной карте: размер — из файла карты. */
+function useHandmade(def: LocationDef, id: string): void {
+  const { map } = loadHandmade(id);
+  def.handmadeMap = id;
+  def.width = map.width;
+  def.height = map.height;
 }
 
 function missingZoneLocations(world: WorldMap): boolean {

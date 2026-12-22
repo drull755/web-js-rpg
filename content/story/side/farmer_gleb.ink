@@ -5,6 +5,9 @@ VAR gleb_met = false
 === farmer_gleb ===
 # speaker: Глеб
 # portrait: farmer_gleb
+{ get_flag("ch7_done"):
+    -> ch8_line_gleb ->
+}
 { gleb_met:
     {~Привет. Если принёс воду — спасибо. Если нет — тоже спасибо.|Грядки опять пожелтели. Говори.|Что нового, кроме засухи?}
   - else:
@@ -17,11 +20,18 @@ VAR gleb_met = false
 = hub
 + {quest_status("side_gleb_crops") == "none"} [Что с посевами?]
     -> offer
-+ {quest_status("side_gleb_crops") == "active"} [Как ручей?]
++ {quest_status("side_gleb_crops") == "active" && not get_flag("gleb_stream_done")} [Как ручей?]
     «Вода пахнет кислым. Источник — в промоине северо-западнее, туда идти час. Жуки там водятся, но яд не от жуков, я думаю».
     -> hub
 + {quest_status("side_gleb_crops") == "completed"} [Как грядки?]
     -> aftermath
++ {has_item("ch6_agronomy_book") && get_flag("ch6_book_copied")} [Тебе книга. «Учебник агронома».]
+    ~ take_item("ch6_agronomy_book", 1)
+    ~ set_flag("ch6_agronomy_book", true)
+    Глеб вытирает руки о штаны, потом о рубаху, потом ещё раз о штаны, и только тогда берёт книгу.
+    «„Полив: раз в девять дней“. Девять, — читает он по слогам. — А я каждый день ведро таскал». Он листает дальше, и губы у него дрожат. «Тут картинки. Кабачок нарисован. Живой, зелёный».
+    «Если колодец однажды замолчит — мы не помрём. Ты понимаешь, что ты {g("принёс", "принесла")}?»
+    -> hub
 + [Что слышно?]
     -> rumors
 + [Пойду. #exit]

@@ -8,8 +8,8 @@
 import { hashSeed } from '../core/rng';
 import type { LocationDef, WorldMap } from '../model/gameState';
 import type { LocationKind } from '../worldgen/types';
-import { chapterGrid, chapterMask, KIND_SIZE, START_POS, reachableFrom } from './generate';
-import { ZONES } from './zones';
+import { chapterGrid, chapterMask, embedLegacyWorld, KIND_SIZE, START_POS, reachableFrom, upgradeWorld } from './generate';
+import { storyLocationSpec, ZONES } from './zones';
 import { hasZones } from './zoneState';
 import { cellIndex } from './grid';
 import { revealLocation } from './story';
@@ -18,6 +18,7 @@ export interface QuestLocationSpec {
   name: string;
   kind?: LocationKind;
   danger?: number;
+  hidden?: boolean;
 }
 
 const chebyshev = (ax: number, ay: number, bx: number, by: number): number => Math.max(Math.abs(ax - bx), Math.abs(ay - by));
@@ -57,6 +58,10 @@ export function ensureQuestLocations(
   locations: Record<string, QuestLocationSpec>,
 ): string[] {
   const created: string[] = [];
+  // Локацию главы ставит генератор зон, а не квест: в старом сохранении сюжетный квест (autoStart)
+  // начинается раньше, чем мир успели дописать, и увёл бы её за пределы зоны.
+  if (world.width > 1 && Object.keys(locations).some((id) => !world.locations[id] && storyLocationSpec(id)))
+    if (!embedLegacyWorld(world, worldSeed)) created.push(...upgradeWorld(world, worldSeed));
   for (const [id, spec] of Object.entries(locations)) {
     if (!world.locations[id]) {
       const kind = spec.kind ?? 'wasteland';
@@ -82,7 +87,7 @@ export function ensureQuestLocations(
       world.cells[cellIndex(world, cell.x, cell.y)]!.locationId = id;
       created.push(id);
     }
-    revealLocation(world, id);
+    if (!spec.hidden) revealLocation(world, id);
   }
   return created;
 }

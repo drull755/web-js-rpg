@@ -1,0 +1,73 @@
+{
+  "id": "ch5_side_buried_caravan",
+  "title": "Засыпанный караван",
+  "giver": "ch5_trader_rosa",
+  "giverName": "Роза",
+  "summary": "Под дюной две недели стучат. Там брат Розы.",
+  "stages": [
+    {
+      "id": "dig",
+      "description": "Караван засыпало у маяков. Разобрать завал и вывести людей.",
+      "objectives": [
+        {
+          "id": "open",
+          "type": "flag",
+          "flag": "ch5_drift_open",
+          "value": true,
+          "text": "Разобрать завал"
+        },
+        {
+          "id": "saved",
+          "type": "flag",
+          "flag": "ch5_caravan_saved",
+          "value": true,
+          "text": "Вывести караванщиков"
+        }
+      ],
+      "next": [
+        {
+          "stage": "report"
+        }
+      ]
+    },
+    {
+      "id": "report",
+      "description": "Все пятеро наверху. Роза ещё не знает.",
+      "objectives": [
+        {
+          "id": "report",
+          "type": "talk",
+          "npc": "ch5_trader_rosa",
+          "text": "Рассказать Розе"
+        }
+      ],
+      "next": [
+        {
+          "complete": "saved"
+        }
+      ]
+    }
+  ],
+  "outcomes": {
+    "saved": {
+      "title": "Караван откопан",
+      "effects": [
+        {
+          "type": "xp",
+          "amount": 600
+        },
+        {
+          "type": "money",
+          "amount": 200
+        }
+      ]
+    }
+  },
+  "locations": {
+    "ch5_buried_caravan": {
+      "name": "Засыпанный караван",
+      "kind": "cave",
+      "danger": 6
+    }
+  }
+}

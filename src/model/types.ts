@@ -82,6 +82,27 @@ export interface Character {
   perks: string[];
   unspentSkillPoints: number;
   hp: number;
+  /** Действующие препараты (src/model/effects.ts); нет поля — ничего не действует. */
+  effects?: ActiveEffect[];
+  /** Облучение 0..200, штрафы с 50. */
+  radiation?: number;
+  /** Зависимости: id препарата → минут до конца ломки. */
+  addictions?: Record<string, number>;
+}
+
+/** Временное действие расходника на персонажа. Повторный приём того же предмета продлевает его. */
+export interface ActiveEffect {
+  /** id предмета. */
+  id: string;
+  turnsLeft: number;
+  modifiers?: Modifier[];
+  /** Прибавка к порогу брони. */
+  threshold?: number;
+  resist?: Partial<Record<DamageType, number>>;
+  /** Доля облучения, которую гасит, 0..1. */
+  radResist?: number;
+  /** Не замедляет холод. */
+  slowImmune?: boolean;
 }
 
 // ── Предметы ───────────────────────────────────────────────────────
@@ -106,7 +127,43 @@ interface ItemDefBase {
   stackable: boolean;
 }
 
-export interface WeaponDef extends ItemDefBase {
+/** Площадь атаки: взрыв (квадрат радиуса `size`), конус или прямая длиной `size` клеток от стрелка. */
+export interface AttackArea {
+  shape: 'blast' | 'cone' | 'line';
+  size: number;
+}
+
+/**
+ * Особые свойства атаки: есть у оружия (content/items) и у естественных атак врагов (docs/enemies.md).
+ * Механика — src/rules/combat/area.ts и engine.ts.
+ */
+export interface AttackTraits {
+  /** Не слышно: выстрел не поднимает врагов вокруг. */
+  silent?: boolean;
+  /** Прибавка к шансу крита, %. */
+  critBonus?: number;
+  /** Попадание отбрасывает цель на столько клеток. */
+  knockback?: number;
+  /** Насколько снижается порог брони цели. */
+  pierce?: number;
+  area?: AttackArea;
+  /** Дуга: сколько всего целей (основная и ближайшие к ней враги). */
+  chain?: number;
+  /** Действует только на машины. */
+  machineOnly?: boolean;
+  /** Множитель урона по машинам. */
+  machineMult?: number;
+  /** Машина теряет столько ОД в свой следующий ход; 'all' — пропускает его (босс — половину ОД). */
+  machineStun?: number | 'all';
+  /** Ослепление: Восприятие и обзор снижены на `per` на `turns` ходов. */
+  blind?: { per: number; turns: number };
+  /** Облако вместо прямого урона: `damage` оружия — урон за ход каждому в квадрате радиуса `radius`. */
+  cloud?: { radius: number; turns: number };
+  /** Ставится на соседнюю клетку: мина ждёт врага, заряд взрывается в начале следующего хода поставившего. */
+  placed?: 'mine' | 'charge';
+}
+
+export interface WeaponDef extends ItemDefBase, AttackTraits {
   kind: 'weapon';
   skill: Extract<SkillId, 'lightGuns' | 'heavyGuns' | 'improvised' | 'melee' | 'explosives'>;
   damage: { min: number; max: number };
@@ -132,13 +189,45 @@ export interface ArmorDef extends ItemDefBase {
   resist: Partial<Record<DamageType, number>>;
   stealthPenalty: number;
   maxCondition: number;
+  /** Пока надета: навыки и атрибуты. */
+  modifiers?: Modifier[];
+  /** То же, но только на болоте. */
+  swampModifiers?: Modifier[];
+  /** Штраф бури к обзору вместо обычных 3 клеток. */
+  stormSight?: number;
+  /** Доля облучения, которую гасит (1 — иммунитет). */
+  radResist?: number;
+  /** Не замедляет холод. */
+  slowImmune?: boolean;
+}
+
+/** Что снимает расходник: кровотечение, яд, покалеченные конечности и голову, замедление. */
+export type CureId = 'bleeding' | 'poisoned' | 'limbs' | 'slow';
+
+export interface ConsumableEffect {
+  heal?: number;
+  radiation?: number;
+  cure?: CureId[];
+  /** Восстановить все ОД (только в бою). */
+  restoreAp?: boolean;
+  /** Дальше — на `durationTurns` ходов. */
+  durationTurns?: number;
+  modifiers?: Modifier[];
+  threshold?: number;
+  resist?: Partial<Record<DamageType, number>>;
+  radResist?: number;
+  slowImmune?: boolean;
 }
 
 export interface ConsumableDef extends ItemDefBase {
   kind: 'consumable';
   /** Эффекты при использовании (лечение и модификаторы на время). */
-  effects: { heal?: number; radiation?: number; modifiers?: Modifier[]; durationTurns?: number }[];
+  effects: ConsumableEffect[];
   apCost: number;
+  /** Шанс зависимости за приём, 0..1. */
+  addiction?: number;
+  /** Не больше раза за бой, вне боя не действует. */
+  oncePerCombat?: boolean;
 }
 
 export interface SimpleItemDef extends ItemDefBase {

@@ -275,8 +275,10 @@
     "lootTable": "ch8_corpse_sleepwalker",
     "xp": 390,
     "sight": 9,
-    "nonLethal": true,
-    "spawnWhen": "ch8_voice_stance in {reject, nabat}",
+    "nonLethal": {
+      "flag": "ch8_sleepers_spared"
+    },
+    "spawnWhen": "ch8_voice_stance in {reject, nabat} OR ch7_nabat_pact",
     "role": "рой"
   },
   {

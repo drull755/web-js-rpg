@@ -1,0 +1,54 @@
+{
+  "id": "ch2_shop_hermit",
+  "comment": "Глава 2: Пепельный отшельник — отвар и защита от радиации.",
+  "rolls": {
+    "min": 4,
+    "max": 6
+  },
+  "money": {
+    "min": 10,
+    "max": 40
+  },
+  "entries": [
+    {
+      "item": "ch2_rad_brew",
+      "weight": 12,
+      "count": {
+        "min": 1,
+        "max": 3
+      }
+    },
+    {
+      "item": "antirad",
+      "weight": 6,
+      "count": {
+        "min": 1,
+        "max": 2
+      }
+    },
+    {
+      "item": "ch2_iodine",
+      "weight": 5,
+      "count": {
+        "min": 1,
+        "max": 2
+      }
+    },
+    {
+      "item": "ch2_respirator",
+      "weight": 4
+    },
+    {
+      "item": "ch2_lined_duster",
+      "weight": 4
+    },
+    {
+      "item": "bandage",
+      "weight": 4,
+      "count": {
+        "min": 1,
+        "max": 3
+      }
+    }
+  ]
+}

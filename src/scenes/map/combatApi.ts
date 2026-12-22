@@ -10,7 +10,7 @@ import { decideAction } from '../../ai';
 import { applyAction, currentCombatant as engineCurrent, endCombatRewards, fleeAllowed, startCombat } from '../../rules/combat/engine';
 import { PLAYER_ID as ENGINE_PLAYER_ID, createEnemy, createPlayerCombatant, getEnemyDef } from '../../rules/combat/enemies';
 import { combatMapFrom } from '../../rules/combat/map';
-import { effectiveSight, moveCost as engineMoveCost, previewAttack } from '../../rules/combat/rules';
+import { effectiveSight, moveCost as engineMoveCost, previewAttack, previewThrow, attackOf } from '../../rules/combat/rules';
 import { enemySprite } from '../../rules/combat/sprites';
 import type { Action, AttackPreview, CombatEvent, CombatMap, CombatState, Combatant, CombatantId } from '../../rules/combat/types';
 import { lineOfFire } from '../../rules/los';
@@ -101,6 +101,14 @@ export function decide(s: CombatState, map: CombatMap, self: Combatant, rng: Rng
 
 export function preview(s: CombatState, map: CombatMap, attacker: CombatantId, target: CombatantId): AttackPreview {
   return previewAttack(s, map, attacker, target);
+}
+
+/** Бросок предмета в клетку: по врагу на ней — как атака, иначе в землю (или установка мины). */
+export function previewItemAt(s: CombatState, map: CombatMap, who: CombatantId, itemUid: string, cell: Point): Pick<AttackPreview, 'allowed' | 'reason' | 'apCost' | 'hitChance'> {
+  const ground = previewThrow(s, map, who, itemUid, cell);
+  const on = Object.values(s.combatants).find((c) => c.alive && c.faction === 'hostile' && !c.hidden && c.pos.x === cell.x && c.pos.y === cell.y);
+  if (!on || attackOf(s.combatants[who]!, itemUid)?.traits.placed) return ground;
+  return previewAttack(s, map, who, on.id, { itemUid });
 }
 
 export function moveCost(s: CombatState, who: CombatantId, path: readonly Point[]): number {

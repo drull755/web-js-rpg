@@ -1,0 +1,43 @@
+{
+  "id": "ch7_side_last_letter",
+  "title": "Последнее письмо",
+  "giverName": "Стол дежурного",
+  "summary": "Неотправленное письмо: «Посёлок у колодца, Гале». Довоенный адрес. Колодец стоит на том же месте.",
+  "stages": [
+    {
+      "id": "deliver",
+      "description": "Галю уже не найти. Но в Колодце есть кому прочесть письмо: Марта живёт там дольше всех.",
+      "objectives": [
+        {
+          "id": "marta",
+          "type": "flag",
+          "flag": "ch7_letter_delivered",
+          "value": true,
+          "text": "Отдать письмо Марте в Колодце"
+        }
+      ],
+      "next": [
+        {
+          "complete": "delivered"
+        }
+      ]
+    }
+  ],
+  "outcomes": {
+    "delivered": {
+      "title": "Письмо дошло",
+      "effects": [
+        {
+          "type": "xp",
+          "amount": 600
+        },
+        {
+          "type": "rep",
+          "faction": "settlers",
+          "delta": 5
+        }
+      ]
+    }
+  },
+  "locations": {}
+}

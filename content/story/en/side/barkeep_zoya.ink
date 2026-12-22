@@ -10,6 +10,9 @@ VAR zoya_board_asked = false
 === barkeep_zoya ===
 # speaker: Zoya
 # portrait: barkeep_zoya
+{ get_flag("ch7_done"):
+    -> ch8_line_zoya ->
+}
 { zoya_met:
     {~What’ll it be? Just don’t say “water,” I’ve got enough of that leaking through the roof.|Sit down, don’t hover.|Ah, a regular. So, where’s my money?}
   - else:
@@ -30,6 +33,10 @@ VAR zoya_board_asked = false
     -> still_offer
 + {quest_status("side_zoya_still") == "active"} [How’s the moonshine?]
     “Cactus pulp. Three slabs. The flats are an hour’s walk. Or distill it on the spot, if you know how.”
+    -> hub
+* {get_flag("side_zoya_still_outcome") == "brewed"} [The moonshine’s done. I distilled the pulp right on the flats.]
+    Zoya tips a drop from your bottle onto the counter and holds a match to it. It burns blue and steady. She looks at the flame, then at you.
+    “Without me. In a field. Out of a bucket, I bet.” She blows the counter out. “Sell me the recipe? No? Then at least don’t show anybody.”
     -> hub
 + {quest_status("side_zoya_debt") == "completed" && get_flag("side_zoya_debt_outcome") != "failed"} [How’s the diner?]
     -> aftermath

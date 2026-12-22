@@ -6,12 +6,14 @@
 import { t as tr } from '../../core/i18n';
 import type { Rng } from '../../core/rng';
 import { derivedStats, effectiveAttributes, skillValue } from '../../model/character';
+import { effectResist, effectThreshold } from '../../model/effects';
 import { getItemDef, isArmor, isWeapon } from '../../model/content';
 import { activeWeapon, findStack, overloadState, reloadBlocker, slotOf } from '../../model/inventory';
 import { perkAttackBonus, perkDodge, perkResist, perkThreshold, type PerkAttackBonus } from '../../model/perks';
-import type { DamageType, SkillId, WeaponDef } from '../../model/types';
+import type { AttackTraits, DamageType, SkillId, WeaponDef } from '../../model/types';
 import type { Point } from '../../worldgen/types';
 import { chebyshev, lineOfFire } from '../los';
+import { affects, beyondArea, targetMult } from './area';
 import { abilityHitModifier, freeSteps, untargetable, weatherSightPenalty } from './abilities';
 import { isImmobile, isMechanical } from './enemies';
 import {
@@ -22,6 +24,7 @@ import {
   type CombatantId,
   type CombatMap,
   type CombatState,
+  type NaturalAttack,
   type StatusEffect,
   type StatusId,
   sideOf,
@@ -106,6 +109,14 @@ export interface AttackProfile {
   burst?: { shots: number; apCost: number };
   /** Бонус урона от Силы (spec 6.5). */
   damageBonus: number;
+  /** Бесшумность, площадь, отброс, пробитие и т. п. — у оружия или естественной атаки. */
+  traits: AttackTraits;
+}
+
+/** Сколько пуль уйдёт очередью: у оружия — не больше, чем в магазине. */
+export function burstShots(p: AttackProfile): number {
+  if (!p.burst) return 1;
+  return p.usesAmmo ? Math.min(p.burst.shots, p.loaded) : p.burst.shots;
 }
 
 /** Бонус урона ближнего боя от Силы: +1 за каждое очко выше 5. */
@@ -132,9 +143,27 @@ function weaponProfile(c: Combatant, def: WeaponDef, uid: string, thrown: boolea
     loaded: stack?.loaded ?? 0,
     magazine: def.magazine,
     damageBonus: melee ? meleeDamageBonus(effectiveAttributes(c.character).str) : 0,
+    traits: def,
   };
   if (def.burst) p.burst = def.burst;
   return p;
+}
+
+function naturalProfile(na: NaturalAttack): AttackProfile {
+  const melee = na.range <= 1;
+  const p: AttackProfile = {
+    name: na.name, kind: 'natural', skill: melee ? 'melee' : 'lightGuns', damage: na.damage, damageType: na.damageType,
+    apCost: na.apCost, range: na.range, accuracy: 0, melee, usesAmmo: false, loaded: 0, magazine: 0, damageBonus: 0, traits: na,
+  };
+  if (na.shots && na.shots > 1) p.burst = { shots: na.shots, apCost: na.apCost };
+  return p;
+}
+
+/** Вторая атака врага, если она есть и уже доступна в этой фазе. */
+export function secondaryOf(c: Combatant): AttackProfile | null {
+  const s = c.secondaryAttack;
+  if (!s || (s.fromPhase !== undefined && (c.ab?.phase ?? -1) < s.fromPhase)) return null;
+  return naturalProfile(s);
 }
 
 /**
@@ -160,17 +189,11 @@ export function attackOf(c: Combatant, itemUid?: string): AttackProfile | null {
     if (isWeapon(def)) return weaponProfile(c, def, w.uid, def.skill === 'explosives', 0);
   }
   const na = c.naturalAttack;
-  if (na) {
-    const melee = na.range <= 1;
-    return {
-      name: na.name, kind: 'natural', skill: melee ? 'melee' : 'lightGuns', damage: na.damage, damageType: na.damageType,
-      apCost: na.apCost, range: na.range, accuracy: 0, melee, usesAmmo: false, loaded: 0, magazine: 0, damageBonus: 0,
-    };
-  }
+  if (na) return naturalProfile(na);
   return {
     name: tr('combat.fists'), kind: 'unarmed', skill: 'melee', damage: { min: 1, max: 3 }, damageType: 'normal',
     apCost: AP_UNARMED, range: 1, accuracy: 0, melee: true, usesAmmo: false, loaded: 0, magazine: 0,
-    damageBonus: meleeDamageBonus(effectiveAttributes(c.character).str),
+    damageBonus: meleeDamageBonus(effectiveAttributes(c.character).str), traits: {},
   };
 }
 
@@ -185,9 +208,21 @@ export function surpriseActive(state: CombatState, attacker: Combatant): boolean
   return state.surprise && state.round === 0 && attacker.faction === 'player';
 }
 
-/** Радиус зрения с учётом покалеченной головы и бури (§5.10 weather: storm, −3). */
+/** На сколько ослепление снижает Восприятие и обзор. */
+function blindness(c: Combatant): number {
+  let n = 0;
+  for (const s of c.statuses) for (const m of s.modifiers ?? []) if (m.target === 'per') n -= m.add;
+  return n;
+}
+
+/** Восприятие в бою: персонаж плюс ослепление. */
+export function combatPer(c: Combatant): number {
+  return effectiveAttributes(c.character).per - blindness(c);
+}
+
+/** Радиус зрения с учётом покалеченной головы, ослепления и бури (§5.10 weather: storm, −3). */
 export function effectiveSight(c: Combatant): number {
-  return Math.max(1, c.sight - (hasStatus(c, 'crippledHead') ? CRIPPLED_HEAD_SIGHT : 0) - weatherSightPenalty());
+  return Math.max(1, c.sight - (hasStatus(c, 'crippledHead') ? CRIPPLED_HEAD_SIGHT : 0) - blindness(c) - weatherSightPenalty(c));
 }
 
 // ── Попадание (spec 6.4) ────────────────────────────────────────────
@@ -287,8 +322,11 @@ export interface ArmorValues {
   resist: number;
 }
 
-/** Порог и сопротивление цели для части тела и типа урона: броня тела + каска (голова, глаза) + природная. */
-export function armorFor(target: Combatant, part: BodyPart, type: DamageType): ArmorValues {
+/**
+ * Порог и сопротивление цели для части тела и типа урона: броня тела + каска (голова, глаза) + природная,
+ * перки и препараты. `pierce` — на сколько атака снижает порог.
+ */
+export function armorFor(target: Combatant, part: BodyPart, type: DamageType, pierce = 0): ArmorValues {
   let threshold = 0;
   let resist = 0;
   const slots: ('body' | 'head')[] = part === 'head' || part === 'eyes' ? ['body', 'head'] : ['body'];
@@ -307,9 +345,9 @@ export function armorFor(target: Combatant, part: BodyPart, type: DamageType): A
     resist += target.naturalArmor.resist[type] ?? 0;
   }
   // Перки цели (дублёная шкура, лужёный желудок).
-  threshold += perkThreshold(target.character);
-  resist += perkResist(target.character, type);
-  return { threshold, resist: clamp(resist, -1, 0.9) };
+  threshold += perkThreshold(target.character) + effectThreshold(target.character);
+  resist += perkResist(target.character, type) + effectResist(target.character, type);
+  return { threshold: pierce > 0 ? Math.max(0, threshold - pierce) : threshold, resist: clamp(resist, -1, 0.9) };
 }
 
 /** итог = max(1, round(max(0, сырой - порог) × (1 - сопротивление))). */
@@ -374,6 +412,8 @@ export interface PreviewOpts {
   burst?: boolean;
   /** Метательный предмет (граната, коктейль) вместо активного оружия. */
   itemUid?: string;
+  /** Вторая атака врага (`secondaryAttack`). */
+  alt?: boolean;
   /** Гипотетическая позиция атакующего (ИИ оценивает клетки). ОД при этом сравниваются с текущими. */
   from?: Point;
 }
@@ -395,7 +435,7 @@ export function previewAttack(
     allowed: false, apCost: 0, hitChance: 0, aimedChances: zeroChances(), expectedDamage: { min: 0, max: 0 }, cover: 0, distance: 0,
   };
   if (!a || !t) return { ...empty, reason: tr('combat.err.noTarget') };
-  const profile = attackOf(a, opts.itemUid);
+  const profile = opts.alt ? secondaryOf(a) : attackOf(a, opts.itemUid);
   if (!profile) return { ...empty, reason: tr('combat.err.cantAttackWith') };
 
   const from = opts.from ?? a.pos;
@@ -405,12 +445,12 @@ export function previewAttack(
   const burst = opts.burst === true;
   const perks = attackPerks(a, profile, { aimed: opts.aimed, burst, distance, machine: isMechanical(t) });
   const apCost = attackApCost(profile, opts.aimed !== undefined, burst, perks.apCost);
-  const shots = burst && profile.burst ? Math.min(profile.burst.shots, profile.loaded) : 1;
+  const shots = burst ? burstShots(profile) : 1;
 
   const params: HitParams = {
     skill: skillValue(a.character, profile.skill),
     accuracy: profile.accuracy,
-    per: effectiveAttributes(a.character).per,
+    per: combatPer(a),
     distance,
     range: profile.range,
     cover,
@@ -423,10 +463,13 @@ export function previewAttack(
   const chance = hitChance({ ...params, part: opts.aimed ?? 'torso' });
 
   const part = opts.aimed ?? 'torso';
-  const armor = armorFor(t, part, profile.damageType);
-  const bonus = profile.damageBonus + perks.damage;
-  const dmin = applyArmor(profile.damage.min + bonus, armor.threshold, armor.resist);
-  const dmax = applyArmor(profile.damage.max + bonus, armor.threshold, armor.resist);
+  const traits = profile.traits;
+  // Облако порог брони не учитывает (как и тик зоны): урон — за ход.
+  const armor = armorFor(t, part, profile.damageType, traits.cloud ? Infinity : traits.pierce);
+  const bonus = traits.cloud ? 0 : profile.damageBonus + perks.damage;
+  const mult = targetMult(traits, t);
+  const dmin = applyArmor((profile.damage.min + bonus) * mult, armor.threshold, armor.resist);
+  const dmax = applyArmor((profile.damage.max + bonus) * mult, armor.threshold, armor.resist);
 
   const result: AttackPreview = {
     allowed: true, apCost, hitChance: chance, aimedChances,
@@ -442,11 +485,39 @@ export function previewAttack(
   if (hidden) return deny(hidden);
   if (burst && !profile.burst) return deny(tr('combat.err.noBurst'));
   if (burst && opts.aimed) return deny(tr('combat.err.burstAim'));
-  if (profile.melee && distance > profile.range) return deny(tr('combat.err.outOfReach'));
+  if (!affects(traits, t)) return deny(tr('combat.err.machineOnly'));
+  if (((profile.melee || traits.placed) && distance > profile.range) || beyondArea(traits, distance)) return deny(tr('combat.err.outOfReach'));
   if (!lof.clear) return deny(tr('combat.err.noLof'));
   if (profile.usesAmmo && profile.loaded <= 0) return deny(tr('combat.err.noAmmo'));
   if (a.ap < apCost) return deny(tr('combat.err.noAp'));
   return result;
+}
+
+/**
+ * Бросок гранаты в клетку (не в конкретную цель) или установка мины/заряда на неё. Шанс — что ляжет точно:
+ * навык, дистанция, без укрытия и уклонения; при промахе граната падает рядом.
+ */
+export function previewThrow(state: CombatState, map: CombatMap, whoId: CombatantId, itemUid: string, cell: Point): Pick<AttackPreview, 'allowed' | 'reason' | 'apCost' | 'hitChance' | 'distance'> {
+  const a = state.combatants[whoId];
+  const profile = a ? attackOf(a, itemUid) : null;
+  const no = (reason: string, apCost = 0, hitChance = 0, distance = 0) => ({ allowed: false, reason, apCost, hitChance, distance });
+  if (!a || !profile || profile.kind !== 'thrown') return no(tr('combat.err.cantAttackWith'));
+  const { traits } = profile;
+  const distance = chebyshev(a.pos, cell);
+  const perks = attackPerks(a, profile, { distance });
+  const apCost = attackApCost(profile, false, false, perks.apCost);
+  const chance = traits.placed
+    ? 100
+    : hitChance({ skill: skillValue(a.character, profile.skill), accuracy: profile.accuracy, per: combatPer(a), distance, range: profile.range, cover: 0, modifier: attackerModifier(state, a, false) + perks.hit });
+  const deny = (key: Parameters<typeof tr>[0]) => no(tr(key), apCost, chance, distance);
+  if (!map.isWalkable(cell.x, cell.y)) return deny('combat.err.blocked');
+  if (!traits.placed && !traits.cloud && !traits.area) return deny('combat.err.needTarget');
+  if (traits.placed && distance > 1) return deny('combat.err.outOfReach');
+  // Дальше полутора дальностей не добросить.
+  if (!traits.placed && distance > Math.floor(profile.range * 1.5)) return deny('combat.err.outOfReach');
+  if (!lineOfFire(map, a.pos, cell).clear) return deny('combat.err.noLof');
+  if (a.ap < apCost) return deny('combat.err.noAp');
+  return { allowed: true, apCost, hitChance: chance, distance };
 }
 
 // ── Движение (spec 6.3) ─────────────────────────────────────────────

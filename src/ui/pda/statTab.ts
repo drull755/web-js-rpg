@@ -5,10 +5,11 @@
  */
 import { t } from '../../core/i18n';
 import { canInvestSkillPoint, derivedStats, effectiveAttributes, investSkillPoint, skillValue, xpForLevel } from '../../model/character';
-import { getTrait } from '../../model/content';
+import { findItemDef, getTrait } from '../../model/content';
+import { inWithdrawal } from '../../model/effects';
 import { totalWeight } from '../../model/inventory';
 import { getPlayer, hasPlayer, notifyPlayerChanged } from '../../model/session';
-import { ATTRIBUTES, SKILLS, type DerivedStats, type SkillId } from '../../model/types';
+import { ATTRIBUTES, SKILLS, type Character, type DerivedStats, type SkillId } from '../../model/types';
 import { log } from '../events';
 import { levelUpPending } from '../../model/leveling';
 import { openLevelUp } from '../levelup/notify';
@@ -100,8 +101,10 @@ export function buildStatTab(ctx: TabCtx): void {
   // черты одной строкой
   const traits = c.traits.map((id) => getTrait(id).name).join(', ') || t('stat.noTraits');
   const chars = charsFit(r.w, FONT_SIZE.body);
-  const traitLine = wrapText(tf('stat.traitsLine', { list: traits }), chars)[0] ?? '';
-  termText(ctx, r.x, y, traitLine);
+  const active = conditionList(c);
+  // Препараты, облучение и ломка важнее черт: когда они есть, строка показывает их.
+  const traitLine = wrapText(active.length ? tf('stat.effectsLine', { list: active.join(', ') }) : tf('stat.traitsLine', { list: traits }), chars)[0] ?? '';
+  termText(ctx, r.x, y, traitLine, active.length ? { color: p.bright.css } : undefined);
   y += LINE + GAP;
 
   // навыки в 3 колонки
@@ -114,6 +117,14 @@ export function buildStatTab(ctx: TabCtx): void {
     const lines = SKILLS.slice(col * rows, col * rows + rows).map((s) => skillLine(s, colChars));
     termText(ctx, r.x + col * (colChars + 2) * cw, y, lines.join('\n'));
   }
+}
+
+/** Что сейчас действует на героя: препараты с остатком ходов, облучение, зависимость. */
+function conditionList(c: Character): string[] {
+  const out = (c.effects ?? []).map((e) => `${findItemDef(e.id)?.name ?? e.id} (${Math.ceil(e.turnsLeft)})`);
+  if (Math.round(c.radiation ?? 0) > 0) out.push(tf('stat.radiation', { n: Math.round(c.radiation ?? 0) }));
+  if (c.addictions) out.push(t(inWithdrawal(c) ? 'stat.withdrawal' : 'stat.addiction'));
+  return out;
 }
 
 function skillLine(s: SkillId, width: number): string {

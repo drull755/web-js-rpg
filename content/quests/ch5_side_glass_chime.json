@@ -1,0 +1,61 @@
+{
+  "id": "ch5_side_glass_chime",
+  "title": "Стеклянный звон",
+  "giver": "ch5_windreader_ilga",
+  "giverName": "Ильга",
+  "summary": "Ильга собирает колокол из стекла, которое оставила молния.",
+  "stages": [
+    {
+      "id": "glass",
+      "description": "Фульгуриты торчат из песка в Стеклянных дюнах. Нужно шесть.",
+      "objectives": [
+        {
+          "id": "glass",
+          "type": "fetch",
+          "item": "ch5_fulgurite",
+          "count": 6,
+          "text": "Собрать 6 фульгуритов"
+        }
+      ],
+      "next": [
+        {
+          "stage": "give"
+        }
+      ]
+    },
+    {
+      "id": "give",
+      "description": "Шесть стеклянных корней звенят в мешке. Отнести их Ильге.",
+      "objectives": [
+        {
+          "id": "give",
+          "type": "flag",
+          "flag": "ch5_chime_built",
+          "value": true,
+          "text": "Отдать фульгуриты Ильге"
+        }
+      ],
+      "next": [
+        {
+          "complete": "built"
+        }
+      ]
+    }
+  ],
+  "outcomes": {
+    "built": {
+      "title": "Колокол слышно за стеной",
+      "effects": [
+        {
+          "type": "xp",
+          "amount": 450
+        },
+        {
+          "type": "rep",
+          "faction": "drifters",
+          "delta": 5
+        }
+      ]
+    }
+  }
+}

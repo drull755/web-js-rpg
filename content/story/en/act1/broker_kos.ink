@@ -9,6 +9,9 @@ VAR kos_threatened = false
 === broker_kos ===
 # speaker: Kos
 # portrait: broker_kos
+{ get_flag("ch7_done"):
+    -> ch8_line_kos ->
+}
 { kos_met:
     {
       - rep("rust") >= 20:

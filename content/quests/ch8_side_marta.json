@@ -1,0 +1,88 @@
+{
+  "id": "ch8_side_marta",
+  "title": "Учётная книга",
+  "giver": "elder_marta",
+  "giverName": "Марта",
+  "summary": "Марта знает число: двести двенадцать. Она хочет знать имена.",
+  "stages": [
+    {
+      "id": "names",
+      "description": "Списки приёма хранятся в трёх терминалах в глубинах «Родника». Память вскрывает электронщик, упрямый перепишет от руки.",
+      "objectives": [
+        {
+          "id": "a",
+          "type": "flag",
+          "flag": "ch8_names_a",
+          "value": true,
+          "text": "Терминал приёма А (001–071)"
+        },
+        {
+          "id": "b",
+          "type": "flag",
+          "flag": "ch8_names_b",
+          "value": true,
+          "text": "Терминал приёма Б (072–143)"
+        },
+        {
+          "id": "c",
+          "type": "flag",
+          "flag": "ch8_names_c",
+          "value": true,
+          "text": "Терминал приёма В (144–212)"
+        }
+      ],
+      "next": [
+        {
+          "stage": "give"
+        }
+      ]
+    },
+    {
+      "id": "give",
+      "description": "Двести двенадцать имён у тебя. Отнести их Марте.",
+      "objectives": [
+        {
+          "id": "give",
+          "type": "flag",
+          "flag": "ch8_names_given",
+          "value": true,
+          "text": "Отдать список Марте"
+        }
+      ],
+      "next": [
+        {
+          "complete": "remembered"
+        }
+      ]
+    }
+  ],
+  "outcomes": {
+    "remembered": {
+      "title": "У сруба стоит доска с именами",
+      "effects": [
+        {
+          "type": "xp",
+          "amount": 500
+        },
+        {
+          "type": "rep",
+          "faction": "settlers",
+          "delta": 10
+        },
+        {
+          "type": "item",
+          "item": "ch8_well_water",
+          "count": 3
+        }
+      ]
+    }
+  },
+  "locations": {
+    "ch8_rodnik_deep": {
+      "name": "Глубины «Родника»",
+      "kind": "bunker",
+      "danger": 8,
+      "hidden": true
+    }
+  }
+}

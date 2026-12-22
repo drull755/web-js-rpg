@@ -1,0 +1,32 @@
+[
+  {
+    "id": "ch9_regent", "name": "Регент", "title": "согласователь «Хора»",
+    "sprite": "npc-terminal", "faction": "voice", "dialogue": "ch9_regent", "essential": true,
+    "trader": { "lootTable": "ch10_shop_regent", "money": 900 },
+    "lines": ["Сорок узлов. Один такт.", "Вы сбиваетесь с ритма, претендент."]
+  },
+  {
+    "id": "ch9_engineer_lev", "name": "Лев", "title": "инженер «Хора»",
+    "sprite": "npc-plain-fair", "faction": "woken", "dialogue": "ch9_engineer_lev", "essential": true,
+    "trader": { "lootTable": "ch9_shop_choir", "money": 900 },
+    "lines": ["Не наступите на схему. Она на снегу, но она рабочая.", "Высоты боюсь, конца света — уже нет."]
+  },
+  {
+    "id": "ch9_hermit", "name": "Отшельник", "title": "сторож перевала",
+    "sprite": "npc-hooded", "faction": "drifters", "dialogue": "ch9_hermit", "essential": true,
+    "trader": { "lootTable": "ch9_shop_hermit", "money": 800 },
+    "lines": ["Длинная дорога — там. Короткой нет.", "Спирт не продаю."]
+  },
+  {
+    "id": "ch9_sutler_dunya", "name": "Дуня", "title": "маркитантка",
+    "sprite": "npc-road-trader", "faction": "settlers", "dialogue": "ch9_sutler_dunya", "essential": true,
+    "trader": { "lootTable": "ch9_shop_camp", "money": 800 },
+    "lines": ["Грелка — сорок. Совесть — бесплатно, берите.", "Кипяток! Кому кипяток!"]
+  },
+  {
+    "id": "ch9_gunsmith_kuzma", "name": "Кузьма", "title": "оружейник",
+    "sprite": "npc-bearded", "faction": "settlers", "dialogue": "ch9_gunsmith_kuzma", "essential": true,
+    "trader": { "lootTable": "ch10_shop_gate", "money": 1000 },
+    "lines": ["Последняя распродажа.", "Гарантия — до завтра."]
+  }
+]

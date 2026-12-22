@@ -517,5 +517,20 @@
     "naturalAttack": {
       "name": "Pylons"
     }
-  }
+  },
+  "ally_militia": {"name": "Well Militiaman", "naturalAttack": {"name": "Carbine"}},
+  "ally_settler": {"name": "Well Settler", "naturalAttack": {"name": "Boathook"}},
+  "ally_listener": {"name": "Listener", "naturalAttack": {"name": "Zip Gun"}},
+  "ally_silent": {"name": "Silent Brother", "naturalAttack": {"name": "Iron Staff"}},
+  "ally_volnaya": {"name": "Volnaya Fighter", "naturalAttack": {"name": "Flail"}},
+  "ally_rust": {"name": "Rust Gunhand", "naturalAttack": {"name": "Rifle"}},
+  "ally_woken": {"name": "Woken Volunteer", "naturalAttack": {"name": "Pre-war Pistol"}},
+  "ally_drifter": {"name": "Drifter Lancer", "naturalAttack": {"name": "Arbalest"}},
+  "ally_order": {"name": "Letter Guard", "naturalAttack": {"name": "Order Rifle"}},
+  "ally_sapper": {"name": "Rada’s Sapper", "naturalAttack": {"name": "Shotgun"}},
+  "ally_caravan": {"name": "Caravan Gunner", "naturalAttack": {"name": "Carbine"}},
+  "ally_warden": {"name": "Signal Warden", "naturalAttack": {"name": "Rotary Gun"}},
+  "ally_drone": {"name": "Friendly Drone", "naturalAttack": {"name": "Pulse"}},
+  "ally_choir_guard": {"name": "Choir Guard", "naturalAttack": {"name": "Discharge"}},
+  "nabat_pylon": {"name": "Shield Pylon", "naturalAttack": {"name": "Discharger"}}
 }

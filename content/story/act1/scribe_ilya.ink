@@ -10,6 +10,13 @@ VAR ilya_scorned = false          // обещание не выполнено, �
 === scribe_ilya ===
 # speaker: Писарь Илья
 # portrait: scribe_ilya
+{ get_flag("ch7_done"):
+    -> ch8_line_ilya ->
+}
+// Глава 6: приглашение в Скрипторий (один раз); дальше Илья живёт там — узел ch6_ilya.
+{ get_flag("ch5_done") && not get_flag("ch6_ilya_invited"):
+    -> ch6_ilya.invite
+}
 { ilya_met:
     { rep("order") >= 20:
         {~Илья откладывает перо. «А, {g("друг", "подруга")} Ордена. Чем могу?»|«Для вас — без очереди. Слушаю».}

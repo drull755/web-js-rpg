@@ -21,11 +21,14 @@ export const FAST_TRAVEL_HUBS: readonly string[] = [
   'ch9_council_camp',
 ];
 
-const isHub = (id: string): boolean => FAST_TRAVEL_HUBS.includes(id);
+/** Причалы, которые становятся хабами по флагу: переправа Якова (гл. 4, побочка «Плоскодонка»). */
+const FLAG_HUBS: Readonly<Record<string, string>> = { ch4_ferry_landing: 'ch4_ferry_open' };
+
+const isHub = (flags: GameState['flags'], id: string): boolean => FAST_TRAVEL_HUBS.includes(id) || (!!FLAG_HUBS[id] && !!flags[FLAG_HUBS[id]!]);
 
 /** Хаб открыт для перехода: известен на карте, не скрыт сюжетом и его зона открыта. */
 export function isHubOpen(game: GameState, def: LocationDef | undefined): def is LocationDef {
-  return !!def && isHub(def.id) && def.discovered && !isHiddenStory(game.flags, def) && !isLocationLocked(game.world, game.flags, def);
+  return !!def && isHub(game.flags, def.id) && def.discovered && !isHiddenStory(game.flags, def) && !isLocationLocked(game.world, game.flags, def);
 }
 
 /** Хаб, в клетке которого стоит игрок (откуда можно быстро уйти), или undefined. */

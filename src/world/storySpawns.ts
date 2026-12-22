@@ -22,9 +22,10 @@ import type { LocationDef } from '../model/gameState';
 import { getQuestDef, manualQuestDefs } from '../quests/registry';
 import type { QuestDef } from '../quests/types';
 import { distanceField } from '../worldgen/common';
-import type { EnemySpawn } from '../worldgen/spawn';
+import { evalFlagExpr, type EnemySpawn } from '../worldgen/spawn';
 import { MIN_ENTRANCE_DIST } from '../worldgen/spawn';
 import { idx, isWalkable, type MapData, type Point } from '../worldgen/types';
+import { allZoneStoryLocations, storyLocationSpec } from './zones';
 
 export interface StoryBoss {
   /** EnemyDef id. */
@@ -34,6 +35,12 @@ export interface StoryBoss {
   /** Флаг: босс ранен (турели перенацелены) — HP не больше `woundedHp`, турели локации молчат. */
   woundFlag?: string;
   woundedHp?: number;
+  /** Поля глав 2–10 — описание в ZoneStoryLocation.boss (zones.ts). */
+  when?: string;
+  deadFlag?: string;
+  startPhase?: { when: string; index: number };
+  hpBonus?: { when: string; pct: number };
+  noSummonFlag?: string;
 }
 
 /** Боссы сюжетных локаций: стоят в глубине карты, в таблицах спавна их нет. */
@@ -63,7 +70,23 @@ export const STORY_ENEMY_FLAGS: ReadonlySet<string> = new Set(
   ),
 );
 
+/** Босс и волна локации: акт 1 — из таблиц выше, главы 2–10 — из zones.json (`boss`, `alarm`). */
+export const storyBoss = (id: string): StoryBoss | undefined => STORY_BOSSES[id] ?? storyLocationSpec(id)?.boss;
+export const storyAlarm = (id: string): StoryAlarm | undefined => STORY_ALARMS[id] ?? storyLocationSpec(id)?.alarm;
+
+const ZONE_ENEMY_FLAGS: ReadonlySet<string> = new Set(
+  allZoneStoryLocations()
+    .flatMap((l) => [l.boss?.offFlag, l.boss?.woundFlag, l.boss?.deadFlag, l.boss?.noSummonFlag, ...(l.boss?.when?.match(/[a-z_]\w*/g) ?? []), l.alarm?.flag, ...(l.calm ?? []).map((c) => c.flag)])
+    .filter((f): f is string => !!f),
+);
+
+/** Смена этого флага меняет сюжетных врагов (акт 1 или локации глав). */
+export const isStoryEnemyFlag = (name: string): boolean => STORY_ENEMY_FLAGS.has(name) || ZONE_ENEMY_FLAGS.has(name);
+
 type FlagReader = (name: string) => unknown;
+/** Выражение над флагами (evalFlagExpr) через читатель флагов. */
+const holds = (expr: string, flag: FlagReader): boolean =>
+  evalFlagExpr(expr, new Proxy({}, { get: (_t, k) => (typeof k === 'string' ? flag(k) : undefined) }) as Record<string, unknown>);
 const gameFlag: FlagReader = (name) => (hasGame() ? getGame().flags[name] : undefined);
 
 export const BOSS_GROUP = 'story:boss';
@@ -145,13 +168,24 @@ export function storySpawns(
   if (cells.length === 0) return out;
   const maxD = cells.reduce((m, c) => Math.max(m, c.d), 0);
 
-  const boss = STORY_BOSSES[def.id];
-  if (boss) {
+  const boss = storyBoss(def.id);
+  const placeBoss = (b: StoryBoss): void => {
     // Глубина: дальше всего по пути от входа (при равенстве — по хешу клетки).
-    const far = cells.filter((c) => c.d >= maxD * 0.9);
-    const center = far[rng.int(0, far.length - 1)]!.p;
-    placeGroup(center, boss.enemy, 1, BOSS_GROUP);
-  }
+    let far = cells.filter((c) => c.d >= maxD * 0.9);
+    if (b.when && blocked) {
+      // Условный босс просыпается, пока игрок стоит у объекта: не вплотную к объектам и ящикам, если есть где.
+      const clear = (c: { p: Point }): boolean => {
+        for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) if (blocked(c.p.x + dx, c.p.y + dy)) return false;
+        return true;
+      };
+      far = [far, cells.filter((c) => c.d >= maxD * 0.6)].map((l) => l.filter(clear)).find((l) => l.length > 0) ?? far;
+    }
+    // Условный босс — отдельным ГСЧ: его появление не сдвигает броски остальных.
+    const r = b.when ? new Rng(hashSeed(map.seed, 'story-boss', def.id)) : rng;
+    const center = far[r.int(0, far.length - 1)]!.p;
+    placeGroup(center, b.enemy, 1, BOSS_GROUP);
+  };
+  if (boss && !boss.when) placeBoss(boss);
 
   const have = (type?: string): number =>
     [...base, ...out].filter((s) => s.groupId !== BOSS_GROUP && (!type || s.enemyDefId === type)).length;
@@ -172,7 +206,10 @@ export function storySpawns(
     placeGroup(scored[0]!.c.p, enemy, missing, questGroupId(need.questId, need.objectiveId));
   }
 
-  const alarm = STORY_ALARMS[def.id];
+  // Условный босс — после целей квестов: появляется при игроке, не сдвигая индексы врагов.
+  if (boss?.when && holds(boss.when, flag)) placeBoss(boss);
+
+  const alarm = storyAlarm(def.id);
   if (alarm && flag(alarm.flag)) {
     // Отдельный ГСЧ: волна не сдвигает броски выше (они уже сделаны) и одинакова при каждом пересчёте.
     const arng = new Rng(hashSeed(map.seed, 'story-alarm', def.id));
@@ -191,6 +228,10 @@ export interface StoryEnemyEffects {
   remove: number[];
   /** Потолок HP по индексу (раненый босс). */
   hpCap: { index: number; hp: number }[];
+  /** Индексы врагов, которые ушли сами (`calm` в zones.json): ни боя, ни тела на карте. */
+  leave?: number[];
+  /** Босс глав: начальная фаза, прибавка ОЗ, запрет призыва. */
+  boss?: { index: number; phase?: number; hpPct?: number; noSummon?: boolean };
 }
 
 /**
@@ -199,9 +240,17 @@ export interface StoryEnemyEffects {
  */
 export function storyEnemyEffects(def: Pick<LocationDef, 'id'>, spawns: readonly EnemySpawn[], flag: FlagReader = gameFlag): StoryEnemyEffects {
   const out: StoryEnemyEffects = { remove: [], hpCap: [] };
-  const boss = STORY_BOSSES[def.id];
+  const calm = (storyLocationSpec(def.id)?.calm ?? []).filter((c) => flag(c.flag));
+  if (calm.length) out.leave = spawns.flatMap((s, i) => (calm.some((c) => c.enemies.includes(s.enemyDefId)) ? [i] : []));
+  const boss = storyBoss(def.id);
   if (!boss) return out;
-  const off = !!boss.offFlag && !!flag(boss.offFlag);
+  const off = (!!boss.offFlag && !!flag(boss.offFlag)) || (!!boss.deadFlag && !!flag(boss.deadFlag));
+  const phase = boss.startPhase && holds(boss.startPhase.when, flag) ? boss.startPhase.index : undefined;
+  const hpPct = boss.hpBonus && holds(boss.hpBonus.when, flag) ? boss.hpBonus.pct : undefined;
+  const noSummon = !!boss.noSummonFlag && !!flag(boss.noSummonFlag);
+  const at = spawns.findIndex((s) => s.groupId === BOSS_GROUP);
+  if (at >= 0 && !off && (phase !== undefined || hpPct || noSummon))
+    out.boss = { index: at, ...(phase !== undefined ? { phase } : {}), ...(hpPct ? { hpPct } : {}), ...(noSummon ? { noSummon } : {}) };
   const wounded = !!boss.woundFlag && !!flag(boss.woundFlag);
   spawns.forEach((s, i) => {
     if (s.groupId === BOSS_GROUP) {

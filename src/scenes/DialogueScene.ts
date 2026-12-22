@@ -2,10 +2,11 @@ import Phaser from 'phaser';
 import { t } from '../core/i18n';
 import { findItemDef } from '../model/content';
 import { findNpcDef } from '../npcs/content';
-import { notify as notifyQuests, pendingDeliveries } from '../quests';
+import { notify as notifyQuests, pendingDeliveries, pendingReports } from '../quests';
+import { turninFallback } from '../quests/turnin';
 import { pushBackHandler } from '../platform/back';
 import { cssSize, fitCamera, getSafeArea } from '../platform/display';
-import { choose, currentView, endDialogue, startDialogue, type DialogueChoice, type DialogueView } from '../story';
+import { choose, currentView, deliveryReply, endDialogue, startDialogue, type DialogueChoice, type DialogueView } from '../story';
 import { CrtOverlay, glowShadow } from '../ui/crt';
 import { ChoiceList, type ChoiceRow } from '../ui/dialogue/choiceList';
 import type { PaneLine } from '../ui/dialogue/layout';
@@ -31,8 +32,8 @@ const PAD = 8;
 const MIN_TOP = 116;
 
 /** Вариант для списка: «Уйти» в конце разговора — отдельная строка без индекса ink. */
-/** `give` — вариант «Отдать: …» для квестовой доставки этому NPC (не из ink). */
-type Row = { choice?: DialogueChoice; close?: true; give?: { item: string; count: number } };
+/** `give` — подпись строки «Отдать: …» или отчёта по квесту этому NPC (не из ink). */
+type Row = { choice?: DialogueChoice; close?: true; give?: string };
 
 /**
  * Диалог (spec 9, 10.3): модальное окно поверх карты. Сверху рамка-терминал с портретом и именем,
@@ -151,12 +152,19 @@ export class DialogueScene extends Phaser.Scene {
     this.rebuild(false);
   }
 
-  /** Отдать предмет по квесту: движок квестов засчитывает доставку по событию talk. */
-  private give(g: { item: string; count: number }): void {
+  /** Отдать предметы и отчитаться: движок квестов засчитывает всё, что ждёт этого NPC, по событию talk. */
+  private give(echo: string): void {
     const npcId = this.view?.npcId;
     if (!npcId) return;
+    const quests = new Set([...pendingDeliveries(npcId), ...pendingReports(npcId)].map((d) => d.questId));
     notifyQuests({ type: 'talk', npcId });
-    this.echo = this.giveText(g);
+    try {
+      this.view = deliveryReply([...quests], turninFallback);
+    } catch (e) {
+      this.fail(e);
+      return;
+    }
+    this.echo = echo;
     this.rebuild(false);
   }
 
@@ -175,13 +183,12 @@ export class DialogueScene extends Phaser.Scene {
   }
 
   private rowsFor(v: DialogueView): Row[] {
-    if (v.ended) return [{ close: true }];
-    const gives: Row[] = v.npcId ? pendingDeliveries(v.npcId).map((d) => ({ give: { item: d.item, count: d.count } })) : [];
-    return [...gives, ...v.choices.map((choice) => ({ choice }))];
+    const gives: Row[] = v.npcId ? [...pendingDeliveries(v.npcId).map((d) => this.giveText(d)), ...pendingReports(v.npcId).map((r) => r.text)].map((give) => ({ give })) : [];
+    return [...gives, ...(v.ended ? [{ close: true as const }] : v.choices.map((choice) => ({ choice })))];
   }
 
   private toChoiceRow(r: Row): ChoiceRow {
-    if (r.give) return { text: this.giveText(r.give) };
+    if (r.give) return { text: r.give };
     if (r.close || !r.choice) return { text: t('dlg.end') };
     const c = r.choice;
     const row: ChoiceRow = { text: c.text, disabled: c.disabled };

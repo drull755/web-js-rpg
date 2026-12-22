@@ -6,6 +6,9 @@ VAR lena_meds_bought = false
 === medic_lena ===
 # speaker: Lena
 # portrait: medic_lena
+{ get_flag("ch7_done"):
+    -> ch8_line_lena ->
+}
 { lena_met:
     {~Sit. Show me where it hurts.|If that blood isn’t yours, give me a second.|You again. What is it this time?}
   - else:

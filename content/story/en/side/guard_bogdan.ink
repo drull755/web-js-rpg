@@ -9,6 +9,13 @@ VAR bogdan_inspected = false
 === guard_bogdan ===
 # speaker: Bogdan
 # portrait: guard_bogdan
+// Chapter 8: siege and lines after it (ch8/well.ink).
+{ ch8_siege():
+    -> ch8_bogdan
+}
+{ get_flag("ch8_siege_over"):
+    -> ch8_bogdan_after ->
+}
 { bogdan_met:
     {~Halt, who goes there. Oh, you. Go on.|Keep it down. Long night.|Gate’s here, I’m here. Talk.}
   - else:

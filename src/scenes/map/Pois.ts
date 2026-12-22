@@ -13,7 +13,7 @@
  * MapSigns — подписи ручной карты (вывески над домами хаба), видны в исследованных клетках.
  */
 import Phaser from 'phaser';
-import { t } from '../../core/i18n';
+import { getLocale, t } from '../../core/i18n';
 import { gameEvents, getFlag, hasGame, setFlag } from '../../model/game';
 import type { LocationDef, QuestPoi } from '../../model/gameState';
 import { getPlayer } from '../../model/session';
@@ -130,7 +130,7 @@ export class MapSigns {
   constructor(scene: Phaser.Scene, signs: readonly MapSign[], depth: number) {
     for (const sign of signs) {
       const text = scene.add
-        .text((sign.x + 0.5) * TILE_SIZE, (sign.y + 0.5) * TILE_SIZE, sign.text, {
+        .text((sign.x + 0.5) * TILE_SIZE, (sign.y + 0.5) * TILE_SIZE, getLocale() === 'en' ? (sign.en ?? sign.text) : sign.text, {
           fontFamily: 'system-ui, sans-serif',
           fontSize: '7px',
           fontStyle: 'bold',

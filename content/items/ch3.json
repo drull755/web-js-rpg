@@ -6,7 +6,7 @@
     "name": "Кувалда",
     "rarity": "uncommon",
     "stackable": false,
-    "description": "Рукоять в изоленте, боёк в зазубринах. Бьёт так, что слышно в соседнем квартале.",
+    "description": "Рукоять в изоленте, боёк в зазубринах. Бьёт так, что слышно в соседнем квартале. Удар отбрасывает на клетку.",
     "weight": 6,
     "value": 140,
     "skill": "melee",
@@ -21,7 +21,8 @@
     "magazine": 0,
     "strRequired": 6,
     "twoHanded": true,
-    "maxCondition": 130
+    "maxCondition": 130,
+    "knockback": 1
   },
   {
     "id": "ch3_battle_rifle",
@@ -159,7 +160,7 @@
     "name": "Динамитная шашка",
     "rarity": "uncommon",
     "stackable": true,
-    "description": "Шашка со шнуром, прикрученная изолентой. Фитиль короткий, нервы длиннее.",
+    "description": "Шашка со шнуром, прикрученная изолентой. Фитиль короткий, нервы длиннее. Накрывает всё в двух клетках, вас тоже.",
     "weight": 0.5,
     "value": 60,
     "skill": "explosives",
@@ -174,7 +175,11 @@
     "magazine": 0,
     "strRequired": 3,
     "twoHanded": false,
-    "maxCondition": 1
+    "maxCondition": 1,
+    "area": {
+      "shape": "blast",
+      "size": 2
+    }
   },
   {
     "id": "ammo_762",
@@ -280,13 +285,14 @@
     "name": "Обезболивающее",
     "rarity": "uncommon",
     "stackable": true,
-    "description": "Таблетки без этикетки. Боль уходит, остальное остаётся.",
+    "description": "Таблетки без этикетки. Боль уходит, остальное остаётся. Порог брони +3 на 5 ходов.",
     "weight": 0.2,
     "value": 80,
     "apCost": 2,
     "effects": [
       {
-        "heal": 8
+        "threshold": 3,
+        "durationTurns": 5
       }
     ]
   },
@@ -297,7 +303,7 @@
     "name": "«Форсаж»",
     "rarity": "uncommon",
     "stackable": true,
-    "description": "Шприц из-под прилавка. Время течёт медленнее, привычка — быстрее.",
+    "description": "Шприц из-под прилавка. Время течёт медленнее, привычка — быстрее. ОД +2 на 3 хода, есть риск зависимости.",
     "weight": 0.2,
     "value": 140,
     "apCost": 2,
@@ -311,7 +317,8 @@
         ],
         "durationTurns": 3
       }
-    ]
+    ],
+    "addiction": 0.15
   },
   {
     "id": "ch3_gearbox",

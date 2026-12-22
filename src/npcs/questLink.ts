@@ -3,7 +3,8 @@
  * и объявления доски. Ошибки модуля квестов не ломают карту и окна — только предупреждение в консоль.
  */
 import { hashSeed } from '../core/rng';
-import { getGame, hasGame } from '../model/game';
+import { getGame, hasGame, setFlag } from '../model/game';
+import { allZoneStoryLocations } from '../world/zones';
 import { generateBoardQuests, getQuestDef, manualQuestDefs, notify, questStatus, startQuest } from '../quests';
 import type { QuestDef, QuestEvent } from '../quests/types';
 import { actorNpcDef, findNpcDef, setNpcFallback, type NpcContentDef } from './content';
@@ -44,6 +45,8 @@ export const BOARD_GIVERS: Record<string, readonly string[]> = {
 
 /** Событие для квестов. */
 export function notifyQuests(e: QuestEvent): void {
+  // Босс главы убит: флаг гибели из zones.json (`boss.deadFlag`) — раньше целей квестов.
+  if (e.type === 'kill' && hasGame()) for (const l of allZoneStoryLocations()) if (l.boss?.enemy === e.enemyDefId && l.boss.deadFlag) setFlag(l.boss.deadFlag, true);
   try {
     notify(e);
   } catch (err) {

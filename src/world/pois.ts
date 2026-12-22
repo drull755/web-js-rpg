@@ -26,6 +26,8 @@ import { placePois } from '../worldgen/common';
 import { Prop, idx, inBounds, type MapData, type Point } from '../worldgen/types';
 import { isEncounterId } from './travel';
 import { PEACEFUL_LOCATIONS } from './story';
+import { storyLocationSpec } from './zones';
+import { evalFlagExpr } from '../worldgen/spawn';
 
 export const POI_CONTAINER_PREFIX = 'poi:';
 export const POI_CONTAINER_NAME_KEY = 'poi.container.name' as const;
@@ -72,6 +74,11 @@ export const isPlaced = (p: QuestPoi, map: Pick<MapData, 'width' | 'height'>): p
  * которые уже заняты (контейнеры и т.п.). Возвращает размещённые сейчас POI.
  */
 export function placeLocationPois(def: LocationDef, map: MapData, blocked?: (x: number, y: number) => boolean): QuestPoi[] {
+  // Объекты сюжетной локации главы (zones.json → pois): есть при любом входе, и в старых мирах тоже.
+  for (const p of storyLocationSpec(def.id)?.pois ?? []) {
+    const list = (def.pois ??= []);
+    if (!list.some((x) => x.id === p.id)) list.push({ ...p });
+  }
   const pois = def.pois ?? [];
   // Во встрече NPC стоит у входа (размещение NPC само подберёт клетку), остальное — как везде.
   const todo = pois.filter((p) => !isPlaced(p, map) && !(p.type === 'npc' && isEncounterId(def.id)));
@@ -176,6 +183,8 @@ export const skillCheckPasses = (value: number, min: number): boolean => value >
 /** Есть ли в локации враги по обычным правилам: у ручных карт — по файлу, у встречи с торговцем — нет. */
 export function locationSpawnsEnemies(def: LocationDef | undefined, handmadeSpawns?: boolean): boolean {
   if (!def) return true;
+  const hostile = storyLocationSpec(def.id)?.hostileWhen;
+  if (hostile && hasGame() && evalFlagExpr(hostile, getGame().flags)) return true;
   if (def.handmadeMap) return !!handmadeSpawns;
   if (PEACEFUL_LOCATIONS.has(def.id)) return false;
   if (isEncounterId(def.id) && (def.pois ?? []).some((p) => p.type === 'npc' && p.npcId === 'road_trader')) return false;

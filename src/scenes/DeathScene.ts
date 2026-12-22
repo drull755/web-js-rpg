@@ -19,6 +19,8 @@ export interface DeathData {
   level: number;
   fights: number;
   rounds: number;
+  /** Героиню не убили, а захватили (гл. 10, шахта «Набата»): другой текст, итог тот же — откат на сохранение. */
+  captured?: boolean;
 }
 
 const TEXTURE = 'ui-death-bezel';
@@ -41,7 +43,7 @@ export class DeathScene extends Phaser.Scene {
   }
 
   init(data: Partial<DeathData>): void {
-    this.data_ = { name: data.name ?? '', level: data.level ?? 1, fights: data.fights ?? 0, rounds: data.rounds ?? 0 };
+    this.data_ = { name: data.name ?? '', level: data.level ?? 1, fights: data.fights ?? 0, rounds: data.rounds ?? 0, captured: data.captured };
   }
 
   create(): void {
@@ -109,7 +111,7 @@ export class DeathScene extends Phaser.Scene {
     const title = line(t('death.title'), METAL.warning.css, FONT_SIZE.title, true);
     if (theme.settings.crtEffects) title.setShadow(0, 0, METAL.warning.css, 12, false, true);
     y += FONT_SIZE.title + 8;
-    line(t('death.subtitle'), p.main.css);
+    line(t(this.data_.captured ? 'death.captured' : 'death.subtitle'), p.main.css);
     y += LINE;
     line('─'.repeat(chars), p.dim.css);
     y += LINE + 4;

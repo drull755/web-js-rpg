@@ -4,8 +4,11 @@
  * Чистый TS, без Phaser; случайность — от сида мира, времени и клетки (воспроизводимо).
  */
 import { hashSeed, Rng } from '../core/rng';
+import { t } from '../core/i18n';
+import { addRadiation, linkGear, radiationLevel, setSwamp } from '../model/effects';
 import { advanceTime } from '../model/game';
 import type { GameState, LocationDef } from '../model/gameState';
+import { log } from '../ui/events';
 import { cellIndex, discoverNear, revealAround, stepMinutes, type Cell } from './grid';
 import { isHiddenStory } from './story';
 import { isLocationLocked } from './zoneState';
@@ -27,17 +30,19 @@ export interface StepResult {
 
 /** Радиус, в котором игрок замечает локации и открывает туман. */
 export const SIGHT_RADIUS = 1;
+/** Облучение за клетку радиоактивных земель. */
+export const RAD_PER_CELL = 2;
 /** Размер временной локации встречи. */
 export const ENCOUNTER_SIZE = 40;
 export const ENCOUNTER_PREFIX = 'encounter:';
 const ENCOUNTER_SEQ_FLAG = 'world.encounterSeq';
 
 /**
- * Шанс встречи на клетку: 2.5 % на опасности 0, +1.7 % за уровень (≈ 20 % на 10). M7: у старта реже
- * (дорога к Колодцу и вышке — не череда засад), в дальних зонах — как было или чаще.
+ * Шанс встречи на клетку: 2 % на опасности 0, +0.6 % за уровень (8 % на 10). Дорога между соседними хабами
+ * (15–35 клеток) занимает несколько часов, и за неё выходит в среднем одна-две встречи, а не четыре-шесть.
  */
 export function encounterChance(danger: number): number {
-  return 0.025 + Math.max(0, Math.min(10, danger)) * 0.017;
+  return 0.02 + Math.max(0, Math.min(10, danger)) * 0.006;
 }
 
 /** Какая встреча: засада вероятнее на опасных клетках. */
@@ -56,6 +61,14 @@ export function rollEncounter(game: GameState, at: Cell, danger: number): Encoun
   return { type: encounterType(rng, danger), danger };
 }
 
+function irradiate(game: GameState): void {
+  const c = game.player.character;
+  linkGear(c, game.player.inventory);
+  const before = radiationLevel(c);
+  addRadiation(c, RAD_PER_CELL);
+  if (radiationLevel(c) > before) log(t('map.radiation'));
+}
+
 /** Шаг в соседнюю клетку: время, туман, открытие локаций и бросок встречи. */
 export function travelStep(game: GameState, to: Cell, opts: { encounters?: boolean } = {}): StepResult {
   const w = game.world;
@@ -66,6 +79,9 @@ export function travelStep(game: GameState, to: Cell, opts: { encounters?: boole
   const discovered = discoverNear(w, to.x, to.y, SIGHT_RADIUS, (d) => isHiddenStory(game.flags, d) || isLocationLocked(w, game.flags, d));
   advanceTime(minutes);
   const cell = w.cells[cellIndex(w, to.x, to.y)]!;
+  // Радиоактивные земли понемногу облучают (защита — йод, костюм РХБЗ), болото включает бонусы костюма.
+  if (cell.biome === 'radiation') irradiate(game);
+  setSwamp(cell.biome === 'swamp');
   // В клетке с локацией встреч нет: там своя карта.
   const encounter = opts.encounters !== false && !cell.locationId ? rollEncounter(game, to, cell.danger) : undefined;
   return { minutes, discovered, encounter };

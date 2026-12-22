@@ -13,7 +13,7 @@ import { hashSeed, Rng } from '../../core/rng';
 import { addRep, getFlag, getGame, hasGame, locationDiff, setFlag } from '../../model/game';
 import type { NpcPlacement } from '../../model/gameState';
 import { findNpcDef, type NpcContentDef } from '../../npcs/content';
-import { ensurePlacements, START_LOCATION } from '../../npcs/placement';
+import { ensurePlacements, npcGone, START_LOCATION } from '../../npcs/placement';
 import { campSpots } from '../../worldgen/camp';
 import { notifyQuests } from '../../npcs/questLink';
 import { npcSprite } from '../../npcs/sprites';
@@ -30,6 +30,7 @@ import { cellCenter } from './CombatFx';
 import { enemyFromSpawn } from './combatApi';
 import type { MapEnemies, MapEnemy } from './Enemies';
 import type { FogOfWar } from './FogOfWar';
+import { storyNpcKnot } from '../../world/zones';
 import { ensureSheetSprite } from './tileset';
 
 export const DIALOGUE_SCENE = 'Dialogue';
@@ -106,7 +107,8 @@ export class MapNpcs {
       storyEvents.on('dialogueEnded', (ref) => {
         const npcId = ref.npcId ?? this.talkingTo;
         this.talkingTo = undefined;
-        if (npcId && this.byId(npcId)) notifyQuests({ type: 'talk', npcId, knot: ref.knot });
+        if (npcId && this.byId(npcId)) notifyQuests({ type: 'talk', npcId, knot: ref.knot, deliver: false });
+        this.dropGone();
       }),
       storyEvents.on('tradeRequested', ({ npcId }) => {
         const npc = this.byId(npcId);
@@ -150,6 +152,18 @@ export class MapNpcs {
       if (!n.sprite.visible || n.def.kind === 'board') continue;
       const s = Math.sin(this.bobTime / 520 + n.phase);
       n.sprite.y = n.baseY - (s > 0.3 ? 0.5 : 0);
+    }
+  }
+
+  /** Кто по сюжету ушёл (условие `when` в zones.json стало ложным) — исчезает сразу после разговора. */
+  private dropGone(): void {
+    if (!hasGame()) return;
+    const g = getGame();
+    for (const n of this.list.filter((x) => npcGone(x.def.id, this.host.locationId, g.flags))) {
+      this.list.splice(this.list.indexOf(n), 1);
+      n.sprite.destroy();
+      n.label.destroy();
+      g.npcs = g.npcs.filter((p) => p !== n.place);
     }
   }
 
@@ -210,7 +224,7 @@ export class MapNpcs {
   }
 
   talk(n: MapNpc): void {
-    const knot = n.def.dialogue;
+    const knot = storyNpcKnot(this.host.locationId, n.def.id) ?? n.def.dialogue;
     // Узла ещё нет в ink (сюжет пишется) — реплика в лог, как без диалога.
     if (knot && hasKnot(knot) && this.scene.scene.manager.getScene(DIALOGUE_SCENE)) {
       this.talkingTo = n.def.id;

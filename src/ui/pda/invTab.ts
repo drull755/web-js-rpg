@@ -12,6 +12,7 @@ import {
   countItem,
   equip,
   equippedItem,
+  modifierName,
   findStack,
   reloadBlocker,
   reloadOutOfCombat,
@@ -22,7 +23,7 @@ import {
   useConsumable,
 } from '../../model/inventory';
 import { getPlayer, hasPlayer, notifyPlayerChanged } from '../../model/session';
-import { EQUIP_SLOTS, type DamageType, type EquipSlot, type ItemDef, type ItemStack } from '../../model/types';
+import { EQUIP_SLOTS, type ConsumableDef, type DamageType, type EquipSlot, type ItemDef, type ItemStack, type Modifier, type WeaponDef } from '../../model/types';
 import { log } from '../events';
 import { combatUi } from '../combat/state';
 import {
@@ -149,6 +150,49 @@ function buildEquipment(ctx: TabCtx, r: { x: number; y: number; w: number; h: nu
 }
 
 /** Строки характеристик предмета для карточки. */
+/** Особые свойства оружия одной строкой. */
+function traitText(d: WeaponDef): string {
+  const p: string[] = [];
+  if (d.placed) p.push(t(d.placed === 'mine' ? 'inv.stat.mine' : 'inv.stat.charge'));
+  if (d.area) p.push(tf(d.area.shape === 'blast' ? 'inv.stat.blast' : d.area.shape === 'cone' ? 'inv.stat.cone' : 'inv.stat.line', { n: d.area.size }));
+  if (d.cloud) p.push(tf('inv.stat.cloud', { r: d.cloud.radius, n: d.cloud.turns }));
+  if (d.chain) p.push(tf('inv.stat.chain', { n: d.chain }));
+  if (d.machineOnly) p.push(t('inv.stat.machineOnly'));
+  if (d.machineMult) p.push(tf('inv.stat.machineMult', { n: d.machineMult }));
+  if (d.machineStun) p.push(d.machineStun === 'all' ? t('inv.stat.machineOff') : tf('inv.stat.machineStun', { n: d.machineStun }));
+  if (d.blind) p.push(tf('inv.stat.blind', { n: d.blind.per }));
+  if (d.silent) p.push(t('inv.stat.silent'));
+  if (d.critBonus) p.push(tf('inv.stat.crit', { n: d.critBonus }));
+  if (d.pierce) p.push(tf('inv.stat.pierce', { n: d.pierce }));
+  if (d.knockback) p.push(tf('inv.stat.knockback', { n: d.knockback }));
+  return p.join('  ');
+}
+
+const modText = (mods: readonly Modifier[]): string =>
+  mods.map((m) => `${modifierName(m.target)} ${m.add >= 0 ? '+' : ''}${m.add}`).join(', ');
+const resistText = (r: Partial<Record<DamageType, number>>): string =>
+  Object.entries(r).map(([k, v]) => `${damageName(k as DamageType)} ${Math.round((v ?? 0) * 100)}%`).join(' ');
+
+/** Действие расходника: что снимает, что даёт и на сколько ходов. */
+function effectTexts(d: ConsumableDef): string[] {
+  const p: string[] = [];
+  for (const e of d.effects) {
+    for (const c of e.cure ?? []) p.push(t(`inv.stat.cure.${c}`));
+    if (e.radiation) p.push(tf('inv.stat.radNow', { n: e.radiation > 0 ? `+${e.radiation}` : e.radiation }));
+    if (e.restoreAp) p.push(t('inv.stat.restoreAp'));
+    const timed: string[] = [];
+    if (e.modifiers) timed.push(modText(e.modifiers));
+    if (e.threshold) timed.push(tf('inv.stat.threshold', { n: e.threshold }));
+    if (e.resist) timed.push(tf('inv.stat.resist', { list: resistText(e.resist) }));
+    if (e.radResist) timed.push(tf('inv.stat.rad', { n: Math.round(e.radResist * 100) }));
+    if (e.slowImmune) timed.push(t('inv.stat.warm'));
+    if (timed.length) p.push(timed.join(', ') + (e.durationTurns ? tf('inv.stat.duration', { n: e.durationTurns }) : ''));
+  }
+  if (d.addiction) p.push(tf('inv.stat.addiction', { n: Math.round(d.addiction * 100) }));
+  if (d.oncePerCombat) p.push(t('inv.stat.once'));
+  return p;
+}
+
 function statLines(def: ItemDef, st: ItemStack): string[] {
   const out: string[] = [];
   const inv = getPlayer().inventory;
@@ -164,6 +208,10 @@ function statLines(def: ItemDef, st: ItemStack): string[] {
           twoHanded: def.twoHanded ? t('inv.stat.twoHanded') : '',
         }),
       );
+      {
+        const special = traitText(def);
+        if (special) out.push(special);
+      }
       if (def.magazine > 0) {
         const ammo = def.ammo ? `${getItemDef(def.ammo).name}: ${countItem(inv, def.ammo)}` : '';
         out.push(tf('inv.stat.magazine', { loaded: st.loaded ?? 0, mag: def.magazine, ammo }));
@@ -176,6 +224,11 @@ function statLines(def: ItemDef, st: ItemStack): string[] {
         .filter(([, v]) => v)
         .map(([k, v]) => `${damageName(k as DamageType)} ${Math.round((v ?? 0) * 100)}%`);
       if (res.length) out.push(tf('inv.stat.resist', { list: res.join(' ') }));
+      if (def.modifiers) out.push(modText(def.modifiers));
+      if (def.swampModifiers) out.push(tf('inv.stat.swamp', { list: modText(def.swampModifiers) }));
+      if (def.stormSight !== undefined) out.push(tf('inv.stat.storm', { n: def.stormSight }));
+      if (def.radResist) out.push(tf('inv.stat.rad', { n: Math.round(def.radResist * 100) }));
+      if (def.slowImmune) out.push(t('inv.stat.warm'));
       out.push(tf('inv.stat.condition', { c: st.condition ?? def.maxCondition, max: def.maxCondition }));
       break;
     }
@@ -185,6 +238,8 @@ function statLines(def: ItemDef, st: ItemStack): string[] {
       if (heal) parts.push(tf('inv.stat.heal', { n: heal }));
       parts.push(tf('inv.stat.ap', { n: def.apCost }));
       out.push(parts.join('  '));
+      const what = effectTexts(def);
+      if (what.length) out.push(what.join('  '));
       break;
     }
     default:

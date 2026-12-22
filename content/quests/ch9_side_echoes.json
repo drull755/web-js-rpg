@@ -1,0 +1,41 @@
+{
+  "id": "ch9_side_echoes",
+  "title": "Эхо в снегу",
+  "summary": "Голограммы в снегу повторяют чужие сны. Если записать пять, может получиться что-то целое.",
+  "stages": [
+    {
+      "id": "collect",
+      "description": "Эхо встречаются на перевале, в ледяных пещерах, на станции канатки, у ворот Хоровой и в самом лагере.",
+      "objectives": [
+        {
+          "id": "five",
+          "type": "flag",
+          "flag": "ch9_echoes_done",
+          "value": true,
+          "text": "Записать пять эхо"
+        }
+      ],
+      "next": [
+        {
+          "complete": "chord"
+        }
+      ]
+    }
+  ],
+  "outcomes": {
+    "chord": {
+      "title": "Пять снов сложились в аккорд",
+      "effects": [
+        {
+          "type": "xp",
+          "amount": 600
+        },
+        {
+          "type": "rep",
+          "faction": "voice",
+          "delta": 5
+        }
+      ]
+    }
+  }
+}

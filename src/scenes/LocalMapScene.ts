@@ -15,10 +15,11 @@ import type { ContainerState } from '../model/types';
 import { findPath, findPathToNearest } from '../rules/pathfinding';
 import { log } from '../ui/events';
 import { generateLocationAsync } from '../worldgen';
-import { containerCells, findCars, indexContainers, isEmptied, locationContainers } from '../worldgen/containers';
+import { chapterContainers, containerCells, findCars, indexContainers, isEmptied, locationContainers } from '../worldgen/containers';
 import { type MapData, type Point, Ground, Prop, TILE_SIZE, idx, inBounds, isWalkable } from '../worldgen/types';
 import { defaultSpawnTable, locationSpawns, zoneSpawnTable } from '../worldgen/spawn';
 import { locationZone } from '../world/zoneState';
+import { storyLocationSpec } from '../world/zones';
 import { CombatController } from './map/CombatController';
 import type { CorpseLoot } from './map/combatApi';
 import { ContainerMarks } from './map/ContainerMarks';
@@ -47,8 +48,17 @@ import { locationSpawnsEnemies, pendingObjects, placeLocationPois, poiContainers
 import { MapFx } from './map/MapFx';
 import { powerOn } from '../fx/transition';
 import type { Interactive } from '../fx/proximity';
-import { knownQuestDefs, STORY_ENEMY_FLAGS, storySpawns } from '../world/storySpawns';
+import { isStoryEnemyFlag, knownQuestDefs, storySpawns } from '../world/storySpawns';
 import { syncStoryEnemies } from './map/StoryEnemies';
+import { MapForces } from './map/StoryForces';
+import { MapScenario } from './map/Scenario';
+import { applyScenarioProps, scenarioFor } from '../world/scenarios';
+import { StormFx } from './map/StormFx';
+import { getWeather } from '../rules/weather';
+import { DEFAULT_FOV_RADIUS } from '../rules/fov';
+import { STORM_SIGHT } from '../rules/combat/abilities';
+import { stormSightOf } from '../model/effects';
+import { isForceFlag } from '../world/storyForces';
 import { questEvents } from '../quests/engine';
 import { MapPois, MapSigns } from './map/Pois';
 import type { LocationDef } from '../model/gameState';
@@ -134,6 +144,8 @@ export class LocalMapScene extends Phaser.Scene {
   private pendingOpen?: ContainerState;
   private enemies?: MapEnemies;
   private combat?: CombatController;
+  /** Сюжетные отряды главы (zones.json → forces/allies). */
+  private forces?: MapForces;
   /** NPC локации (M4) и действие, которое выполнить, когда подойдём к NPC. */
   private npcs?: MapNpcs;
   private pendingNpc?: { npc: MapNpc; run: (n: MapNpc) => void };
@@ -180,6 +192,7 @@ export class LocalMapScene extends Phaser.Scene {
     this.pendingOpen = undefined;
     this.enemies = undefined;
     this.combat = undefined;
+    this.forces = undefined;
     this.npcs = undefined;
     this.pendingNpc = undefined;
     this.map = undefined;
@@ -232,6 +245,7 @@ export class LocalMapScene extends Phaser.Scene {
     this.map = map;
     // Квестовые POI (M6): координаты при первом входе, тайники — ящики на карте (до отрисовки).
     const def = this.locationDef();
+    if (hasGame()) applyScenarioProps(this.locationId, map, getGame().flags);
     if (def) placeLocationPois(def, map);
     const poiBoxes = def ? poiContainers(def, map) : [];
     this.loading?.destroy();
@@ -275,8 +289,12 @@ export class LocalMapScene extends Phaser.Scene {
     this.tweens.add({ targets: this.marker, alpha: 0.35, duration: 500, yoyo: true, repeat: -1 });
 
     this.fog = new FogOfWar(map, fogLayer);
+    if (getWeather() === 'storm') {
+      new StormFx(this, DEPTH.fog + 0.2);
+      log(t('map.storm'));
+    }
     const boxCells = new Set(poiBoxes.map((c) => idx(map, c.x, c.y)));
-    const base = [...locationContainers(map, this.danger).filter((c) => !boxCells.has(idx(map, c.x, c.y))), ...poiBoxes];
+    const base = [...chapterContainers(locationContainers(map, this.danger), def && hasGame() ? locationZone(getGame().world, def)?.chapter : undefined).filter((c) => !boxCells.has(idx(map, c.x, c.y))), ...poiBoxes];
     this.containers = applyContainerDiff(base, this.savedDiff());
     this.containerAt = indexContainers(map, this.containers);
     this.marks = new ContainerMarks(this, map, this.containers, DEPTH.marks);
@@ -311,12 +329,14 @@ export class LocalMapScene extends Phaser.Scene {
         if (this.fog) enemies.updateVisibility(this.fog);
       };
       syncStory();
-      const offStory = gameEvents.on('flagChanged', ({ name }) => STORY_ENEMY_FLAGS.has(name) && syncStory());
+      const offStory = gameEvents.on('flagChanged', ({ name }) => isStoryEnemyFlag(name) && syncStory());
       this.events.once(Phaser.Scenes.Events.SHUTDOWN, offStory);
     }
     this.npcs = this.createNpcs(map, this.enemies);
     this.combat = this.createCombat(map, this.enemies);
     this.mapFx = this.createMapFx(map);
+    this.forces = this.createForces(map, this.enemies);
+    this.createScenario(map, this.enemies);
     this.updateFov(this.cell);
     this.time.addEvent({ delay: WANDER_TICK_MS, loop: true, callback: () => this.wander() });
     // Окно контейнера забирает предметы и сообщает об этом — обновляем пометки «пусто».
@@ -466,6 +486,8 @@ export class LocalMapScene extends Phaser.Scene {
 
   private updateFov(origin: Point): void {
     if (!this.fog) return;
+    // Буря (гл. 5) режет обзор и вне боя; очки бури смягчают.
+    this.fog.radius = DEFAULT_FOV_RADIUS - (getWeather() === 'storm' && hasGame() ? stormSightOf(getPlayer().inventory, STORM_SIGHT) : 0);
     this.fog.update(origin);
     this.mapFx?.refresh(origin);
     this.marks?.redraw(this.fog);
@@ -979,6 +1001,66 @@ export class LocalMapScene extends Phaser.Scene {
     });
   }
 
+  /** Сценарий по флагам (осада Колодца): волны с союзниками, пересборка карты, когда он кончился. */
+  private createScenario(map: MapData, enemies: MapEnemies): void {
+    const locationId = this.locationId;
+    if (!locationId || !hasGame() || !scenarioFor(locationId)) return;
+    new MapScenario(this, {
+      locationId,
+      map,
+      enemies,
+      playerCell: () => ({ ...(this.step ? this.step.to : this.cell) }),
+      blocked: (x, y) => this.containerAt.has(idx(map, x, y)) || this.occupiedAt(x, y),
+      spawnAllies: (ids, near) => this.spawnAllies(ids, near),
+      engaged: () => !!this.combat?.engaged,
+      overlayOpen: () => this.overlayOpen(),
+      ambush: (list) => {
+        // Игрок мог быть посреди шага: бой начинается с клетки, куда он шёл.
+        if (this.step) {
+          this.cell = this.step.to;
+          this.step = undefined;
+          this.placePlayer(this.cell.x, this.cell.y);
+        }
+        this.clearPath();
+        this.pendingOpen = undefined;
+        this.combat?.ambush(list);
+      },
+      refreshFov: () => this.updateFov(this.step ? this.step.to : this.cell),
+      rebuild: () => {
+        this.saveLocation();
+        this.scene.restart({ locationId, fromWorld: false } satisfies LocalMapData);
+      },
+    });
+  }
+
+  /** Сюжетные отряды главы: выходят и уходят по флагам, разбитые — ставят свой флаг (docs/story/forces.md). */
+  private createForces(map: MapData, enemies: MapEnemies): MapForces | undefined {
+    const def = this.locationDef();
+    const spec = def && storyLocationSpec(def.id);
+    if (!def || !(spec?.forces || spec?.allies || spec?.forceMods)) return undefined;
+    const forces = new MapForces({
+      def,
+      map,
+      enemies,
+      killed: killedSet(this.savedDiff()),
+      corpses: () => this.containers,
+      blocked: (x, y) =>
+        this.containerAt.has(idx(map, x, y)) ||
+        !!this.npcs?.occupied(x, y) ||
+        (x === this.cell.x && y === this.cell.y) ||
+        !!def.pois?.some((p) => p.x === x && p.y === y),
+      spawnAllies: (ids, near) => this.spawnAllies(ids, near),
+      inCombat: () => !!this.combat?.active,
+    });
+    const sync = (): void => {
+      forces.sync();
+      if (this.fog) enemies.updateVisibility(this.fog);
+    };
+    const offs = [gameEvents.on('flagChanged', ({ name }) => isForceFlag(name) && sync()), combatEvents.on('combatEnd', sync)];
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => offs.forEach((off) => off()));
+    return forces;
+  }
+
   /** Эффекты карты (M7, src/scenes/map/MapFx.ts). */
   private createMapFx(map: MapData): MapFx {
     return new MapFx(
@@ -1210,6 +1292,7 @@ export class LocalMapScene extends Phaser.Scene {
     this.enemies?.list.forEach((e, i) => {
       if (i < this.spawnCount && !e.c.alive) killed.push(spawnKillId(e.groupId, i));
     });
+    if (this.forces) killed.push(...this.forces.killedIds());
     const pos = this.step ? this.step.to : this.cell;
     writeLocationDiff(locationDiff(this.locationId), { containers: this.containers, killed, explored: this.fog.explored, playerPos: pos });
   }

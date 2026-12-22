@@ -1,0 +1,8 @@
+[
+  {"id": "ch2_mother_static", "name": "Мать Помеха", "title": "вождь Слушающих", "sprite": "npc-old-coat", "faction": "voice", "dialogue": "ch2_mother_static", "essential": true, "lines": ["Не перебивай Его.", "Треск не врёт. Врут слова."]},
+  {"id": "ch2_static_child", "name": "Ися", "title": "девочка, которая слышит", "sprite": "npc-plain-fair", "faction": "voice", "dialogue": "ch2_static_child", "essential": true, "lines": ["Тс-с. Сейчас будет пауза.", "Он всегда опаздывает."]},
+  {"id": "ch2_scav_lark", "name": "Жаворонок", "title": "разведчица Ржавых", "sprite": "npc-villager-4", "faction": "rust", "dialogue": "ch2_scav_lark", "essential": true, "lines": ["Не наступи на провод. Он мой.", "Уши бесплатно, остальное по прайсу."]},
+  {"id": "ch2_quartermaster", "name": "Тихон", "title": "кладовщик стана", "sprite": "npc-hooded", "faction": "voice", "dialogue": "ch2_quartermaster", "essential": true, "trader": {"lootTable": "ch2_shop_stan", "money": 450}, "lines": ["Тише. Сдача тоже тихо.", "Обет у меня по чётным."]},
+  {"id": "ch2_keeper_dorn", "name": "Хранитель Дорн", "title": "глава экспедиции Ордена", "sprite": "npc-scribe", "faction": "order", "dialogue": "ch2_keeper_dorn", "essential": true, "trader": {"lootTable": "ch2_shop_order", "money": 500}, "lines": ["Кратко. Журнал не резиновый.", "Записано."]},
+  {"id": "ch2_ash_hermit", "name": "Пепельный отшельник", "title": "старик из трубы", "sprite": "npc-bearded-light", "faction": "settlers", "dialogue": "ch2_ash_hermit", "essential": true, "trader": {"lootTable": "ch2_shop_hermit", "money": 200}, "lines": ["Рот закрывай на ветру!", "Не дыши пока."]}
+]

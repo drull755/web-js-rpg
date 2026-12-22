@@ -10,6 +10,13 @@ VAR clue_vik_marta = false      // Vik realized Marta knows the end of the messa
 === radio_vik ===
 # speaker: Vik
 # portrait: radio_vik
+// Chapter 8: siege and lines after it (ch8/well.ink).
+{ ch8_siege():
+    -> ch8_vik
+}
+{ get_flag("ch8_siege_over"):
+    -> ch8_vik_after ->
+}
 { get_flag("act1_done"):
     -> epilogue
 }
@@ -46,9 +53,16 @@ VAR clue_vik_marta = false      // Vik realized Marta knows the end of the messa
     -> tower_log
 + {quest_status("main_03_truth") == "active"} [About the bunker…]
     -> after_bunker
+* {get_flag("clue_nabat_alive")} [There was a terminal under the Order’s book. A military network, Nabat. It’s alive.]
+    Vik slowly turns the dial down to the very edge of the band, where there was always a hum. Listens. Takes off the headphones.
+    “So there’s someone worse than the Voice? I thought it was a transformer. Seven years I thought that. And it turns out it’s breathing.”
+    -> hub
 * {attr("int") <= 3} [This Voice, is it pretty?]
     Vik looks at you over his headphones like you just asked him to marry the receiver.
     “It’s even. Even and polite. Like a debt collector.” Then, quieter: “Pretty voices out here always mean trouble.”
+    -> hub
+* {get_flag("clue_choir_minds")} [I know what the Choir is. It’s people in pods.]
+    -> ch4_vik_choir ->
     -> hub
 + [See you. #exit]
     “Sure. If you see copper wire anywhere, it’s mine. I saw it first.”
@@ -153,6 +167,4 @@ Vik leafs through the swollen pages, lips moving.
   - "conspire": Vik turns a knob without looking at you. “The Voice is back on the air. Louder. You know why, don’t you? Fine. Don’t tell me.”
   - else: Vik nods to you. “Quiet on the air today.”
 }
-“Listen. Something new showed up at the edge of the band. Not the Voice. Someone’s answering it.”
-(End of Act 1. Act 2 is in development.)
--> hub
+-> ch2_vik

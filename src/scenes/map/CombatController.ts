@@ -14,10 +14,12 @@ import { findPath } from '../../rules/pathfinding';
 import type { Action, BodyPart, CombatEvent, CombatMap, CombatState, Combatant, CombatantId, StatusId } from '../../rules/combat/types';
 import { combatEvents } from '../../ui/combatEvents';
 import { log, uiEvents } from '../../ui/events';
-import { type MapData, type Point } from '../../worldgen/types';
+import { Ground, type MapData, type Point } from '../../worldgen/types';
 import { CombatFx, cellCenter, dur } from './CombatFx';
 import { getItemDef, isWeapon } from '../../model/content';
 import { activeWeapon, findStack } from '../../model/inventory';
+import { addRadiation, radiationLevel, tickEffects } from '../../model/effects';
+import { attackCells, collateral } from '../../rules/combat/area';
 import { isMechanical } from '../../rules/combat/enemies';
 import { dustPreset } from '../../fx/particles';
 import type { MapEnemies, MapEnemy } from './Enemies';
@@ -55,6 +57,7 @@ const STATUS_NAMES: Readonly<Record<StatusId, string>> = tRecord({
   crippledLeg: 'combat.fx.crippledLeg',
   crippledHead: 'combat.fx.crippledHead',
   prone: 'combat.fx.prone',
+  blinded: 'combat.fx.blinded',
 });
 
 /** Пауза между действиями ИИ, мс (при 1×). */
@@ -80,6 +83,10 @@ export class CombatController {
   private busy = false;
   private target?: CombatantId;
   private preview?: { goal: Point; path: Point[] };
+  /** Режим броска: предмет с пояса и выбранная клетка (второй тап по ней — применить). */
+  private throwing?: { uid: string; cell?: Point };
+  /** Клетки, которые накроет выбранная атака. */
+  private readonly areaGfx: Phaser.GameObjects.Graphics;
   private readonly pathGfx: Phaser.GameObjects.Graphics;
   private readonly pathText: Phaser.GameObjects.Text;
   private readonly offs: (() => void)[] = [];
@@ -99,6 +106,7 @@ export class CombatController {
     this.fx = new CombatFx(scene, (id) => this.sprite(id));
     this.overlay = new AbilityOverlay(scene);
     this.pathGfx = scene.add.graphics().setDepth(PATH_DEPTH);
+    this.areaGfx = scene.add.graphics().setDepth(PATH_DEPTH - 0.01);
     this.pathText = scene.add
       .text(0, 0, '', {
         fontFamily: 'system-ui, sans-serif',
@@ -160,6 +168,7 @@ export class CombatController {
    */
   checkNoticed(only?: MapEnemy): boolean {
     if (this.active || this.dead) return false;
+    if (!only) this.outsideStep();
     const me = this.playerSnapshot();
     const list = only ? [only] : this.host.enemies.alive();
     const noticed = list.filter((e) => e.c.alive && api.checkAwareness(e.c, me, this.cmap, this.rng));
@@ -171,12 +180,33 @@ export class CombatController {
     return true;
   }
 
+  /** Шаг игрока вне боя — ход для препаратов; радиоактивная лужа под ногами облучает. */
+  private outsideStep(): void {
+    const c = getPlayer().character;
+    const gone = tickEffects(c);
+    for (const item of gone) log(tr('combat.log.effectGone', { item }));
+    const p = this.host.playerCell();
+    const before = radiationLevel(c);
+    const wet = this.host.map.ground[p.y * this.host.map.width + p.x] === Ground.ToxicPuddle;
+    if (wet) addRadiation(c, 1);
+    if (radiationLevel(c) > before) log(tr('map.radiation'));
+    if (wet || gone.length) notifyPlayerChanged();
+  }
+
   /** Игрок тапнул по врагу вне боя: атака, внезапная, если враг не знает об игроке. */
   attackFromPeace(enemy: MapEnemy): void {
     if (this.active || this.dead) return;
     const surprise = !enemy.c.aware;
     log(tr(surprise ? 'combat.log.attackSurprise' : 'combat.log.attackOpen', { name: enemy.c.name }));
     void this.begin([enemy], surprise, enemy.c.id);
+  }
+
+  /** Сценарная волна (src/scenes/map/Scenario.ts): враги знают об игроке и нападают сразу. */
+  ambush(list: MapEnemy[]): void {
+    if (this.active || this.dead || list.length === 0) return;
+    for (const e of list) e.c.aware = true;
+    log(tr('combat.log.spotted', { name: list[0]!.c.name }));
+    void this.begin(list, false);
   }
 
   /** Игрок вне боя, для проверок (позиция — текущая клетка). */
@@ -365,6 +395,10 @@ export class CombatController {
   onTap(cell: Point): void {
     if (!this.active || this.inputLocked) return;
     const s = this.state!;
+    if (this.throwing) {
+      this.throwTap(cell);
+      return;
+    }
     const enemy = Object.values(s.combatants).find(
       (c) => c.alive && c.id !== api.PLAYER_ID && c.pos.x === cell.x && c.pos.y === cell.y && !c.hidden && !c.ab?.burrowed,
     );
@@ -417,8 +451,83 @@ export class CombatController {
 
   private clearPreview(): void {
     this.preview = undefined;
+    this.throwing = undefined;
+    this.areaGfx.clear();
     this.pathGfx.clear();
     this.pathText.setVisible(false);
+  }
+
+  // ── Бросок и площадь ───────────────────────────────────────────
+
+  /** Подсветить клетки: оранжевые — накроет, красные — накроет вас или своих, серые — применить нельзя. */
+  private drawArea(cells: readonly Point[], allowed: boolean): void {
+    const g = this.areaGfx;
+    g.clear();
+    for (const p of cells) {
+      const own = Object.values(this.state?.combatants ?? {}).some((c) => c.alive && sideOf(c.faction) === 'player' && c.pos.x === p.x && c.pos.y === p.y);
+      const color = !allowed ? 0x909090 : own ? 0xff3020 : 0xff9020;
+      const c = cellCenter(p);
+      g.fillStyle(color, own ? 0.5 : 0.3).fillRect(c.x - 8, c.y - 8, 16, 16);
+      g.lineStyle(1, color, 0.9).strokeRect(c.x - 7.5, c.y - 7.5, 15, 15);
+    }
+  }
+
+  /** Площадь активного оружия по выбранной цели. */
+  private drawWeaponArea(): void {
+    if (this.throwing) return;
+    this.areaGfx.clear();
+    const s = this.state;
+    const me = this.player;
+    const t = this.target ? s?.combatants[this.target] : undefined;
+    const w = me && activeWeapon(me.inventory);
+    const def = w && getItemDef(w.defId);
+    if (!s || !me || !t || !this.isPlayerTurn() || !def || !isWeapon(def)) return;
+    const cells = def.chain ? [t.pos, ...collateral(s, this.cmap, me, def, me.pos, t.pos, t.id).map((c) => c.pos)] : attackCells(this.cmap, me.pos, t.pos, def);
+    if (cells.length) this.drawArea(cells, api.preview(s, this.cmap, me.id, t.id).allowed);
+  }
+
+  /** Взять гранату, мину или заряд с пояса: дальше — выбор клетки. */
+  private startThrow(uid: string): void {
+    const again = this.throwing?.uid === uid;
+    const at = this.target ? this.state?.combatants[this.target]?.pos : undefined;
+    this.clearPreview();
+    if (again) {
+      log(tr('combat.throw.cancel'));
+      this.drawWeaponArea();
+      return;
+    }
+    const st = this.player && findStack(this.player.inventory, uid);
+    if (!st) return;
+    // Карточка цели закрывает часть карты и съедает тапы — на время броска её нет.
+    this.selectTarget(undefined);
+    this.throwing = { uid };
+    log(tr('combat.throw.pick', { item: getItemDef(st.defId).name }));
+    if (at) this.throwTap(at);
+  }
+
+  private throwTap(cell: Point): void {
+    const s = this.state!;
+    const me = this.player!;
+    const th = this.throwing!;
+    const pv = api.previewItemAt(s, this.cmap, me.id, th.uid, cell);
+    if (th.cell && th.cell.x === cell.x && th.cell.y === cell.y) {
+      if (!pv.allowed) {
+        log(pv.reason ?? tr('combat.err.cantThrow'));
+        return;
+      }
+      void this.playerAction({ type: 'useItem', itemUid: th.uid, cell });
+      return;
+    }
+    th.cell = cell;
+    const def = getItemDef(findStack(me.inventory, th.uid)!.defId);
+    const cells = isWeapon(def) ? attackCells(this.cmap, me.pos, cell, def) : [];
+    this.drawArea(cells.length ? cells : [cell], pv.allowed);
+    const c = cellCenter(cell);
+    this.pathText
+      .setText(pv.allowed ? tr('combat.throw.chance', { n: pv.hitChance, ap: pv.apCost }) : (pv.reason ?? ''))
+      .setColor(pv.allowed ? '#ffe080' : '#ff7060')
+      .setPosition(c.x, c.y - 8)
+      .setVisible(true);
   }
 
   private selectTarget(id: CombatantId | undefined): void {
@@ -428,6 +537,7 @@ export class CombatController {
       if (this.target !== undefined) combatEvents.emit('targetSelected', null);
       this.target = undefined;
       this.highlightTarget();
+      this.drawWeaponArea();
       return;
     }
     this.target = t.id;
@@ -438,6 +548,7 @@ export class CombatController {
       targetId: t.id, name: t.name, hp: t.hp, maxHp: t.maxHp, preview: api.preview(s, this.cmap, api.PLAYER_ID, t.id), creature,
       canStun: !!me && canStun(me, t),
     });
+    this.drawWeaponArea();
   }
 
   private highlightTarget(): void {
@@ -464,6 +575,11 @@ export class CombatController {
       log(tr('combat.log.beltEmpty'));
       return;
     }
+    const def = getItemDef(findStack(p.inventory, uid)?.defId ?? '');
+    if (isWeapon(def)) {
+      if (this.active && !this.inputLocked) this.startThrow(uid);
+      return;
+    }
     await this.playerAction({ type: 'useItem', itemUid: uid });
   }
 
@@ -483,6 +599,7 @@ export class CombatController {
     this.busy = true;
     this.clearPreview();
     await this.apply(action);
+    if (action.type === 'useItem') notifyPlayerChanged(); // мина и заряд уходят с пояса без события itemUsed
     this.busy = false;
     const s = this.state;
     if (!s) return;
@@ -648,8 +765,10 @@ export class CombatController {
         const dist = Math.max(Math.abs(from.x - to.x), Math.abs(from.y - to.y));
         const miss = CombatController.missed(all, index);
         if (this.explosive) {
-          await this.fx.lob(from, to);
-          await this.fx.explosion(to);
+          // Взрыв по площади придёт своим событием `blast` — туда, куда граната упала на самом деле.
+          const blast = blastAfter(all, index);
+          await this.fx.lob(from, blast ?? to);
+          if (!blast) await this.fx.explosion(to);
         } else if (dist <= 1) await this.fx.lunge(spr, to);
         else await this.fx.shot(from, to, ev.shots, miss);
         break;
@@ -753,6 +872,10 @@ export class CombatController {
     this.syncAbilities();
     const at = this.posOf(ev.who);
     switch (ev.kind) {
+      case 'blast':
+      case 'mineBlast':
+        if (ev.at && this.host.isVisible(ev.at)) await this.fx.explosion(ev.at);
+        break;
       case 'phase': {
         const spr = this.sprite(ev.who);
         if (at && this.seen(ev.who)) {
@@ -820,6 +943,16 @@ export class CombatController {
     this.offs.length = 0;
     this.overlay.destroy();
   }
+}
+
+/** Куда упал заряд атаки `i`: ближайшее событие взрыва до следующей атаки. */
+function blastAfter(events: readonly CombatEvent[], i: number): Point | undefined {
+  for (let k = i + 1; k < events.length; k++) {
+    const e = events[k]!;
+    if (e.type === 'attack') return undefined;
+    if (e.type === 'ability' && (e.kind === 'blast' || e.kind === 'zone') && e.at) return e.at;
+  }
+  return undefined;
 }
 
 /** Действие — бросок взрывчатки или выстрел оружием со взрывным уроном. */

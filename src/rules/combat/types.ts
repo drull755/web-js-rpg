@@ -6,7 +6,7 @@
  * Принцип: View отправляет Action в движок, движок возвращает массив CombatEvent,
  * View проигрывает их по очереди (анимации), затем запрашивает следующее действие.
  */
-import type { Character, DamageType, Inventory, Modifier } from '../../model/types';
+import type { AttackTraits, Character, DamageType, Inventory, Modifier } from '../../model/types';
 import type { Point } from '../../worldgen/types';
 
 export type CombatantId = string;
@@ -23,7 +23,7 @@ export function sideOf(f: Faction): Side {
 export type BodyPart = 'torso' | 'head' | 'eyes' | 'leftArm' | 'rightArm' | 'leftLeg' | 'rightLeg';
 export const BODY_PARTS: readonly BodyPart[] = ['torso', 'head', 'eyes', 'leftArm', 'rightArm', 'leftLeg', 'rightLeg'];
 
-export type StatusId = 'bleeding' | 'poisoned' | 'stunned' | 'crippledArm' | 'crippledLeg' | 'crippledHead' | 'prone';
+export type StatusId = 'bleeding' | 'poisoned' | 'stunned' | 'crippledArm' | 'crippledLeg' | 'crippledHead' | 'prone' | 'blinded';
 
 export interface StatusEffect {
   id: StatusId;
@@ -78,6 +78,8 @@ export interface SummonDef {
   first?: number;
   /** Доля ОЗ призванного (build: 0.5). */
   hpFraction?: number;
+  /** Только с этой фазы босса (1 — исходная, 2 — после первого перехода…). */
+  phase?: number;
 }
 /** `net`: бросок сети, цель теряет `apLoss` ОД в начале своего следующего хода. */
 export interface NetDef {
@@ -219,6 +221,8 @@ export interface EnemyAbilities {
   zone?: PeriodicZoneDef;
   burrow?: BurrowDef;
   phases?: PhaseDef[];
+  /** Неуязвим, пока жив хоть один враг `enemy` его стороны; когда их нет — ОЗ не выше доли `hp`. */
+  guardedBy?: { enemy: string; hp?: number };
   telegraph?: TelegraphDef;
   mines?: MinesDef;
   priorityTarget?: boolean;
@@ -240,6 +244,38 @@ export interface EnemyAbilities {
   alpha?: number;
   /** Попадание отнимает ОД в начале следующего хода цели (как сеть). */
   slowOnHit?: { apLoss: number };
+  secondaryAttack?: SecondaryAttack;
+  blind?: BlindDef;
+  /** Буря не мешает: ни обзору, ни стрельбе. */
+  ignoresStorm?: boolean;
+  /** Носит с собой два таких метательных предмета. */
+  throws?: string;
+  /** Лечит людей: носит бинты. */
+  heals?: boolean | 'humans';
+  /** Облучение, которое игрок получает от каждого попадания. */
+  radOnHit?: number;
+}
+
+/** Естественная атака: когти, встроенный ствол. `shots` — очередь за ту же цену. Свойства — как у оружия. */
+export interface NaturalAttack extends AttackTraits {
+  name: string;
+  damage: DamageRange;
+  damageType: DamageType;
+  apCost: number;
+  range: number;
+  shots?: number;
+}
+/** `secondaryAttack`: вторая атака; какой бить, ИИ решает по ситуации. */
+export interface SecondaryAttack extends NaturalAttack {
+  /** Доступна с этой фазы (индекс в `phases`); нет поля — всегда. */
+  fromPhase?: number;
+}
+/** `blind`: раз в `every` ходов ослепляет цель: Восприятие и обзор −`per` на `turns` ходов. */
+export interface BlindDef {
+  range: number;
+  every: number;
+  per: number;
+  turns: number;
 }
 
 /** Описание типа врага в content/enemies/*.json. */
@@ -256,7 +292,7 @@ export interface EnemyDef extends EnemyAbilities {
   skills: Partial<Record<string, number>>;
   maxHp: number;
   /** Естественная атака для зверей (если нет оружия). */
-  naturalAttack?: { name: string; damage: { min: number; max: number }; damageType: DamageType; apCost: number; range: number };
+  naturalAttack?: NaturalAttack;
   /** Снаряжение: id предметов, оружие надевается в weapon1. */
   equipment: string[];
   /** Природная броня. */
@@ -289,7 +325,8 @@ export interface Combatant {
   inventory: Inventory;
   enemyDefId?: string;
   ai?: AiProfile;
-  naturalAttack?: EnemyDef['naturalAttack'];
+  naturalAttack?: NaturalAttack;
+  secondaryAttack?: SecondaryAttack;
   naturalArmor?: EnemyDef['armor'];
   sight: number;
   /** Текущий кадр и оттенок (меняются фазами босса); нет — из EnemyDef. */
@@ -299,6 +336,8 @@ export interface Combatant {
   hidden?: boolean;
   /** Оглушён (nonLethal): alive = false, но не убит — нет трупа с лутом, счётчик милосердия. */
   downed?: boolean;
+  /** Поправка атак от сюжета локации (zones.json → forceMods): множитель урона, −ОД цели при попадании. */
+  mods?: { damage?: number; apLoss?: number };
   /** Рантайм боевых возможностей (только движок, src/rules/combat/abilities.ts). */
   ab?: AbilityRuntime;
 }
@@ -311,10 +350,15 @@ export interface AbilityRuntime {
   last: Record<string, number>;
   /** Сколько раз за бой. */
   uses: Record<string, number>;
+  /** Призыв отключён сюжетом (suppressSummons). */
+  noSummon?: boolean;
   /** Индекс последней включённой фазы (-1 — нет). */
   phase: number;
-  /** Потеря ОД в начале следующего хода (сеть). */
+  /** Потеря ОД в начале следующего хода и её причина: сеть, холод, ЭМИ. */
   apLoss?: number;
+  apLossBy?: 'net' | 'cold' | 'emp' | 'shock';
+  /** Сколько ОД на этом ходу отнял холод (грелка возвращает). */
+  slowed?: number;
   /** Бесплатных шагов на этот ход (рывок). */
   freeSteps?: number;
   /** Неуязвим (под землёй). */
@@ -358,6 +402,8 @@ export interface Telegraph {
   damage: DamageRange;
   damageType: DamageType;
   kind: 'strike' | 'burrow';
+  /** Заряд игрока: ИИ его не замечает, свойства — у предмета. */
+  traits?: AttackTraits;
 }
 
 export interface Mine {
@@ -367,6 +413,8 @@ export interface Mine {
   damageType: DamageType;
   detectPer: number;
   detectItem?: string;
+  /** Свойства мины-предмета: только машины, радиус, оглушение. */
+  traits?: AttackTraits;
 }
 
 export interface CombatState {
@@ -390,9 +438,10 @@ export interface CombatState {
 
 export type Action =
   | { type: 'move'; path: Point[] }
-  | { type: 'attack'; target: CombatantId; aimed?: BodyPart; burst?: boolean; /** «Оглушить» (ближний бой, цель с nonLethal). */ stun?: boolean }
+  | { type: 'attack'; target: CombatantId; aimed?: BodyPart; burst?: boolean; /** «Оглушить» (ближний бой, цель с nonLethal). */ stun?: boolean; /** Второй атакой (`secondaryAttack`). */ alt?: boolean }
   | { type: 'reload' }
-  | { type: 'useItem'; itemUid: string; target?: CombatantId }
+  /** `cell` — куда бросить гранату или поставить мину; `target` — в кого бросить, кого лечить. */
+  | { type: 'useItem'; itemUid: string; target?: CombatantId; cell?: Point }
   | { type: 'switchWeapon' }
   | { type: 'crouch' }
   | { type: 'endTurn' }
@@ -427,7 +476,7 @@ export type CombatEvent =
    * Сработала боевая возможность (§5.10). View пересинхронизирует из состояния: новые участники (`spawned`),
    * кадр и оттенок (фаза), видимость, клетки зон, ударов и мин.
    */
-  | { type: 'ability'; who: CombatantId; kind: AbilityEventKind; target?: CombatantId; log?: string; spawned?: CombatantId[] }
+  | { type: 'ability'; who: CombatantId; kind: AbilityEventKind; target?: CombatantId; log?: string; spawned?: CombatantId[]; /** Центр взрыва. */ at?: Point }
   | { type: 'reload'; who: CombatantId; log: string }
   | { type: 'itemUsed'; who: CombatantId; itemName: string; log: string }
   | { type: 'weaponSwitched'; who: CombatantId; log?: string }
@@ -439,7 +488,8 @@ export type CombatEvent =
 
 export type AbilityEventKind =
   | 'summon' | 'build' | 'decoys' | 'phase' | 'telegraph' | 'strike' | 'zone' | 'mine' | 'mineBlast'
-  | 'hide' | 'reveal' | 'repair' | 'net' | 'pull' | 'knockback' | 'lifesteal' | 'mark' | 'burrow' | 'emerge' | 'vanish';
+  | 'hide' | 'reveal' | 'repair' | 'net' | 'pull' | 'knockback' | 'lifesteal' | 'mark' | 'burrow' | 'emerge' | 'vanish'
+  | 'blast' | 'blind' | 'charge';
 
 /** Карта для правил: проходимость, прозрачность, укрытия. Реализует сцена/движок поверх MapData. */
 export interface CombatMap {

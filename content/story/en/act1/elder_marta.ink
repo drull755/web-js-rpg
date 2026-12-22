@@ -12,6 +12,12 @@ VAR marta_confessed = false
 === elder_marta ===
 # speaker: Elder Marta
 # portrait: elder_marta
+// Chapter 7: the letter “to the settlement by the well” (ch7/barracks.ink).
+-> ch7_marta_letter ->
+// Chapter 8: siege, return, home (ch8/well.ink).
+{ get_flag("ch7_done"):
+    -> ch8_marta
+}
 { get_flag("act1_done"):
     -> after_act
 }
@@ -190,7 +196,8 @@ Marta nods. Not gladly. Businesslike, as if you were talking about cleaning the 
 
 = act_end
 Somewhere to the northeast, twelve kilometers of dust away, a level voice with no breath behind it repeats its invitation. Or stays silent. You know which of the two is your doing.
-(End of Act 1. Act 2 is in development.)
+Vik comes running toward the awning, tripping over his own cord. He’s waving the headphones and shouting something about the north. Marta looks at him, then at you.
+“Go. I think it’s for you again.”
 -> END
 
 = after_act
@@ -200,8 +207,7 @@ Somewhere to the northeast, twelve kilometers of dust away, a level voice with n
   - "conspire": “Cells are at Kos’s. Two. Same as always.” Marta straightens the notched stick. “And don’t look at the tower when you walk past. People notice.”
   - else: Marta nods to you.
 }
-(Act 2 is in development.)
--> END
+-> ch2_marta
 
 // How many clues against Marta the player has gathered (before the twist).
 === function act1_clues() ===

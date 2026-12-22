@@ -1,0 +1,94 @@
+{
+  "id": "ch3_side_crane_race",
+  "title": "Гонка кранов",
+  "giverName": "Букмекер",
+  "summary": "Два портовых погрузчика, одна прямая, ставки до двухсот. «Вдова» всегда приходит первой.",
+  "stages": [
+    {
+      "id": "race",
+      "description": "Поставить на «Красавицу» — или сперва помочь ей победить.",
+      "objectives": [
+        {
+          "id": "won",
+          "type": "flag",
+          "flag": "ch3_race_won",
+          "value": true,
+          "text": "Выиграть ставку на гонке погрузчиков"
+        },
+        {
+          "id": "lost",
+          "type": "flag",
+          "flag": "ch3_race_lost",
+          "value": true,
+          "text": "Проиграть ставку",
+          "hidden": true
+        },
+        {
+          "id": "over",
+          "type": "flag",
+          "flag": "ch3_race_over",
+          "value": true,
+          "text": "Досмотреть гонку",
+          "hidden": true
+        }
+      ],
+      "next": [
+        {
+          "when": {
+            "objective": "won"
+          },
+          "complete": "won"
+        },
+        {
+          "when": {
+            "objective": "lost"
+          },
+          "complete": "lost"
+        },
+        {
+          "complete": "watched"
+        }
+      ],
+      "mode": "anyOf"
+    }
+  ],
+  "outcomes": {
+    "won": {
+      "title": "«Красавица» пришла первой",
+      "effects": [
+        {
+          "type": "xp",
+          "amount": 300
+        },
+        {
+          "type": "rep",
+          "faction": "rust",
+          "delta": 5
+        }
+      ]
+    },
+    "lost": {
+      "title": "«Вдова» опять первая",
+      "effects": [
+        {
+          "type": "xp",
+          "amount": 100
+        }
+      ]
+    },
+    "watched": {
+      "title": "Хорошая гонка, целые карманы",
+      "effects": [
+        {
+          "type": "xp",
+          "amount": 100
+        }
+      ]
+    }
+  },
+  "locations": {
+    "ch3_hook_market": {
+      "name": "Крюк"
+    }
+  }
+}

@@ -1,0 +1,423 @@
+{
+  "id": "ch10_main_on_air",
+  "title": "В эфире",
+  "giverName": "Регент",
+  "autoStart": "ch9_done",
+  "summary": "Последний эфир. Кто сядет в кресло оператора и что скажет миру?",
+  "onStart": [
+    {
+      "type": "flag",
+      "flag": "reveal_ch10_service_shafts",
+      "value": true
+    },
+    {
+      "type": "note",
+      "text": "Перед спуском стоит попрощаться у костра. Потом может не быть."
+    }
+  ],
+  "stages": [
+    {
+      "id": "cathedral",
+      "description": "Спуститься в Зал хора: через Собор капсул (подъёмник) или служебными шахтами.",
+      "objectives": [
+        {
+          "id": "hall",
+          "type": "goto",
+          "location": "ch10_core_hall",
+          "text": "Добраться до Зала хора"
+        }
+      ],
+      "next": [
+        {
+          "when": {
+            "gender": "f"
+          },
+          "stage": "capture"
+        },
+        {
+          "stage": "officer"
+        }
+      ]
+    },
+    {
+      "id": "capture",
+      "description": "«Набат» хочет тебя живой.",
+      "onEnter": [
+        {
+          "type": "flag",
+          "flag": "ch10_g_capture_mode",
+          "value": true
+        },
+        {
+          "type": "note",
+          "text": "«Набат»: «Оператор двести тринадцать нужна живой». Его машины в шахте бьют разрядом: слабее, но отнимают силы."
+        }
+      ],
+      "objectives": [
+        {
+          "id": "mode",
+          "type": "flag",
+          "flag": "ch10_g_capture_mode",
+          "value": true,
+          "text": "Понять, чего он хочет"
+        }
+      ],
+      "next": [
+        {
+          "stage": "nabat"
+        }
+      ]
+    },
+    {
+      "id": "officer",
+      "description": "«Набат» считает тебя солдатом.",
+      "onEnter": [
+        {
+          "type": "flag",
+          "flag": "ch10_g_officer",
+          "value": true
+        },
+        {
+          "type": "note",
+          "text": "«Набат»: «Отказ равен дезертирству». Его машины в шахте бьют насмерть."
+        }
+      ],
+      "objectives": [
+        {
+          "id": "mode",
+          "type": "flag",
+          "flag": "ch10_g_officer",
+          "value": true,
+          "text": "Понять, чего он хочет"
+        }
+      ],
+      "next": [
+        {
+          "stage": "nabat"
+        }
+      ]
+    },
+    {
+      "id": "nabat",
+      "mode": "anyOf",
+      "description": "Пока «Набат» работает, последнее слово за ним. Уничтожить ядро в шахте, переспорить его по микрофону, отрезать с пульта контуров или обойти служебными шахтами.",
+      "objectives": [
+        {
+          "id": "fight",
+          "type": "flag",
+          "flag": "ch10_core_down",
+          "value": true,
+          "text": "Уничтожить ядро «Набата» в шахте"
+        },
+        {
+          "id": "talk",
+          "type": "flag",
+          "flag": "ch10_way_talk",
+          "value": true,
+          "text": "Или убедить его по микрофону, что война кончилась"
+        },
+        {
+          "id": "split",
+          "type": "flag",
+          "flag": "ch10_way_split",
+          "value": true,
+          "text": "Или отрезать его контур (нужна программа Льва)"
+        },
+        {
+          "id": "shafts",
+          "type": "flag",
+          "flag": "ch10_way_shafts",
+          "value": true,
+          "text": "Или пройти к креслу служебными шахтами"
+        },
+        {
+          "id": "join",
+          "type": "flag",
+          "flag": "ch10_voice_down",
+          "value": true,
+          "text": "Или передать ему контур «Хор»",
+          "hidden": true
+        }
+      ],
+      "next": [
+        {
+          "when": {
+            "objective": "talk"
+          },
+          "stage": "seat"
+        },
+        {
+          "when": {
+            "objective": "split"
+          },
+          "stage": "seat"
+        },
+        {
+          "when": {
+            "objective": "shafts"
+          },
+          "stage": "seat"
+        },
+        {
+          "when": {
+            "objective": "join"
+          },
+          "stage": "joined"
+        },
+        {
+          "stage": "felled"
+        }
+      ]
+    },
+    {
+      "id": "joined",
+      "description": "Голос замолчал. Контур у «Набата».",
+      "onEnter": [
+        {
+          "type": "flag",
+          "flag": "ch10_way",
+          "value": "join"
+        },
+        {
+          "type": "flag",
+          "flag": "ch10_way_join",
+          "value": true
+        }
+      ],
+      "objectives": [
+        {
+          "id": "way",
+          "type": "flag",
+          "flag": "ch10_way_join",
+          "value": true,
+          "text": "Контур передан"
+        }
+      ],
+      "next": [
+        {
+          "stage": "seat"
+        }
+      ]
+    },
+    {
+      "id": "felled",
+      "description": "Ядро «Набата» разбито.",
+      "onEnter": [
+        {
+          "type": "flag",
+          "flag": "ch10_way",
+          "value": "fight"
+        },
+        {
+          "type": "flag",
+          "flag": "ch10_way_fight",
+          "value": true
+        },
+        {
+          "type": "flag",
+          "flag": "ch10_nabat_down",
+          "value": true
+        }
+      ],
+      "objectives": [
+        {
+          "id": "way",
+          "type": "flag",
+          "flag": "ch10_way_fight",
+          "value": true,
+          "text": "Ядро разбито"
+        }
+      ],
+      "next": [
+        {
+          "when": {
+            "flag": "ch9_split_possible"
+          },
+          "stage": "seat"
+        },
+        {
+          "stage": "unstable"
+        }
+      ]
+    },
+    {
+      "id": "unstable",
+      "description": "Вместе с «Набатом» умер иммунитет сети.",
+      "onEnter": [
+        {
+          "type": "flag",
+          "flag": "ch10_choir_unstable",
+          "value": true
+        },
+        {
+          "type": "note",
+          "text": "Лев предупреждал: без второго контура «Хор» рассыплется за год."
+        }
+      ],
+      "objectives": [
+        {
+          "id": "way",
+          "type": "flag",
+          "flag": "ch10_choir_unstable",
+          "value": true,
+          "text": "Огоньки над залом мигнули"
+        }
+      ],
+      "next": [
+        {
+          "stage": "seat"
+        }
+      ]
+    },
+    {
+      "id": "seat",
+      "description": "Кресло оператора в Зале хора. Решётку на вершине ещё можно настроить, чтобы услышали все.",
+      "objectives": [
+        {
+          "id": "chair",
+          "type": "flag",
+          "flag": "ch10_seated",
+          "value": true,
+          "text": "Сесть в кресло оператора"
+        },
+        {
+          "id": "summit",
+          "type": "flag",
+          "flag": "ch10_summit_tuned",
+          "value": true,
+          "text": "Настроить вершинную решётку",
+          "optional": true
+        }
+      ],
+      "next": [
+        {
+          "stage": "air"
+        }
+      ]
+    },
+    {
+      "id": "air",
+      "mode": "anyOf",
+      "description": "Горит лампа «ЭФИР».",
+      "objectives": [
+        {
+          "id": "new_air",
+          "type": "flag",
+          "flag": "ending_new_air",
+          "value": true,
+          "text": "Сказать последнее слово"
+        },
+        {
+          "id": "silence",
+          "type": "flag",
+          "flag": "ending_silence",
+          "value": true,
+          "text": "Сказать последнее слово",
+          "hidden": true
+        },
+        {
+          "id": "operator",
+          "type": "flag",
+          "flag": "ending_operator",
+          "value": true,
+          "text": "Сказать последнее слово",
+          "hidden": true
+        },
+        {
+          "id": "iron",
+          "type": "flag",
+          "flag": "ending_iron",
+          "value": true,
+          "text": "Сказать последнее слово",
+          "hidden": true
+        },
+        {
+          "id": "free_choir",
+          "type": "flag",
+          "flag": "ending_free_choir",
+          "value": true,
+          "text": "Сказать последнее слово",
+          "hidden": true
+        }
+      ],
+      "next": [
+        {
+          "when": {
+            "objective": "new_air"
+          },
+          "complete": "new_air"
+        },
+        {
+          "when": {
+            "objective": "operator"
+          },
+          "complete": "operator"
+        },
+        {
+          "when": {
+            "objective": "iron"
+          },
+          "complete": "iron"
+        },
+        {
+          "when": {
+            "objective": "free_choir"
+          },
+          "complete": "free_choir"
+        },
+        {
+          "complete": "silence"
+        }
+      ]
+    }
+  ],
+  "outcomes": {
+    "new_air": {
+      "title": "Новый эфир: Голос говорит дальше и никого не зовёт"
+    },
+    "silence": {
+      "title": "Вечная тишина: замолчали оба"
+    },
+    "operator": {
+      "title": "Оператор: теперь говоришь ты"
+    },
+    "iron": {
+      "title": "Железный порядок: передача подтверждена"
+    },
+    "free_choir": {
+      "title": "Свободный хор: спящие просыпаются"
+    }
+  },
+  "onComplete": [
+    {
+      "type": "xp",
+      "amount": 3000
+    },
+    {
+      "type": "flag",
+      "flag": "ch10_done",
+      "value": true
+    }
+  ],
+  "locations": {
+    "ch10_capsule_cathedral": {
+      "name": "Собор капсул",
+      "kind": "bunker"
+    },
+    "ch10_core_hall": {
+      "name": "Зал хора",
+      "hidden": true
+    },
+    "ch10_nabat_silo": {
+      "name": "Шахта «Набата»",
+      "hidden": true
+    },
+    "ch10_summit_array": {
+      "name": "Вершинная решётка",
+      "hidden": true
+    },
+    "ch10_service_shafts": {
+      "name": "Служебные шахты"
+    }
+  }
+}

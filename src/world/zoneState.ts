@@ -12,10 +12,12 @@
  */
 import { t } from '../core/i18n';
 import { EventBus } from '../core/events';
+import { setSwamp } from '../model/effects';
 import { gameEvents, getGame, hasGame, setFlag } from '../model/game';
 import type { GameState, LocationDef, WorldMap } from '../model/gameState';
 import { setWeather } from '../rules/weather';
 import { log } from '../ui/events';
+import { evalFlagExpr } from '../worldgen/spawn';
 import { cellIndex } from './grid';
 import { locName } from './names';
 import { revealLocation } from './story';
@@ -23,6 +25,7 @@ import {
   ZONE_MAP_H,
   ZONE_MAP_W,
   ZONES,
+  storyLocationSpec,
   zoneAtCell,
   zoneOfStoryLocation,
   zoneOpenFlag,
@@ -56,7 +59,7 @@ export function isCellLocked(w: WorldMap, flags: Flags, x: number, y: number): b
   return !z || !isZoneUnlocked(flags, z);
 }
 
-/** Резерв вне зон: на карте виден, но закрыт «стеной гор». */
+/** Резерв вне зон: закрыт «стеной гор» всегда; на карте чёрный, как и закрытые зоны. */
 export const LOCKED_ZONE = 1;
 export const LOCKED_RESERVE = 2;
 
@@ -128,6 +131,9 @@ export function syncZones(game: GameState, opts: { announce?: boolean } = {}): Z
     if (z.unlockFlag && isZoneUnlocked(game.flags, z) && unlockZone(game, z)) {
       out.push(z);
       if (opts.announce) announce(z);
+    } else if (z.unlockFlag && isZoneUnlocked(game.flags, z)) {
+      // зона открыта раньше, а её входную локацию добавили в zones.json позже (upgradeWorld дописал её в мир)
+      for (const l of z.storyLocations) if (l.revealedOnUnlock) revealLocation(game.world, l.id);
     }
   }
   return out;
@@ -137,7 +143,10 @@ export function syncZones(game: GameState, opts: { announce?: boolean } = {}): Z
 export function applyLocationZone(game: GameState, id: string | undefined): void {
   const def = id ? game.world.locations[id] : undefined;
   const z = def ? locationZone(game.world, def) : undefined;
-  setWeather(z?.weather ?? null);
+  setSwamp(def ? game.world.cells[cellIndex(game.world, def.wx, def.wy)]?.biome === 'swamp' : false);
+  const own = id ? storyLocationSpec(id)?.weather : undefined;
+  const zoneWeather = z && (!z.weatherWhen || evalFlagExpr(z.weatherWhen, game.flags)) ? z.weather : null;
+  setWeather(own !== undefined ? own : zoneWeather);
   if (z && !game.flags[zoneSeenFlag(z.id)]) setFlag(zoneSeenFlag(z.id), true);
 }
 

@@ -28,11 +28,19 @@
     {
       "id": "return",
       "description": "В подвале тихо. Можно возвращаться к Борсу.",
+      "onEnter": [
+        {
+          "type": "flag",
+          "flag": "rat_nest_clear",
+          "value": true
+        }
+      ],
       "objectives": [
         {
           "id": "report",
           "type": "talk",
           "npc": "villager_bors",
+          "report": true,
           "text": "Доложить Борсу"
         }
       ],

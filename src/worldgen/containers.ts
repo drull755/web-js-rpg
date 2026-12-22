@@ -110,6 +110,12 @@ export function locationContainers(map: MapData, danger: number): ContainerState
   return out;
 }
 
+/** Лут зоны главы N (2–10): ящики — `chN_crate`, запертые — `chN_cache`. Остальное и глава 1 — как было. */
+export function chapterContainers(list: ContainerState[], chapter: number | undefined): ContainerState[] {
+  if (!chapter || chapter < 2) return list;
+  return list.map((c) => (c.lootTable === 'crate' ? { ...c, lootTable: c.locked ? `ch${chapter}_cache` : `ch${chapter}_crate` } : c));
+}
+
 /** Клетки, которые занимает контейнер (у горизонтальной машины — две). */
 export function containerCells(map: MapData, c: Pick<ContainerState, 'x' | 'y'>): Point[] {
   const cells: Point[] = [{ x: c.x, y: c.y }];

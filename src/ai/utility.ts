@@ -22,14 +22,15 @@ import type { CombatMapWithExits } from '../rules/combat/map';
 import type { HitParams } from '../rules/combat/rules';
 import { skillValue } from '../model/character';
 import { cellHazard, defOf } from '../rules/combat/abilities';
+import { BLAST_FALLOFF, collateral } from '../rules/combat/area';
 import { PLAYER_ID } from '../rules/combat/enemies';
 import { sideOf } from '../rules/combat/types';
 import { distanceField, pathTo, reachable, type Passable } from './grid';
 import { PROFILES, type ProfileWeights } from './profiles';
 import {
-  AIMED_EXTRA_AP, BLAST_RADIUS, CROUCH_AP, RELOAD_AP, SWITCH_AP,
+  AIMED_EXTRA_AP, CROUCH_AP, RELOAD_AP, SWITCH_AP,
   type AttackMode, type UsableItem,
-  attackModeOf, canWalk, chanceOf, cheb, damageEstimate, freeStepsOf, hasStatus, hitParams, isDry, meleeParams, otherSlot,
+  attackModeOf, canWalk, chanceOf, cheb, damageEstimate, freeStepsOf, hasStatus, hitParams, isDry, meleeParams, otherSlot, secondaryModeOf,
   standUpCost, stepCost, usableItems,
 } from './rulesBridge';
 
@@ -91,6 +92,8 @@ class Ctx {
   readonly items: UsableItem[];
   readonly active: AttackMode | null;
   readonly other: AttackMode | null;
+  /** Вторая естественная атака (`secondaryAttack`). */
+  readonly second: AttackMode | null;
   /** Основное оружие для дистанции: активное, или запасное, если в активном не осталось патронов вовсе. */
   readonly primary: AttackMode | null;
   /** Он же стоя: на другой клетке он уже не лежит (шаг поднимает). */
@@ -136,6 +139,7 @@ class Ctx {
       m && (!this.w.meleeOnly || m.melee || m.kind === 'natural' || m.kind === 'unarmed') ? m : null;
     this.active = ok(attackModeOf(self));
     this.other = ok(attackModeOf(self, otherSlot(self)));
+    this.second = ok(secondaryModeOf(self));
     this.primary = isDry(this.active) && !isDry(this.other) ? this.other : (this.active ?? this.other);
   }
 
@@ -177,6 +181,8 @@ class Ctx {
       if (a) list.push({ mode: a, switchAp: 0 });
       const o = attackModeOf(e, otherSlot(e));
       if (o) list.push({ mode: o, switchAp: SWITCH_AP });
+      const s = secondaryModeOf(e);
+      if (s) list.push({ mode: s, switchAp: 0 });
       this.enemyModes.set(e.id, list);
     }
     return list;
@@ -267,6 +273,29 @@ class Ctx {
     return best;
   }
 
+  /**
+   * Чего стоит задеть остальных атакой по площади из `p` в `at`: урон противникам минус двойной урон себе и своим.
+   * `chance` — общий шанс (у взрыва), иначе бросок на каждого оценивается отдельно.
+   */
+  private splash(m: AttackMode, p: Point, at: Point, primary: string, chance?: number): number {
+    const t = m.traits;
+    if (!t.area && !t.chain && !t.cloud) return 0;
+    // Себя на клетке P: копия с новой позицией, чтобы collateral видел её и в списке участников.
+    const me = { ...this.self, pos: p };
+    const state = { ...this.state, combatants: { ...this.state.combatants, [me.id]: me } };
+    let v = 0;
+    for (const o of collateral(state, this.map, me, t, p, at, primary)) {
+      let k = chance ?? 0;
+      if (chance === undefined) {
+        const hp = hitParams(this.state, this.map, this.self, m, p, o, o.pos, { skill: this.skill(this.self, m) });
+        k = hp ? chanceOf(hp) / 100 : 0;
+      } else if (!t.cloud) k *= BLAST_FALLOFF;
+      const dmg = Math.min(damageEstimate(this.state, this.self, m, o).avg, o.hp) * k;
+      v += isHostile(this.self, o) ? dmg : -2 * dmg;
+    }
+    return v;
+  }
+
   /** Атаки с клетки P на `ap` ОД: смена оружия/перезарядка при необходимости, лучшая цель и режим. */
   attacks(p: Point, ap: number): Activity {
     let best: Activity = NOTHING;
@@ -274,7 +303,7 @@ class Ctx {
       if (a.value > best.value) best = a;
     };
     const attackW = this.w.attack * (this.fleeing ? 0.3 : 1);
-    for (const [mode, switchAp] of [[this.active, 0], [this.other, SWITCH_AP]] as const) {
+    for (const [mode, switchAp, alt] of [[this.active, 0, false], [this.other, SWITCH_AP, false], [this.second, 0, true]] as const) {
       if (!mode) continue;
       const variants: { ap: number; loaded: number; reload: boolean }[] = [{ ap: ap - switchAp, loaded: mode.loaded, reload: false }];
       if (mode.usesAmmo && mode.reserve > 0 && mode.loaded < mode.magazine) {
@@ -309,11 +338,13 @@ class Ctx {
             if (n <= 0) continue;
             const per = (o.hit / 100) * damageEstimate(this.state, this.self, mode, t, o.aimed).value * o.shots;
             const dealt = Math.min(n * per, t.hp);
+            const side = n * this.splash(mode, p, t.pos, t.id, mode.traits.area?.shape === 'blast' ? 1 : undefined);
             // Добивание ценнее: убитый враг больше не стреляет.
-            const value = attackW * (dealt + 4 * (dealt / Math.max(1, t.hp)) ** 2);
+            const value = attackW * (dealt + 4 * (dealt / Math.max(1, t.hp)) ** 2 + side);
             const attack: Action = { type: 'attack', target: t.id };
             if (o.aimed) attack.aimed = o.aimed;
             if (o.burst) attack.burst = true;
+            if (alt) attack.alt = true;
             consider({
               value,
               first: firstOf(attack),
@@ -357,18 +388,15 @@ class Ctx {
         }
       } else if (item.throwable && w.grenade > 0 && !this.fleeing) {
         const m = item.throwable;
+        if (m.traits.placed) continue;
         for (const t of this.enemies) {
           const params = hitParams(this.state, this.map, self, m, p, t, t.pos, { skill: this.skill(self, m) });
           if (!params) continue;
-          let gain = 0;
-          let hits = 0;
-          for (const e of this.enemies) {
-            if (cheb(e.pos, t.pos) <= BLAST_RADIUS) {
-              gain += Math.min(damageEstimate(this.state, self, m, e).avg, e.hp);
-              hits++;
-            }
-          }
-          for (const a of this.allies) if (cheb(a.pos, t.pos) <= BLAST_RADIUS) gain -= 2 * damageEstimate(this.state, self, m, a).avg;
+          const side = this.splash(m, p, t.pos, t.id, 1);
+          let gain = Math.min(damageEstimate(this.state, self, m, t).avg, t.hp) + side;
+          const hits = side > 0 ? 2 : 1;
+          // Облако травит не один ход, но из него выходят.
+          if (m.traits.cloud) gain *= 1.5;
           // Граната тратится: по одиночной цели — только если она заметно лучше выстрела.
           if (hits < 2) gain *= 0.5;
           const value = w.grenade * (chanceOf(params) / 100) * gain;
@@ -420,7 +448,8 @@ export function evaluate(state: CombatState, map: CombatMap, selfId: CombatantId
     const left = ap - cost;
     const act = ctx.activity(p, left);
     const score = ctx.position(p) + act.value + ctx.dodge(left - act.used) - MOVE_PENALTY * cost;
-    if (cost === 0) {
+    // Не `cost === 0`: у рывка (`dash`) первые шаги бесплатны, но до клетки всё равно надо дойти.
+    if (reach.steps[i] === 0) {
       out.push({ action: act.first ?? { type: 'endTurn' }, score, label: act.first ? act.label : 'завершает ход' });
       if (act.first) out.push({ action: { type: 'endTurn' }, score: ctx.position(p) + ctx.dodge(ap), label: 'завершает ход' });
     } else {

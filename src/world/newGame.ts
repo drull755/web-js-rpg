@@ -7,7 +7,7 @@ import type { GameState } from '../model/gameState';
 import { setPlayer } from '../model/session';
 import type { PlayerState } from '../model/types';
 import { embedLegacyWorld, generateWorld, START_ID, upgradeWorld } from './generate';
-import { installStoryReveals } from './story';
+import { installStoryReveals, syncStoryReveals } from './story';
 import { installZones, syncZones } from './zoneState';
 
 /** Подключить генератор мира к newGame (зовётся при старте приложения). */
@@ -25,6 +25,7 @@ export function installWorldGenerator(): void {
         // мир до зон (24×16): встроить в zone_ch1 карты 96×64, затем дописать недостающие локации
         if (!embedLegacyWorld(g.world, g.worldSeed)) upgradeWorld(g.world, g.worldSeed);
         syncZones(g, { announce: true });
+        syncStoryReveals(g); // флаг reveal_<id> мог стоять раньше, чем локацию дописали в мир
       }
       // уже начатая игра из сохранения до туториала (M7): обучение и подсказки для новичка не включаем
       const started = g.player.character.xp > 0 || g.quests.length > 0 || g.time.day > 1;

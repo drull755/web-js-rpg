@@ -4,6 +4,7 @@
  */
 import { derivedStats, effectiveAttributes } from './character';
 import { getItemDef, isArmor, isConsumable, isWeapon } from './content';
+import { applyConsumableEffects } from './effects';
 import { perkHealMult } from './perks';
 import { hasKey, t as tr, tk } from '../core/i18n';
 import { EQUIP_SLOTS, type Character, type ContainerState, type EquipSlot, type Inventory, type ItemStack } from './types';
@@ -253,11 +254,12 @@ export function suggestSlot(c: Character, inv: Inventory, uid: string): EquipSlo
 // ── Расходники ─────────────────────────────────────────────────────
 
 /** Использует одну штуку расходника. Возвращает строки для лога. */
-export function useConsumable(c: Character, inv: Inventory, uid: string): string[] {
+export function useConsumable(c: Character, inv: Inventory, uid: string, roll: () => number = Math.random): string[] {
   const stack = findStack(inv, uid);
   if (!stack) return [tr('inv.err.gone')];
   const def = getItemDef(stack.defId);
   if (!isConsumable(def)) return [tr('inv.err.cantUse', { item: def.name })];
+  if (def.oncePerCombat) return [tr('inv.err.combatOnly', { item: def.name })];
   const log: string[] = [tr('inv.log.use', { item: def.name })];
   const maxHp = derivedStats(c).maxHp;
   for (const eff of def.effects) {
@@ -268,15 +270,12 @@ export function useConsumable(c: Character, inv: Inventory, uid: string): string
       const d = c.hp - before;
       log.push(tr('inv.log.health', { d: d >= 0 ? `+${d}` : String(d), hp: c.hp, max: maxHp }));
     }
-    if (eff.radiation !== undefined && eff.radiation !== 0) {
-      // Облучение появится вместе с состояниями (spec 5.5); пока только сообщаем.
-      log.push(tr(eff.radiation < 0 ? 'inv.log.radOut' : 'inv.log.radIn', { n: eff.radiation }));
-    }
     if (eff.modifiers && eff.modifiers.length > 0) {
       const parts = eff.modifiers.map((m) => `${modifierName(m.target)} ${m.add >= 0 ? '+' : ''}${m.add}`).join(', ');
       log.push(eff.durationTurns ? tr('inv.log.effectFor', { n: eff.durationTurns, list: parts }) : tr('inv.log.effect', { list: parts }));
     }
   }
+  log.push(...applyConsumableEffects(c, def, roll));
   removeItem(inv, uid, 1);
   return log;
 }
@@ -335,7 +334,7 @@ export function dropToContainer(inv: Inventory, container: ContainerState, uid: 
 }
 
 /** Короткое имя цели модификатора для лога: атрибут, навык или производная характеристика. */
-function modifierName(target: string): string {
+export function modifierName(target: string): string {
   for (const key of [`attr.short.${target}`, `skill.${target}`, `derived.short.${target}`]) if (hasKey(key)) return tk(key);
   return target;
 }

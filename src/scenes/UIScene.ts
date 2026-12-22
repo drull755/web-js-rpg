@@ -4,6 +4,7 @@ import { getItemDef } from '../model/content';
 import { derivedStats } from '../model/character';
 import { activeWeapon, countItem, isOverloaded, reloadOutOfCombat, switchWeapon } from '../model/inventory';
 import type { DeathData } from './DeathScene';
+import { getFlag, getGame, hasGame } from '../model/game';
 import { getPlayer, hasPlayer, notifyPlayerChanged, playerEvents } from '../model/session';
 import { installHudFlash } from '../fx/hud';
 import { cssSize, fitCamera, getSafeArea } from '../platform/display';
@@ -17,10 +18,14 @@ import { InitiativeBar, QUEUE_H } from '../ui/combat/InitiativeBar';
 import { combatUi, isPlayerTurn, outcomeText, type Creature } from '../ui/combat/state';
 import { makeMetalTexture, type Rect } from '../ui/metal';
 import { MetalButton } from '../ui/MetalButton';
+import { QuestBanner } from '../ui/QuestBanner';
 import { segmentStates } from '../ui/segments';
 import { charsFit, wrapText } from '../ui/textwrap';
 import { FONT_SIZE, METAL, PHOSPHORS, hudHeight, theme } from '../ui/theme';
 import { makeText, makeTermText } from '../ui/widgets';
+
+/** Пока открыто любое из этих окон, плашки о квестах ждут. */
+const QUEST_BANNER_WAITS = ['Dialogue', 'Trade', 'Board', 'NpcMenu', 'Container', 'Pda', 'Epilogue'] as const;
 
 const PANEL_TEXTURE = 'ui-hud-panel';
 const PAD = 9;
@@ -73,6 +78,7 @@ export class UIScene extends Phaser.Scene {
   private queue!: InitiativeBar;
   private attackPanel!: AttackPanel;
   private aim!: AimOverlay;
+  private questBanner!: QuestBanner;
   private dying = false;
 
   private logRect: Rect = { x: 0, y: 0, w: 1, h: 1 };
@@ -165,6 +171,7 @@ export class UIScene extends Phaser.Scene {
       },
       () => this.aim.hide(),
     );
+    this.questBanner = new QuestBanner(this);
     this.dying = false;
 
     if (import.meta.env.DEV) {
@@ -212,6 +219,13 @@ export class UIScene extends Phaser.Scene {
 
   override update(): void {
     this.fps?.setText(`FPS ${Math.round(this.game.loop.actualFps)}`);
+    this.questBanner.update(this.bannerFree());
+  }
+
+  /** Верх экрана свободен: нет боя, окна, разговора и подсказки обучения. */
+  private bannerFree(): boolean {
+    if (this.dying || combatUi.active || QUEST_BANNER_WAITS.some((k) => this.scene.isActive(k))) return false;
+    return !(this.scene.get('Tutorial') as unknown as { busy?: boolean } | null)?.busy;
   }
 
   /** Открыть КПК на вкладке (или переключить вкладку, если он уже открыт). */
@@ -539,6 +553,7 @@ export class UIScene extends Phaser.Scene {
       level: hasPlayer() ? getPlayer().character.level : 1,
       fights: combatUi.stats.fights,
       rounds: combatUi.stats.rounds,
+      captured: hasGame() && getGame().currentLocation === 'ch10_nabat_silo' && !!getFlag('ch10_g_capture_mode'),
     };
     this.cameras.main.fadeOut(DEATH_DELAY, 0, 0, 0);
     if (this.scene.isActive('LocalMap')) this.scene.get('LocalMap').cameras.main.fadeOut(DEATH_DELAY, 0, 0, 0);

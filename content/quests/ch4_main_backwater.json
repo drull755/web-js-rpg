@@ -1,0 +1,292 @@
+{
+  "id": "ch4_main_backwater",
+  "title": "Вода стоит",
+  "giver": "ch4_doctor_sabina",
+  "giverName": "Доктор Сабина",
+  "summary": "Станция «Затон-12» тонет вместе с тремя сотнями спящих. И спящие заняты чем-то важным.",
+  "autoStart": "ch3_done",
+  "onStart": [
+    {
+      "type": "note",
+      "text": "В книге поставок Крюка все маршруты сходятся на болотах. «Затон-12»: приём, хранение, 304 места."
+    }
+  ],
+  "stages": [
+    {
+      "id": "arrive",
+      "description": "На болотах к югу от Крюка живут люди, которые проснулись. Их ведёт доктор Сабина. Начать стоит с неё.",
+      "objectives": [
+        {
+          "id": "village",
+          "type": "goto",
+          "location": "ch4_woken_village",
+          "text": "Добраться до посёлка Проснувшихся"
+        },
+        {
+          "id": "sabina",
+          "type": "talk",
+          "npc": "ch4_doctor_sabina",
+          "text": "Поговорить с доктором Сабиной"
+        }
+      ],
+      "next": [
+        {
+          "stage": "inside"
+        }
+      ]
+    },
+    {
+      "id": "inside",
+      "mode": "anyOf",
+      "description": "Капсульный зал «Затона» закрыт водой. Туда ведут шлюз, шахты и разговор со старой станцией у входа.",
+      "onEnter": [
+        {
+          "type": "flag",
+          "flag": "reveal_ch4_zaton_station",
+          "value": true
+        },
+        {
+          "type": "flag",
+          "flag": "reveal_ch4_drowned_vents",
+          "value": true
+        }
+      ],
+      "objectives": [
+        {
+          "id": "purge",
+          "type": "flag",
+          "flag": "ch4_way_purge",
+          "value": true,
+          "text": "Пробиться через шлюз с боем"
+        },
+        {
+          "id": "vents",
+          "type": "flag",
+          "flag": "ch4_way_vents",
+          "value": true,
+          "text": "Или проплыть затопленными шахтами"
+        },
+        {
+          "id": "talk",
+          "type": "flag",
+          "flag": "ch4_way_node_talk",
+          "value": true,
+          "text": "Или уговорить Маму-Затон"
+        },
+        {
+          "id": "wake",
+          "type": "flag",
+          "flag": "ch4_way_wake",
+          "value": true,
+          "text": "Или привести к шлюзу Сабину с санитарами"
+        },
+        {
+          "id": "pumps",
+          "type": "flag",
+          "flag": "ch4_way_rust_pumps",
+          "value": true,
+          "text": "Или пригнать к станции дизельные насосы"
+        }
+      ],
+      "next": [
+        {
+          "stage": "choir"
+        }
+      ]
+    },
+    {
+      "id": "choir",
+      "description": "Дверь в капсульный зал открыта. Триста четыре человека спят и о чём-то думают.",
+      "objectives": [
+        {
+          "id": "minds",
+          "type": "flag",
+          "flag": "clue_choir_minds",
+          "value": true,
+          "text": "Прочитать пульт капсульного зала"
+        }
+      ],
+      "next": [
+        {
+          "stage": "flood"
+        }
+      ]
+    },
+    {
+      "id": "flood",
+      "mode": "anyOf",
+      "description": "Спящие и есть «Хор»: Голос думает их головами. А реактор заливает, и времени у них несколько дней.",
+      "objectives": [
+        {
+          "id": "fixed",
+          "type": "flag",
+          "flag": "ch4_pumps_fixed",
+          "value": true,
+          "text": "Запустить насосы или открыть аварийный сброс"
+        },
+        {
+          "id": "brood",
+          "type": "flag",
+          "flag": "ch4_brood_dead",
+          "value": true,
+          "text": "Или убить Матку в реакторе"
+        },
+        {
+          "id": "yield",
+          "type": "flag",
+          "flag": "ch4_node_yielded",
+          "value": true,
+          "text": "Или уговорить узел отдать управление"
+        }
+      ],
+      "next": [
+        {
+          "stage": "fate"
+        }
+      ]
+    },
+    {
+      "id": "fate",
+      "mode": "anyOf",
+      "description": "Вода уходит. Осталось решить, что будет со спящими. Пульт ждёт.",
+      "objectives": [
+        {
+          "id": "woken",
+          "type": "flag",
+          "flag": "ch4_sleepers",
+          "value": "woken",
+          "text": "Разбудить всех"
+        },
+        {
+          "id": "partial",
+          "type": "flag",
+          "flag": "ch4_sleepers",
+          "value": "partial",
+          "text": "Или разбудить тех, кто просится"
+        },
+        {
+          "id": "preserved",
+          "type": "flag",
+          "flag": "ch4_sleepers",
+          "value": "preserved",
+          "text": "Или никого не будить"
+        },
+        {
+          "id": "core",
+          "type": "flag",
+          "flag": "ch4_sleepers",
+          "value": "core_taken",
+          "hidden": true,
+          "text": "Вынуть сердечник узла"
+        }
+      ],
+      "next": [
+        {
+          "when": {
+            "objective": "woken"
+          },
+          "complete": "woken"
+        },
+        {
+          "when": {
+            "objective": "partial"
+          },
+          "complete": "partial"
+        },
+        {
+          "when": {
+            "objective": "preserved"
+          },
+          "complete": "preserved"
+        },
+        {
+          "complete": "core_taken"
+        }
+      ]
+    }
+  ],
+  "outcomes": {
+    "woken": {
+      "title": "Спящие «Затона» проснулись",
+      "effects": [
+        {
+          "type": "rep",
+          "faction": "woken",
+          "delta": 25
+        },
+        {
+          "type": "rep",
+          "faction": "voice",
+          "delta": -20
+        }
+      ]
+    },
+    "partial": {
+      "title": "Проснулись сорок человек, остальные спят",
+      "effects": [
+        {
+          "type": "rep",
+          "faction": "woken",
+          "delta": 10
+        }
+      ]
+    },
+    "preserved": {
+      "title": "«Затон» сухой, спящие спят",
+      "effects": [
+        {
+          "type": "rep",
+          "faction": "voice",
+          "delta": 15
+        },
+        {
+          "type": "rep",
+          "faction": "woken",
+          "delta": -10
+        }
+      ]
+    },
+    "core_taken": {
+      "title": "Сердечник вынут, «Затон» молчит",
+      "effects": [
+        {
+          "type": "rep",
+          "faction": "order",
+          "delta": 20
+        },
+        {
+          "type": "rep",
+          "faction": "voice",
+          "delta": -30
+        },
+        {
+          "type": "rep",
+          "faction": "woken",
+          "delta": -40
+        }
+      ]
+    }
+  },
+  "onComplete": [
+    {
+      "type": "xp",
+      "amount": 1800
+    },
+    {
+      "type": "note",
+      "text": "Регистр «Затона» указывает дорогу к Хоровой: через станцию «Атмосфера-3», в сердце бури."
+    },
+    {
+      "type": "flag",
+      "flag": "ch4_done",
+      "value": true
+    }
+  ],
+  "locations": {
+    "ch4_woken_village": {
+      "name": "Посёлок Проснувшихся",
+      "kind": "camp",
+      "danger": 2
+    }
+  }
+}

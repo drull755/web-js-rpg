@@ -41,6 +41,7 @@ import { encounterChance } from '../src/world/travel';
 import { reachableFrom } from '../src/world/generate';
 import { locationSpawnsEnemies, placeLocationPois, poiContainers, pickPoiCheck, poiDoneFlag, poiSkills } from '../src/world/pois';
 import { HUB_ID, installStoryReveals, STORY_LOCATION_IDS, uninstallStoryReveals } from '../src/world/story';
+import { allZoneStoryLocations } from '../src/world/zones';
 import { ALARM_GROUP, BOSS_GROUP, STORY_ALARMS, storyEnemyEffects, storySpawns } from '../src/world/storySpawns';
 import { LevelUpDraft, perkPointsAvailable } from '../src/model/leveling';
 import { buyPrice } from '../src/npcs/prices';
@@ -1152,10 +1153,16 @@ describe('квесты акта 1: выдача и цели', () => {
     ...d.stages.flatMap((s) => s.onEnter ?? []),
   ];
   const allEffects = defs.flatMap(effects);
+  // Главы 2–10: флаги отрядов и боссов, предметы в точках — из content/world/zones.json.
+  const zoneLocs = allZoneStoryLocations();
+  // Флаг с собранным именем: set_flag("ch3_way_" + way, true).
+  const inkPrefixes = [...inkSource.matchAll(/set_flag\("(\w{5,})" \+/g)].map((m) => m[1]!);
+  // ch8_tower_clear ставит сценарий карты (src/world/scenarios.ts, onWin).
+  const zoneFlags = new Set([...zoneLocs.flatMap((l) => [l.boss?.deadFlag, ...(l.forces ?? []).map((f) => f.clearedFlag)]), 'ch8_tower_clear']);
 
   for (const d of defs)
     it(`${d.id}: кто-то выдаёт, все цели выполнимы`, () => {
-      const started = inkSource.includes(`start_quest("${d.id}")`) || allEffects.some((e) => e.type === 'startQuest' && e.quest === d.id);
+      const started = inkSource.includes(`start_quest("${d.id}")`) || allEffects.some((e) => e.type === 'startQuest' && e.quest === d.id) || !!d.autoStart;
       expect(started, `${d.id}: нет start_quest в ink и startQuest в квестах`).toBe(true);
       const locs = new Set([...Object.keys(d.locations ?? {}), HUB_ID, START_ID, ...STORY_LOCATION_IDS]);
       for (const s of d.stages)
@@ -1163,14 +1170,15 @@ describe('квесты акта 1: выдача и цели', () => {
           const where = `${d.id}/${s.id}/${o.id}`;
           if (o.type === 'flag')
             expect(
-              inkSource.includes(`set_flag("${o.flag}"`) || new RegExp(`VAR ${o.flag}\\b`).test(inkSource) || allEffects.some((e) => e.type === 'flag' && e.flag === o.flag),
+              inkSource.includes(`set_flag("${o.flag}"`) || new RegExp(`VAR ${o.flag}\\b`).test(inkSource) || allEffects.some((e) => e.type === 'flag' && e.flag === o.flag) || zoneFlags.has(o.flag) || inkPrefixes.some((p) => o.flag.startsWith(p)),
               `${where}: флаг ${o.flag} никто не ставит`,
             ).toBe(true);
           if (o.type === 'talk') expect(findNpcDef(o.npc), `${where}: NPC ${o.npc}`).toBeDefined();
           if (o.type === 'fetch') {
             const inBox = defs.some((q) => Object.values(q.locations ?? {}).some((l) => (l.pois ?? []).some((p) => p.itemId === o.item)));
+            const inZone = zoneLocs.some((l) => (l.pois ?? []).some((p) => p.itemId === o.item));
             const fromInk = inkSource.includes(`give_item("${o.item}"`);
-            expect(inBox || fromInk, `${where}: ${o.item} негде взять`).toBe(true);
+            expect(inBox || inZone || fromInk, `${where}: ${o.item} негде взять`).toBe(true);
             if (o.deliverTo) expect(findNpcDef(o.deliverTo), `${where}: получатель ${o.deliverTo}`).toBeDefined();
           }
           if (o.type === 'skill') {

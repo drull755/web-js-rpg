@@ -1,0 +1,18 @@
+[
+  {
+    "id": "ch8_quartermaster", "name": "Фрося", "title": "кладовщица ополчения",
+    "sprite": "npc-villager-2", "faction": "settlers", "dialogue": "ch8_quartermaster", "essential": true,
+    "trader": { "lootTable": "ch8_shop_well", "money": 900 },
+    "lines": ["Патроны под роспись. Крестик — тоже роспись.", "Верни, что не взорвётся."]
+  },
+  {
+    "id": "ch8_nata", "name": "Ната", "title": "принятая 212",
+    "sprite": "npc-villager-4", "faction": "settlers", "dialogue": "ch8_nata_knot", "essential": true,
+    "lines": ["…"]
+  },
+  {
+    "id": "ch8_rodnik_avatar", "name": "Голос", "title": "«Родник-7»",
+    "sprite": "npc-terminal", "faction": "voice", "dialogue": "ch8_avatar", "essential": true,
+    "lines": ["Говорит „Родник“."]
+  }
+]

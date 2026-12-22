@@ -5,6 +5,7 @@
 import { EventBus } from '../core/events';
 import { t as tr } from '../core/i18n';
 import { getTrait, sumModifiers } from './content';
+import { effectModifiers } from './effects';
 import { totalWeight } from './inventory';
 import { perkModifiers, perkXpMult } from './perks';
 import {
@@ -37,11 +38,11 @@ function zeroSkills(): Record<SkillId, number> {
   return Object.fromEntries(SKILLS.map((s) => [s, 0])) as Record<SkillId, number>;
 }
 
-/** Все постоянные модификаторы персонажа: черты и эффекты `mod` взятых перков. */
+/** Все модификаторы персонажа: черты, эффекты `mod` перков, препараты, облучение, ломка, надетая броня. */
 export function characterModifiers(c: Character): Modifier[] {
   const out: Modifier[] = [];
   for (const id of c.traits) out.push(...getTrait(id).modifiers);
-  out.push(...perkModifiers(c));
+  out.push(...perkModifiers(c), ...effectModifiers(c));
   return out;
 }
 

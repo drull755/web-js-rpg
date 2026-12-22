@@ -8,10 +8,14 @@
  * индексы, что дадут storySpawns при следующем входе, поэтому учёт убитых (`groupId:index`) сходится.
  */
 import type { LocationDef } from '../../model/gameState';
+import { applyPhase, suppressSummons } from '../../rules/combat/abilities';
 import { knownQuestDefs, storyEnemyEffects, storySpawns } from '../../world/storySpawns';
 import type { EnemySpawn } from '../../worldgen/spawn';
 import type { MapData } from '../../worldgen/types';
-import type { MapEnemies } from './Enemies';
+import type { MapEnemies, MapEnemy } from './Enemies';
+
+/** Боссы, которым фаза и прибавка ОЗ по флагам уже даны (повторный вызов их не накапливает). */
+const boosted = new WeakSet<MapEnemy>();
 
 export interface StoryEnemiesHost {
   def: LocationDef;
@@ -44,6 +48,28 @@ export function syncStoryEnemies(h: StoryEnemiesHost): number {
     e.c.alive = false;
     e.c.hp = 0;
     e.sprite.setAngle(e.sprite.flipX ? -90 : 90).setAlpha(0.85);
+  }
+  for (const i of fx.leave ?? []) {
+    const e = list[i];
+    if (!e?.c.alive) continue;
+    e.c.alive = false;
+    e.c.hp = 0;
+    e.sprite.setAlpha(0);
+  }
+  const boss = fx.boss && list[fx.boss.index];
+  if (fx.boss && boss?.c.alive) {
+    if (fx.boss.noSummon) suppressSummons(boss.c);
+    if (!boosted.has(boss) && (fx.boss.hpPct || fx.boss.phase !== undefined)) {
+      boosted.add(boss);
+      if (fx.boss.hpPct) {
+        boss.c.maxHp = Math.round(boss.c.maxHp * (1 + fx.boss.hpPct / 100));
+        boss.c.hp = boss.c.maxHp;
+      }
+      if (fx.boss.phase !== undefined) {
+        applyPhase(undefined, undefined, undefined, boss.c, fx.boss.phase, []);
+        h.enemies.restyle(boss);
+      }
+    }
   }
   for (const { index, hp } of fx.hpCap) {
     const e = list[index];

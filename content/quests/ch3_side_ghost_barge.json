@@ -1,0 +1,50 @@
+{
+  "id": "ch3_side_ghost_barge",
+  "title": "Баржа в песке",
+  "giver": "ch3_dockmaster_gus",
+  "giverName": "Гусь",
+  "summary": "Из песка торчит «Надежда», самая первая баржа на Затон. Говорят, её капитан отказался возить.",
+  "onStart": [
+    {
+      "type": "flag",
+      "flag": "reveal_ch3_ghost_barge",
+      "value": true
+    }
+  ],
+  "stages": [
+    {
+      "id": "log",
+      "description": "В корпусе — гнездо песчаных крабов, в рубке — журнал капитана.",
+      "objectives": [
+        {
+          "id": "log",
+          "type": "flag",
+          "flag": "ch3_barge_log",
+          "value": true,
+          "text": "Прочитать журнал в рубке «Надежды»"
+        }
+      ],
+      "next": [
+        {
+          "complete": "read"
+        }
+      ]
+    }
+  ],
+  "outcomes": {
+    "read": {
+      "title": "Капитан отказался. Капитана сменили",
+      "effects": [
+        {
+          "type": "xp",
+          "amount": 500
+        }
+      ]
+    }
+  },
+  "locations": {
+    "ch3_ghost_barge": {
+      "name": "Баржа в песке"
+    }
+  }
+}

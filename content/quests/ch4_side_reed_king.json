@@ -1,0 +1,102 @@
+{
+  "id": "ch4_side_reed_king",
+  "title": "Король камышей",
+  "giver": "ch4_doctor_sabina",
+  "giverName": "Доктор Сабина",
+  "summary": "Камыш ловит проснувшихся и продаёт Ржавым.",
+  "stages": [
+    {
+      "id": "free",
+      "mode": "anyOf",
+      "description": "Камыш держит шестерых в клетке посреди лабиринта. Выкупить, отбить или объяснить ему, что на перевозе платят лучше.",
+      "objectives": [
+        {
+          "id": "bought",
+          "type": "flag",
+          "flag": "ch4_captives",
+          "value": "bought",
+          "text": "Выкупить пленных за 300 жетонов"
+        },
+        {
+          "id": "hired",
+          "type": "flag",
+          "flag": "ch4_captives",
+          "value": "hired",
+          "text": "Или переманить пиратов в перевозчики"
+        },
+        {
+          "id": "beaten",
+          "type": "flag",
+          "flag": "ch4_captives",
+          "value": "beaten",
+          "text": "Или разбить банду"
+        }
+      ],
+      "next": [
+        {
+          "stage": "report"
+        }
+      ]
+    },
+    {
+      "id": "report",
+      "description": "Шестеро свободны и идут домой по кочкам. Сабина захочет услышать это от тебя.",
+      "objectives": [
+        {
+          "id": "report",
+          "type": "talk",
+          "npc": "ch4_doctor_sabina",
+          "text": "Рассказать Сабине"
+        }
+      ],
+      "next": [
+        {
+          "when": {
+            "flag": "ch4_captives",
+            "value": "hired"
+          },
+          "complete": "hired"
+        },
+        {
+          "when": {
+            "flag": "ch4_captives",
+            "value": "bought"
+          },
+          "complete": "bought"
+        },
+        {
+          "complete": "beaten"
+        }
+      ]
+    }
+  ],
+  "outcomes": {
+    "bought": {
+      "title": "Пленные выкуплены",
+      "effects": [
+        {
+          "type": "xp",
+          "amount": 400
+        }
+      ]
+    },
+    "hired": {
+      "title": "Камыш теперь перевозчик",
+      "effects": [
+        {
+          "type": "xp",
+          "amount": 500
+        }
+      ]
+    },
+    "beaten": {
+      "title": "Банда Камыша разбита",
+      "effects": [
+        {
+          "type": "xp",
+          "amount": 400
+        }
+      ]
+    }
+  }
+}

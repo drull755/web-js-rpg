@@ -63,6 +63,34 @@ function checkModifiers(mods: unknown, where: string, errors: string[]): void {
   }
 }
 
+/** Ошибки особых свойств атаки (AttackTraits) у оружия или естественной атаки врага. */
+export function attackTraitErrors(o: Record<string, unknown>): string[] {
+  const e: string[] = [];
+  const obj = (v: unknown): Raw => (typeof v === 'object' && v !== null ? (v as Raw) : {});
+  const pos = (v: unknown): boolean => isNum(v) && v > 0;
+  for (const k of ['critBonus', 'knockback', 'pierce', 'machineMult'] as const) if (o[k] !== undefined && !pos(o[k])) e.push(`${k} > 0`);
+  for (const k of ['silent', 'machineOnly'] as const) if (o[k] !== undefined && typeof o[k] !== 'boolean') e.push(`${k} — true/false`);
+  if (o.area !== undefined && (!['blast', 'cone', 'line'].includes(obj(o.area).shape as string) || !pos(obj(o.area).size))) e.push('area { shape: blast|cone|line, size }');
+  if (o.chain !== undefined && (!isNum(o.chain) || o.chain < 2)) e.push('chain ≥ 2');
+  if (o.machineStun !== undefined && o.machineStun !== 'all' && !pos(o.machineStun)) e.push("machineStun — число ОД или 'all'");
+  if (o.blind !== undefined && (!pos(obj(o.blind).per) || !pos(obj(o.blind).turns))) e.push('blind { per, turns }');
+  if (o.cloud !== undefined && (!pos(obj(o.cloud).radius) || !pos(obj(o.cloud).turns))) e.push('cloud { radius, turns }');
+  if (o.placed !== undefined && o.placed !== 'mine' && o.placed !== 'charge') e.push('placed — mine или charge');
+  return e;
+}
+
+const CURES: readonly string[] = ['bleeding', 'poisoned', 'limbs', 'slow'];
+const EFFECT_KEYS: readonly string[] = ['heal', 'radiation', 'cure', 'restoreAp', 'durationTurns', 'modifiers', 'threshold', 'resist', 'radResist', 'slowImmune'];
+
+function checkEffect(eff: Raw, where: string, e: string[]): void {
+  checkModifiers(eff.modifiers, where, e);
+  for (const k of Object.keys(eff)) if (!EFFECT_KEYS.includes(k)) e.push(`${where}: неизвестный эффект «${k}»`);
+  if (eff.cure !== undefined && (!Array.isArray(eff.cure) || eff.cure.some((c) => !CURES.includes(c as string)))) e.push(`${where}: cure — ${CURES.join(', ')}`);
+  for (const t of Object.keys((eff.resist ?? {}) as Raw)) if (!DAMAGE_TYPES.includes(t as DamageType)) e.push(`${where}: resist.${t}`);
+  const timed = ['modifiers', 'threshold', 'resist', 'radResist', 'slowImmune'].some((k) => eff[k] !== undefined);
+  if (timed && !(isNum(eff.durationTurns) && eff.durationTurns > 0)) e.push(`${where}: временному эффекту нужен durationTurns`);
+}
+
 /** Структурная проверка одного предмета. Возвращает список ошибок. */
 function checkItem(o: Raw, where: string): string[] {
   const e: string[] = [];
@@ -83,12 +111,15 @@ function checkItem(o: Raw, where: string): string[] {
       for (const k of ['apCost', 'range', 'accuracy', 'magazine', 'strRequired', 'maxCondition'] as const)
         if (!isNum(o[k])) e.push(`${where}: нет числового ${k}`);
       if (typeof o.twoHanded !== 'boolean') e.push(`${where}: нет twoHanded`);
+      e.push(...attackTraitErrors(o).map((x) => `${where}: ${x}`));
       if (isNum(o.magazine) && o.magazine > 0 && !isStr(o.ammo)) e.push(`${where}: magazine > 0, но не указан ammo`);
       break;
     case 'armor':
       if (o.stackable) e.push(`${where}: броня не складывается`);
       if (o.slot !== 'body' && o.slot !== 'head') e.push(`${where}: slot брони должен быть body или head`);
       for (const k of ['threshold', 'stealthPenalty', 'maxCondition'] as const) if (!isNum(o[k])) e.push(`${where}: нет числового ${k}`);
+      checkModifiers(o.modifiers, where, e);
+      checkModifiers(o.swampModifiers, where, e);
       if (typeof o.resist !== 'object' || o.resist === null) e.push(`${where}: нет resist`);
       else
         for (const [t, v] of Object.entries(o.resist as Raw)) {
@@ -99,7 +130,8 @@ function checkItem(o: Raw, where: string): string[] {
     case 'consumable':
       if (!isNum(o.apCost)) e.push(`${where}: нет apCost`);
       if (!Array.isArray(o.effects) || o.effects.length === 0) e.push(`${where}: нет effects`);
-      else for (const eff of o.effects as Raw[]) checkModifiers(eff.modifiers, where, e);
+      else for (const eff of o.effects as Raw[]) checkEffect(eff, where, e);
+      if (o.addiction !== undefined && (!isNum(o.addiction) || o.addiction <= 0 || o.addiction > 1)) e.push(`${where}: addiction в (0, 1]`);
       break;
     case 'quest':
       if (o.weight !== 0) e.push(`${where}: квестовый предмет должен весить 0`);

@@ -212,7 +212,7 @@
             "Загоны",
             "Плотина"
           ],
-          "requiresFlags": "ch3_rust_hostile"
+          "requiresFlags": "ch3_rust_hostile AND NOT ch3_g_pit_champion"
         },
         {
           "weight": 20,
@@ -325,8 +325,9 @@
             }
           ],
           "locations": [
+            "Шахты",
             "Станция",
-            "Камыши"
+            "Камышовый лабиринт"
           ]
         },
         {
@@ -341,7 +342,9 @@
             }
           ],
           "locations": [
-            "у воды"
+            "Шахты",
+            "Камышовый лабиринт",
+            "Переправа"
           ]
         },
         {
@@ -371,7 +374,7 @@
             }
           ],
           "locations": [
-            "Камыши",
+            "Камышовый лабиринт",
             "Шахты"
           ]
         },
@@ -387,7 +390,7 @@
             }
           ],
           "locations": [
-            "Камыши",
+            "Камышовый лабиринт",
             "Переправа"
           ]
         },
@@ -485,6 +488,7 @@
             }
           ],
           "locations": [
+            "Засыпанный караван",
             "Дюны",
             "Линия маяков"
           ]
@@ -501,6 +505,7 @@
             }
           ],
           "locations": [
+            "Засыпанный караван",
             "Дюны"
           ]
         },
@@ -517,7 +522,7 @@
           ],
           "locations": [
             "Линия маяков",
-            "станция"
+            "Атмосфера-3"
           ]
         },
         {
@@ -532,6 +537,7 @@
             }
           ],
           "locations": [
+            "Атмосфера-3",
             "Линия маяков"
           ],
           "peacefulWhen": "ch5_way = beacons"
@@ -687,7 +693,8 @@
           ],
           "locations": [
             "везде"
-          ]
+          ],
+          "peacefulWhen": "ch7_nabat_pact"
         },
         {
           "weight": 20,
@@ -710,7 +717,8 @@
           "locations": [
             "Минное поле",
             "литейная"
-          ]
+          ],
+          "peacefulWhen": "ch7_nabat_pact"
         },
         {
           "weight": 15,
@@ -726,7 +734,8 @@
           "locations": [
             "КПП",
             "Шахта"
-          ]
+          ],
+          "peacefulWhen": "ch7_nabat_pact"
         },
         {
           "weight": 15,
@@ -748,7 +757,8 @@
           ],
           "locations": [
             "литейная"
-          ]
+          ],
+          "peacefulWhen": "ch7_nabat_pact"
         },
         {
           "weight": 20,
@@ -817,7 +827,8 @@
           "locations": [
             "осада",
             "Водовод"
-          ]
+          ],
+          "requiresFlags": "NOT ch7_nabat_pact"
         },
         {
           "weight": 25,
@@ -833,7 +844,8 @@
           "locations": [
             "осада",
             "Стан охотников"
-          ]
+          ],
+          "requiresFlags": "NOT ch7_nabat_pact"
         },
         {
           "weight": 15,
@@ -849,7 +861,8 @@
           "locations": [
             "осада",
             "вышка"
-          ]
+          ],
+          "requiresFlags": "NOT ch7_nabat_pact"
         },
         {
           "weight": 15,
@@ -896,7 +909,7 @@
           "locations": [
             "Глубины «Родника»"
           ],
-          "requiresFlags": "ch8_voice_stance in {reject, nabat}"
+          "requiresFlags": "ch8_voice_stance in {reject, nabat} OR ch7_nabat_pact"
         },
         {
           "weight": 20,
@@ -912,7 +925,31 @@
           "locations": [
             "осада",
             "Стан охотников"
-          ]
+          ],
+          "requiresFlags": "NOT ch7_nabat_pact"
+        },
+        {
+          "weight": 20,
+          "enemies": [
+            {
+              "id": "ch8_rodnik_sentinel",
+              "count": {
+                "min": 1,
+                "max": 2
+              }
+            },
+            {
+              "id": "ch8_sleepwalker",
+              "count": {
+                "min": 1,
+                "max": 2
+              }
+            }
+          ],
+          "locations": [
+            "Стан охотников"
+          ],
+          "requiresFlags": "ch7_nabat_pact"
         }
       ]
     },

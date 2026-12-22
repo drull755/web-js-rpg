@@ -203,7 +203,7 @@
   },
   "ch2_pipe_crossbow": {
     "name": "Pipe Crossbow",
-    "description": "A mattress spring, a pipe, a bolt. Quiet and unpleasant."
+    "description": "A mattress spring, a pipe, a bolt. Quiet and unpleasant. A shot alerts no one."
   },
   "ch2_revolver": {
     "name": "\"Marshal\" Revolver",
@@ -219,7 +219,7 @@
   },
   "ch2_jam_can": {
     "name": "Jam Can",
-    "description": "A can with a coil and a capacitor. Fries anything with wiring."
+    "description": "A can with a coil and a capacitor. Fries anything with wiring. Machines take half again as much."
   },
   "ammo_bolt": {
     "name": "Bolts",
@@ -247,7 +247,7 @@
   },
   "ch2_iodine": {
     "name": "Iodine Tabs",
-    "description": "Handed out at the Order outpost to anyone heading for the towers."
+    "description": "Handed out at the Order outpost to anyone heading for the towers. Halve radiation for 60 turns."
   },
   "ch2_clot_patch": {
     "name": "Clot Patch",
@@ -287,7 +287,7 @@
   },
   "ch3_sledge": {
     "name": "Sledgehammer",
-    "description": "Handle wrapped in tape, head full of nicks. You can hear the hit a block away."
+    "description": "Handle wrapped in tape, head full of nicks. You can hear the hit a block away. Knocks the target back a cell."
   },
   "ch3_battle_rifle": {
     "name": "\"Dam\" Battle Rifle",
@@ -311,7 +311,7 @@
   },
   "ch3_dynamite": {
     "name": "Dynamite",
-    "description": "A stick with a fuse, taped together. The fuse is short, the nerves longer."
+    "description": "A stick with a fuse, taped together. The fuse is short, the nerves longer. Hits everything within two cells, you included."
   },
   "ammo_762": {
     "name": "7.62 Rounds",
@@ -339,11 +339,11 @@
   },
   "ch3_painkillers": {
     "name": "Painkillers",
-    "description": "Pills with no label. The pain goes, the rest stays."
+    "description": "Pills with no label. The pain goes, the rest stays. Damage threshold +3 for 5 turns."
   },
   "ch3_overdrive": {
     "name": "Overdrive",
-    "description": "A syringe from under the counter. Time slows down, the habit speeds up."
+    "description": "A syringe from under the counter. Time slows down, the habit speeds up. AP +2 for 3 turns, with a risk of addiction."
   },
   "ch3_gearbox": {
     "name": "Gearbox",
@@ -375,7 +375,7 @@
   },
   "ch4_flamer": {
     "name": "\"Dryer\" Flamer",
-    "description": "A tank on the back and a nozzle. The marsh dries out after it."
+    "description": "A tank on the back and a nozzle. The marsh dries out after it. Burns everyone in a three-cell cone."
   },
   "ch4_boat_hook": {
     "name": "Boat Hook",
@@ -395,7 +395,7 @@
   },
   "ch4_gas_grenade": {
     "name": "Gas Grenade",
-    "description": "A canister of the mix used on rats. People feel no better."
+    "description": "A canister of the mix used on rats. People feel no better. A 3×3 poison cloud lingers three turns; machines don't care."
   },
   "ammo_fuel": {
     "name": "Fuel Mix",
@@ -403,7 +403,7 @@
   },
   "ch4_diving_suit": {
     "name": "Diving Suit",
-    "description": "A heavy sealed suit with a helmet. In water it works like a second skin."
+    "description": "A heavy sealed suit with a helmet. In water it works like a second skin. Survival +20 in the swamp."
   },
   "ch4_marsh_waders": {
     "name": "Marsh Waders",
@@ -415,7 +415,7 @@
   },
   "ch4_antitoxin": {
     "name": "Antitoxin",
-    "description": "A Sabina ampoule. Fast and no questions asked."
+    "description": "A Sabina ampoule. Fast and no questions asked. Cures poison and halves it for 60 turns."
   },
   "ch4_sabina_kit": {
     "name": "Sabina's Kit",
@@ -427,7 +427,7 @@
   },
   "ch4_leech_salve": {
     "name": "Leech Salve",
-    "description": "A leech-based salve. Smells worse than it works."
+    "description": "A leech-based salve. Smells worse than it works. Stops bleeding."
   },
   "ch4_fuel_can": {
     "name": "Fuel Can",
@@ -463,11 +463,11 @@
   },
   "ch5_glass_spear": {
     "name": "Glass Spear",
-    "description": "A dune-glass tip. Sharp, pretty, fragile."
+    "description": "A dune-glass tip. Sharp, pretty, fragile. Crits more often: +10%."
   },
   "ch5_drifter_arbalest": {
     "name": "Drifter Arbalest",
-    "description": "Steel limbs from a leaf spring. Cocked with a winch and patience."
+    "description": "Steel limbs from a leaf spring. Cocked with a winch and patience. Shoots silently."
   },
   "ch5_slug_gun": {
     "name": "\"Ram\" Slug Gun",
@@ -483,7 +483,7 @@
   },
   "ch5_sandblast": {
     "name": "Sandblast Grenade",
-    "description": "A tin of sand and a charge. Flays skin and blinds."
+    "description": "A tin of sand and a charge. Flays skin and blinds. Perception -2 for two turns to everyone it hits."
   },
   "ch5_buran_rifle": {
     "name": "\"Buran\" Marksman Rifle",
@@ -507,7 +507,7 @@
   },
   "ch5_storm_goggles": {
     "name": "Storm Goggles",
-    "description": "Dark lenses in a rubber frame. The storm eats your eyes less."
+    "description": "Dark lenses in a rubber frame. The storm eats your eyes less. In a storm you lose 1 cell of sight, not 3."
   },
   "ch5_cactus_water": {
     "name": "Cactus Water",
@@ -515,11 +515,11 @@
   },
   "ch5_gust": {
     "name": "Gust",
-    "description": "Stormer powder. Everything faster, everything duller."
+    "description": "Stormer powder. Everything faster, everything duller. AP +2, Perception -1 for 3 turns, with a risk of addiction."
   },
   "ch5_surgery_kit": {
     "name": "Field Surgery Kit",
-    "description": "Scalpel, thread, spirit. The rest depends on your hands."
+    "description": "Scalpel, thread, spirit. The rest depends on your hands. Heals crippled arms, legs and head."
   },
   "ch5_fulgurite": {
     "name": "Fulgurite",
@@ -575,7 +575,7 @@
   },
   "ch6_emp_grenade": {
     "name": "EMP Grenade",
-    "description": "A shell, a coil and a core. After the blast machinery stands rooted."
+    "description": "A shell, a coil and a core. After the blast machinery stands rooted. Harmless to people; machines lose 4 AP."
   },
   "ammo_cell": {
     "name": "Energy Cell",
@@ -643,7 +643,7 @@
   },
   "ch7_power_fist": {
     "name": "Power Fist",
-    "description": "A hydraulic gauntlet off armor. The handshake is remembered."
+    "description": "A hydraulic gauntlet off armor. The handshake is remembered. Knocks back a cell."
   },
   "ch7_broom_shotgun": {
     "name": "\"Broom\" Auto Shotgun",
@@ -651,7 +651,7 @@
   },
   "ch7_tube_launcher": {
     "name": "\"Tube\" Launcher",
-    "description": "One charge per shot. Every shot leaves a memory."
+    "description": "One charge per shot. Every shot leaves a memory. The blast covers two cells around."
   },
   "ch7_service_rifle": {
     "name": "Service Rifle",
@@ -663,11 +663,11 @@
   },
   "ch7_frag_grenade": {
     "name": "Frag Grenade",
-    "description": "Pre-war, regulation. Pulls toward the ground and the heads."
+    "description": "Pre-war, regulation. Pulls toward the ground and the heads. Shrapnel flies two cells."
   },
   "ch7_shaped_charge": {
     "name": "Shaped Charge",
-    "description": "Placed, lit, checked from afar. Nobody tried it alive."
+    "description": "Placed, lit, checked from afar. Nobody tried it alive. Set it adjacent; it blows next turn and only breaches machines."
   },
   "ammo_rocket": {
     "name": "Rocket",
@@ -683,7 +683,7 @@
   },
   "ch7_hazmat_suit": {
     "name": "Hazmat Suit",
-    "description": "A sealed medblock suit. Hard to breathe in, easy to live in."
+    "description": "A sealed medblock suit. Hard to breathe in, easy to live in. No radiation gets through."
   },
   "ch7_mil_antirad": {
     "name": "Military Antirad",
@@ -691,7 +691,7 @@
   },
   "ch7_combat_stim": {
     "name": "Combat Stim",
-    "description": "A shot to the thigh. Pain later, work first."
+    "description": "A shot to the thigh. Pain later, work first. HP +40, AP +1 this turn, with a risk of addiction."
   },
   "ch7_field_ration": {
     "name": "Field Ration",
@@ -731,7 +731,7 @@
   },
   "ch8_seeker_blade": {
     "name": "Seeker Blade",
-    "description": "A thin composite blade. Cuts silently and without mercy."
+    "description": "A thin composite blade. Cuts silently and without mercy. Crit +15%."
   },
   "ch8_bogdan_axe": {
     "name": "Bogdan's Axe",
@@ -755,7 +755,7 @@
   },
   "ch8_pipe_bomb": {
     "name": "Pipe Bomb",
-    "description": "Pipe, powder and nails. Bogdan does not approve, but issues them."
+    "description": "Pipe, powder and nails. Bogdan does not approve, but issues them. Nails fly two cells."
   },
   "ch8_seeker_mesh": {
     "name": "Seeker Mesh",
@@ -827,7 +827,7 @@
   },
   "ch9_rail_rifle": {
     "name": "Rail Rifle",
-    "description": "An electromagnetic rifle from the Choir. Punches through whatever stands in the way."
+    "description": "An electromagnetic rifle from the Choir. Punches through whatever stands in the way. Target's damage threshold -4."
   },
   "ch9_squall_minigun": {
     "name": "\"Squall\" Minigun",
@@ -835,11 +835,11 @@
   },
   "ch9_strider_cannon": {
     "name": "Strider Cannon",
-    "description": "A strider's cannon refitted for a person. Hits the ears too."
+    "description": "A strider's cannon refitted for a person. Hits the ears too. The blast catches adjacent cells."
   },
   "ch9_emp_mine": {
     "name": "EMP Mine",
-    "description": "A flat mine with a coil. Machines die around it."
+    "description": "A flat mine with a coil. Machines die around it. Place it adjacent and wait for a machine; people don't set it off."
   },
   "ch9_lev_pistol": {
     "name": "Lev's Pistol",
@@ -851,7 +851,7 @@
   },
   "ch9_thermal_armor": {
     "name": "Thermal Armor",
-    "description": "A heated multilayer kit. Mountain winds hold no fear."
+    "description": "A heated multilayer kit. Mountain winds hold no fear. Cold can't slow you."
   },
   "ch9_choir_mantle": {
     "name": "Choir Mantle",
@@ -863,15 +863,15 @@
   },
   "ch9_heat_pack": {
     "name": "Heat Pack",
-    "description": "A chemical heater. Hot and kind."
+    "description": "A chemical heater. Hot and kind. Gives back AP lost to cold and keeps you warm for 5 turns."
   },
   "ch9_choir_dose": {
     "name": "Choir Dose",
-    "description": "A glowing blue syringe. Everything clear and loud."
+    "description": "A glowing blue syringe. Everything clear and loud. Intelligence and Perception +2 for 20 turns, with a high risk of addiction."
   },
   "ch9_trauma_kit": {
     "name": "Trauma Kit",
-    "description": "A kit for severe wounds. Everything in place."
+    "description": "A kit for severe wounds. Everything in place. Heals crippled limbs too."
   },
   "ch9_frost_chitin": {
     "name": "Frost Chitin",
@@ -911,19 +911,19 @@
   },
   "ch10_operator_rifle": {
     "name": "Operator's Rifle",
-    "description": "The best of the rail rifles. Made to have the final word."
+    "description": "The best of the rail rifles. Made to have the final word. Target's damage threshold -4."
   },
   "ch10_praetorian_maul": {
     "name": "Praetorian Maul",
-    "description": "A hydraulic maul. Praetorians strike with it from above."
+    "description": "A hydraulic maul. Praetorians strike with it from above. Knocks back two cells."
   },
   "ch10_swarm_caster": {
     "name": "Swarm Caster",
-    "description": "A swarm emitter. The arc finds targets on its own."
+    "description": "A swarm emitter. The arc finds targets on its own. Hits up to three enemies near each other."
   },
   "ch10_thermite_lance": {
     "name": "Thermite Lance",
-    "description": "A lance with a thermite jet. Burns down to the steel."
+    "description": "A lance with a thermite jet. Burns down to the steel. Hits everyone along a six-cell line."
   },
   "ch10_core_pistol": {
     "name": "Core Pistol",
@@ -931,7 +931,7 @@
   },
   "ch10_silence_grenade": {
     "name": "\"Silence\" Grenade",
-    "description": "Covers everything that can listen. Machines freeze."
+    "description": "Covers everything that can listen. Machines freeze. They skip a turn; bosses lose half their AP."
   },
   "ch10_operator_suit": {
     "name": "Operator Suit",
@@ -943,7 +943,7 @@
   },
   "ch10_operator_circlet": {
     "name": "Operator Circlet",
-    "description": "A thin circlet with contacts. The head hums."
+    "description": "A thin circlet with contacts. The head hums. Electronics +10."
   },
   "ch10_nabat_helm": {
     "name": "Nabat Helm",
@@ -955,11 +955,11 @@
   },
   "ch10_choir_breath": {
     "name": "Choir Breath",
-    "description": "A breath after which you manage everything."
+    "description": "A breath after which you manage everything. Restores all AP, but only once per fight."
   },
   "ch10_coolant": {
     "name": "Coolant",
-    "description": "A cold liquid from the cooling system."
+    "description": "A cold liquid from the cooling system. Halves fire damage for 5 turns."
   },
   "ch10_core_shard": {
     "name": "Core Shard",

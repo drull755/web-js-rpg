@@ -1,0 +1,117 @@
+{
+  "id": "ch3_side_kos_due",
+  "title": "Счёт Коса",
+  "giver": "broker_kos",
+  "giverName": "Кос",
+  "summary": "Кос ничего не забывает: ни угроз, ни услуг.",
+  "stages": [
+    {
+      "id": "due",
+      "description": "За угрозы Кос выставил громил в Ржавом море: их можно встретить, а можно помириться с хозяином. За услугу он просит другое — вывести из загонов его сестру Риту.",
+      "objectives": [
+        {
+          "id": "settled",
+          "type": "flag",
+          "flag": "ch3_kos_settled",
+          "value": true,
+          "text": "Помириться с Косом",
+          "hidden": true
+        },
+        {
+          "id": "ambush",
+          "type": "flag",
+          "flag": "ch3_kos_ambush_down",
+          "value": true,
+          "text": "Разобраться с засадой в Ржавом море",
+          "hidden": true
+        },
+        {
+          "id": "rita",
+          "type": "flag",
+          "flag": "ch3_rita_out",
+          "value": true,
+          "text": "Вывести Риту из загонов",
+          "hidden": true
+        },
+        {
+          "id": "open",
+          "type": "flag",
+          "flag": "ch3_pens_open",
+          "value": true,
+          "text": "Открыть загоны",
+          "hidden": true
+        }
+      ],
+      "next": [
+        {
+          "when": {
+            "objective": "settled"
+          },
+          "complete": "settled"
+        },
+        {
+          "when": {
+            "objective": "ambush"
+          },
+          "complete": "ambush"
+        },
+        {
+          "complete": "rita"
+        }
+      ],
+      "mode": "anyOf"
+    }
+  ],
+  "outcomes": {
+    "settled": {
+      "title": "С Косом мир",
+      "effects": [
+        {
+          "type": "xp",
+          "amount": 300
+        }
+      ]
+    },
+    "ambush": {
+      "title": "Громилы Коса больше не придут",
+      "effects": [
+        {
+          "type": "xp",
+          "amount": 500
+        },
+        {
+          "type": "rep",
+          "faction": "rust",
+          "delta": -5
+        }
+      ]
+    },
+    "rita": {
+      "title": "Рита на свободе, Кос в долгу",
+      "effects": [
+        {
+          "type": "xp",
+          "amount": 500
+        },
+        {
+          "type": "rep",
+          "faction": "rust",
+          "delta": 5
+        }
+      ]
+    }
+  },
+  "locations": {
+    "ch3_scrap_sea": {
+      "name": "Ржавое море",
+      "hidden": true
+    },
+    "ch3_pens": {
+      "name": "Загоны",
+      "hidden": true
+    },
+    "ch3_hook_market": {
+      "name": "Крюк"
+    }
+  }
+}

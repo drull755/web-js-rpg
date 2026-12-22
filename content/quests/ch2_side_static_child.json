@@ -1,0 +1,99 @@
+{
+  "id": "ch2_side_static_child",
+  "title": "Девочка, которая слышит",
+  "giver": "ch2_static_child",
+  "giverName": "Ися",
+  "summary": "Ися повторяет слова Голоса раньше, чем их ловит приёмник. Ей снится круглая кроватка под землёй, «где провода».",
+  "onStart": [
+    {
+      "type": "flag",
+      "flag": "reveal_ch2_cable_tunnel",
+      "value": true
+    }
+  ],
+  "stages": [
+    {
+      "id": "cradle",
+      "description": "Колыбель должна где-то стоять. Кабельный коллектор — за решёткой, позади стана.",
+      "objectives": [
+        {
+          "id": "cradle",
+          "type": "flag",
+          "flag": "ch2_cradle_found",
+          "value": true,
+          "text": "Найти в коллекторе круглую кроватку из сна Иси"
+        }
+      ],
+      "next": [
+        {
+          "stage": "tell"
+        }
+      ]
+    },
+    {
+      "id": "tell",
+      "description": "Капсула, ремни, бирка «РОДНИК-7 / 198». Кому сказать: самой Исе или Матери Помехе?",
+      "objectives": [
+        {
+          "id": "truth",
+          "type": "flag",
+          "flag": "ch2_child_truth",
+          "value": true,
+          "text": "Рассказать Исе, откуда она"
+        },
+        {
+          "id": "voice",
+          "type": "flag",
+          "flag": "ch2_child_voice",
+          "value": true,
+          "text": "Или рассказать Матери Помехе"
+        }
+      ],
+      "next": [
+        {
+          "when": {
+            "objective": "truth"
+          },
+          "complete": "truth"
+        },
+        {
+          "complete": "voice"
+        }
+      ],
+      "mode": "anyOf"
+    }
+  ],
+  "outcomes": {
+    "truth": {
+      "title": "Ися знает, что она не сон",
+      "effects": [
+        {
+          "type": "xp",
+          "amount": 350
+        }
+      ]
+    },
+    "voice": {
+      "title": "Стан почитает Исю как дитя Голоса",
+      "effects": [
+        {
+          "type": "xp",
+          "amount": 250
+        },
+        {
+          "type": "rep",
+          "faction": "voice",
+          "delta": 5
+        }
+      ]
+    }
+  },
+  "locations": {
+    "ch2_cable_tunnel": {
+      "name": "Кабельный коллектор"
+    },
+    "ch2_listeners_camp": {
+      "name": "Стан Слушающих"
+    }
+  }
+}

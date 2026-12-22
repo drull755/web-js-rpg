@@ -352,7 +352,7 @@ describe('main_03_truth: Голос — приманка, Марта — опе�
   it('разоблачение: репутация Поселенцев растёт, Голоса падает, акт завершён', () => {
     reachConfront();
     const v = talk('elder_marta', 'поговорить о «Роднике»', 'Рассказать о капсулах', 'Разоблачить');
-    expect(v.lines.join(' ')).toContain('Акт 2 в разработке');
+    expect(v.lines.join(' ')).toContain('Вик');
     expect(questStatus('main_03_truth')).toBe('completed');
     expect(getFlag('act1_choice')).toBe('expose');
     expect(getFlag('marta_deposed')).toBe(true);
@@ -403,7 +403,7 @@ describe('main_03_truth: Голос — приманка, Марта — опе�
     reachConfront();
     talk('elder_marta', 'поговорить о «Роднике»', 'Рассказать о капсулах', 'Разоблачить');
     const vik = startDialogue('radio_vik', 'radio_vik');
-    expect(vik.lines.join(' ')).toContain('Акт 2 в разработке');
+    expect(vik.lines.join(' ')).toContain('Телецентр');
     endDialogue();
     const marta = startDialogue('elder_marta', 'elder_marta');
     expect(marta.lines.join(' ')).toContain('просто старуха');

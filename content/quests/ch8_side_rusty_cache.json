@@ -1,0 +1,88 @@
+{
+  "id": "ch8_side_rusty_cache",
+  "title": "Тайник под брезентом",
+  "giverName": "Вик",
+  "summary": "Расти ходит вокруг брезента, как кошка вокруг миски.",
+  "autoStart": "ch8_siege_over",
+  "stages": [
+    {
+      "id": "look",
+      "description": "За старым лагерем лежит что-то под брезентом. Расти никогда об этом не говорит.",
+      "objectives": [
+        {
+          "id": "capsule",
+          "type": "flag",
+          "flag": "ch8_capsule_found",
+          "value": true,
+          "text": "Заглянуть под брезент"
+        }
+      ],
+      "next": [
+        {
+          "stage": "toy"
+        }
+      ]
+    },
+    {
+      "id": "toy",
+      "description": "В капсуле — бирка «213» и зверушка из проволоки. Кто-то её смастерил.",
+      "objectives": [
+        {
+          "id": "kept",
+          "type": "flag",
+          "flag": "ch8_toy_done",
+          "value": "kept",
+          "text": "Показать игрушку Расти"
+        },
+        {
+          "id": "returned",
+          "type": "flag",
+          "flag": "ch8_toy_done",
+          "value": "returned",
+          "text": "Вернуть игрушку Расти",
+          "hidden": true
+        }
+      ],
+      "mode": "anyOf",
+      "next": [
+        {
+          "when": {
+            "objective": "returned"
+          },
+          "complete": "returned"
+        },
+        {
+          "complete": "kept"
+        }
+      ]
+    }
+  ],
+  "outcomes": {
+    "kept": {
+      "title": "Проволочный зверь остался у тебя",
+      "effects": [
+        {
+          "type": "xp",
+          "amount": 300
+        }
+      ]
+    },
+    "returned": {
+      "title": "Проволочный зверь греется у костра Расти",
+      "effects": [
+        {
+          "type": "xp",
+          "amount": 300
+        }
+      ]
+    }
+  },
+  "locations": {
+    "ch8_rusty_cache": {
+      "name": "Тайник Расти",
+      "kind": "ruins",
+      "danger": 5,
+      "hidden": true
+    }
+  }
+}

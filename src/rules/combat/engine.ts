@@ -12,13 +12,15 @@ import { t as tr, tRecord } from '../../core/i18n';
 import { hashSeed, Rng } from '../../core/rng';
 import { derivedStats, skillValue } from '../../model/character';
 import { getItemDef, isConsumable, isWeapon } from '../../model/content';
+import { addRadiation, applyConsumableEffects, tickEffects } from '../../model/effects';
 import { activeWeapon, findStack, loadMagazine, removeItem, slotOf, switchWeapon } from '../../model/inventory';
 import { rollLoot } from '../../model/loot';
 import { perkHealMult, perkStatusResist } from '../../model/perks';
-import type { ContainerState, ItemStack } from '../../model/types';
+import type { ContainerState, CureId, ItemStack } from '../../model/types';
 import type { Point } from '../../worldgen/types';
 import { chebyshev, lineOfFire } from '../los';
 import * as ab from './abilities';
+import { attackCells, blastCells, BLAST_FALLOFF, collateral, targetMult } from './area';
 import { getEnemyDef, isMechanical, onHitEffect, PLAYER_ID } from './enemies';
 import type { CombatMapWithExits } from './map';
 import {
@@ -30,6 +32,7 @@ import {
   armorFor,
   attackOf,
   attackPerks,
+  burstShots,
   canReload,
   critChance,
   critEffects,
@@ -41,6 +44,8 @@ import {
   moveCost,
   pathSteps,
   previewAttack,
+  previewThrow,
+  secondaryOf,
   rollDamage,
   rollHitPart,
   type AttackProfile,
@@ -70,7 +75,7 @@ export const PART_NAMES: Readonly<Record<BodyPart, string>> = tRecord({
 export const STATUS_NAMES: Readonly<Record<StatusId, string>> = tRecord({
   bleeding: 'combat.status.bleeding', poisoned: 'combat.status.poisoned', stunned: 'combat.status.stunned',
   crippledArm: 'combat.status.crippledArm', crippledLeg: 'combat.status.crippledLeg', crippledHead: 'combat.status.crippledHead',
-  prone: 'combat.status.prone',
+  prone: 'combat.status.prone', blinded: 'combat.status.blinded',
 });
 
 // ── Доступ к состоянию ──────────────────────────────────────────────
@@ -164,6 +169,7 @@ function beginTurn(state: CombatState, map: CombatMap, rng: Rng, events: CombatE
     }
     events.push({ type: 'turnStart', who: c.id, round: state.round, log: c.faction === 'player' ? tr('combat.log.yourTurn', { round: state.round }) : undefined });
     c.dodgeBonus = 0;
+    for (const name of tickEffects(c.character)) events.push({ type: 'itemUsed', who: c.id, itemName: name, log: tr('combat.log.effectGone', { item: name }) });
     if (c.faction === 'player') {
       const ds = derivedStats(c.character, c.inventory);
       c.maxAp = ds.ap;
@@ -233,7 +239,9 @@ function setHp(c: Combatant, hp: number, events: CombatEvent[]): void {
 
 /** Урон тика состояния (без брони): событие status (состояние ещё действует) с текстом, затем hpChanged. */
 function tickDamage(c: Combatant, s: StatusEffect, events: CombatEvent[]): void {
-  const amount = s.tickDamage ?? 0;
+  const raw = s.tickDamage ?? 0;
+  // Яд слабеет от сопротивления (респиратор, антитоксин).
+  const amount = s.id === 'poisoned' ? Math.max(1, Math.round(raw * (1 - OPS.resist(c, 'poison')))) : raw;
   events.push({ type: 'status', target: c.id, status: s.id, added: true, log: tr('combat.log.statusTick', { name: c.name, status: STATUS_NAMES[s.id], n: amount }) });
   setHp(c, c.hp - amount, events);
   if (c.hp <= 0) kill(c, events);
@@ -343,16 +351,18 @@ function alertByNoise(state: CombatState, attacker: Combatant): void {
 /** Проводит атаку (проверки уже сделаны). chance — шанс одной пули из previewAttack. */
 function performAttack(
   state: CombatState,
+  map: CombatMap,
   rng: Rng,
   a: Combatant,
   t: Combatant,
   profile: AttackProfile,
   chance: number,
-  opts: { aimed?: BodyPart; burst?: boolean; free?: boolean; stun?: boolean },
+  opts: { aimed?: BodyPart; burst?: boolean; free?: boolean; stun?: boolean; alt?: boolean },
   events: CombatEvent[],
 ): void {
   const burst = opts.burst === true && profile.burst !== undefined;
-  const shots = burst && profile.burst ? Math.max(1, Math.min(profile.burst.shots, profile.loaded)) : 1;
+  const shots = burst ? Math.max(1, burstShots(profile)) : 1;
+  const traits = profile.traits;
   const stack = profile.itemUid ? findStack(a.inventory, profile.itemUid) : undefined;
   if (profile.usesAmmo && stack) stack.loaded = Math.max(0, (stack.loaded ?? 0) - shots);
   if (profile.kind === 'thrown' && profile.itemUid) removeItem(a.inventory, profile.itemUid, 1);
@@ -371,8 +381,91 @@ function performAttack(
   // Ложная копия бьёт «понарошку»: все выстрелы мимо.
   if (ab.isDecoy(a)) chance = 0;
   const stun = opts.stun === true && profile.melee && !!ab.nonLethalDef(t);
-  if (!profile.melee) alertByNoise(state, a);
+  if (!profile.melee && !traits.silent) alertByNoise(state, a);
 
+  // Газовая граната: прямого урона нет, облако у цели; промах — облако рядом.
+  if (traits.cloud) {
+    const center = rng.int(1, 100) <= chance ? t.pos : scatter(map, rng, t.pos);
+    releaseCloud(state, map, a, profile, center, events);
+    return;
+  }
+  if (traits.placed) {
+    plant(state, map, rng, a, profile, t.pos, events);
+    return;
+  }
+  // Кого ещё накроет: конус и прямая — свой бросок на каждого, дуга — ближайшие враги (считаем до выстрела).
+  const blast = traits.area?.shape === 'blast';
+  const others = blast ? [] : collateral(state, map, a, traits, a.pos, t.pos, t.id);
+  const landed = shootAt(state, rng, a, t, profile, chance, { ...opts, burst, stun }, shots, events);
+  for (const o of others) {
+    if (!o.alive || !a.alive) continue;
+    o.aware = true;
+    const pv = previewAttack(state, map, a.id, o.id, { alt: opts.alt });
+    shootAt(state, rng, a, o, profile, ab.isDecoy(a) ? 0 : pv.hitChance, {}, 1, events);
+  }
+  if (blast && !ab.isDecoy(a)) explode(state, map, rng, a, profile, landed ? t.pos : scatter(map, rng, t.pos), landed ? t : undefined, events);
+}
+
+/** Куда упала граната при промахе: случайная клетка в шаге-двух, куда есть прямая. */
+function scatter(map: CombatMap, rng: Rng, at: Point): Point {
+  const cells = blastCells(map, at, 2).filter((c) => c.x !== at.x || c.y !== at.y);
+  return cells.length ? rng.pick(cells) : at;
+}
+
+/** Взрыв: урон всем на клетках, вне центра — меньше. `direct` уже получил своё прямым попаданием. */
+function explode(state: CombatState, map: CombatMap, rng: Rng, a: Combatant, profile: AttackProfile, center: Point, direct: Combatant | undefined, events: CombatEvent[]): void {
+  const { traits } = profile;
+  events.push({ type: 'ability', who: a.id, kind: 'blast', at: { ...center } });
+  for (const v of collateral(state, map, a, traits, a.pos, center, direct?.id)) {
+    const core = v.pos.x === center.x && v.pos.y === center.y;
+    const perks = attackPerks(a, profile, { distance: chebyshev(a.pos, v.pos), machine: isMechanical(v) });
+    const raw = (rng.int(profile.damage.min, profile.damage.max) + profile.damageBonus + perks.damage) * targetMult(traits, v) * (core ? 1 : BLAST_FALLOFF);
+    let n = OPS.armored(v, raw, profile.damageType, traits.pierce);
+    if (a.mods?.damage !== undefined) n = Math.max(1, Math.round(n * a.mods.damage));
+    v.aware = true;
+    events.push({ type: 'hit', who: a.id, target: v.id, damage: n, crit: false, part: 'torso', log: tr('combat.ab.strikeHit', { name: v.name, n }) });
+    setHp(v, v.hp - n, events);
+    if (v.hp <= 0) kill(v, events);
+    else ab.attackEffects(v, traits, OPS, events);
+  }
+}
+
+function releaseCloud(state: CombatState, map: CombatMap, a: Combatant, profile: AttackProfile, center: Point, events: CombatEvent[]): void {
+  const cloud = profile.traits.cloud!;
+  const damage = Math.round((profile.damage.min + profile.damage.max) / 2);
+  ab.addZone(state, a, attackCells(map, a.pos, center, profile.traits), { radius: cloud.radius, turns: cloud.turns, damage, damageType: profile.damageType }, 'cloud');
+  events.push({ type: 'ability', who: a.id, kind: 'zone', at: { ...center }, log: tr('combat.ab.gas') });
+}
+
+/** Поставить мину или заряд на клетку. Мина под подходящим врагом срабатывает сразу. */
+function plant(state: CombatState, map: CombatMap, rng: Rng, a: Combatant, profile: AttackProfile, cell: Point, events: CombatEvent[]): void {
+  const { traits, damage, damageType } = profile;
+  if (traits.placed === 'charge') {
+    (state.telegraphs ??= []).push({ owner: a.id, cells: attackCells(map, a.pos, cell, traits), damage, damageType, kind: 'strike', traits });
+    events.push({ type: 'ability', who: a.id, kind: 'charge', at: { ...cell }, log: tr('combat.ab.chargeSet', { item: profile.name }) });
+    return;
+  }
+  (state.mines ??= []).push({ owner: a.id, pos: { ...cell }, damage, damageType, detectPer: 99, traits });
+  events.push({ type: 'ability', who: a.id, kind: 'mine', at: { ...cell }, log: tr('combat.ab.mineSet', { item: profile.name }) });
+  const on = Object.values(state.combatants).find((c) => c.alive && c.pos.x === cell.x && c.pos.y === cell.y);
+  if (on) ab.triggerMines(state, map, rng, on, OPS, events);
+}
+
+/** Выстрелы по одной цели: бросок на каждый, урон, крит, состояния. Возвращает, было ли попадание. */
+function shootAt(
+  state: CombatState,
+  rng: Rng,
+  a: Combatant,
+  t: Combatant,
+  profile: AttackProfile,
+  chance: number,
+  opts: { aimed?: BodyPart; burst?: boolean; stun?: boolean },
+  shots: number,
+  events: CombatEvent[],
+): boolean {
+  const { burst, stun } = opts;
+  const { traits } = profile;
+  let landed = false;
   const onHit = profile.kind === 'natural' ? onHitEffect(a) : undefined;
   const perks = attackPerks(a, profile, { aimed: opts.aimed, burst, distance: chebyshev(a.pos, t.pos), machine: isMechanical(t) });
   /** Состояние от атаки; перки цели (statusResist) дают шанс его избежать. */
@@ -387,13 +480,15 @@ function performAttack(
       events.push({ type: 'miss', who: a.id, target: t.id, log: tr('combat.log.miss', { name: a.name }) });
       continue;
     }
+    landed = true;
     const part = opts.aimed ?? rollHitPart(rng);
-    const crit = rng.int(1, 100) <= critChance(state, a, opts.aimed, perks.crit + ab.abilityCritBonus(a));
-    const armor = armorFor(t, part, profile.damageType);
-    const dmg = ab.shieldReduce(a, t, rollDamage(rng, {
+    const crit = rng.int(1, 100) <= critChance(state, a, opts.aimed, perks.crit + (traits.critBonus ?? 0) + ab.abilityCritBonus(a));
+    const armor = armorFor(t, part, profile.damageType, traits.pierce);
+    let dmg = ab.shieldReduce(a, t, rollDamage(rng, {
       min: profile.damage.min, max: profile.damage.max, bonus: profile.damageBonus + perks.damage,
-      critMult: crit ? CRIT_TABLE[part].mult + perks.critMult : 1, threshold: armor.threshold, resist: armor.resist,
+      critMult: (crit ? CRIT_TABLE[part].mult + perks.critMult : 1) * targetMult(traits, t), threshold: armor.threshold, resist: armor.resist,
     }));
+    if (a.mods?.damage !== undefined) dmg = Math.max(1, Math.round(dmg * a.mods.damage));
     events.push({
       type: 'hit', who: a.id, target: t.id, damage: dmg, crit, part,
       log: tr(crit ? 'combat.log.crit' : 'combat.log.hit', { name: t.name, n: dmg, part: PART_NAMES[part] }),
@@ -412,7 +507,14 @@ function performAttack(
       if (onHit.tickDamage) eff.tickDamage = onHit.tickDamage;
       inflict(eff);
     }
+    ab.attackEffects(t, traits, OPS, events);
+    const rad = profile.kind === 'natural' && t.faction === 'player' ? (ab.defOf(a)?.radOnHit ?? 0) : 0;
+    if (rad > 0) {
+      const got = Math.round(addRadiation(t.character, rad));
+      if (got > 0) events.push({ type: 'ability', who: a.id, kind: 'mark', target: t.id, log: tr('inv.log.radIn', { n: got }) });
+    }
   }
+  return landed;
 }
 
 // ── Действия ────────────────────────────────────────────────────────
@@ -445,20 +547,24 @@ function doMove(state: CombatState, map: CombatMap, rng: Rng, c: Combatant, path
   events.push({ type: 'moved', who: c.id, path: steps.map((p) => ({ x: p.x, y: p.y })), apSpent: cost });
   if (c.ab?.freeSteps) c.ab.freeSteps = Math.max(0, c.ab.freeSteps - steps.length);
   spendAp(c, cost, events);
-  ab.triggerMines(state, rng, c, OPS, events);
+  ab.triggerMines(state, map, rng, c, OPS, events);
   return events;
 }
 
 function doAttack(state: CombatState, map: CombatMap, rng: Rng, c: Combatant, action: Extract<Action, { type: 'attack' }>): CombatEvent[] {
-  const pv = previewAttack(state, map, c.id, action.target, { aimed: action.aimed, burst: action.burst });
+  const pv = previewAttack(state, map, c.id, action.target, { aimed: action.aimed, burst: action.burst, alt: action.alt });
   if (!pv.allowed) return err(pv.reason ?? tr('combat.err.cantAttack'));
   const t = state.combatants[action.target] as Combatant;
-  const profile = attackOf(c) as AttackProfile;
+  const profile = (action.alt ? secondaryOf(c) : attackOf(c)) as AttackProfile;
   if (action.stun && !canStun(c, t)) return err(tr('combat.err.cantStun'));
   const events: CombatEvent[] = [];
   spendAp(c, pv.apCost, events);
-  performAttack(state, rng, c, t, profile, pv.hitChance, { aimed: action.aimed, burst: action.burst, stun: action.stun }, events);
-  if (events.some((e) => e.type === 'hit' && e.who === c.id && e.target === t.id)) ab.knockback(state, map, c, t, profile.melee, events);
+  performAttack(state, map, rng, c, t, profile, pv.hitChance, { aimed: action.aimed, burst: action.burst, stun: action.stun, alt: action.alt }, events);
+  if (events.some((e) => e.type === 'hit' && e.who === c.id && e.target === t.id)) {
+    const at = t.pos;
+    ab.knockback(state, map, c, t, profile.melee, events, profile.traits.knockback);
+    if (t.pos !== at) ab.triggerMines(state, map, rng, t, OPS, events);
+  }
   ab.afterAttack(c);
   return events;
 }
@@ -487,17 +593,24 @@ function doUseItem(state: CombatState, map: CombatMap, rng: Rng, c: Combatant, a
   const def = getItemDef(stack.defId);
 
   if (isWeapon(def) && def.skill === 'explosives') {
+    // Бросок в клетку: если на ней видимая цель — обычный бросок в неё, иначе в землю.
+    const cell = action.cell;
+    const on = cell && Object.values(state.combatants).find((x) => x.alive && x.pos.x === cell.x && x.pos.y === cell.y && ab.opposed(c, x) && !ab.untargetable(c, x));
+    if (cell && (!on || def.placed)) return throwAt(state, map, rng, c, action.itemUid, cell);
+    if (on) return doUseItem(state, map, rng, c, { type: 'useItem', itemUid: action.itemUid, target: on.id });
     if (!action.target) return err(tr('combat.err.needTarget'));
     const pv = previewAttack(state, map, c.id, action.target, { itemUid: action.itemUid });
     if (!pv.allowed) return err(pv.reason ?? tr('combat.err.cantThrow'));
     const profile = attackOf(c, action.itemUid) as AttackProfile;
     const events: CombatEvent[] = [];
     spendAp(c, pv.apCost, events);
-    performAttack(state, rng, c, state.combatants[action.target] as Combatant, profile, pv.hitChance, {}, events);
+    performAttack(state, map, rng, c, state.combatants[action.target] as Combatant, profile, pv.hitChance, {}, events);
     ab.afterAttack(c);
     return events;
   }
   if (!isConsumable(def)) return err(tr('combat.err.notInCombat', { item: def.name }));
+  const onceKey = `item:${def.id}`;
+  if (def.oncePerCombat && ab.runtime(c).uses[onceKey]) return err(tr('combat.err.oncePerCombat', { item: def.name }));
 
   const target = state.combatants[action.target ?? c.id];
   if (!target || !target.alive) return err(tr('combat.err.noTarget'));
@@ -516,11 +629,57 @@ function doUseItem(state: CombatState, map: CombatMap, rng: Rng, c: Combatant, a
     if (eff.heal && eff.heal > 0) setHp(target, target.hp + Math.floor(eff.heal * (1 + medBonus) * healMult), events);
     else if (eff.heal && eff.heal < 0) setHp(target, target.hp + eff.heal, events);
   }
-  // Перевязка останавливает кровотечение.
-  if (def.id === 'bandage' && hasStatus(target, 'bleeding')) removeStatus(target, 'bleeding', events);
+  // Состояния: бинт и мази — кровотечение, антитоксин — яд, наборы хирурга — конечности, грелка — холод.
+  let refund = 0;
+  for (const eff of def.effects)
+    for (const cure of eff.cure ?? []) {
+      if (cure === 'slow') refund += ab.cureSlow(target);
+      else for (const id of CURES[cure]) removeStatus(target, id, events);
+    }
+  for (const line of applyConsumableEffects(target.character, def, () => rng.next())) events.push({ type: 'itemUsed', who: target.id, itemName: def.name, log: line });
+  if (def.oncePerCombat) ab.runtime(c).uses[onceKey] = 1;
   removeItem(c.inventory, stack.uid, 1);
   spendAp(c, cost, events);
+  // Стимулятор действует сразу: прибавка к ОД приходит на этом же ходу.
+  if (target.faction === 'player') {
+    const ds = derivedStats(target.character, target.inventory);
+    refund += Math.max(0, ds.ap - target.maxAp);
+    target.maxAp = ds.ap;
+    target.maxHp = ds.maxHp;
+  }
+  if (def.effects.some((e) => e.restoreAp)) target.ap = target.maxAp;
+  else if (refund > 0) target.ap = Math.min(target.maxAp, target.ap + refund);
+  if (refund > 0 || def.oncePerCombat) events.push({ type: 'apChanged', who: target.id, ap: target.ap, maxAp: target.maxAp });
   if (target.hp <= 0) kill(target, events);
+  return events;
+}
+
+/** Какие состояния снимает лечение. */
+const CURES: Record<Exclude<CureId, 'slow'>, readonly StatusId[]> = {
+  bleeding: ['bleeding'],
+  poisoned: ['poisoned'],
+  limbs: ['crippledArm', 'crippledLeg', 'crippledHead'],
+};
+
+/** Граната в клетку, мина или заряд на клетку. */
+function throwAt(state: CombatState, map: CombatMap, rng: Rng, c: Combatant, uid: string, cell: Point): CombatEvent[] {
+  const pv = previewThrow(state, map, c.id, uid, cell);
+  if (!pv.allowed) return err(pv.reason ?? tr('combat.err.cantThrow'));
+  const profile = attackOf(c, uid) as AttackProfile;
+  const { traits } = profile;
+  const events: CombatEvent[] = [];
+  spendAp(c, pv.apCost, events);
+  removeItem(c.inventory, uid, 1);
+  ab.onAttack(c);
+  if (traits.placed) plant(state, map, rng, c, profile, cell, events);
+  else {
+    events.push({ type: 'itemUsed', who: c.id, itemName: profile.name, log: tr('combat.log.throwCell', { who: c.name, item: profile.name }) });
+    if (!traits.silent) alertByNoise(state, c);
+    const at = rng.int(1, 100) <= pv.hitChance ? cell : scatter(map, rng, cell);
+    if (traits.cloud) releaseCloud(state, map, c, profile, at, events);
+    else explode(state, map, rng, c, profile, at, undefined, events);
+  }
+  ab.afterAttack(c);
   return events;
 }
 
@@ -536,7 +695,7 @@ function doFlee(state: CombatState, map: CombatMap, rng: Rng, c: Combatant): Com
     if (!profile) continue;
     const pv = previewAttack(state, map, h.id, c.id);
     if (!pv.allowed && pv.reason !== tr('combat.err.noAp')) continue;
-    performAttack(state, rng, h, c, profile, pv.hitChance, { free: true }, events);
+    performAttack(state, map, rng, h, c, profile, pv.hitChance, { free: true }, events);
   }
   if (c.alive) state.outcome = 'fled';
   return events;
@@ -625,8 +784,10 @@ const OPS: ab.EngineOps = {
   setHp,
   kill,
   spendAp,
-  armored: (t, raw, type) => {
-    const a = armorFor(t, 'torso', type);
+  addStatus,
+  resist: (t, type) => armorFor(t, 'torso', type).resist,
+  armored: (t, raw, type, pierce) => {
+    const a = armorFor(t, 'torso', type, pierce);
     return applyArmor(raw, a.threshold, a.resist);
   },
 };

@@ -11,12 +11,13 @@
  */
 import { t as tr } from '../../core/i18n';
 import type { Rng } from '../../core/rng';
+import { slowImmune, stormSightOf } from '../../model/effects';
 import { countItem } from '../../model/inventory';
-import type { DamageType } from '../../model/types';
+import type { AttackTraits, DamageType } from '../../model/types';
 import type { Point } from '../../worldgen/types';
 import { getWeather } from '../weather';
 import { chebyshev, lineOfFire } from '../los';
-import { createEnemy, findEnemyDef, isMechanical, PLAYER_ID, type EnemyDefExt } from './enemies';
+import { createEnemy, findEnemyDef, isImmobile, isMechanical, PLAYER_ID, type EnemyDefExt } from './enemies';
 import {
   sideOf,
   type AbilityEventKind,
@@ -30,6 +31,8 @@ import {
   type CombatState,
   type DamageRange,
   type NonLethalDef,
+  type Mine,
+  type StatusEffect,
   type SummonDef,
   type ZoneDef,
 } from './types';
@@ -50,7 +53,10 @@ export interface EngineOps {
   kill(c: Combatant, events: CombatEvent[]): void;
   spendAp(c: Combatant, cost: number, events: CombatEvent[]): void;
   /** Урон с бронёй по торсу (после порога и сопротивления). */
-  armored(t: Combatant, raw: number, type: DamageType): number;
+  armored(t: Combatant, raw: number, type: DamageType, pierce?: number): number;
+  /** Сопротивление по торсу: броня, природа, перки, препараты. */
+  resist(t: Combatant, type: DamageType): number;
+  addStatus(t: Combatant, eff: StatusEffect, events: CombatEvent[]): void;
 }
 
 // ── Доступ ──────────────────────────────────────────────────────────
@@ -121,7 +127,7 @@ export function freeCellNear(state: CombatState, map: CombatMap, near: Point, ma
 /** Видит ли a участника b: радиус зрения (с бурей) и линия обзора. Скрытых не видит. */
 function sees(map: CombatMap, a: Combatant, b: Combatant): boolean {
   if (b.hidden) return false;
-  const r = Math.max(1, a.sight - weatherSightPenalty());
+  const r = Math.max(1, a.sight - weatherSightPenalty(a));
   const dx = a.pos.x - b.pos.x;
   const dy = a.pos.y - b.pos.y;
   if (dx * dx + dy * dy > r * r + r) return false;
@@ -153,8 +159,10 @@ function rollRange(rng: Rng, r: DamageRange): number {
 
 // ── Модификаторы для rules.ts и ИИ ─────────────────────────────────
 
-export function weatherSightPenalty(): number {
-  return getWeather() === 'storm' ? STORM_SIGHT : 0;
+/** На сколько клеток буря режет обзор участнику (очки бури смягчают, `ignoresStorm` — не режет). */
+export function weatherSightPenalty(c: Combatant): number {
+  if (getWeather() !== 'storm' || defOf(c)?.ignoresStorm) return 0;
+  return stormSightOf(c.inventory, STORM_SIGHT);
 }
 
 /** Бесплатные шаги этого хода (рывок). */
@@ -198,7 +206,7 @@ export function abilityHitModifier(
     if (inCells(z.cells, from) || inCells(z.cells, at)) veil = Math.min(veil, z.hit);
   }
   m += veil;
-  if (getWeather() === 'storm' && opts.distance > STORM_RANGE) m -= STORM_HIT;
+  if (getWeather() === 'storm' && opts.distance > STORM_RANGE && !defOf(attacker)?.ignoresStorm) m -= STORM_HIT;
   if (attacker.ab?.ambushReady) m += AMBUSH_HIT;
   m -= evasionOf(target, opts.damageType);
   return m;
@@ -213,6 +221,7 @@ export function abilityCritBonus(attacker: Combatant): number {
 export function cellHazard(state: CombatState, self: Combatant, p: Point): number {
   let h = 0;
   for (const t of state.telegraphs ?? []) {
+    if (t.traits) continue; // заложенный заряд ИИ не замечает
     const owner = state.combatants[t.owner];
     if (owner && opposed(owner, self) && inCells(t.cells, p)) h += (t.damage.min + t.damage.max) / 2 + 6;
   }
@@ -222,7 +231,7 @@ export function cellHazard(state: CombatState, self: Combatant, p: Point): numbe
 
 /** Можно ли целиться в участника (нет — скрыт или под землёй). */
 export function untargetable(attacker: Combatant, target: Combatant): string | null {
-  if (target.ab?.invulnerable) return tr('combat.err.underground');
+  if (target.ab?.invulnerable) return tr(defOf(target)?.guardedBy ? 'combat.err.guarded' : 'combat.err.underground');
   if (target.hidden && opposed(attacker, target)) return tr('combat.err.hidden');
   return null;
 }
@@ -295,6 +304,7 @@ export function initCombat(state: CombatState): void {
     const d = defOf(c);
     c.ab = { turns: 0, last: {}, uses: {}, phase: prev?.phase ?? -1 };
     if (prev?.decoyOf) c.ab.decoyOf = prev.decoyOf;
+    if (prev?.noSummon) c.ab.noSummon = true;
     if (prev?.summonedBy) {
       c.ab.summonedBy = prev.summonedBy;
       if (prev.summonKind) c.ab.summonKind = prev.summonKind;
@@ -306,6 +316,7 @@ export function initCombat(state: CombatState): void {
   state.zones = [];
   state.telegraphs = [];
   state.mines = [];
+  syncGuarded(state, []);
 }
 
 // ── Призыв ──────────────────────────────────────────────────────────
@@ -331,6 +342,7 @@ export function spawnCombatant(
   state.spawnSeq = (state.spawnSeq ?? 0) + 1;
   const c = createEnemy(defId, cell, rng, `s${spawnCounter}`);
   if (owner && findEnemyDef(defId)?.allyUnit !== true) c.faction = owner.faction;
+  if (owner?.mods) c.mods = owner.mods;
   c.aware = true;
   c.ab = { turns: 0, last: {}, uses: {}, phase: -1 };
   state.combatants[c.id] = c;
@@ -340,7 +352,8 @@ export function spawnCombatant(
 
 function doSummon(state: CombatState, map: CombatMap, rng: Rng, c: Combatant, s: SummonDef, kind: 'summon' | 'build', events: CombatEvent[]): void {
   const ab = runtime(c);
-  if (!ready(ab, kind, s.every, s.first)) return;
+  if (s.phase !== undefined && ab.phase + 2 < s.phase) return;
+  if ((kind === 'summon' && ab.noSummon) || !ready(ab, kind, s.every, s.first)) return;
   const alive = living(state).filter((x) => x.ab?.summonedBy === c.id && x.ab.summonKind === kind).length;
   const max = s.max ?? (s.count ?? 1) * 3;
   const n = Math.min(s.count ?? 1, max - alive);
@@ -384,8 +397,31 @@ function doDecoys(state: CombatState, map: CombatMap, rng: Rng, c: Combatant, ev
 
 // ── Фазы ────────────────────────────────────────────────────────────
 
+/**
+ * `guardedBy`: ядро неуязвимо, пока живы его пилоны. Последний пал (или их не было) — неуязвимость снята,
+ * ОЗ опускаются до доли `hp`, и ближайшая проверка фаз переводит босса дальше.
+ */
+function syncGuarded(state: CombatState, events: CombatEvent[]): void {
+  for (const c of living(state)) {
+    const g = defOf(c)?.guardedBy;
+    if (!g || c.ab?.decoyOf) continue;
+    const ab = runtime(c);
+    if (living(state).some((x) => x.enemyDefId === g.enemy && x.faction === c.faction)) {
+      ab.invulnerable = true;
+      continue;
+    }
+    delete ab.invulnerable;
+    const cap = Math.round(c.maxHp * (g.hp ?? 1));
+    if (c.hp <= cap) continue;
+    c.hp = cap;
+    c.character.hp = cap;
+    events.push({ type: 'hpChanged', who: c.id, hp: c.hp, maxHp: c.maxHp });
+  }
+}
+
 /** Включить фазы, до порога которых опустились ОЗ (по одной за раз, с логом). */
 export function checkPhases(state: CombatState, map: CombatMap, rng: Rng, events: CombatEvent[]): void {
+  syncGuarded(state, events);
   for (const c of living(state)) {
     const phases = defOf(c)?.phases;
     if (!phases || c.ab?.decoyOf) continue;
@@ -396,6 +432,11 @@ export function checkPhases(state: CombatState, map: CombatMap, rng: Rng, events
       applyPhase(state, map, rng, c, i, events);
     }
   }
+}
+
+/** Участник больше никого не призывает (API для глав: разбит пульт конвейера). */
+export function suppressSummons(c: Combatant): void {
+  runtime(c).noSummon = true;
 }
 
 /** Перевести участника в фазу `index` (API для глав: босс сразу во второй фазе — `applyPhase(..., 0)`). */
@@ -429,7 +470,7 @@ export function applyPhase(state: CombatState | undefined, map: CombatMap | unde
 
 // ── Клетки: зоны, удары, мины ──────────────────────────────────────
 
-function addZone(state: CombatState, owner: Combatant, cells: Point[], z: ZoneDef, kind: CellZone['kind']): void {
+export function addZone(state: CombatState, owner: Combatant, cells: Point[], z: ZoneDef, kind: CellZone['kind']): void {
   const zone: CellZone = { owner: owner.id, cells, untilRound: state.round + z.turns - 1, kind };
   if (z.damage) zone.damage = z.damage;
   if (z.damageType) zone.damageType = z.damageType;
@@ -437,11 +478,10 @@ function addZone(state: CombatState, owner: Combatant, cells: Point[], z: ZoneDe
   (state.zones ??= []).push(zone);
 }
 
-/** Урон тиком зоны: сопротивление учитывается, порог — нет; машины не травятся. */
-function zoneDamage(c: Combatant, amount: number, type: DamageType): number {
+/** Урон тиком зоны: сопротивление (и брони тоже) учитывается, порог — нет; машины не травятся. */
+function zoneDamage(c: Combatant, amount: number, type: DamageType, ops: EngineOps): number {
   if (type === 'poison' && isMechanical(c)) return 0;
-  const resist = c.naturalArmor?.resist[type] ?? 0;
-  return Math.max(1, Math.round(amount * (1 - Math.max(-1, Math.min(0.9, resist)))));
+  return Math.max(1, Math.round(amount * (1 - ops.resist(c, type))));
 }
 
 function expireZones(state: CombatState): void {
@@ -449,13 +489,14 @@ function expireZones(state: CombatState): void {
 }
 
 /** Удар по клеткам: всем противникам владельца на клетках — урон с бронёй, без броска попадания. */
-function strike(state: CombatState, rng: Rng, owner: Combatant, cells: Point[], dmg: DamageRange, type: DamageType, ops: EngineOps, events: CombatEvent[]): void {
+function strike(state: CombatState, rng: Rng, owner: Combatant, cells: Point[], dmg: DamageRange, type: DamageType, ops: EngineOps, events: CombatEvent[], traits: AttackTraits = {}): void {
   for (const t of living(state)) {
-    if (!opposed(owner, t) || !inCells(cells, t.pos) || t.ab?.invulnerable) continue;
-    const n = ops.armored(t, rollRange(rng, dmg), type);
+    if (!opposed(owner, t) || !inCells(cells, t.pos) || t.ab?.invulnerable || (traits.machineOnly && !isMechanical(t))) continue;
+    const n = ops.armored(t, rollRange(rng, dmg), type, traits.pierce);
     events.push({ type: 'hit', who: owner.id, target: t.id, damage: n, crit: false, part: 'torso', log: tr('combat.ab.strikeHit', { name: t.name, n }) });
     ops.setHp(t, t.hp - n, events);
     if (t.hp <= 0) ops.kill(t, events);
+    else attackEffects(t, traits, ops, events);
   }
 }
 
@@ -466,9 +507,14 @@ export function truncateAtMine(state: CombatState, c: Combatant, steps: Point[])
   for (let i = 0; i < steps.length; i++) {
     const s = steps[i] as Point;
     const m = mines.find((x) => x.pos.x === s.x && x.pos.y === s.y);
-    if (m && opposedOwner(state, m.owner, c)) return steps.slice(0, i + 1);
+    if (m && setsOff(state, m, c)) return steps.slice(0, i + 1);
   }
   return steps;
+}
+
+/** Сработает ли мина под участником: чужая и, если она только по машинам, — под машиной. */
+function setsOff(state: CombatState, m: Mine, c: Combatant): boolean {
+  return opposedOwner(state, m.owner, c) && (!m.traits?.machineOnly || isMechanical(c));
 }
 
 function opposedOwner(state: CombatState, ownerId: CombatantId, c: Combatant): boolean {
@@ -477,21 +523,30 @@ function opposedOwner(state: CombatState, ownerId: CombatantId, c: Combatant): b
 }
 
 /** После хода: мина под ногами взрывается. */
-export function triggerMines(state: CombatState, rng: Rng, c: Combatant, ops: EngineOps, events: CombatEvent[]): void {
+export function triggerMines(state: CombatState, map: CombatMap, rng: Rng, c: Combatant, ops: EngineOps, events: CombatEvent[]): void {
   const mines = state.mines ?? [];
-  const i = mines.findIndex((m) => m.pos.x === c.pos.x && m.pos.y === c.pos.y && opposedOwner(state, m.owner, c));
+  const i = mines.findIndex((m) => m.pos.x === c.pos.x && m.pos.y === c.pos.y && c.alive && setsOff(state, m, c));
   if (i < 0) return;
   const m = mines[i]!;
   mines.splice(i, 1);
+  events.push(ev(m.owner, 'mineBlast', tr('combat.ab.mineBlast', { name: c.name }), { target: c.id, at: { ...m.pos } }));
+  const owner = state.combatants[m.owner];
+  if (m.traits && owner) {
+    // Мина-предмет: по всем подходящим противникам в радиусе.
+    const r = m.traits.area?.size ?? 0;
+    const cells = squareCells(map, m.pos, r).filter((p) => lineOfFire(map, m.pos, p).clear);
+    strike(state, rng, owner, cells, m.damage, m.damageType, ops, events, m.traits);
+    return;
+  }
   const n = ops.armored(c, rollRange(rng, m.damage), m.damageType);
-  events.push(ev(m.owner, 'mineBlast', tr('combat.ab.mineBlast', { name: c.name }), { target: c.id }));
   events.push({ type: 'hit', who: m.owner, target: c.id, damage: n, crit: false, part: 'leftLeg', log: tr('combat.ab.strikeHit', { name: c.name, n }) });
   ops.setHp(c, c.hp - n, events);
   if (c.hp <= 0) ops.kill(c, events);
 }
 
 /** Видит ли игрок мину (Восприятие или детектор). */
-export function mineVisibleTo(m: { detectPer: number; detectItem?: string }, viewer: Combatant): boolean {
+export function mineVisibleTo(m: Pick<Mine, 'owner' | 'detectPer' | 'detectItem'>, viewer: Combatant): boolean {
+  if (m.owner === viewer.id) return true;
   if (viewer.character.attributes.per >= m.detectPer) return true;
   return !!m.detectItem && countItem(viewer.inventory, m.detectItem) > 0;
 }
@@ -516,15 +571,15 @@ function forceMove(state: CombatState, map: CombatMap, t: Combatant, path: Point
 
 const sign = (v: number): number => (v > 0 ? 1 : v < 0 ? -1 : 0);
 
-/** Отброс от попадания в ближнем бою (зовёт движок после урона). */
-export function knockback(state: CombatState, map: CombatMap, a: Combatant, t: Combatant, melee: boolean, events: CombatEvent[]): void {
-  const k = defOf(a)?.knockback;
-  if (!k || !melee || !t.alive) return;
+/** Отброс от попадания: свойство врага (ближний бой) или оружия, `weaponCells`. Неподвижных не сдвинуть. */
+export function knockback(state: CombatState, map: CombatMap, a: Combatant, t: Combatant, melee: boolean, events: CombatEvent[], weaponCells = 0): void {
+  const cells = Math.max(weaponCells, melee ? (defOf(a)?.knockback?.cells ?? 0) : 0);
+  if (cells <= 0 || !t.alive || isImmobile(t)) return;
   const dx = sign(t.pos.x - a.pos.x);
   const dy = sign(t.pos.y - a.pos.y);
   if (!dx && !dy) return;
   const path: Point[] = [];
-  for (let i = 1; i <= k.cells; i++) path.push({ x: t.pos.x + dx * i, y: t.pos.y + dy * i });
+  for (let i = 1; i <= cells; i++) path.push({ x: t.pos.x + dx * i, y: t.pos.y + dy * i });
   events.push(ev(a.id, 'knockback', tr('combat.ab.knockback', { name: t.name })));
   forceMove(state, map, t, path, events);
 }
@@ -540,10 +595,50 @@ export function lifesteal(a: Combatant, dmg: number, ops: EngineOps, events: Com
 
 /** Замедление при попадании: −ОД в начале следующего хода цели. */
 export function slowOnHit(a: Combatant, t: Combatant): void {
-  const s = defOf(a)?.slowOnHit;
-  if (!s || !t.alive) return;
+  if (!t.alive) return;
+  const cold = defOf(a)?.slowOnHit?.apLoss ?? 0;
+  if (cold > 0 && !slowImmune(t.character, t.inventory)) loseAp(t, cold, 'cold');
+  // Оглушающий разряд (forceMods, гл. 10) — не холод: термоброня и грелка не спасают.
+  const shock = a.mods?.apLoss ?? 0;
+  if (shock > 0) loseAp(t, shock, 'shock');
+}
+
+/** Отнять ОД в начале следующего хода; сильнейшая причина перекрывает, а не складывается. */
+function loseAp(t: Combatant, loss: number, by: NonNullable<AbilityRuntime['apLossBy']>): void {
   const tab = runtime(t);
-  tab.apLoss = Math.max(tab.apLoss ?? 0, s.apLoss);
+  if ((tab.apLoss ?? 0) >= loss) return;
+  tab.apLoss = loss;
+  tab.apLossBy = by;
+}
+
+/** Последствия попадания оружием или взрывом: ослепление, сбой машины. */
+export function attackEffects(t: Combatant, traits: AttackTraits, ops: EngineOps, events: CombatEvent[]): void {
+  if (!t.alive) return;
+  if (traits.blind) blindTarget(t, traits.blind.per, traits.blind.turns, ops, events);
+  if (traits.machineStun && isMechanical(t)) {
+    const all = traits.machineStun === 'all';
+    // Босса целиком не выключить: половина ОД.
+    const boss = (defOf(t) as { boss?: boolean } | undefined)?.boss === true;
+    loseAp(t, all ? (boss ? Math.ceil(t.maxAp / 2) : t.maxAp) : (traits.machineStun as number), 'emp');
+  }
+}
+
+function blindTarget(t: Combatant, per: number, turns: number, ops: EngineOps, events: CombatEvent[]): void {
+  // Срок уменьшается в начале хода, поэтому +1: действует ровно `turns` своих ходов.
+  ops.addStatus(t, { id: 'blinded', turnsLeft: turns + 1, modifiers: [{ target: 'per', add: -per }] }, events);
+}
+
+/** Снять замедление холодом: вернуть отнятое на этом ходу и отменить ждущее. */
+export function cureSlow(c: Combatant): number {
+  const ab = c.ab;
+  if (!ab) return 0;
+  if (ab.apLossBy === 'cold') {
+    delete ab.apLoss;
+    delete ab.apLossBy;
+  }
+  const back = ab.slowed ?? 0;
+  delete ab.slowed;
+  return back;
 }
 
 /** Направленный щит: урон спереди снижается. */
@@ -582,18 +677,23 @@ export function onTurnStart(state: CombatState, map: CombatMap, rng: Rng, c: Com
   const ab = runtime(c);
   ab.turns += 1;
   delete ab.revealed;
+  delete ab.slowed;
   expireZones(state);
   if (ab.apLoss) {
     const loss = Math.min(c.ap, ab.apLoss);
+    const by = ab.apLossBy ?? 'net';
     delete ab.apLoss;
+    delete ab.apLossBy;
     if (loss > 0) {
       c.ap -= loss;
-      events.push(ev(c.id, 'net', tr('combat.ab.netted', { name: c.name, n: loss })));
+      if (by === 'cold') ab.slowed = loss;
+      const key = by === 'cold' ? 'combat.ab.slowed' : by === 'emp' ? 'combat.ab.jammed' : by === 'shock' ? 'combat.ab.shocked' : 'combat.ab.netted';
+      events.push(ev(c.id, 'net', tr(key, { name: c.name, n: loss })));
     }
   }
   for (const z of state.zones ?? []) {
     if (!z.damage || !inCells(z.cells, c.pos) || !c.alive) continue;
-    const n = zoneDamage(c, z.damage, z.damageType ?? 'poison');
+    const n = zoneDamage(c, z.damage, z.damageType ?? 'poison', ops);
     if (n <= 0) continue;
     events.push(ev(z.owner, 'zone', tr('combat.ab.zoneTick', { name: c.name, n }), { target: c.id }));
     ops.setHp(c, c.hp - n, events);
@@ -602,7 +702,10 @@ export function onTurnStart(state: CombatState, map: CombatMap, rng: Rng, c: Com
   if (!c.alive) return;
 
   const d = defOf(c);
-  if (!d) return;
+  if (!d) {
+    ownStrikes(state, rng, c, ops, events); // заряд, заложенный игроком
+    return;
+  }
 
   // Выход из-под земли: удар по отмеченным клеткам.
   if (ab.burrowed) {
@@ -618,15 +721,7 @@ export function onTurnStart(state: CombatState, map: CombatMap, rng: Rng, c: Com
     }
     events.push(ev(c.id, 'emerge', tr('combat.ab.emerge', { name: c.name })));
   }
-  // Отмеченный на прошлом ходу удар.
-  const own = (state.telegraphs ?? []).filter((t) => t.owner === c.id && t.kind === 'strike');
-  if (own.length) {
-    state.telegraphs = (state.telegraphs ?? []).filter((t) => !own.includes(t));
-    for (const t of own) {
-      events.push(ev(c.id, 'strike', tr('combat.ab.strike', { name: c.name })));
-      strike(state, rng, c, t.cells, t.damage, t.damageType, ops, events);
-    }
-  }
+  ownStrikes(state, rng, c, ops, events);
   if (d.cloak && ready(ab, 'cloak', d.cloak.every)) {
     ab.last.cloak = ab.turns;
     ab.cloakUntil = ab.turns + (d.cloak.turns ?? 1);
@@ -639,6 +734,18 @@ export function onTurnStart(state: CombatState, map: CombatMap, rng: Rng, c: Com
   }
   active(state, map, rng, c, d, ab, ops, events);
   refreshHidden(state, events);
+}
+
+/** Отмеченный на прошлом ходу удар или заложенный заряд. */
+function ownStrikes(state: CombatState, rng: Rng, c: Combatant, ops: EngineOps, events: CombatEvent[]): void {
+  const own = (state.telegraphs ?? []).filter((t) => t.owner === c.id && t.kind === 'strike');
+  if (own.length === 0) return;
+  state.telegraphs = (state.telegraphs ?? []).filter((t) => !own.includes(t));
+  for (const t of own) {
+    if (t.traits) events.push(ev(c.id, 'blast', tr('combat.ab.chargeBlast'), { at: t.cells[Math.floor(t.cells.length / 2)] ?? c.pos }));
+    else events.push(ev(c.id, 'strike', tr('combat.ab.strike', { name: c.name })));
+    strike(state, rng, c, t.cells, t.damage, t.damageType, ops, events, t.traits);
+  }
 }
 
 /** Активные возможности в начале хода. */
@@ -679,6 +786,14 @@ function active(state: CombatState, map: CombatMap, rng: Rng, c: Combatant, d: E
       ab.last.zone = ab.turns;
       addZone(state, c, squareCells(map, t.pos, d.zone.radius), d.zone, d.zone.damage ? 'cloud' : 'veil');
       events.push(ev(c.id, 'zone', tr(d.zone.damage ? 'combat.ab.cloud' : 'combat.ab.veil', { name: c.name })));
+    }
+  }
+  if (d.blind && ready(ab, 'blind', d.blind.every, 1)) {
+    const t = pickTarget(state, map, c, d.blind.range);
+    if (t) {
+      ab.last.blind = ab.turns;
+      events.push(ev(c.id, 'blind', tr('combat.ab.blind', { name: c.name, target: t.name }), { target: t.id }));
+      blindTarget(t, d.blind.per, d.blind.turns, ops, events);
     }
   }
   if (d.mines && ready(ab, 'mines', d.mines.every)) {
@@ -722,6 +837,7 @@ function active(state: CombatState, map: CombatMap, rng: Rng, c: Combatant, d: E
       ab.uses.net = (ab.uses.net ?? 0) + 1;
       const tab = runtime(t);
       tab.apLoss = (tab.apLoss ?? 0) + d.net.apLoss;
+      tab.apLossBy = 'net';
       events.push(ev(c.id, 'net', tr('combat.ab.net', { name: c.name, target: t.name }), { target: t.id }));
       ops.spendAp(c, cost, events);
     }

@@ -40,7 +40,7 @@ describe('npc: контент', () => {
     expect(villagers.length).toBeGreaterThanOrEqual(3);
     for (const d of allNpcDefs()) {
       expect(NPC_SPRITES[d.sprite], `${d.id}: спрайт ${d.sprite}`).toBeDefined();
-      if (d.trader) expect(getLootTable(d.trader.lootTable).id).toMatch(/^shop_/);
+      if (d.trader) expect(getLootTable(d.trader.lootTable).id).toMatch(/^(ch\d+_)?shop_/);
       if (d.combatAs) expect(getEnemyDef(d.combatAs).id).toBe(d.combatAs);
       if (d.kind === 'person') expect(d.dialogue || d.lines?.length).toBeTruthy();
     }

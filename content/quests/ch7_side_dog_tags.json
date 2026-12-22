@@ -1,0 +1,62 @@
+{
+  "id": "ch7_side_dog_tags",
+  "title": "Жетоны гарнизона",
+  "giver": "ch7_sergeant_kolyvan",
+  "giverName": "Колыван",
+  "summary": "Колыван хочет назвать свой взвод по именам. Для этого нужны восемь жетонов.",
+  "stages": [
+    {
+      "id": "collect",
+      "description": "Жетоны взвода — в Казармах: в шкафчиках, на плацу и на тех, кто до сих пор ходит.",
+      "mode": "anyOf",
+      "objectives": [
+        {
+          "id": "named",
+          "type": "flag",
+          "flag": "ch7_tags_named",
+          "value": true,
+          "text": "Принести Колывану 8 жетонов"
+        },
+        {
+          "id": "buried",
+          "type": "flag",
+          "flag": "ch7_tags_buried",
+          "value": true,
+          "text": "Если Колывана уже нет — повесить жетоны на Стену памяти"
+        }
+      ],
+      "next": [
+        {
+          "when": {
+            "objective": "named"
+          },
+          "complete": "named"
+        },
+        {
+          "complete": "buried"
+        }
+      ]
+    }
+  ],
+  "outcomes": {
+    "named": {
+      "title": "Колыван назвал каждого",
+      "effects": [
+        {
+          "type": "xp",
+          "amount": 500
+        }
+      ]
+    },
+    "buried": {
+      "title": "Жетоны висят на Стене памяти",
+      "effects": [
+        {
+          "type": "xp",
+          "amount": 500
+        }
+      ]
+    }
+  },
+  "locations": {}
+}

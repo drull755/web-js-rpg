@@ -1,0 +1,61 @@
+{
+  "id": "ch4_side_ferry",
+  "title": "Плоскодонка",
+  "giver": "ch4_ferryman_yakov",
+  "giverName": "Яков",
+  "summary": "У перевозчика Якова сгнил мотор.",
+  "stages": [
+    {
+      "id": "motor",
+      "mode": "anyOf",
+      "description": "Три канистры топлива оживят старый дизель. Канистры есть у болотных пиратов. Или мотор можно перебрать руками.",
+      "objectives": [
+        {
+          "id": "fuel",
+          "type": "fetch",
+          "item": "ch4_fuel_can",
+          "count": 3,
+          "deliverTo": "ch4_ferryman_yakov",
+          "text": "Принести Якову 3 канистры топлива"
+        },
+        {
+          "id": "fix",
+          "type": "flag",
+          "flag": "ch4_motor_fixed",
+          "value": true,
+          "text": "Или починить мотор"
+        }
+      ],
+      "next": [
+        {
+          "complete": "running"
+        }
+      ]
+    }
+  ],
+  "outcomes": {
+    "running": {
+      "title": "Лодка на ходу",
+      "effects": [
+        {
+          "type": "xp",
+          "amount": 350
+        },
+        {
+          "type": "rep",
+          "faction": "settlers",
+          "delta": 5
+        },
+        {
+          "type": "flag",
+          "flag": "ch4_ferry_open",
+          "value": true
+        },
+        {
+          "type": "note",
+          "text": "Яков возит тебя между переправой и посёлком Проснувшихся бесплатно."
+        }
+      ]
+    }
+  }
+}

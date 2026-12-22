@@ -281,6 +281,18 @@ export function unflag(name: string): string {
   return ok(`Флаг ${name} удалён`);
 }
 
+/** Эпилог: поставить флаги финала (`ending`, `ending_<x>`, варианты) — экран откроется сам, когда закроется диалог. */
+export function epilogue(ending = 'iron', variant?: string, variant2?: string): string {
+  needGame();
+  setFlag('epilogue_done', undefined);
+  for (const e of ['new_air', 'silence', 'operator', 'iron', 'free_choir']) setFlag(`ending_${e}`, undefined);
+  setFlag(`ending_${ending}`, true);
+  setFlag('ending_variant', variant);
+  setFlag('ending_variant2', variant2);
+  setFlag('ending', ending);
+  return ok(`Эпилог: ${ending}${variant ? ` / ${variant}` : ''}${variant2 ? ` / ${variant2}` : ''}`);
+}
+
 /** Запустить диалог с узла ink (`knot` или `knot.stitch`). */
 export function dialog(knot: string, npcId?: string): string {
   needGame();
@@ -418,6 +430,7 @@ export const HELP: [string, string][] = [
   ['dbg.flags(filter?)', 'флаги'],
   ['dbg.flag(name, value?)', 'прочитать / поставить флаг'],
   ['dbg.unflag(name)', 'удалить флаг'],
+  ['dbg.epilogue(ending?, variant?, variant2?)', 'экран эпилога: new_air | silence | operator | iron | free_choir'],
   ['dbg.dialog(knot, npc?)', 'запустить узел ink'],
   ['dbg.fast(on?)', 'ускорить бой (без анимаций)'],
   ['dbg.killAll()', 'убить всех врагов в бою'],
@@ -457,6 +470,7 @@ export const dbg = {
   flags,
   flag,
   unflag,
+  epilogue,
   dialog,
   fast,
   killAll,

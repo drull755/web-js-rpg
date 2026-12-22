@@ -79,8 +79,9 @@ export function formatTime(t: GameTime): string {
   return tr('world.time', { day: t.day, time: `${pad2(Math.floor(t.minute / 60))}:${pad2(t.minute % 60)}` });
 }
 
-/** «~6 ч» / «~1.5 ч» из минут. */
+/** «~6 ч» / «~1.5 ч» из минут; меньше часа — «~20 мин». */
 export function formatHours(minutes: number): string {
+  if (minutes < 60) return tr('world.minutes', { n: Math.round(minutes / 5) * 5 || Math.round(minutes) });
   const h = Math.round((minutes / 60) * 2) / 2;
   return `~${h} ${WORLD_STRINGS.hours}`;
 }

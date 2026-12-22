@@ -1,0 +1,63 @@
+{
+  "id": "ch6_side_catalog",
+  "title": "Каталог ищет книгу",
+  "giver": "ch6_catalog",
+  "giverName": "«Каталог»",
+  "summary": "Робот-библиотекарь сорок лет ищет книгу № 1. Последняя запись ведёт на Колокольню.",
+  "stages": [
+    {
+      "id": "find",
+      "description": "Книга № 1 числится в сейфе наблюдателя на Колокольне.",
+      "objectives": [
+        {
+          "id": "passport",
+          "type": "flag",
+          "flag": "ch6_passport_found",
+          "value": true,
+          "text": "Вскрыть сейф на Колокольне и забрать книгу № 1"
+        }
+      ],
+      "next": [
+        {
+          "stage": "give"
+        }
+      ]
+    },
+    {
+      "id": "give",
+      "description": "Книга № 1 — паспорт самого «Каталога». Стоит показать ему.",
+      "objectives": [
+        {
+          "id": "freed",
+          "type": "flag",
+          "flag": "ch6_catalog_freed",
+          "value": true,
+          "text": "Отдать паспорт «Каталогу»"
+        }
+      ],
+      "next": [
+        {
+          "complete": "freed"
+        }
+      ]
+    }
+  ],
+  "outcomes": {
+    "freed": {
+      "title": "«Каталог» снова выдаёт книги людям",
+      "effects": [
+        {
+          "type": "xp",
+          "amount": 500
+        }
+      ]
+    }
+  },
+  "locations": {
+    "ch6_bell_tower": {
+      "kind": "ruins",
+      "danger": 6,
+      "name": "Колокольня"
+    }
+  }
+}
