@@ -24,6 +24,7 @@ import { powerOn } from '../fx/transition';
 import { WorldFx } from '../fx/world';
 import * as quests from '../quests';
 import { locName } from '../world/names';
+import { placeLabels, type LabelBox } from '../world/labels';
 
 const FRAME_TEXTURE = 'ui-world-bezel';
 /** Пауза между шагами по клеткам, мс. */
@@ -302,8 +303,9 @@ export class WorldMapScene extends Phaser.Scene {
   }
 
   /**
-   * Подписи открытых локаций в видимой области: справа от значка (не влезает — слева). На мелком
-   * масштабе — только у выбранной. Text пересоздаётся, только если сменились подпись или выделение.
+   * Подписи открытых локаций в видимой области, без наложений (`placeLabels`): выбранная, цель квеста
+   * и хабы — первыми, кому места нет — без подписи. На мелком масштабе — только у выбранной.
+   * Text пересоздаётся, только если сменились подпись или выделение.
    */
   private drawLabels(): void {
     const w = getGame().world;
@@ -311,14 +313,15 @@ export class WorldMapScene extends Phaser.Scene {
     const v = this.view;
     const s = v.cell;
     const a = this.area;
-    const right = Math.min(a.x + a.w, v.x + s * w.width);
+    const target = this.trackedCell();
+    const boxes: LabelBox[] = [];
     const seen = new Set<string>();
     for (const def of Object.values(w.locations)) {
       if (!def.discovered || def.id.includes(':')) continue;
       const isSel = !!this.selected && this.selected.x === def.wx && this.selected.y === def.wy;
       const cx = v.x + def.wx * s;
       const cy = v.y + def.wy * s;
-      const visible = (isSel || s >= LABEL_CELL) && cx + s > a.x - 120 && cx < a.x + a.w + 120 && cy + s > a.y && cy < a.y + a.h;
+      const visible = (isSel || s >= LABEL_CELL) && cx + s / 2 > a.x && cx + s / 2 < a.x + a.w && cy + s / 2 > a.y && cy + s / 2 < a.y + a.h;
       if (!visible || this.fogFade) continue;
       seen.add(def.id);
       const name = locName(def);
@@ -335,10 +338,16 @@ export class WorldMapScene extends Phaser.Scene {
         entry = { text: t, sel: isSel, name };
         this.labelById.set(def.id, entry);
       }
-      const t = entry.text;
-      let x = cx + s + 2;
-      if (x + t.width > right) x = cx - 2 - t.width;
-      t.setPosition(Math.round(x), Math.round(cy + s / 2 - t.height / 2));
+      const isTarget = !!target && target.x === def.wx && target.y === def.wy;
+      const here = w.px === def.wx && w.py === def.wy;
+      const priority = isSel ? 5 : isTarget ? 4 : here ? 3 : def.kind === 'camp' ? 2 : def.story ? 1 : 0;
+      boxes.push({ id: def.id, x: cx, y: cy, w: entry.text.width, h: entry.text.height, priority, force: isSel });
+    }
+    const spots = placeLabels(boxes, s, a);
+    for (const b of boxes) {
+      const at = spots.get(b.id);
+      const text = this.labelById.get(b.id)!.text.setVisible(!!at);
+      if (at) text.setPosition(at.x, at.y);
     }
     for (const [id, e] of this.labelById) {
       if (seen.has(id)) continue;

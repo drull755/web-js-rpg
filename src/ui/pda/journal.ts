@@ -22,7 +22,7 @@ const FILTERS: Filter[] = ['active', 'completed', 'failed'];
 const LINE = 18;
 
 /** Состояние вкладки между перерисовками. */
-export const journalState: { filter: Filter; selected?: string } = { filter: 'active' };
+export const journalState: { filter: Filter; selected?: string; scroll?: number } = { filter: 'active' };
 
 export function buildJournalTab(ctx: TabCtx): void {
   const { r, scene } = ctx;
@@ -46,6 +46,7 @@ export function buildJournalTab(ctx: TabCtx): void {
       .own(
         new TermButton(scene, r.x + i * (fw + 4), r.y, fw, fh, tf(`journal.filter.${f}`, { n: byFilter(f).length }), () => {
           journalState.filter = f;
+          journalState.scroll = undefined;
           journalState.selected = undefined;
           ctx.redraw();
         }),
@@ -90,7 +91,10 @@ export function buildJournalTab(ctx: TabCtx): void {
           dim: q.status !== 'active',
         })),
   );
-  list.setSelected(shown.findIndex((q) => q.id === journalState.selected));
+  // список пересоздаётся на каждый тап: прокрутка сохраняется, к выбранному мотаем только при первом показе
+  const first = journalState.scroll === undefined;
+  list.keepScroll(journalState.scroll, (v) => (journalState.scroll = v));
+  list.setSelected(shown.findIndex((q) => q.id === journalState.selected), first);
 
   const card = { x: r.x + listW + 14, y: top, w: r.w - listW - 14, h: bodyH };
   ctx.own(scene.add.rectangle(card.x - 7, top, 1, bodyH, p.dark.num).setOrigin(0.5, 0));

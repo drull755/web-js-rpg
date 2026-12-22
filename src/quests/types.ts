@@ -167,6 +167,8 @@ export interface ProceduralArgs {
   person?: number;
   count?: number;
   days?: number;
+  /** Локация, где квест выдан (доска хаба). */
+  from?: string;
 }
 
 // ── События от других систем ────────────────────────────────────────

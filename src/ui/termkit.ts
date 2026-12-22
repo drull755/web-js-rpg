@@ -139,6 +139,7 @@ export class TermList {
   private dragStartOffset = 0;
   private dragging = false;
   private readonly offs: (() => void)[] = [];
+  private onScroll?: (offset: number) => void;
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -205,18 +206,29 @@ export class TermList {
     this.setOffset(this.offset);
   }
 
-  /** Выделенная строка (инвертируется); -1 — без выделения. Прокручивает к ней. */
-  setSelected(index: number): void {
+  /**
+   * Прокрутка, которая переживает пересоздание списка: восстановить `offset` (после setRows)
+   * и сообщать о каждом следующем изменении. undefined — оставить как есть.
+   */
+  keepScroll(offset: number | undefined, onScroll: (offset: number) => void): void {
+    if (offset !== undefined) this.setOffset(offset);
+    this.onScroll = onScroll;
+  }
+
+  /** Выделенная строка (инвертируется); -1 — без выделения. `reveal` — прокрутить к ней. */
+  setSelected(index: number, reveal = true): void {
     this.selected = index;
-    if (index >= 0) {
+    if (reveal && index >= 0) {
       if (index < this.offset) this.offset = index;
       else if (index >= this.offset + this.visible) this.offset = index - this.visible + 1;
+      this.onScroll?.(this.offset);
     }
     this.render();
   }
 
   private setOffset(v: number): void {
     this.offset = Phaser.Math.Clamp(v, 0, Math.max(0, this.rows.length - this.visible));
+    this.onScroll?.(this.offset);
     this.render();
   }
 

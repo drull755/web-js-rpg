@@ -46,8 +46,9 @@ import { termText, type TabCtx } from './tab';
 const LINE = 18;
 
 /** Состояние вкладки между перерисовками. */
-export const invState: { filter: KindFilter; selected?: string; confirmDrop: boolean } = {
+export const invState: { filter: KindFilter; selected?: string; confirmDrop: boolean; scroll: number } = {
   filter: 'all',
+  scroll: 0,
   selected: undefined,
   confirmDrop: false,
 };
@@ -71,6 +72,7 @@ export function buildInvTab(ctx: TabCtx): void {
     ctx
       .own(
         new TermButton(scene, r.x + i * (fw + 4), r.y, fw, MIN_TOUCH - 6, kindFilterName(f), () => {
+          if (invState.filter !== f) invState.scroll = 0;
           invState.filter = f;
           ctx.redraw();
         }),
@@ -113,7 +115,9 @@ export function buildInvTab(ctx: TabCtx): void {
           };
         }),
   );
-  list.setSelected(shown.findIndex((s) => s.uid === invState.selected));
+  // вкладка пересоздаётся на каждый тап: список остаётся там, где его оставил палец
+  list.keepScroll(invState.scroll, (v) => (invState.scroll = v));
+  list.setSelected(shown.findIndex((s) => s.uid === invState.selected), false);
 
   const card = { x: r.x + listW + 14, y: top, w: r.w - listW - 14, h: bodyH };
   ctx.own(scene.add.rectangle(card.x - 7, top, 1, bodyH, p.dark.num).setOrigin(0.5, 0));

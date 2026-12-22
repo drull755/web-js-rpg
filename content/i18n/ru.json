@@ -704,6 +704,7 @@
   "quest.proc.missing.outDead": "{name} погиб",
   "quest.proc.delivery.title": "Груз для: {name}",
   "quest.proc.delivery.summary": "Доставить ящик в «{loc}» за {days} дн. Оплата {money} жет.",
+  "quest.proc.delivery.summaryFar": "Доставить ящик в «{loc}». Это в другом регионе, срок не ограничен. Оплата {money} жет.",
   "quest.proc.delivery.stage": "{giver} передал запечатанный ящик. Получатель — {name}, ждёт в «{loc}». Не открывать.",
   "quest.proc.delivery.give": "Отдать ящик: {name}",
   "quest.proc.salvage.title": "Добыть детали: {loc}",

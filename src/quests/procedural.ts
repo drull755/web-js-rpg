@@ -13,6 +13,7 @@ import { hashSeed, Rng } from '../core/rng';
 import { locName } from '../world/names';
 import { getGame, hasGame } from '../model/game';
 import type { LocationDef, QuestPoi } from '../model/gameState';
+import { hasZones, locationZone } from '../world/zoneState';
 import { manualQuestDefs, registerQuestDef } from './registry';
 import type { ProceduralArgs, ProceduralTemplate, QuestActor, QuestDef, QuestLocation } from './types';
 
@@ -78,20 +79,21 @@ export function generateBoardQuests(seed: number, day: number, count: number, op
     used.add(loc.id);
     const giver = rng.pick(givers);
     const id = `pq_${hashSeed(seed, day, i).toString(36)}`;
-    const def = build(template, id, loc, giver, rng);
+    const def = build(template, id, loc, giver, rng, opts.hubLocationId);
     registerQuestDef(def);
     out.push(def);
   }
   return out;
 }
 
-function build(template: ProceduralTemplate, id: string, loc: LocationDef, giver: { id: string; name: string }, rng: Rng): QuestDef {
+function build(template: ProceduralTemplate, id: string, loc: LocationDef, giver: { id: string; name: string }, rng: Rng, from?: string): QuestDef {
   const reward = rewardFor(loc.danger, template);
   const pay = [
     { type: 'xp' as const, amount: reward.xp },
     { type: 'money' as const, amount: reward.money },
   ];
   const args: ProceduralArgs = { loc: loc.id, locName: loc.name, giver: giver.id, giverName: giver.name, money: reward.money };
+  if (from) args.from = from;
   const base = {
     id,
     giver: giver.id,
@@ -236,6 +238,21 @@ function personName(i: number | undefined): string {
 }
 
 /**
+ * Доставка в другой регион карты — без срока: дорога туда долгая, а регион может быть ещё закрыт.
+ * Место выдачи — `args.from`; в квестах из старых сохранений его нет, обе доски тогда стояли в регионе `start`.
+ */
+function relaxDeadline(def: QuestDef): void {
+  const a = def.procedural?.args;
+  if (!a || def.timeLimitDays === undefined || def.procedural?.template !== 'delivery' || !hasGame()) return;
+  const w = getGame().world;
+  const to = w.locations[a.loc];
+  const from = w.locations[a.from ?? 'start'];
+  if (!hasZones(w) || !to || !from || locationZone(w, to)?.id === locationZone(w, from)?.id) return;
+  delete def.timeLimitDays;
+  delete a.days;
+}
+
+/**
  * Записать в процедурный квест тексты на текущем языке (по `procedural.args`). Зовётся при создании
  * и при чтении определения (src/quests/i18n.ts), поэтому принятые квесты переводятся при смене языка.
  * Определение без args (старое сохранение) не меняется. Мутирует и возвращает def.
@@ -243,6 +260,7 @@ function personName(i: number | undefined): string {
 export function renderProceduralTexts(def: QuestDef): QuestDef {
   const a = def.procedural?.args;
   if (!a) return def;
+  relaxDeadline(def);
   const giver = tc('npcs', a.giver, 'name', a.giverName);
   const p = { giver, loc: locName({ id: a.loc, name: a.locName }), name: personName(a.person), money: a.money, n: a.count ?? 0, days: a.days ?? 0 };
   const stage = (id: string) => def.stages.find((s) => s.id === id);
@@ -281,7 +299,7 @@ export function renderProceduralTexts(def: QuestDef): QuestDef {
       break;
     case 'delivery':
       def.title = t('quest.proc.delivery.title', p);
-      def.summary = t('quest.proc.delivery.summary', p);
+      def.summary = t(def.timeLimitDays === undefined ? 'quest.proc.delivery.summaryFar' : 'quest.proc.delivery.summary', p);
       setStage('deliver', 'quest.proc.delivery.stage', { deliver: 'quest.proc.delivery.give' });
       outcome('done', 'quest.proc.rewarded');
       break;

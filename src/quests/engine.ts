@@ -409,6 +409,29 @@ export function addQuestNote(id: string, text: string): boolean {
   return true;
 }
 
+/** Проверка навыка у объекта в локации цели «дойти» уже пройдена — значит, игрок там был. */
+function reachedBySkill(q: QuestState, stage: QuestStage, def: QuestDef, location: string): boolean {
+  return stage.objectives.some((o) => o.type === 'skill' && isObjectiveDone(q, o) && objectiveLocation(o, def)?.locationId === location);
+}
+
+/**
+ * Игрок вошёл в локацию или загрузил игру: засчитать цели «дойти до места». Сохранения, сделанные до
+ * того, как карта стала сообщать о входе, лечатся здесь же: место засчитывается по пройденной в нём проверке.
+ */
+function onLocation(id: string | undefined): void {
+  if (!hasGame()) return;
+  if (id) notify({ type: 'enterLocation', locationId: id });
+  for (const q of activeQuests()) {
+    const def = getQuestDef(q.id);
+    const stage = currentStage(q, def);
+    if (!def || !stage) continue;
+    for (const o of stage.objectives) {
+      if (o.type === 'goto' && !isObjectiveDone(q, o) && reachedBySkill(q, stage, def, o.location)) completeObjective(q.id, o.id);
+    }
+  }
+}
+gameEvents.on('locationChanged', onLocation);
+
 /** Проверить таймеры (вызывается сам при изменении игры; можно звать вручную). */
 export function checkTimers(): void {
   if (!hasGame() || depth > 0) return;

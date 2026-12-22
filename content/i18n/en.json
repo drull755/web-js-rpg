@@ -704,6 +704,7 @@
   "quest.proc.missing.outDead": "{name} didn’t make it",
   "quest.proc.delivery.title": "Cargo for {name}",
   "quest.proc.delivery.summary": "Deliver a crate to {loc} within {days} {days:day|days}. Pays {money} tok.",
+  "quest.proc.delivery.summaryFar": "Deliver a crate to {loc}. It is in another region, so there is no time limit. Pays {money} tok.",
   "quest.proc.delivery.stage": "{giver} handed over a sealed crate. The recipient, {name}, is waiting at {loc}. Don’t open it.",
   "quest.proc.delivery.give": "Hand the crate to {name}",
   "quest.proc.salvage.title": "Salvage: {loc}",

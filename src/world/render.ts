@@ -2,7 +2,7 @@
  * Рисование глобальной карты люминофором (сцена WorldMapScene и вкладка КАРТА в КПК):
  * клетки с туманом, значки биомов, тень опасности, открытые локации и игрок. Один Graphics
  * на сетку; рисуются только клетки в `clip` (карта 96×64 двигается и масштабируется), на мелком
- * масштабе — без значков и рамок клеток. Закрытые зоны глав — чёрные.
+ * масштабе — без значков и рамок клеток. Всё закрытое (зоны глав и резерв) — чёрное.
  */
 import type Phaser from 'phaser';
 import type { WorldMap } from '../model/gameState';
@@ -24,7 +24,7 @@ export interface DrawOpts {
   path?: readonly { x: number; y: number }[];
   /** Видимая область, CSS px: клетки вне неё не рисуются. */
   clip?: { x: number; y: number; w: number; h: number };
-  /** Закрытые клетки (src/world/zoneState.ts): 1 — зона главы, чёрная клетка; 2 — резерв, приглушённый рельеф. */
+  /** Закрытые клетки (src/world/zoneState.ts): 1 — зона главы, 2 — резерв; обе рисуются чёрным. */
   locked?: Uint8Array;
   /** Рассеивание тумана над открытой зоной: клетки прямоугольника ещё в тумане с долей 1 − progress. */
   fogFade?: { rect: { x: number; y: number; w: number; h: number }; progress: number };
@@ -74,15 +74,8 @@ export function drawWorld(g: Phaser.GameObjects.Graphics, world: WorldMap, v: Wo
       const c = world.cells[i]!;
       const cx = v.x + x * s;
       const cy = v.y + y * s;
-      if (opts.locked?.[i] === 2) {
-        // резерв вне зон (главы 11+): рельеф виден приглушённо, без опасности и тумана
-        g.fillStyle(p.dark.num, 0.25).fillRect(cx, cy, s, s);
-        if (c.biome === 'mountains') g.fillStyle(p.dim.num, 0.35).fillRect(cx, cy, s, s);
-        else if (detail && (x + y) % 3 === 0) g.fillStyle(p.dark.num, 1).fillRect(cx + s / 2, cy + s / 2, 1, 1);
-        continue;
-      }
       if (opts.locked?.[i]) {
-        // закрытая зона главы: чёрная клетка, редкая точка-узел сетки
+        // всё закрытое (зона главы или резерв глав 11+) выглядит одинаково: чёрная клетка, редкая точка-узел сетки
         g.fillStyle(0x000000, 0.7).fillRect(cx, cy, s, s);
         if (detail && (x + y) % 4 === 0) g.fillStyle(p.dark.num, 1).fillRect(cx, cy, 1, 1);
         continue;
