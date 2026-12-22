@@ -2,6 +2,7 @@
  * Шина событий между картой (LocalMapScene, режим боя) и UI боя (HUD, панель атаки, экран смерти).
  * Карта владеет состоянием боя и движком; UI только показывает то, что пришло, и шлёт намерения игрока.
  */
+import type { Creature } from './combat/silhouettes';
 import { EventBus } from '../core/events';
 import type { AttackPreview, BodyPart, CombatantId } from '../rules/combat/types';
 
@@ -28,8 +29,8 @@ export interface CombatTargetInfo {
   hp: number;
   maxHp: number;
   preview: AttackPreview;
-  /** Силуэт для прицельного выстрела: звери (естественная атака / профиль beast) — 'beast'. */
-  creature?: 'human' | 'beast';
+  /** Силуэт для прицельного выстрела (creatureFor); нет — человек. */
+  creature?: Creature;
   /** Можно «Оглушить» (§5.10 nonLethal): цель не убивается, а падает без сознания. */
   canStun?: boolean;
 }

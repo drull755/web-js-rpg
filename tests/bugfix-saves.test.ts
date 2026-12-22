@@ -122,3 +122,38 @@ describe('глава 3: штурм Плотины до разговора с В�
     expect(['vera', 'truth']).not.toContain(getQuestState('ch3_main_hook')?.stage);
   });
 });
+
+describe('цель «перебить»: враги убиты раньше, чем до них дошло задание', () => {
+  const kill = () => notify({ type: 'kill', enemyDefId: 'acid_beetle' });
+
+  it('жуки у источника убиты до задания — засчитываются, когда до них доходит дело', () => {
+    getGame().currentLocation = 'side_poison_spring';
+    kill();
+    kill();
+    getGame().currentLocation = 'start';
+    startQuest('side_gleb_crops');
+    setCurrentLocation('side_poison_spring');
+    expect(getQuestState('side_gleb_crops')?.stage).toBe('report_beetles');
+  });
+
+  it('один до, один после — всего два, без двойного счёта', () => {
+    getGame().currentLocation = 'side_poison_spring';
+    kill();
+    getGame().currentLocation = 'start';
+    startQuest('side_gleb_crops');
+    setCurrentLocation('side_poison_spring');
+    expect(getQuestState('side_gleb_crops')).toMatchObject({ stage: 'source', progress: { clear: 1 } });
+    kill();
+    expect(getQuestState('side_gleb_crops')?.stage).toBe('report_beetles');
+  });
+
+  it('старое сохранение: оба жука лежат, счётчик пуст — чинится при загрузке', () => {
+    startQuest('side_gleb_crops');
+    setQuestStage('side_gleb_crops', 'source');
+    getGame().locations.side_poison_spring = { containers: {}, killed: ['quest:side_gleb_crops:clear:1', 'quest:side_gleb_crops:clear:0'] };
+    getGame().currentLocation = 'side_poison_spring';
+    expect(getQuestState('side_gleb_crops')?.stage).toBe('source');
+    reload();
+    expect(getQuestState('side_gleb_crops')?.stage).toBe('report_beetles');
+  });
+});

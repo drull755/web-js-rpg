@@ -6,7 +6,7 @@
  */
 import { t, type StringKey } from '../core/i18n';
 import { EventBus } from '../core/events';
-import { addRep, gameEvents, getGame, hasGame, notifyQuestChanged, setFlag } from '../model/game';
+import { addRep, gameEvents, getGame, hasGame, locationDiff, notifyQuestChanged, setFlag } from '../model/game';
 import type { QuestState } from '../model/gameState';
 import { addXp } from '../model/character';
 import { findItemDef } from '../model/content';
@@ -228,6 +228,28 @@ function changed(q: QuestState, kind: keyof QuestEvents): void {
   notifyQuestChanged(q);
 }
 
+/**
+ * Сколько нужных врагов уже убито в месте цели. Враги не возрождаются, поэтому убитые до этой стадии тоже
+ * считаются. Только для целей с типом врага: «любых» в месте могли перебить по другому заданию.
+ * Старые сохранения не знают `slain` — там считаем убитых из группы, поставленной ради этой цели (questGroupId).
+ */
+function slainFor(q: QuestState, o: Objective): number {
+  if (o.type !== 'kill' || o.npc || !o.enemyType || !o.location) return 0;
+  const diff = getGame().locations[o.location];
+  if (!diff) return 0;
+  const group = `quest:${q.id}:${o.id}:`;
+  return Math.max(diff.slain?.[o.enemyType] ?? 0, diff.killed.filter((id) => id.startsWith(group)).length);
+}
+
+/** Враг, нужный какому-нибудь заданию в этом месте, убит — запомнить, даже если задание ещё не взято. */
+function recordKill(enemyType: string): void {
+  const loc = getGame().currentLocation;
+  const wanted = (o: Objective): boolean => o.type === 'kill' && o.enemyType === enemyType && o.location === loc;
+  if (!loc || !manualQuestDefs().some((d) => d.stages.some((s) => s.objectives.some(wanted)))) return;
+  const slain = (locationDiff(loc).slain ??= {});
+  slain[enemyType] = (slain[enemyType] ?? 0) + 1;
+}
+
 /** Сверить цели стадии с текущим миром: предметы в инвентаре, флаги, текущая локация. */
 function syncStage(q: QuestState, stage: QuestStage): boolean {
   if (!hasGame()) return false;
@@ -245,6 +267,12 @@ function syncStage(q: QuestState, stage: QuestStage): boolean {
     } else if (o.type === 'flag' && g.flags[o.flag] === o.value) {
       q.progress[o.id] = 1;
       dirty = true;
+    } else if (o.type === 'kill') {
+      const n = Math.min(slainFor(q, o), objectiveNeed(o));
+      if (n > (q.progress[o.id] ?? 0)) {
+        q.progress[o.id] = n;
+        dirty = true;
+      }
     } else if (o.type === 'goto' && g.currentLocation === o.location) {
       q.progress[o.id] = 1;
       dirty = true;
@@ -417,7 +445,7 @@ function reachedBySkill(q: QuestState, stage: QuestStage, def: QuestDef, locatio
 /**
  * Игрок вошёл в локацию или загрузил игру: засчитать цели «дойти до места». Сохранения, сделанные до
  * того, как карта стала сообщать о входе, лечатся здесь же: место засчитывается по пройденной в нём проверке,
- * а цели-флаги, появившиеся в задании позже, — по уже стоящему флагу.
+ * цели-флаги, появившиеся в задании позже, — по уже стоящему флагу, а цели «перебить» — по убитым раньше.
  */
 function onLocation(id: string | undefined): void {
   if (!hasGame()) return;
@@ -432,7 +460,7 @@ function onLocation(id: string | undefined): void {
       const reached = o.type === 'goto' && reachedBySkill(q, stage, def, o.location);
       // Флаг уже стоит, а цель о нём не знает: её добавили в задание после того, как игра была сохранена.
       const flagged = o.type === 'flag' && getGame().flags[o.flag] === o.value;
-      if (reached || flagged) completeObjective(q.id, o.id);
+      if (reached || flagged || (o.type === 'kill' && slainFor(q, o) >= objectiveNeed(o))) completeObjective(q.id, o.id);
     }
   }
 }
@@ -462,6 +490,7 @@ export function notify(ev: QuestEvent): void {
     return;
   }
   batch(() => {
+    if (ev.type === 'kill') recordKill(ev.enemyDefId);
     for (const q of activeQuests()) {
       const def = getQuestDef(q.id);
       if (!def || q.status !== 'active') continue;

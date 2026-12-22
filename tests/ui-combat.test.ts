@@ -3,7 +3,9 @@ import type { AttackPreview, BodyPart } from '../src/rules/combat/types';
 import { BODY_PARTS } from '../src/rules/combat/types';
 import { combatEvents } from '../src/ui/combatEvents';
 import { hudState } from '../src/ui/events';
-import { ATTACK_PANEL_W, COMBAT_ROW_GAP, COMBAT_ROW_H, QUEUE_GAP, QUEUE_H, QUEUE_MAX_W, QUEUE_MIN_W, QUEUE_MORE_W, fitSilhouette, mapInsets, queueWindow, silhouette, stackColumn } from '../src/ui/combat/layout';
+import { ATTACK_PANEL_W, COMBAT_ROW_GAP, COMBAT_ROW_H, QUEUE_GAP, QUEUE_H, QUEUE_MAX_W, QUEUE_MIN_W, QUEUE_MORE_W, fitSilhouette, mapInsets, queueWindow, stackColumn } from '../src/ui/combat/layout';
+import { CREATURES, SPRITE_CREATURE, creatureFor, silhouette } from '../src/ui/combat/silhouettes';
+import { allEnemyDefs, getEnemyDef } from '../src/rules/combat/enemies';
 import {
   applyCombatInput,
   chanceText,
@@ -98,7 +100,7 @@ describe('ui/combat state', () => {
     expect(partLabel('head', 'human', 37)).toBe('ГОЛОВА 37%');
     expect(partLabel('leftArm', 'beast', 52)).toBe('ЛАПА ПЕР.Л 52%');
     // подпись влезает в кнопку прицела (140 px при 16 px шрифте ≈ 17 символов)
-    for (const creature of ['human', 'beast'] as const) {
+    for (const creature of CREATURES) {
       for (const part of BODY_PARTS) expect(partLabel(part, creature, 95).length).toBeLessThanOrEqual(16);
     }
   });
@@ -132,7 +134,7 @@ describe('ui/combat layout', () => {
   });
 
   it('силуэты: у каждой части есть точка внутри фигуры и кнопка в одной из колонок', () => {
-    for (const creature of ['human', 'beast'] as const) {
+    for (const creature of CREATURES) {
       const s = silhouette(creature);
       const inColumns: BodyPart[] = [...s.columns.left, ...s.columns.right];
       expect([...inColumns].sort()).toEqual([...BODY_PARTS].sort());
@@ -144,6 +146,15 @@ describe('ui/combat layout', () => {
         expect(a.y).toBeLessThanOrEqual(s.h);
       }
     }
+  });
+
+  it('у каждого врага силуэт своего вида', () => {
+    const unknown = allEnemyDefs().filter((d) => !SPRITE_CREATURE[d.sprite.replace(/^enemy-/, '')]);
+    expect(unknown.map((d) => `${d.id}: ${d.sprite}`)).toEqual([]);
+    const of = (id: string) => creatureFor(getEnemyDef(id));
+    expect(['security_bot', 'auto_turret', 'bunker_drone', 'mad_dog', 'giant_rat', 'raider_gunner', 'ch6_acolyte', 'ch6_book_mite'].map(of)).toEqual([
+      'robot', 'turret', 'drone', 'beast', 'rat', 'human', 'human', 'bug',
+    ]);
   });
 
   it('силуэт вписывается в прямоугольник по центру с сохранением пропорций', () => {

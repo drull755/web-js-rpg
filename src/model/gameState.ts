@@ -78,6 +78,8 @@ export interface LocationDiff {
   containers: Record<string, ContainerState>;
   /** Убитые враги/NPC: id из спавна (`groupId:index`) или npcId. */
   killed: string[];
+  /** Сколько врагов какого типа убито здесь: цели «перебить» засчитывают и убитых до взятия задания. */
+  slain?: Record<string, number>;
   /** Исследованные клетки (туман войны) — битовая маска в base64. */
   explored?: string;
   /** Где игрок был, когда ушёл/сохранился (для «Продолжить»). */

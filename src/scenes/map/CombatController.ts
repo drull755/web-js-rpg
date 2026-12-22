@@ -13,6 +13,7 @@ import { getPlayer, notifyPlayerChanged } from '../../model/session';
 import { findPath } from '../../rules/pathfinding';
 import type { Action, BodyPart, CombatEvent, CombatMap, CombatState, Combatant, CombatantId, StatusId } from '../../rules/combat/types';
 import { combatEvents } from '../../ui/combatEvents';
+import { creatureFor } from '../../ui/combat/silhouettes';
 import { log, uiEvents } from '../../ui/events';
 import { Ground, type MapData, type Point } from '../../worldgen/types';
 import { CombatFx, cellCenter, dur } from './CombatFx';
@@ -20,7 +21,7 @@ import { getItemDef, isWeapon } from '../../model/content';
 import { activeWeapon, findStack } from '../../model/inventory';
 import { addRadiation, radiationLevel, tickEffects } from '../../model/effects';
 import { attackCells, collateral } from '../../rules/combat/area';
-import { isMechanical } from '../../rules/combat/enemies';
+import { getEnemyDef, isMechanical } from '../../rules/combat/enemies';
 import { dustPreset } from '../../fx/particles';
 import type { MapEnemies, MapEnemy } from './Enemies';
 import * as api from './combatApi';
@@ -542,7 +543,8 @@ export class CombatController {
     }
     this.target = t.id;
     this.highlightTarget();
-    const creature = t.ai === 'beast' || (t.naturalAttack && !t.inventory.equipped.weapon1) ? 'beast' : 'human';
+    const def = t.enemyDefId ? getEnemyDef(t.enemyDefId) : undefined;
+    const creature = def ? creatureFor(def) : 'human';
     const me = this.player;
     combatEvents.emit('targetSelected', {
       targetId: t.id, name: t.name, hp: t.hp, maxHp: t.maxHp, preview: api.preview(s, this.cmap, api.PLAYER_ID, t.id), creature,

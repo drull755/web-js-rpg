@@ -11,12 +11,12 @@ import { installHudFlash } from '../fx/hud';
 import { cssSize, fitCamera, getSafeArea } from '../platform/display';
 import { clip, tf } from '../ui/format';
 import { hudState, log, recentLog, uiEvents, type Meter, type PdaTab } from '../ui/events';
-import { combatEvents, type CombatTargetInfo } from '../ui/combatEvents';
+import { combatEvents } from '../ui/combatEvents';
 import { AimOverlay } from '../ui/combat/AimOverlay';
 import { ATTACK_PANEL_W, AttackPanel, attackPanelHeight } from '../ui/combat/AttackPanel';
 import { CombatHud } from '../ui/combat/CombatHud';
 import { InitiativeBar, QUEUE_H } from '../ui/combat/InitiativeBar';
-import { combatUi, isPlayerTurn, outcomeText, type Creature } from '../ui/combat/state';
+import { combatUi, isPlayerTurn, outcomeText } from '../ui/combat/state';
 import { makeMetalTexture, type Rect } from '../ui/metal';
 import { MetalButton } from '../ui/MetalButton';
 import { QuestBanner } from '../ui/QuestBanner';
@@ -512,7 +512,7 @@ export class UIScene extends Phaser.Scene {
     const rowTop = this.panelY - 4 - 56 - 10;
     const y = Math.max(safe.top + 6, Math.min(safe.top + 6 + QUEUE_H + 10, rowTop - h));
     this.attackPanel.show(info, x, y, { ...this.weaponTraits(), enabled: isPlayerTurn(combatUi), stun: info.canStun === true });
-    if (this.aim.visible) this.aim.show(info, creatureOf(info), isPlayerTurn(combatUi));
+    if (this.aim.visible) this.aim.show(info, info.creature ?? 'human', isPlayerTurn(combatUi));
   }
 
   /** Активное оружие игрока: ближний бой (кулаки, нож) и наличие очереди. */
@@ -528,7 +528,7 @@ export class UIScene extends Phaser.Scene {
     const info = combatUi.target;
     if (!info || !isPlayerTurn(combatUi)) return;
     this.closeExpandedLog();
-    this.aim.show(info, creatureOf(info), true);
+    this.aim.show(info, info.creature ?? 'human', true);
   }
 
   private cancelTarget(): void {
@@ -599,9 +599,4 @@ export class UIScene extends Phaser.Scene {
     this.expanded?.destroy();
     this.expanded = undefined;
   }
-}
-
-/** Силуэт для прицела: карта сообщает, зверь ли цель; по умолчанию человек. */
-function creatureOf(info: CombatTargetInfo): Creature {
-  return info.creature === 'beast' ? 'beast' : 'human';
 }

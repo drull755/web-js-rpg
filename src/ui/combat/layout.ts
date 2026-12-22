@@ -1,10 +1,9 @@
 /**
- * Геометрия UI боя без Phaser (покрыта тестами): окно очереди инициативы и силуэты
- * для прицельного выстрела — человек анфас и зверь в профиль из простых линий.
+ * Геометрия UI боя без Phaser (покрыта тестами): окно очереди инициативы, поля карты
+ * под интерфейс, место силуэта и кнопок прицела. Сами силуэты — silhouettes.ts.
  */
-import type { BodyPart } from '../../rules/combat/types';
 import type { Rect } from '../metal';
-import type { Creature } from './state';
+import type { Silhouette } from './silhouettes';
 
 // ── Очередь инициативы ─────────────────────────────────────────────
 
@@ -74,94 +73,7 @@ export function mapInsets(combat: boolean, safe: { top: number; right: number; l
   };
 }
 
-// ── Силуэты ────────────────────────────────────────────────────────
-
-export interface Point2 {
-  x: number;
-  y: number;
-}
-
-/** Фигура в собственных координатах (w×h): ломаные, окружности, эллипсы и точки привязки частей тела. */
-export interface Silhouette {
-  w: number;
-  h: number;
-  lines: Point2[][];
-  circles: { x: number; y: number; r: number }[];
-  ellipses: { x: number; y: number; rx: number; ry: number }[];
-  /** Куда тянется выноска от кнопки части тела. */
-  anchors: Record<BodyPart, Point2>;
-  /** Какие части в левой и правой колонке кнопок (сверху вниз). */
-  columns: { left: BodyPart[]; right: BodyPart[] };
-}
-
-const pts = (...xy: number[]): Point2[] => {
-  const out: Point2[] = [];
-  for (let i = 0; i + 1 < xy.length; i += 2) out.push({ x: xy[i] ?? 0, y: xy[i + 1] ?? 0 });
-  return out;
-};
-
-/** Человек анфас. Левая рука и нога — со стороны левой колонки кнопок. */
-const HUMAN: Silhouette = {
-  w: 100,
-  h: 200,
-  lines: [
-    pts(50, 36, 50, 43), // шея
-    pts(28, 45, 72, 45, 66, 110, 34, 110, 28, 45), // торс
-    pts(46, 62, 54, 62), // ремни разгрузки
-    pts(36, 86, 64, 86),
-    pts(28, 47, 17, 88, 12, 124), // левая рука
-    pts(72, 47, 83, 88, 88, 124), // правая рука
-    pts(40, 111, 36, 156, 33, 197, 26, 197), // левая нога
-    pts(60, 111, 64, 156, 67, 197, 74, 197), // правая нога
-    pts(43, 19, 48, 19), // глаза
-    pts(52, 19, 57, 19),
-  ],
-  circles: [{ x: 50, y: 21, r: 14 }],
-  ellipses: [],
-  anchors: {
-    head: { x: 38, y: 13 },
-    eyes: { x: 56, y: 19 },
-    torso: { x: 60, y: 76 },
-    leftArm: { x: 16, y: 92 },
-    rightArm: { x: 85, y: 100 },
-    leftLeg: { x: 36, y: 160 },
-    rightLeg: { x: 65, y: 168 },
-  },
-  columns: { left: ['head', 'leftArm', 'leftLeg'], right: ['eyes', 'torso', 'rightArm', 'rightLeg'] },
-};
-
-/** Зверь (пёс, крыса-переросток) в профиль мордой вправо. «Руки» — передние лапы, «ноги» — задние. */
-const BEAST: Silhouette = {
-  w: 170,
-  h: 100,
-  lines: [
-    pts(116, 44, 130, 34), // шея
-    pts(32, 42, 18, 30, 10, 32), // хвост
-    pts(104, 64, 101, 81, 103, 97, 109, 97), // передняя лапа (дальняя)
-    pts(116, 62, 119, 80, 117, 97, 123, 97), // передняя лапа (ближняя)
-    pts(42, 64, 36, 80, 40, 97, 46, 97), // задняя лапа (дальняя)
-    pts(56, 66, 60, 82, 56, 97, 62, 97), // задняя лапа (ближняя)
-    pts(147, 33, 162, 38, 147, 44), // морда
-    pts(133, 21, 136, 12, 141, 22), // ухо
-    pts(146, 31, 149, 31), // глаз
-  ],
-  circles: [{ x: 140, y: 32, r: 11 }],
-  ellipses: [{ x: 76, y: 50, rx: 44, ry: 19 }],
-  anchors: {
-    head: { x: 138, y: 22 },
-    eyes: { x: 148, y: 31 },
-    torso: { x: 78, y: 48 },
-    leftArm: { x: 102, y: 84 },
-    rightArm: { x: 118, y: 86 },
-    leftLeg: { x: 37, y: 84 },
-    rightLeg: { x: 59, y: 88 },
-  },
-  columns: { left: ['torso', 'leftLeg', 'rightLeg'], right: ['head', 'eyes', 'leftArm', 'rightArm'] },
-};
-
-export function silhouette(creature: Creature): Silhouette {
-  return creature === 'beast' ? BEAST : HUMAN;
-}
+// ── Прицел: место силуэта и кнопок ─────────────────────────────────
 
 /** Вписать фигуру в прямоугольник с сохранением пропорций, по центру. */
 export function fitSilhouette(s: Silhouette, r: Rect): { scale: number; x: number; y: number } {

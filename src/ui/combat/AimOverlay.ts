@@ -12,8 +12,9 @@ import { TermButton } from '../termkit';
 import { charsFit } from '../textwrap';
 import { FONT_SIZE, MIN_TOUCH, theme } from '../theme';
 import { makeTermText } from '../widgets';
-import { fitSilhouette, silhouette, stackColumn } from './layout';
-import { partLabel, type Creature } from './state';
+import { fitSilhouette, stackColumn } from './layout';
+import { silhouette, type Creature } from './silhouettes';
+import { partLabel } from './state';
 
 const DEPTH = 60;
 const TEXTURE = 'ui-combat-aim-case';

@@ -5,6 +5,7 @@
  * Модуль же переводит ОД игрока из шины боя в uiEvents('ap'), чтобы сегментный индикатор HUD
  * жил по одному источнику (hudState.ap): в бою — значения, вне боя — null (скрыт).
  */
+import type { Creature } from './silhouettes';
 import { t, type StringKey } from '../../core/i18n';
 import type { AttackPreview, BodyPart } from '../../rules/combat/types';
 import {
@@ -143,27 +144,45 @@ export function outcomeText(outcome: CombatOutcome, xp: number): string | null {
   return null;
 }
 
-export type Creature = 'human' | 'beast';
+type PartKeys = Record<BodyPart, StringKey>;
+const HUMAN_PARTS: PartKeys = {
+  head: 'combat.part.head', eyes: 'combat.part.eyes', torso: 'combat.part.torso',
+  leftArm: 'combat.part.leftArm', rightArm: 'combat.part.rightArm', leftLeg: 'combat.part.leftLeg', rightLeg: 'combat.part.rightLeg',
+};
+const PAW_PARTS: PartKeys = {
+  head: 'combat.part.head', eyes: 'combat.part.eyes', torso: 'combat.part.body',
+  leftArm: 'combat.part.beast.leftArm', rightArm: 'combat.part.beast.rightArm', leftLeg: 'combat.part.beast.leftLeg', rightLeg: 'combat.part.beast.rightLeg',
+};
+const ROBOT_PARTS: PartKeys = {
+  head: 'combat.part.head', eyes: 'combat.part.sensors', torso: 'combat.part.hull',
+  leftArm: 'combat.part.robot.leftArm', rightArm: 'combat.part.robot.rightArm', leftLeg: 'combat.part.robot.leftLeg', rightLeg: 'combat.part.robot.rightLeg',
+};
+const DRONE_PARTS: PartKeys = {
+  head: 'combat.part.antenna', eyes: 'combat.part.camera', torso: 'combat.part.hull',
+  leftArm: 'combat.part.drone.leftArm', rightArm: 'combat.part.drone.rightArm', leftLeg: 'combat.part.drone.leftLeg', rightLeg: 'combat.part.drone.rightLeg',
+};
+const TURRET_PARTS: PartKeys = {
+  head: 'combat.part.dome', eyes: 'combat.part.scope', torso: 'combat.part.hull',
+  leftArm: 'combat.part.turret.leftArm', rightArm: 'combat.part.turret.rightArm', leftLeg: 'combat.part.turret.leftLeg', rightLeg: 'combat.part.turret.rightLeg',
+};
+const WORM_PARTS: PartKeys = {
+  head: 'combat.part.head', eyes: 'combat.part.eyes', torso: 'combat.part.body',
+  leftArm: 'combat.part.worm.leftArm', rightArm: 'combat.part.worm.rightArm', leftLeg: 'combat.part.worm.leftLeg', rightLeg: 'combat.part.worm.rightLeg',
+};
+const BLOB_PARTS: PartKeys = {
+  head: 'combat.part.head', eyes: 'combat.part.eyes', torso: 'combat.part.body',
+  leftArm: 'combat.part.blob.leftArm', rightArm: 'combat.part.blob.rightArm', leftLeg: 'combat.part.blob.leftLeg', rightLeg: 'combat.part.blob.rightLeg',
+};
+const SWARM_PARTS: PartKeys = {
+  head: 'combat.part.swarm.head', eyes: 'combat.part.swarm.eyes', torso: 'combat.part.swarm.torso',
+  leftArm: 'combat.part.swarm.leftArm', rightArm: 'combat.part.swarm.rightArm', leftLeg: 'combat.part.swarm.leftLeg', rightLeg: 'combat.part.swarm.rightLeg',
+};
 
-const PART_KEYS: Record<Creature, Record<BodyPart, StringKey>> = {
-  human: {
-    head: 'combat.part.head',
-    eyes: 'combat.part.eyes',
-    torso: 'combat.part.torso',
-    leftArm: 'combat.part.leftArm',
-    rightArm: 'combat.part.rightArm',
-    leftLeg: 'combat.part.leftLeg',
-    rightLeg: 'combat.part.rightLeg',
-  },
-  beast: {
-    head: 'combat.part.head',
-    eyes: 'combat.part.eyes',
-    torso: 'combat.part.body',
-    leftArm: 'combat.part.beast.leftArm',
-    rightArm: 'combat.part.beast.rightArm',
-    leftLeg: 'combat.part.beast.leftLeg',
-    rightLeg: 'combat.part.beast.rightLeg',
-  },
+const PART_KEYS: Record<Creature, PartKeys> = {
+  human: HUMAN_PARTS, brute: HUMAN_PARTS,
+  beast: PAW_PARTS, rat: PAW_PARTS, bug: PAW_PARTS, spider: PAW_PARTS, scorpion: PAW_PARTS, lizard: PAW_PARTS,
+  worm: WORM_PARTS, blob: BLOB_PARTS, swarm: SWARM_PARTS,
+  robot: ROBOT_PARTS, mech: ROBOT_PARTS, drone: DRONE_PARTS, turret: TURRET_PARTS,
 };
 
 export function partName(part: BodyPart, creature: Creature): string {
