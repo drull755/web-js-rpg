@@ -93,7 +93,7 @@ const PATHS: Record<string, { way: string; flags?: Flags; run(g: Gender): void }
     way: 'rally',
     run: (g) => {
       skills.speech = 85;
-      talk('radio_vik', 'radio_vik', 'Зови всех', 'Говорить так', 'Держись');
+      talk('radio_vik', 'radio_vik', 'Зови всех', 'Дай микрофон', 'Держись');
       expect(getFlag('ch8_squad_caravan')).toBe(true);
       fightAtGate(command(g));
     },
@@ -427,7 +427,7 @@ describe('глава 8: Расти и Колыбель', () => {
   it('Расти: сын прощает отца; героине этого варианта не дают; исходы изгнания и суда', () => {
     begin('m');
     pipe();
-    toCradle('Значит, был. Отец');
+    toCradle('Значит, был твой. Отец');
     expect(getFlag('ch8_g_rusty_father')).toBe(true);
     expect(getFlag('ch8_rusty_forgiven')).toBe(true);
     begin('f');

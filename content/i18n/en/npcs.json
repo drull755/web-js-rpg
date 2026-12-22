@@ -103,7 +103,7 @@
     "name": "Lena",
     "title": "medic",
     "lines": [
-      "Wash the bandages and back in service. There aren’t any others.",
+      "Wash the bandages and back they go. There aren’t any others.",
       "Show me the wound. Hm. You’ll live, if you don’t do anything stupid."
     ]
   },
@@ -136,7 +136,7 @@
     "title": "postings"
   },
   "road_trader": {
-    "name": "Wandering Trader",
+    "name": "Miron",
     "title": "trader",
     "lines": [
       "Long road, short stock. Buy while it lasts.",
@@ -186,7 +186,7 @@
     "title": "engineer of the Choir",
     "lines": [
       "Don’t step on the diagram. It’s in the snow, but it works.",
-      "I’m afraid of heights. The end of the world, not any more."
+      "Heights scare me. The end of the world doesn’t, not any more."
     ]
   },
   "ch9_hermit": {
@@ -194,7 +194,7 @@
     "title": "keeper of the pass",
     "lines": [
       "The long road’s that way. There is no short one.",
-      "The spirit’s not for sale."
+      "The liquor’s not for sale."
     ]
   },
   "ch9_sutler_dunya": {
@@ -241,7 +241,7 @@
     "name": "Nina",
     "title": "leader of the Readers",
     "lines": [
-      "Hold the edge of the sheet. Straighter.",
+      "Hold the edge of the sheet. Keep it straight.",
       "Read aloud if there’s someone nearby who can’t."
     ]
   },
@@ -258,7 +258,7 @@
     "title": "heretic sniper",
     "lines": [
       "Don’t block my sector.",
-      "Forty thousand words. I remember them all."
+      "Forty thousand words. I remember every one."
     ]
   },
   "ch4_doctor_sabina": {
@@ -274,7 +274,7 @@
     "title": "ferryman",
     "lines": [
       "A bite. No, false alarm.",
-      "The water’s standing still. That’s what’s wrong with it."
+      "The water’s standing still. That’s never a good sign."
     ]
   },
   "ch4_node_zaton": {
@@ -282,14 +282,14 @@
     "title": "node Zaton-12",
     "lines": [
       "Hush now, my dears…",
-      "Quiet. The third row only just fell asleep."
+      "Hush. Row three has only just dropped off."
     ]
   },
   "ch4_pirate_reed": {
     "name": "Reed",
     "title": "boss of the marsh pirates",
     "lines": [
-      "Forgot the salt. No salt again.",
+      "Frog with no salt. Again.",
       "Boys, who ate my frog?"
     ]
   },
@@ -303,7 +303,7 @@
   },
   "ch4_woken_lida": {
     "name": "Lida",
-    "title": "one of the woken",
+    "title": "one of the Woken",
     "lines": [
       "The light. Did I turn off the light?",
       "I dreamed I was talking into a big pipe."
@@ -311,7 +311,7 @@
   },
   "ch4_woken_arkady": {
     "name": "Arkady",
-    "title": "one of the woken",
+    "title": "one of the Woken",
     "lines": [
       "They promised clear skies.",
       "Forty years. And not one quarterly report."
@@ -338,7 +338,7 @@
     "title": "runaway scribe",
     "lines": [
       "Chapter twelve… or thirteen.",
-      "Out of ink. I’m writing with tea."
+      "Out of ink. I’m writing in tea."
     ]
   },
   "ch5_trader_rosa": {

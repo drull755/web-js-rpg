@@ -29,7 +29,7 @@ VAR gleb_met = false
     ~ take_item("ch6_agronomy_book", 1)
     ~ set_flag("ch6_agronomy_book", true)
     Gleb wipes his hands on his trousers, then on his shirt, then on his trousers again, and only then takes the book.
-    “'Watering: once every nine days.' Nine,” he reads, syllable by syllable. “And I’ve been hauling a bucket every day.” He turns the pages, and his lips tremble. “There are pictures. They drew a squash. Alive. Green.”
+    “‘Watering: once every nine days.’ Nine,” he reads, syllable by syllable. “And I’ve been hauling a bucket every day.” He turns the pages, and his lips tremble. “There are pictures. They drew a squash. Alive. Green.”
     “If the well ever goes quiet, we won’t die. Do you understand what you’ve brought?”
     -> hub
 + [What’s the word?]
@@ -46,15 +46,15 @@ VAR gleb_met = false
     “Don’t drink from it. And don’t let a dog go up there. Good dog, that was.”
     -> hub
 + [Sort it out yourself.]
-    “I will. When the last squash falls.”
+    “I will. When the last squash withers.”
     -> hub
 
 = aftermath
 { get_flag("side_gleb_crops_outcome"):
   - "filter":
-    “A filter of charcoal and rags — genius. First cucumbers are already green. Tell Lena she’s got less work now.”
+    “Charcoal and rags, who’d have thought. First cucumbers are already green. Tell Lena she’ll have less work now.”
   - "channel":
-    “You diverted the seam, and the water runs clean. Now I just have to keep an eye on it, or it’ll break through.”
+    “You turned the bad water aside, and the creek runs clean. Now I just have to keep an eye on it, or it’ll break through.”
   - "cleared":
     “No more beetles — that’s something. But the poison still comes. Maybe I’ll dig a ditch later.”
   - else:
@@ -65,7 +65,7 @@ VAR gleb_met = false
 = rumors
 { shuffle:
   - “Something knocks in the pipe under the spring. Steady. Once a minute. Old-timers say there’s a bunker down there, and a pump in the bunker pushing poison into the ground.”
-  - “Tonya says the radio was whispering again today. Radio or squash, same thing to me: they say one thing and do another.”
+  - “Tonya says the radio was whispering again today. Makes no difference to me. Squash don’t listen to the radio.”
   - “Zoya makes moonshine out of cactus. I offered her my squash. She said squash doesn’t burn.”
 }
 -> hub

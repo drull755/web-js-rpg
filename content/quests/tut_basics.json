@@ -23,7 +23,7 @@
     },
     {
       "id": "report",
-      "description": "Крыса больше не скребётся. Расти ждёт рассказа.",
+      "description": "Крыса больше не скребётся. Расти ждёт новостей.",
       "onEnter": [{ "type": "flag", "flag": "tut:rat_dead", "value": true }],
       "objectives": [
         { "id": "talk", "type": "flag", "flag": "tut:reported", "value": true, "text": "Вернуться к Расти" }

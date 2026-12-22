@@ -251,7 +251,7 @@
     "kind": "armor",
     "icon": "goggles-leather-wood-gun-orange",
     "slot": "head",
-    "name": "Очки бури",
+    "name": "Очки от бури",
     "rarity": "uncommon",
     "stackable": false,
     "description": "Тёмные линзы в резиновой оправе. Буря ест глаза меньше. В бурю обзор меньше на 1 клетку, а не на 3.",

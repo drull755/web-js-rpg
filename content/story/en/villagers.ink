@@ -25,18 +25,18 @@ VAR npc_id = ""
     -> hub
 + {npc_id == "villager_mila" && quest_status("q_missing_scav") == "none"} [Waiting for someone?]
     -> mila_offer
-+ {npc_id == "villager_mila" && quest_status("q_missing_scav") == "active" && not get_flag("filin_found_alive")} [Any word on Filin?]
++ {npc_id == "villager_mila" && quest_status("q_missing_scav") == "active" && not get_flag("filin_found_alive")} [Any word on Owl?]
     “Nothing. The collapsed mall, the basement. He went in and never came out.”
     -> hub
 * {npc_id == "villager_mila" && get_flag("q_missing_scav_outcome") == "dead"} [How are you?]
     Mila touches the cord at her neck. “Washing. It’s easier when my hands are busy.” She wrings the rag dry, then wrings it again. “Come by. No reason needed.”
     -> hub
-* {npc_id == "villager_mila" && get_flag("q_missing_scav_outcome") == "alive"} [How’s Filin?]
+* {npc_id == "villager_mila" && get_flag("q_missing_scav_outcome") == "alive"} [How’s Owl?]
     “Limps, and claims he meant to. Won’t talk about the basement, but he sleeps with a light on now.”
     -> hub
 * {npc_id == "villager_bors" && get_flag("q_water_pump_outcome") == "repaired"} [The pump’s running. I rebuilt it on the spot.]
     Bors puts down the screwdriver and wipes his hands for a long time, though they get no cleaner. “No parts? By hand?”
-    “I went and listened. Runs even. Fine. Tell anyone I’m jealous and I’ll deny it.”
+    “I went and listened. Runs smooth. Fine. Tell anyone I’m jealous and I’ll deny it.”
     -> hub
 + {npc_id == "villager_bors" && quest_status("q_rat_nest") == "none"} [Need a hand?]
     -> bors_offer
@@ -48,7 +48,7 @@ VAR npc_id = ""
     -> END
 
 = mila_offer
-“I am. Filin, our scavenger, went into the old mall three days ago. Said he’d be back by dark.”
+“I am. Owl, our scavenger, went into the old mall three days ago. Said he’d be back by dark.”
 “Talked about a basement nobody’s been down yet. Find him, will you? Alive, or… whatever you find.”
 + [I’ll find him.]
     ~ start_quest("q_missing_scav")

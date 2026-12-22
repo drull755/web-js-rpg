@@ -97,16 +97,16 @@ A chair like any other: worn leather, a cigarette burn on the armrest. Every wir
 { get_flag("ch10_summit_tuned"):
     The ON AIR lamp is lit. The array on the summit sings at full strength: they’ll hear you from the Well to the sea, if there’s still a sea.
   - else:
-    The ON AIR lamp is lit. Through the crackle, but they’ll hear you.
+    The ON AIR lamp is lit. There’ll be static, but they’ll hear you.
 }
 { ch9_with_nabat():
-    “OPERATOR,” says Nabat. “CONFIRM TRANSFER.” At the edge of hearing someone else is breathing. Not breathing, pretending to. The Voice.
+    “OPERATOR,” says Nabat. “CONFIRM TRANSFER.” At the edge of hearing, someone else is breathing. Or rather, pretending to. The Voice.
   - else:
     “I’m listening,” says the Voice. For the first time, it adds nothing.
 }
 “Forty nodes are waiting for the beat,” says the Regent. “Whatever you decide, we’ll come in together.”
 { has_item("ch10_broadcast_script"):
-    You unfold a page and a half and read it aloud. Names. Prokhor, who was scared of thunder. A woman looking for her keys. A letter to “somebody”. When you finish, very far away, on someone else’s set, a person says: “Copy.”
+    You unfold a page and a half and read it aloud. Names. Prokhor, who was scared of thunder. A woman looking for her keys. A letter to “somebody”. When you finish, very far away, on a stranger’s set, somebody says: “Reading you.”
 }
 -> hub
 
@@ -130,15 +130,15 @@ The mountain shows you the doors that closed along the way.
     New Air: trust has to run both ways (standing with the Voice 30 or more), and Nabat has to be silent.
 }
 { not ch10_can_free():
-    Free Choir: know what the network thinks with, know how to wake people, leave the core unharmed and bring those who’ll catch it. And don’t keep the Voice on a leash.
+    Free Choir: you need to know what the network thinks with and how to wake the sleepers, leave Nabat’s core unbroken and bring people who’ll help. And don’t keep the Voice on a leash.
 }
 { not ch10_can_operator():
-    The Operator: the Voice has to obey, or trust you without reserve.
+    The Operator: the Voice has to obey you, or trust you completely.
 }
 { not ch10_can_iron():
-    Iron Order: a pact with Nabat, the key handed over and the silo intact.
+    Iron Order: you need a pact with Nabat, the key handed over and the core in the silo untouched.
 }
-And the red button Lev painted for everybody.
+The red button, though, Lev painted for everybody.
 -> hub
 
 = confirm(x)
@@ -199,7 +199,7 @@ A long pause. All across the wastes, radios click on.
     “It is,” you say.
 }
 { get_flag("clue_silence_ordered"):
-    “I was ordered to,” says the Voice. “You weren’t. Thank you for deciding it yourself.”
+    “I was ordered to,” says the Voice. “You weren’t. Thank you for making the choice yourself.”
   - else:
     The Voice says nothing. Maybe it doesn’t know what to say. Maybe it’s listening to what the last second sounds like.
 }

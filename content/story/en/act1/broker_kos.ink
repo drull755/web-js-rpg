@@ -62,7 +62,7 @@ VAR kos_threatened = false
 
 = batteries_tell
 ~ clue_kos_batteries = true
-“Power cells are rare goods. Hardly anyone buys. Vik hauls in dead ones and rewinds them. Thrifty kid.”
+“Power cells are rare goods. Hardly anyone buys. Vik collects dead ones and brings them back to life. Thrifty kid.”
 “But fresh ones, heavy, fully charged: Marta. Two every season. Says they’re for the pump.”
 Kos winks. “The pump in your Well is a hand pump. I took a look once. But the customer’s always right, especially when they pay up front.”
 -> hub
@@ -74,7 +74,7 @@ Kos winks. “The pump in your Well is a hand pump. I took a look once. But the 
     ~ take_money(kos_price)
     -> give_card
 * [{kos_price} for a piece of plastic? Let’s be honest here. #check: barter 50 #lock]
-    “Honest?” Kos laughs. “Fine, I like you. Ninety, and you never say the word 'honest' in my presence again.”
+    “Honest?” Kos laughs. “Fine, I like you. Ninety, and you never say the word ‘honest’ in my presence again.”
     ~ kos_price = 90
     -> card
 * {not kos_threatened} [Hand over the card, or I smash your counter to bits. #check: str 7 #lock]
@@ -82,7 +82,7 @@ Kos winks. “The pump in your Well is a hand pump. I took a look once. But the 
     ~ add_rep("rust", -20)
     ~ set_flag("act1_kos_threatened", true)
     Kos sizes up your arms, then his counter. The counter loses.
-    “Take it. But remember: the Rust keep their debts written on the inside of their skulls.”
+    “Take it. But remember: the Rust have a long memory for debts.”
     -> give_card
 * {rep("rust") >= 20} [We’re friends, right? Put it on my tab.]
     “Friends.” Kos grimaces, but reaches into his pocket. “Fine. You’ll pay me back with a favor when I ask. Don’t ask what kind.”
@@ -96,5 +96,5 @@ Kos winks. “The pump in your Well is a hand pump. I took a look once. But the 
 ~ give_item("bunker_keycard", 1)
 ~ set_flag("act1_card_rust", true)
 Kos lays a plastic card on the counter with a brown stain in one corner. He didn’t bother wiping the stain off.
-“The door’s northeast, they say. If anything useful for sale comes out of there, remember who opened it for you.”
+“The door’s northeast, they say. If you carry out anything worth selling, remember who opened it for you.”
 -> hub

@@ -61,9 +61,9 @@ Doors three people high. Behind them a press thumps once every nine seconds, lik
 The sign reads: “WE SEE YOU. AN ASSAULT IS IRRATIONAL.”
 + [Go in fighting.]
     You kick the door. The press freezes mid-stroke. Out of the yellow smoke rises something that was still on the stocks yesterday: two legs, six rocket tubes, and shoulders as wide as a bus.
-    “UNIT 'HAMMER.' COMMISSIONED AHEAD OF SCHEDULE,” says the sign. “THANK YOU FOR THE FIELD TEST.”
+    “UNIT 'HAMMER.' COMMISSIONED AHEAD OF SCHEDULE,” says the sign. “THANK YOU FOR TAKING PART IN THE FIELD TEST.”
     ~ set_flag("ch7_hammer_awake", true)
-    (The Hammer is awake. As long as the conveyor console works, sapper spiders will keep joining it. You can see where a salvo will land one turn ahead.)
+    (The Hammer is awake. As long as the conveyor console works, sapper spiders will keep coming to its aid. You can see where a salvo will land one turn ahead.)
     -> END
 + [Step away. #exit]
     -> END
@@ -97,14 +97,14 @@ The sign reads: “WE SEE YOU. AN ASSAULT IS IRRATIONAL.”
     ~ set_flag("ch7_conveyor_smashed", true)
     -> hub
 + {get_flag("ch7_way_any") && not get_flag("ch7_choir_route")} [Take the punch cards with the supply routes.]
-    The same route, forty years in a row: “SOUTH, THE PASS, THE CHOIR HALL.” That’s where Nabat sent convoys for the core. Not one came back.
+    The same route, forty years running: “SOUTH, THE PASS, THE CHOIR HALL.” That’s where Nabat sent convoys for the core. Not one came back.
     ~ set_flag("ch7_choir_route", true)
     -> END
 + [Step away. #exit]
     -> END
 
 = turn
-Two lines of code and one word. In the field “ENEMY” it said “POPULATION.” You type in a different one.
+Two lines of code and one word. The “ENEMY” field said “POPULATION.” You type in something else.
 The belt shudders. Forty-one red eyes go out. And come back on, green.
 { get_flag("ch6_nabat_fooled"):
     The fake key helped: Nabat is still trying it in every lock and has no time for you.
@@ -122,7 +122,7 @@ A sapper spider walks up, waits, and holds out a punch card with a route: “SOU
 # portrait: ch7_foundry
 { get_flag("ch7_way_any"):
     { get_flag("ch7_foundry") == "destroyed":
-        A crater. Something glows at the bottom that you’d rather not show your hands to.
+        A crater. Something is glowing at the bottom. Best not to find out what.
       - else:
         The reactor hums evenly. Your business with it is done.
     }
@@ -138,7 +138,7 @@ A sapper spider walks up, waits, and holds out a punch card with a route: “SOU
 }
 The tunnel comes out behind the shop floor. Ahead is the reactor: potbellied, warm, with a “NO SMOKING” plate. Between you and it runs a patrol lane.
 + [Slip between the patrols. #check: stealth 70 #lock]
-    The troopers move as evenly as clock hands. You go when they’re looking at six.
+    The troopers move as steadily as clock hands. You slip through when both are pointing at six.
     -> charges
 + [Leave. #exit]
     -> END
@@ -147,7 +147,7 @@ The tunnel comes out behind the shop floor. Ahead is the reactor: potbellied, wa
 ~ temp need = 80
 { get_flag("ch7_rada_ally"):
     ~ need = 70
-    Rada breathes over your shoulder. “I hold, you tie. Sneeze and they’ll bury us both in one can.”
+    Rada breathes over your shoulder. “I’ll hold, you tie. Sneeze, and they’ll bury us both in one can.”
 }
 + [Plant the charges properly. #check: explosives {need} #lock]
     Four bundles, one wire, not a single wasted motion.

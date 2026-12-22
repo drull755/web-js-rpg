@@ -26,14 +26,14 @@ VAR act1_sleepers_alive = false // there's a pulse in the pods (hook for act 2)
 -> approach
 
 = approach
-At the foot of the tower: a tire fire and three scavengers. The boss, a wheezing type in a gas mask with no filter, is roasting something on a ramrod you’d rather not identify.
+At the foot of the tower: a tire fire and three scavengers. The boss, a wheezing type in a gas mask with no filter, has something on a ramrod over the fire. Better not to identify it.
 * [Circle the camp and climb the back ladder. #check: stealth 45]
     { check("stealth", 45):
         You move in the shadow of the struts, matching your steps to the crackle of the fire. Wheezer is telling a joke about a mutant and a bartender. A good one, judging by the laughter. The ladder creaks, but the laughter is louder.
         ~ set_flag("act1_tower_sneak", true)
         -> climb
       - else:
-        A tin can clanks treacherously under your boot. The laughter cuts off.
+        A tin can clanks under your boot and gives you away. The laughter cuts off.
         “Well, well. Dinner came to us.”
         -> fight
     }
@@ -41,7 +41,7 @@ At the foot of the tower: a tire fire and three scavengers. The boss, a wheezing
     -> talk
 * {money() >= 30} [Offer them thirty tokens to stay out of your way.]
     ~ take_money(30)
-    Wheezer bites the token, as if that tells him anything.
+    Wheezer bites the token, as if that would tell him anything.
     “Climb wherever you like. But if you fall, your gear’s ours. That’s the rule.”
     ~ set_flag("act1_tower_talked", true)
     -> climb
@@ -61,7 +61,7 @@ He thinks. You can see it: the gas mask puffs up and sags.
 
 = fight
 ~ set_flag("act1_tower_hostile", true)
-“Get him!” The scavengers grab pipes and sawed-offs. The talking is over. Another kind of conversation begins.
+“Get {g("him", "her")}!” The scavengers grab pipes and sawed-offs. The talking is over.
 (Clear out the scavengers at the tower, then come back to the antenna.)
 -> END
 
@@ -176,7 +176,7 @@ Somewhere deep in the hill, something big shifts its weight.
 
 = security_hub
 * [Put the Warden into maintenance mode. #check: electronics 55 #lock]
-    Menu, another menu, password “0000”: pre-war engineers were people too. “WARDEN-1: MAINTENANCE. RETURNING TO CHARGE.”
+    Menu, another menu, password “0000”: prewar engineers were people too. “WARDEN-1: MAINTENANCE. RETURNING TO CHARGE.”
     A hum from the depths, a clang, then silence. The Warden has backed into its niche and killed its floodlight.
     ~ set_flag("act1_warden_offline", true)
     ~ add_xp(450)
@@ -184,7 +184,7 @@ Somewhere deep in the hill, something big shifts its weight.
 * [Retarget the turrets on the Warden. #check: electronics 40]
     { check("electronics", 40):
         You rewrite the target table: “WARDEN-1” moves from friendlies to intruders. The turrets swing round with a grinding screech.
-        Deeper in, barrels hammer short and angry, then something big swears for a long time in servo whine. The Warden took a beating, and the turrets ran dry and went quiet.
+        Deeper in, guns hammer, short and angry, then something big swears for a long time in servo whine. The Warden took a beating, and the turrets ran dry and went quiet.
         ~ set_flag("act1_turrets_turned", true)
         ~ add_xp(150)
         -> done
@@ -195,7 +195,7 @@ Somewhere deep in the hill, something big shifts its weight.
     }
 * [Swap the turret wiring onto the Warden’s channel. #check: repair 50 #lock]
     You pull a panel, find the harness tagged “TURRETS — IFF”, and swap two pairs of wires. The turrets no longer recognize their own.
-    Deeper in, barrels hammer short and angry. When it dies down, the Warden is limping and the turrets are silent: out of ammo.
+    Deeper in, guns hammer, short and angry. When it dies down, the Warden is limping and the turrets are silent: out of ammo.
     ~ set_flag("act1_turrets_turned", true)
     ~ add_xp(150)
     -> done
@@ -266,7 +266,7 @@ The Voice isn’t a person. The Voice is bait. And someone in the Well has been 
         ~ act1_sleepers_alive = true
         ~ set_flag("act1_sleepers_alive", true)
       - else:
-        The pod won’t budge, and the sensors tell you nothing. Under the frost, a face. Asleep, or not.
+        The pod won’t budge, and the sensors tell you nothing. Under the frost, a face. Asleep, or maybe not.
     }
     -> core_hub
 + [Leave. #exit]

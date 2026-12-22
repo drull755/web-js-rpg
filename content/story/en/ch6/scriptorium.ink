@@ -66,14 +66,14 @@ VAR ch6_trial_called = false
 }
 ~ ch6_feofan_met = true
 ~ set_flag("reveal_ch6_readers_den", true)
-Behind a lectern, under a dome the candlelight never reaches, stands a dry old man with ink up to his elbows. He hasn’t been out in the sun for forty years, and doesn’t seem to have noticed.
+Behind a lectern, under a dome the candlelight never reaches, stands a gaunt old man with ink up to his elbows. He hasn’t been out in the sun for forty years, and doesn’t seem to have noticed.
 { get_flag("ch2_voice_answer") == "refuse":
     “You refused the Voice, on air. Everyone heard. So we share an enemy, and there’s no better basis for friendship.”
   - else:
     { get_flag("ch2_voice_answer") == "trust":
-        “You believed the machine. I’m not angry. I’m giving you one last chance to think again.”
+        “You believed the machine. I’m not angry. I’m giving you one last chance to come to your senses.”
       - else:
-        “The whole belt talks about you. I’m used to books being the ones who talk about people. Times must have gotten smaller.”
+        “The whole belt talks about you. I’m used to learning about people from books. But these are lesser times, evidently.”
     }
 }
 “Feofan. High Keeper. The Letter answers me. Once a week, at night, for forty years now.”
@@ -89,8 +89,8 @@ Behind a lectern, under a dome the candlelight never reaches, stands a dry old m
 
 = hub
 * [Who is the Letter?]
-    “Not who. What. The first book. It holds everything the world needs to know so as not to repeat its mistakes.”
-    “It lies in the Sealed Stacks, beneath us. I may enter. No one else. {g("Don’t take it personally", "Women least of all. The Charter says the Letter is not for a woman’s hand. I didn’t write it, I only copy it")}.”
+    “Not who. What. The first book. It holds everything the world must know if it is not to repeat its mistakes.”
+    “It lies in the Sealed Stacks, beneath us. I alone may enter. {g("Don’t take it personally", "Women least of all. The Charter says the Letter is not for a woman’s hand. I didn’t write it, I only copy it")}.”
     -> hub
 * [Which books do you ban?]
     “The ones the Letter points to. Textbooks, radio schematics, agronomy.” He sees your face. “Yes, agronomy. I was surprised too. But who am I to argue with the first book.”
@@ -117,10 +117,10 @@ Behind a lectern, under a dome the candlelight never reaches, stands a dry old m
 
 = key
 { not has_item("ch3_choir_key"):
-    “You don’t have it with you? Then what are we talking about. Bring it.”
+    “You don’t have it with you? Then what is there to talk about? Bring it.”
     -> hub
 }
-An iron tablet with a notched rim lies in your palm. Feofan doesn’t look at it. He looks past it, the way people look at someone else’s food.
+An iron tablet with a notched rim lies in your palm. Feofan doesn’t look at it. He looks past it, the way a hungry man looks past someone else’s plate.
 + [Give Feofan the key.]
     ~ take_item("ch3_choir_key", 1)
     ~ set_flag("ch6_key_given", true)
@@ -136,7 +136,7 @@ An iron tablet with a notched rim lies in your palm. Feofan doesn’t look at it
     }
     ~ ch6_set_way("gift")
     He takes the key with both hands and bows, to you or to it, hard to say.
-    “One doesn’t pay for such a gift. One shows. Go down to the Sealed Stacks. The guards will let you pass. {g("You will see", "The Charter can wait one evening: you will see")} the Letter.”
+    “I have nothing to repay such a gift with. I can only show you. Go down to the Sealed Stacks, the guards will let you pass. {g("You will see", "The Charter can wait one evening: you will see")} the Letter.”
     The radio on your belt gives a short, painful click and goes quiet.
     -> END
 + [I’ll hold on to it for now.]
@@ -178,7 +178,7 @@ Feofan puts down his pen. You can see he’s pleased, and that he’s embarrasse
     }
 
 = exposed
-The silence in the hall changes. Feofan looks at you not with anger but with fatigue.
+The silence in the hall changes. Feofan looks at you without anger, only tired.
 “Who sent you? No. Don’t say it. The Letter will ask you itself.” And to the guards: “Take him.”
 ~ ch6_start_assault()
 (You’ve been exposed. The Scriptorium is hostile. There’s one way to the Letter now: by force, through the Sealed Stacks. Or through the Readers under the bridge.)
@@ -186,9 +186,9 @@ The silence in the hall changes. Feofan looks at you not with anger but with fat
 
 = deposed
 Feofan sits by the window between two acolytes who don’t know whether they’re guards or nurses. The window is open. There’s sun on the sill.
-{~“It was right here all along. The sun. Forty years, four steps away.”|“The Letter is silent. I listen for it, out of habit. Silent. You know, it’s calmer this way.”}
+{~“It was right here all along. The sun. Forty years, four steps away.”|“The Letter is silent. I listen for it, out of habit. Silent. You know, it’s more peaceful this way.”}
 { get_flag("clue_silence_ordered"):
-    “An order from people? So the machine was an acolyte too. Like me.”
+    “People gave it the order? So the machine was an acolyte too. Like me.”
 }
 -> END
 
@@ -209,7 +209,7 @@ Feofan sits by the window between two acolytes who don’t know whether they’r
 # speaker: The Capitul Bell
 # portrait: ch6_scriptorium
 { get_flag("ch6_order_hostile"):
-    The bell rope has been cut. The Capitul won’t be coming here again, for trial or for dinner.
+    The bell rope has been cut. The Capitul won’t be coming here again, not for a trial, not even for lunch.
     -> END
 }
 { get_flag("ch6_order_fate"):
@@ -228,12 +228,12 @@ Twelve elder brothers must come when it rings, even if the Keeper objects. It’
 + {has_item("ch6_capitul_seal")} [Present the Capitul seal and ring the bell.]
     ~ take_item("ch6_capitul_seal", 1)
     -> ring
-+ [Convince the brother on duty that the seal is a formality. #check: speech 65 #lock]
-    “The rule is for people who ring without a reason. I have one. Do you want to answer for its not being heard?” The brother steps away from the rope. A long way away.
++ [The seal’s a formality, brother. Let me at the rope. #check: speech 65 #lock]
+    “The rule is for people who ring without a reason. I have one. Do you want to be the one who kept it from being heard?” The brother steps away from the rope. A long way away.
     -> ring
-+ {money() >= 200} [Two hundred tokens for candles, and the brother on duty goes to lunch.]
++ {money() >= 200} [Here’s two hundred tokens for candles. And it’s your lunchtime, brother.]
     ~ take_money(200)
-    “What a generous lunch,” the brother says thoughtfully, weighing the purse, and vanishes.
+    “What a generous lunch,” the brother on duty says thoughtfully, weighing the purse, and vanishes.
     -> ring
 + [Step away. #exit]
     -> END
@@ -250,9 +250,9 @@ Twelve old men in gray take their seats. Feofan remains standing: a Keeper on tr
     The one on the far left recognizes you first. “That’s the one who stole the seal at the Broadcast Center.” A rustle runs along the rows. Not a great start.
 }
 { get_flag("ch2_g_daughter_of_ether"):
-    “Daughter of the ether,” someone says, like a diagnosis. Listeners aren’t loved here.
+    “Daughter of the ether,” someone says, like a diagnosis. They have no love for Listeners here.
 }
-“The charge is spoken once,” says the eldest. “Evidence, as much as you can find. Begin.”
+“The charge is spoken once,” says the eldest. “Evidence, as much as you have. Begin.”
 -> evidence
 
 = evidence
@@ -281,7 +281,7 @@ Twelve old men in gray take their seats. Feofan remains standing: a Keeper on tr
     ~ ch6_trial_bonus += 10
     The copy goes from hand to hand. The canon they learned by heart turns out to be a maintenance schedule. One of the brothers laughs. Not for long.
     -> evidence
-* {get_flag("act1_order_data") && not act1_order_paid} [The Order asked me for Springhead’s memory. I didn’t hand it over. Ask what the Letter wanted it for.]
+* {get_flag("act1_order_data") && not act1_order_paid} [The Order wanted Springhead’s memory. I kept it. Ask what the Letter needs it for.]
     ~ ch6_trial_bonus += 10
     “We asked for no such thing,” says the eldest, surprised. Feofan is silent. Very loudly.
     -> evidence
@@ -350,7 +350,7 @@ A door as thick as a palm, scabbed over with seals. On either side, two Letter W
     “I’m asking for the last time…” the warden begins. He doesn’t finish.
     -> storm
 + {gender == "f"} [Force your way in.]
-    “The Letter is not for a woman’s hand,” says the warden. You show him what’s in the woman’s hand. “We won’t yield to a woman!” shouts the other, and voices answer from below. More of them than you’d like.
+    “The Letter is not for a woman’s hand,” says the warden. You show him what this one is holding. “We won’t yield to a woman!” shouts the other, and voices answer from below. More of them than you’d like.
     -> storm
 + [First, slip a charge under the statue. #check: explosives 70 #lock]
     While the wardens argue about heresy, you roll something under the door, something that rolls very quietly. A dull thump below. The statue’s stone shell crumbles. Underneath: a red light, and steel.
@@ -361,7 +361,7 @@ A door as thick as a palm, scabbed over with seals. On either side, two Letter W
 
 = storm
 ~ ch6_start_assault()
-Somewhere above, a hidden door slams: Feofan is the first to leave, clutching his book to his chest. The bell sounds the alarm. The Scriptorium is an enemy fortress now.
+Somewhere above, a hidden door slams: Feofan is the first one out, clutching his book to his chest. The bell sounds the alarm. The Scriptorium is an enemy fortress now.
 (Go down to the Sealed Stacks and deal with what guards them.)
 -> END
 
@@ -383,7 +383,7 @@ A cot, a desk, an inkwell. The door has a lock worth more than all the furniture
     -> END
 
 = letters
-Under the mattress, a stack of drafts. Feofan rewrote the “revelations” into orders and never dared to burn the drafts.
+Under the mattress, a stack of drafts. Feofan turned the “revelations” into orders and couldn’t bring himself to burn the drafts.
 “…the scribe at the Well must obtain the memory of Springhead. Do not tell him the purpose. The Letter is impatient.”
 ~ give_item("ch6_feofan_letters", 1)
 ~ set_flag("clue_order_errand", true)
@@ -397,10 +397,10 @@ Under the mattress, a stack of drafts. Feofan rewrote the “revelations” into
 # speaker: The Vault of Banned Books
 # portrait: ch6_scriptorium
 { quest_status("ch6_side_forbidden_book") != "active":
-    A grille, shelves behind it. Every book has a chain and a tag: “BANNED.” Below, smaller: “Check monthly for theft.” You don’t know yet what you might want from here.
+    A grille, shelves behind it. Every book has a chain and a tag: “BANNED.” Below, smaller: “Check monthly for theft.” You can’t think of anything you need from here yet.
     -> END
 }
-A grille, shelves behind it. The Agronomist’s Manual is third from the left. Its chain is new.
+A grille, shelves behind it. The Agronomist’s Manual is on the third one from the left. Its chain is new.
 + [Pick the grille and the chain. #check: lockpick 70 #lock]
     The grille lock, the chain lock. Click, click. The book smells of damp and dill.
     -> take
@@ -431,17 +431,17 @@ A grille, shelves behind it. The Agronomist’s Manual is third from the left. I
   - else:
     ~ ch6_catalog_met = true
     Something between a dresser and a librarian rolls along the shelves on three wheels. Cards stick out of its drawers; there’s a reading lamp on its forehead.
-    “GOOD DAY. NO LIBRARY CARD DETECTED. A NEW ONE HAS BEEN ISSUED. DO NOT FOLD THE PAGES.”
+    “GOOD DAY. NO LIBRARY CARD DETECTED. A NEW ONE HAS BEEN ISSUED. DO NOT DOG-EAR THE PAGES.”
 }
 -> hub
 
 = hub
 * [What are you?]
     “AUTOMATED CATALOG OF THE MILITARY ACADEMY. ITEMS HELD: ONE HUNDRED TWELVE THOUSAND. LOCATION OF EACH: KNOWN.”
-    “USERS SAY: 'BANNED.' TERM NOT FOUND IN DICTIONARY. PLEASE CLARIFY.”
+    “USERS SAY: ‘BANNED.’ TERM NOT FOUND IN DICTIONARY. PLEASE CLARIFY.”
     -> hub
 * [Where is the Letter kept?]
-    “INVENTORY NUMBER 7. 'OPERATING MANUAL.' STORAGE: LOWER LEVEL, ON TOP OF THE UNIT.” A pause, a rustle of cards. “THE UNIT IS NOT A BOOK. IT IS NOT ON THE BOOKS.”
+    “INVENTORY NUMBER 7. ‘OPERATING MANUAL.’ STORAGE: LOWER LEVEL, ON TOP OF THE UNIT.” A pause, a rustle of cards. “THE UNIT IS NOT A BOOK. IT IS NOT ON THE BOOKS.”
     -> hub
 + {ch6_feofan_met && not ch6_catalog_password} [How do I get to the unit under the book? #check: speech 60 #lock]
     -> password
@@ -460,7 +460,7 @@ A grille, shelves behind it. The Agronomist’s Manual is third from the left. I
 
 = password
 “UNIT MAINTENANCE: SERVICE ENTRANCE. PASSWORD SET IN YEAR OF DELIVERY.” The robot slides out a drawer and a card drops from it: “PASSWORD.”
-“THAT IS THE PASSWORD,” the Catalog clarifies. “THE CREATORS WERE SAVING ON IMAGINATION.”
+“THAT IS THE PASSWORD,” the Catalog clarifies. “THE CREATORS WERE ECONOMIZING ON IMAGINATION.”
 ~ ch6_catalog_password = true
 ~ add_xp(100)
 -> hub
@@ -486,8 +486,8 @@ The robot stops. The lamp on its forehead dims.
 
 = found_book
 ~ take_item("ch6_catalog_passport", 1)
-The manipulator takes the thin booklet the way you’d take a chick. Pages rustle. The lamp burns brighter and brighter.
-“UNIT 'CATALOG.' PURPOSE: TO LEND BOOKS TO PEOPLE.” A long pause. “TO LEND. NOT TO GUARD.”
+The manipulator takes the thin booklet the way you’d pick up a baby bird. Pages rustle. The lamp burns brighter and brighter.
+“UNIT ‘CATALOG.’ PURPOSE: TO LEND BOOKS TO PEOPLE.” A long pause. “TO LEND. NOT TO GUARD.”
 “BOOKS ARE NOT LENT HERE. PLEASE ADVISE WHERE BOOKS ARE LENT.”
 You tell it about the den under the bridge. The robot turns around and rolls for the exit. A bewildered warden holds the door.
 ~ set_flag("ch6_catalog_freed", true)
@@ -504,7 +504,7 @@ You tell it about the den under the bridge. The robot turns around and rolls for
     ~ start_trade("ch6_steward_pakhom")
     -> END
 * [What kind of man is the Keeper?]
-    “A saint. Eats once a day, sleeps on boards, saves on candles.” Pakhom sighs. “Hard to run a household around a saint. Some nights he goes down below and listens. Something hums there. I put it in the budget as 'draft.'”
+    “A saint. Eats once a day, sleeps on boards, saves on candles.” Pakhom sighs. “It’s hard keeping house for a saint. Some nights he goes down below and listens. Something hums there. I put it in the budget as ‘draft.’”
     -> ch6_steward_pakhom
 + {rep("order") < 20} [What’s under the counter?]
     “Under the counter is for friends of the Order. Make friends and I’ll show you.”

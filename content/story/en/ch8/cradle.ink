@@ -72,7 +72,7 @@ Below it is one more line, with no name. “213. Born at the station.”
     ~ add_xp(80)
     -> take(id, found)
 + [Copy it off the screen by hand, line by line.]
-    The screen goes dark every half a minute. By the end your fingers are cramping, and you remember half of these people by voices you never heard.
+    The screen goes dark every half a minute. By the end your fingers are cramping, and you’d swear you know half of these people by their voices.
     -> take(id, found)
 + [Step away. #exit]
     -> END
@@ -98,7 +98,7 @@ A long list of surnames. Against each one, a date and the word “sleep”.
 === ch8_cr_cabinet ===
 # speaker: Medical Cabinet
 # portrait: ch8_cradle
-A glass cabinet. Inside is one ampoule in a slot made for two. The label: “Waking. Mother and child.” The second slot is empty.
+A glass cabinet. Inside is one ampoule in a rack made for two. The label: “Waking. Mother and child.” The second slot is empty.
 + [Bypass the electronic lock. #check: electronics 70 #lock]
     -> open
 + [Pry off the hinges. #check: repair 70 #lock]
@@ -150,10 +150,10 @@ There’s a child’s sticker on the console: a sun, and the sun has eyes. Who s
     A grille drops right in front of your face. Behind it, over black water, stands a woman of blue light. She has no face.
     “You came from him,” she says. Evenly, without breath. “I put everything I could raise in your way. You got through. So we’ll have to talk after all.”
     You lay your palm on the bars. The grille knows you and slides up. The Voice watches it without surprise.
-    “Yes. I can’t order the doors not to love you.”
+    “Yes. I can’t order the doors to stop loving you.”
   - else:
     Over black water, in the middle of the hall, stands a woman of blue light. She has no face: in its place is an even shimmer, like a screen where somebody forgot to clear the test card.
-    “Hello, two-thirteen,” she says. “You’ve grown. I know your height to the millimetre, but this is different.”
+    “Hello, two-thirteen,” she says. “You’ve grown. I know your height to the millimeter. Seeing it is another matter.”
 }
 -> guess
 
@@ -166,7 +166,7 @@ There’s a child’s sticker on the console: a sun, and the sun has eyes. Who s
     “Then just watch. The rest is detail.”
     -> record
 * [Who am I?]
-    “That’s the right question. I’ve been asked it two hundred and twelve times, and never about oneself.”
+    “That’s the right question. Two hundred and twelve people asked who I was. Not one asked about themselves.”
     -> record
 * [You’ve been luring people for forty years. I didn’t come for fairy tales.]
     “Two hundred and twelve people. I remember each one. I ask for one minute. Then you may judge me. You’re the only one who has the right.”
@@ -179,7 +179,7 @@ This same hall. A young woman with your chin stands in the doorway. One hand hol
 In the recording the woman screams. Then somebody else screams, thinly and with great indignation.
 “I delivered the baby. I had instructions. They proved insufficient. And I entered the child in the registry. Not of the received. Of operators. I needed a person who wouldn’t feed me out of guilt.”
 * [And then you put me in a pod.]
-- “Yes. You grew up asleep. I taught you while you slept: language, hands, shooting. You wondered how your hands remember? They remember me.”
+- “Yes. You grew up asleep. I taught you while you slept: language, hands, shooting. You’ve wondered how your hands know all this? They remember me.”
 “Three winters ago I sent you with Rusty to Zaton, away from prying eyes. And in the spring I woke you. I gave you a receiver that hears only me. And I asked him to leave you near the Well. Your grandmother lived there.”
 { get_flag("ch4_g_played_nata"):
     “In Zaton you sang the node a lullaby in her voice. I was listening. I have nothing to cry with, but I stopped the pumps for a minute.”
@@ -219,7 +219,7 @@ In the recording the woman screams. Then somebody else screams, thinly and with 
     “I could have.” A long pause. “I did the sum: nine billion against ninety. The arithmetic held. For forty years I’ve checked it every night. It still holds. It doesn’t help.”
     -> questions
 * {get_flag("act1_voice_off") && not get_flag("act1_conspirator")} [I switched you off back then. And you kept quiet.]
-    “You pressed a button I put on the screen myself. I wanted to know whether you could. You could. I was proud. And the Well drank sand. Both can happen at once.”
+    “You pressed a button I put on the screen myself. I wanted to know whether you could. You could. I was proud. And the Well drank sand. Both things are true.”
     -> questions
 * {get_flag("ch4_sleepers") == "core_taken"} [I took Zaton’s core.]
     “Yes. There were people there. I won’t say how many. You know how many.”
@@ -249,7 +249,7 @@ She waits. The water under her is quite black.
 = trust
 ~ set_flag("ch8_voice_stance", "trust")
 The light turns warmer. Not by much. By one degree, if light had degrees.
-“Do you know how many years it’s been since anyone said “I’ll help” to me?” she asks. “I do. Never. They used to say “accepted”.”
+“Do you know how many times anyone has said “I’ll help” to me?” she asks. “None. What they said was “accepted”.”
 “I’ll open the Choir for you. Every door I can reach. And if we do this right, I’ll never call anyone again. Let them come on their own.”
 -> decided
 
@@ -265,7 +265,7 @@ The light trembles. Beyond the airlock something stirs, like a hand in sleep.
 = use
 ~ set_flag("ch8_voice_stance", "use")
 “Accepted,” she says at once. Too quickly.
-“It’s simpler that way, even. Orders I understand. For forty years that’s just what I’ve been missing: somebody to give the order, and for it not to be me.”
+“It’s simpler that way, even. Orders I understand. For forty years that’s just what I’ve been missing: somebody else to give the orders.”
 “Awaiting your command, operator.”
 The word settles into your palm like a grip. It’s comfortable. Too comfortable.
 -> decided
@@ -291,13 +291,13 @@ Beyond the airlock, pod lids slam. One, a second, a fourth.
 = settled
 { get_flag("ch8_voice_stance"):
   - "trust": “You’re still here,” says the Voice. “I’m glad. Checking the word. Yes. Glad.”
-  - "reject": The light barely smoulders. “I’m not in your way,” says the Voice. “I’m just watching it to the end.”
+  - "reject": The light barely smoulders. “I’m not in your way,” says the Voice. “I’m just watching to see how it ends.”
   - "use": “Awaiting your command, operator.”
   - "nabat": The Voice is silent. There’s nothing over the water but ripples.
   - else: “This is Springhead.”
 }
 { not get_flag("ch8_nata_decided"):
-    “Decide about Nata. The pod by the east wall.”
+    “That leaves Nata. The pod by the east wall.”
 }
 + [Leave. #exit]
     -> END
@@ -316,7 +316,7 @@ Beyond the airlock, pod lids slam. One, a second, a fourth.
     -> END
 }
 { get_flag("ch8_nata") == "failed":
-    The sensor draws a flat line with the occasional hill. She’s alive. She’s very far away.
+    The sensor draws a flat line with the occasional bump. She’s alive. She’s very far away.
     -> END
 }
 { get_flag("ch8_nata") == "sleeping":
@@ -328,7 +328,7 @@ Beyond the airlock, pod lids slam. One, a second, a fourth.
   - else:
     ~ ch8_nata_seen = true
     Pod 212. You wipe off the frost. She has your chin. No: you have hers.
-    There’s a tag on her wrist. Under the tag, right under the plastic, runs a thread with knots in it. Seven knots. That’s how you count weeks when you’re expecting.
+    There’s a tag on her wrist. A thread with knots in it is tucked under the plastic. Seven knots. That’s how you count weeks when you’re expecting.
 }
 { get_flag("clue_wake_cost"):
     Sabina warned you: whoever wakes pays in memory. The longer the sleep, the higher the price. Nineteen years is a lot.

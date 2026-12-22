@@ -3,13 +3,13 @@
 === ch9_ps_cairn ===
 # speaker: Stone Cairn
 # portrait: ch9_pass
-Somebody has piled a cairn on the ridge. Under the top stone there’s a note, bleached to white. The whole of the switchbacks can be seen from here.
+Somebody has piled a cairn on the ridge. Under the top stone there’s a note, bleached to white. You can see every switchback from here.
 { get_flag("ch9_avalanche_down"):
     Below, what used to be Avalanche is smoking. The snow around it has melted, and grass shows through for the first time in forty years.
     -> END
 }
 { get_flag("ch9_sally_down"):
-    The choir guards lie in the snow as evenly as they marched. Nabat’s machines step around them without slowing.
+    The choir guards lie in the snow in even rows, just as they marched. Nabat’s machines step around them without slowing.
     -> END
 }
 { ch9_with_nabat():
@@ -68,7 +68,7 @@ Nabat’s machines stand below. They aren’t hiding. They’re waiting for you.
     -> again
 }
 A hut made of sailcloth and stones. A barrel and one eye look out at you.
-“No toll, and I’m not after company,” says the eye. “Axes, armour, spirit. The spirit’s not for sale.”
+“No toll, and I’m not after company,” says the eye. “Axes, armour, liquor. The liquor’s not for sale.”
 -> hub
 
 = again
@@ -136,11 +136,11 @@ A hut made of sailcloth and stones. A barrel and one eye look out at you.
     -> END
 }
 { n:
-    A woman made of light stands a metre above the snow. “Mum, I’m home,” she tells a door that isn’t there. “Mum, I’m home. Mum…”
-    A boy glows inside the ice. He’s showing someone a fish. “This big! No, this big!” There’s no fish. He’s happy.
-    A man with flowers waits on the cable car platform. He checks his watch, straightens the bouquet and checks his watch again. “She’s late,” he tells you. “She’s always late.”
-    A soldier stands by the wall, reading aloud from someone else’s list. When he gets to the end he blushes and starts again.
-    Behind the tents someone unseen is baking bread. There’s no smell, but your mouth waters. “Careful, it’s hot,” says the empty air.
+    - 1: A woman made of light stands a metre above the snow. “Mum, I’m home,” she tells a door that isn’t there. “Mum, I’m home. Mum…”
+    - 2: A boy glows inside the ice. He’s showing someone a fish. “This big! No, this big!” There’s no fish. He’s happy.
+    - 3: A man with flowers waits on the cable car platform. He checks his watch, straightens the bouquet and checks his watch again. “She’s late,” he tells you. “She’s always late.”
+    - 4: A soldier stands by the wall, reading aloud from someone else’s list. When he gets to the end he blushes and starts again.
+    - else: Behind the tents someone unseen is baking bread. There’s no smell, but your mouth waters. “Careful, it’s hot,” says the empty air.
 }
 { get_flag("ch8_voice_stance") == "reject":
     Then the figure turns to you, and its voice is different: “Wake us.”

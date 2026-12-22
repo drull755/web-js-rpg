@@ -30,14 +30,14 @@ VAR marta_confessed = false
   - else:
     ~ marta_met = true
     An old woman in a faded jacket sits under the awning by the well frame, counting notches on a stick. Every notch is a bucket.
-    “New face. I’m Marta, I run things here. We’ve got water for forty mouths. You’re the forty-first. So you work, you drink.”
+    “New face. I’m Marta, I run things here. We’ve got water for forty mouths. Yours makes forty-one. You work, you drink.”
 }
 -> hub
 
 = hub
 * [Tell me about the Well.]
     “Only clean source within two days’ walk. Comes up from deep down, cold, no aftertaste. Forty years it’s been flowing, and not once has it run dry.”
-    “Everyone wants our water. The Rust want to sell it, the Order wants to “preserve” it. We just want to drink it. Modest folk, us.”
+    “Everyone wants our water. The Rust want to sell it, the Order wants to ‘preserve’ it. We just want to drink it. Modest folk, us.”
     -> hub
 * [What do you make of the Voice?]
     -> voice_opinion
@@ -63,7 +63,7 @@ VAR marta_confessed = false
 
 = voice_opinion
 Marta stares down the well a long while, as if the answer were lying at the bottom.
-“Don’t listen to it. Whoever went to the signal, they’re better off there. A roof, water and a doctor. What more does a person need.”
+“Don’t listen to it. Whoever went to the signal, they’re better off there. A roof, water and a doctor. What more does a person need?”
 ~ clue_marta_quote = true
 “And we’re fine right here. Aren’t we?”
 -> hub
@@ -76,11 +76,11 @@ Marta sets aside the notched stick.
     ~ give_money(50)
     ~ marta_bribe = "took"
     ~ set_flag("act1_marta_bribe", true)
-    “There’s a smart one.” She pats your hand. Her fingers are cold as well water.
-    The quest log didn’t go anywhere, though. Neither did the bunker.
+    “Smart choice.” She pats your hand. Her fingers are cold as well water.
+    The entry in your journal is still there, though. So is the bunker.
     -> hub
 * [Why are you so scared of that place?]
-    “I’m not scared. I’m old. Not the same thing, though from outside they look alike.”
+    “I’m not scared. I’m old. Not the same thing, though from the outside they look alike.”
     “Six went there. I walked every one of them to the gate. I’ve had enough of goodbyes.”
     -> bribe_refuse
 * [Keep it. I’m going.]
@@ -89,7 +89,7 @@ Marta sets aside the notched stick.
 = bribe_refuse
 ~ marta_bribe = "refused"
 She puts the bundle away. Her face isn’t angry. Just tired.
-“Suit yourself. Then at least come back. I’d rather not write you on the same line.”
+“Suit yourself. Then at least come back. I’d rather not add you to the same line.”
 -> hub
 
 = confront
@@ -103,9 +103,9 @@ It isn’t a question.
 * {has_item("maintenance_log")} [Put the log from the tower in front of her.]
     ~ marta_leverage = true
     You set the log on the well frame. Marta knows it at once, by the stain on the cover she put there herself, long ago.
-    “Signed “M.” I almost didn’t sign it. Habit. I keep the books.”
+    “Signed ‘M.’ I almost didn’t sign it. Habit. I keep the books.”
     -> confession
-* [The terminal calls the operator “Well-1.” Here, one person decides everything. #check: speech 60 #lock]
+* [The terminal calls the operator “Well-1.” Only one person here decides everything. #check: speech 60 #lock]
     ~ marta_leverage = true
     “Well-1.” Marta smiles bitterly. “Twenty years nobody’s called me by my post.”
     -> confession
@@ -117,7 +117,7 @@ It isn’t a question.
 
 = evidence
 { clue_marta_quote && vik_heard_full:
-    ““A roof, water and a doctor.” Nobody at the Well ever heard the word “doctor.” The static eats it. But you knew it.”
+    “‘A roof, water and a doctor.’ Nobody at the Well ever heard the word ‘doctor.’ The static eats it. But you knew it.”
 }
 { clue_marta_hands:
     “The burns on your fingers. Not lye. Battery acid.”
@@ -126,13 +126,13 @@ It isn’t a question.
     “Kos sells you two power cells every season. For a hand pump.”
 }
 { clue_vik_dips:
-    “The Voice goes quiet three times a year. Right when you head out “to the far plots.””
+    “The Voice goes quiet three times a year. Right when you head out ‘to the far plots.’”
 }
 { clue_archive_pipe:
-    “There’s a schematic in the Order’s archive. A pipe runs from “Springhead” to here. Into your well.”
+    “There’s a schematic in the Order’s archive. A pipe runs from Springhead to here. Into your well.”
 }
 { clue_bunker_note:
-    “And the note in the bunker. “Forgive me, Nata.””
+    “And the note in the bunker. ‘Forgive me, Nata.’”
 }
 Marta closes her eyes. When she opens them again, there’s no anger in them, no fear. Only relief, the kind that’s hard to look at.
 -> confession
@@ -140,10 +140,10 @@ Marta closes her eyes. When she opens them again, there’s no anger in them, no
 = confession
 ~ marta_confessed = true
 ~ set_flag("act1_marta_confessed", true)
-“You think the water in the Well is a gift from the earth.” She raps her knuckles on the frame. “It’s a pipe. Prewar. From “Springhead.””
-“The station gives water to point “Well-1” as long as people keep coming to it. A quota. Two hundred and some people, for forty years of clean water for forty mouths. Do the math, if you can. I did. I keep the books.”
+“You think the water in the Well is a gift from the earth.” She raps her knuckles on the frame. “It’s a pipe. Prewar. From Springhead.”
+“The station gives water to site Well-1 as long as people keep coming to it. A quota. Two hundred-odd people, and forty years of clean water for forty mouths. Do the math, if you can. I did. I keep the books.”
 “The Voice calls the ones wandering the wastes. Not ours. Strangers. Refugees, drifters, folk the dust would’ve eaten anyway. The relay on the tower doesn’t run itself. I change the batteries. I get them from Kos and tell him they’re for the pump.”
-“The elder before me brought me there. Someone before him brought him. We don’t kill. They’re asleep down there. I tell myself they’re asleep.”
+“The elder before me took me there. The one before took him. We don’t kill. They’re asleep down there. I tell myself they’re asleep.”
 { clue_bunker_note:
     “Nata is my daughter. She went to the signal my very first year as elder. On her own. I never got the chance to tell her.”
   - else:
@@ -168,10 +168,10 @@ Marta closes her eyes. When she opens them again, there’s no anger in them, no
 = expose
 ~ set_flag("act1_choice", "expose")
 ~ set_flag("marta_deposed", true)
-You bang the rail by the gate. The Well gathers slowly, grumbling as always, and goes quiet when Marta steps forward on her own.
+You bang on the rail by the gate. The Well gathers slowly, grumbling as always, and goes quiet when Marta steps forward on her own.
 She tells it all. Level voice, no tears, like reading out the ledger. The pipe, the quota, the batteries. Nata.
 Nobody hangs her. Bogdan the guard takes the notched stick from her without a word. That seems to be enough.
-“You did right,” she tells you at the end. “Just remember, the truth has to be drunk too. Whether there’s enough of it for forty mouths, I don’t know.”
+“You did right,” she tells you at the end. “Only you can’t water forty mouths with the truth. Remember that too.”
 -> act_end
 
 = blackmail

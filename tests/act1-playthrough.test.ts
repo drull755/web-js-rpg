@@ -832,7 +832,7 @@ function talkerPath(r: Run): void {
   r.clear();
   towerReport(r);
 
-  r.talk('medic_lena', 'Что по аптеке', 'Ржавые могут', 'Заплачу 80');
+  r.talk('medic_lena', 'Где искать аптеку', 'Ржавые могут', 'Заплачу 80');
   expect(getQuestState('side_lena_meds')?.outcome).toBe('bought');
 
   r.travel('side_north_pass');
@@ -980,7 +980,7 @@ function techPath(r: Run): void {
   expect(getQuestState('q_water_pump')?.outcome).toBe('repaired');
 
   r.travel(HUB_ID);
-  r.talk('kid_sanya', 'Я вернулся', 'Правду');
+  r.talk('kid_sanya', 'Я вернулся', 'Сказать правду');
   expect(getQuestState('side_sanya_runaway')?.outcome).toBe('told_truth');
   r.talk('medic_lena', 'Пойду.');
   r.talk('farmer_gleb', 'Пойду.');

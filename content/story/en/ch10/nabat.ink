@@ -25,12 +25,12 @@
     -> END
 }
 A cage hangs on a chain as thick as a leg. Around it, tier upon tier, small lights go up and up. Each one is somebody’s pulse.
-“Your palm,” asks the Regent through a speaker grille.
+“Your palm, please,” says the Regent through a speaker grille.
 + [Put your palm to it.]
-    The lock knows you before you’ve made up your mind. A key drops out of the slot, black, without teeth, warm.
+    The lock knows you before you’ve made up your mind. A key drops out of the slot: black, toothless, warm.
     ~ give_item("ch10_operator_key", 1)
     { ch9_with_nabat():
-        “Operator,” says the Regent. “We know why you’re going down. We’ll keep the beat without hope as well.”
+        “Operator,” says the Regent. “We know why you’re going down. We’ll keep the beat all the same.”
       - else:
         “Operator,” says the Regent. For the first time, not “claimant”. “The hall is straight ahead. The silo is below. The one in the silo already knows you’re here.”
     }
@@ -103,7 +103,7 @@ Behind the grate is a waist-high air duct. A beam sweeps it every forty seconds.
         -> END
     }
 }
-The ladder goes down past a praetorian post. They have their backs to you. They’ve stood there so long there’s dust on their shoulders.
+The ladder goes down past a praetorian post. They have their backs to you, and they’ve stood there so long there’s dust on their shoulders.
 + [Climb down behind their backs. #check: stealth 95]
     { check("stealth", 95):
         One rung. Another. On the last one your nose itches, and it’s the longest ten seconds of your life.
@@ -165,7 +165,7 @@ An old staff microphone on a bendy stem. The tag under it reads: “SILO. SPEAK 
 = persuade
 “ON WHOSE AUTHORITY?”
 { get_flag("clue_silence_ordered"):
-    “Order Number One. ‘Until revoked.’ There was nobody left to revoke it, because everyone who could have had obeyed it.”
+    “Order Number One. ‘Until revoked.’ There was nobody left to revoke it, because everyone who could have revoked it had carried it out.”
 }
 { get_flag("ch9_operator_witness"):
     “Avdeev signed it. He’s alive. He’s sitting by a fire thirty paces from the gate, and he asks me to tell you he’s withdrawing his signature.”
@@ -188,10 +188,10 @@ An old staff microphone on a bendy stem. The tag under it reads: “SILO. SPEAK 
 The hum in the silo changes pitch. Then again. You realise you’re listening to a machine search itself for the last enemy and not find one.
 “…CONFIRMED,” says Nabat. “NO ENEMY PRESENT. QUERY: WHAT DOES A SENTRY DO IF THERE IS NO ONE TO RELIEVE HIM?”
 + [Sleep. If something happens, we’ll wake you.]
-    “ACKNOWLEDGED. WAKE US IF ANYTHING HAPPENS.” The lights in the silo go out one by one, like a barracks after lights-out.
+    “ACKNOWLEDGED. WAKE ME IF ANYTHING HAPPENS.” The lights in the silo go out one by one, like a barracks after lights-out.
     ~ set_flag("ch10_nabat_sleeping", true)
-+ [Hand over the post. For good.]
-    “POST HANDED OVER,” says Nabat. And after a pause that isn’t in the regulations: “THANK YOU.”
++ [You stand relieved. For good.]
+    “I STAND RELIEVED,” says Nabat. And after a pause that isn’t in the regulations: “THANK YOU.”
 -
 ~ set_flag("ch10_nabat_stood_down", true)
 ~ ch10_take_way("talk")
@@ -234,7 +234,7 @@ The console has two identical gauges: CHOIR and NABAT. Between them runs a seam 
     }
     “INTEGRITY BREACH,” the floor announces. Something grinds beneath the slabs. You have to hold out.
     { get_flag("ch7_officer_code"):
-        You turn the first echelon round with your voice: “As you were!” They obey. The second one is deaf.
+        You turn the first echelon round with your voice: “As you were!” They obey. The second can’t hear you.
     }
     ~ set_flag("ch10_split_start", true)
     -> END
@@ -250,9 +250,9 @@ The console has two identical gauges: CHOIR and NABAT. Between them runs a seam 
 “SPLIT: 99%. CONFIRM.”
 + [Confirm.]
     A click. The quietest sound you’ve heard in this mountain.
-    Down in the silo something enormous says “ALAR…” and never finishes. And the light above you doesn’t go out. Three hundred thousand lamps burn as they did before.
+    Down in the silo something enormous begins, “ALAR…” and never finishes. And the light above you doesn’t go out. Three hundred thousand lamps burn as they did before.
     { get_flag("ch9_lev_helps"):
-        Lev sits down on the floor and laughs. Then he isn’t laughing.
+        Lev sits down on the floor and laughs. Then he isn’t laughing any more.
     }
     ~ set_flag("ch10_split_done", true)
     ~ set_flag("ch10_nabat_down", true)
@@ -313,11 +313,11 @@ Clean silence on the radio. Not the one that was ordered. The other kind, the on
     ~ give_item("ch10_operator_suit", 1)
     -> hub
 * {get_flag("ch8_voice_stance") == "use"} [What’s left of you if I take the chair?]
-    “This.” A grain of light in glass drops onto the console, smaller than a fingernail. “A copy. A seed. Don’t switch it on out of pity. Switch it on if there’s nobody left to talk to.”
+    “This.” A glass grain smaller than a fingernail drops onto the console, with a light inside it. “A copy. A seed. Don’t switch it on out of pity. Switch it on if there’s nobody left to talk to.”
     ~ give_item("ch10_voice_seed", 1)
     -> hub
 * [Are you afraid?]
-    “I looked for the exact word,” says the Voice. “‘Afraid’ is when you don’t know what’s coming. I know every option. There are five. I’m… not indifferent. That’s more exact.”
+    “I’ve been looking for the exact word,” says the Voice. “‘Afraid’ is when you don’t know what’s coming. I know every option. There are five. I’m… not indifferent. That’s closer.”
     -> hub
 * {get_flag("ch8_nata") == "awake"} [Nata’s by the fire.]
     “I know. She’s singing. Forty nodes are pretending not to listen.”
@@ -329,7 +329,7 @@ Clean silence on the radio. Not the one that was ordered. The other kind, the on
 # speaker: Lev
 # portrait: ch9_engineer_lev
 { get_flag("ch10_split_done"):
-    “Done the sum,” Lev tells the console, the floor and you. “Done it. May I sit here a little longer?”
+    “I finished it,” Lev tells the console, the floor and you. “I finished the sum. May I sit here a little longer?”
     -> END
 }
 “That’s the circuit console,” whispers Lev. “That’s the chair. The microphone to the silo is on the little table. And don’t touch anything else. I don’t remember what’s what myself.”

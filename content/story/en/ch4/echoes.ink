@@ -9,7 +9,7 @@ He puts the headphones on the table and pushes them away. Then pulls them back. 
 
 === ch4_marta_nata ===
 You say: Zaton. You say: the Choir. You say: Nata sang to them.
-Marta sits up straight. The notched stick falls and she doesn’t pick it up. Her face is wet and doesn’t move.
+Marta sits up straight. The notched stick falls and she doesn’t pick it up. Tears run down her face, but the face itself doesn’t move.
 “She sang from the day she was born. Even while she ate,” she says at last. “Go. Please. Come back later, but go now.”
 ->->
 

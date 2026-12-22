@@ -17,7 +17,7 @@ VAR ch8_rusty_toy_seen = false
     The hatch is open. The seekers are already down there: you can hear them clanking along the pipe. Catch up.
     -> END
 }
-A cast-iron cover stamped “Springhead. Pipeline. 40”. Under it, rungs and darkness. Twelve kilometres to the station.
+A cast-iron cover stamped “Springhead. Pipeline. 40”. Under it, rungs and darkness. Twelve kilometers to the station.
 If you step outside the gate, let them see you and dive in here, they’ll follow. All of them. They don’t need the Well. They need you.
 { get_flag("act1_choice") == "blackmail" && not ch8_marta_settled:
     A brand-new padlock hangs on the cover. The tag is written in an even bookkeeper’s hand: “Talk to me first. M.”
@@ -31,7 +31,7 @@ If you step outside the gate, let them see you and dive in here, they’ll follo
     -> go
 + [Fire into the air and run like hell.]
     A shot, a shout, and you’re flying for the hatch while something behind you clatters like a kitchen giving chase.
-    Right at the hatch something sharp goes across your shoulder. Never mind. They’re all coming. Angry, alive and bleeding is more convincing anyway.
+    Right at the hatch something sharp goes across your shoulder. Never mind. They’re all coming. Wounded bait is more convincing anyway.
     ~ set_flag("ch8_lure", "loud")
     -> go
 + [Step away. #exit]
@@ -61,7 +61,7 @@ The pipe splits three ways. Clanking behind you: they’re gaining. { get_flag("
     ~ add_xp(150)
     -> found
 + [Run blind.]
-    The first branch ends in a grate. The second ends in eels. You tumble into the third soaked and short one sleeve. Off your jacket, luckily.
+    The first branch ends in a grate. The second ends in eels. You tumble into the third soaked, having left the eels a sleeve. Your jacket’s, luckily.
     ~ set_flag("ch8_pipe_wet", true)
     -> found
 + [Go back. #exit]
@@ -166,13 +166,13 @@ Then it’s quiet. Then, far, far away, in the Well, somebody lowers a bucket an
 -> up
 
 = fixed
-Two hours, three torn nails and one part left over. You put it in your pocket and tell no one.
+Two hours, three torn fingernails and one part left over. You put it in your pocket and tell no one.
 The actuators sigh.
 -> up
 
 = up
 The Warden gets up. Slowly, the way old men do: first the knee, then the temper, then everything else.
-“OBJECT OF PROTECTION?”
+“SITE TO BE GUARDED?”
 “The Well,” you say. “Forty mouths.”
 “ACCEPTED. FORTY MOUTHS.”
 It walks ahead of you to the exit, ducking under every beam. You used to hide from it.
@@ -180,7 +180,7 @@ It walks ahead of you to the exit, ducking under every beam. You used to hide fr
 ~ set_flag("ch8_plan", "warden")
 ~ set_flag("poiDone:signal_bunker:ch8_sb_warden", true)
 ~ add_xp(450)
-(The Warden is waiting at the Well’s gate. Tell Bogdan you’re ready.)
+(The Warden is waiting at the Well’s gate. Tell Bogdan it’s time.)
 -> END
 
 // ── The tower ──────────────────────────────────────────────────────
@@ -225,7 +225,7 @@ There are strangers on the tower platforms. They cling to the antenna like wasps
 ~ set_flag("ch8_tower_fixed", true)
 ~ set_flag("poiDone:radio_tower:ch8_rt_mast", true)
 ~ add_xp(200)
-The needle twitches and lies over to the right. Somewhere far off, Vik has probably dropped his headphones.
+The needle twitches, swings to the right and stays there. Somewhere far off, Vik has probably dropped his headphones.
 -> END
 
 // ── Rusty ──────────────────────────────────────────────────────────
@@ -236,7 +236,7 @@ The needle twitches and lies over to the right. Somewhere far off, Vik has proba
 Rusty sits by the fire with his back to you. His mug is empty. Beside him lies a broken receiver. That one.
 “Heard them shouting the number. I haven’t said that number out loud in twenty years.”
 { get_flag("ch8_capsule_found"):
-    He sees the tag in your hand. “Had a look under the tarp, then. Good. I never could bring myself to pull it off.”
+    He sees the tag in your hand. “Had a look under the tarp, then. Just as well. I’d never have got round to pulling it off myself.”
 }
 -> ask
 
@@ -270,7 +270,7 @@ He turns the mug around. For a long time.
 -> verdict
 
 = verdict
-* {gender == "m"} [Then I was. Father.]
+* {gender == "m"} [Then I was yours. Father.]
     ~ set_flag("ch8_g_rusty_father", true)
     ~ set_flag("ch8_rusty_forgiven", true)
     ~ set_flag("ch8_rusty_fate", "forgiven")
@@ -282,7 +282,7 @@ He turns the mug around. For a long time.
 * [You delivered me. Twice. That’s enough.]
     ~ set_flag("ch8_rusty_forgiven", true)
     ~ set_flag("ch8_rusty_fate", "forgiven")
-    “Enough,” he repeats. “Listen to that. Thirty-one head, and it’s enough.” But he holds out his mug to you. It’s clean. He washed it before you came.
+    “Enough,” he repeats. “Listen to that. Thirty-one head, and the kid says it’s enough.” But he holds out his mug to you. It’s clean. He washed it before you came.
     -> way
 * [Get out. I don’t want to see you anywhere near the Well.]
     ~ set_flag("ch8_rusty_fate", "exiled")
@@ -296,8 +296,8 @@ He turns the mug around. For a long time.
     -> way
 
 = way
-“Now listen. There are more floors under Springhead. That’s where I picked you up, from the bottom. There’s a lift, and the door will only open to your palm. I tried mine. She gave me a shock.”
-“She’s waiting. She’s always waiting. It’s the thing she does best.”
+“Now listen. There are more floors under Springhead. That’s where I picked you up, from the bottom. There’s a lift, and the door will only open to your palm. I tried mine and got a jolt for it.”
+“The Voice is waiting. It’s always waiting. It’s the thing it does best.”
 -> END
 
 // Rusty’s line after the confession; his usual talk follows.
@@ -317,7 +317,7 @@ He turns the mug around. For a long time.
     ~ ch8_rusty_toy_seen = true
     Rusty looks at the little wire animal on your palm. It has four legs and, apparently, ears.
     “That’s a horse,” he says. “Or a dog. I made it in the cab while I was hauling you. You’d grabbed my finger and wouldn’t let go, so I twisted it one-handed.”
-    “They took it off you at the station. Said it was a foreign object. Twenty years I saw it on the same shelf. Last trip, I pinched it.”
+    “They took it off you at the station. Said it was a foreign object. For twenty years I kept seeing it on the same shelf. Last trip, I pinched it.”
     * * [I’ll keep it.]
         “Keep it,” he nods. “It’s yours. It always was.”
         ~ set_flag("ch8_toy_done", "kept")

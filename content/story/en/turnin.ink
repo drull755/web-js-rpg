@@ -17,7 +17,7 @@
     { get_flag("q_water_pump_outcome") == "rust_deal": “The Rust will want paying for these, though. In water. Fine, let’s have the water first.” | “It’ll be pumping by evening. Tell Rusty to wash his mug.” }
   - "q_rat_nest":
     Bors puts his ear to the floor and listens. For a long time. “Quiet,” he says. “I’d forgotten what that’s like.”
-    “The pay’s yours. And take the stim: I’ve seen the teeth on them.”
+    “Here’s your pay. And take the stim: I’ve seen the teeth on them.”
   - "side_gleb_crops":
     { get_flag("side_gleb_crops_outcome"):
       - "filter":
@@ -37,7 +37,7 @@
     Zoya sniffs the pulp, coughs, and nods, pleased. “Bitter. That means it’s right.”
     “First mug’s yours. If you can still see by morning, it goes on the menu.”
   - "ch2_side_ash_hermit":
-    The old man sorts the lichen into jars, lips moving. “Five. Honest one. Mostly they bring three and say that’s how it grew.”
+    The old man sorts the lichen into jars, lips moving. “Five. An honest one. Mostly they bring three and say that’s how it grew.”
     “So I’ll live a while. You too: drop by, I’ll sell you some brew.”
   - "ch4_side_ferry":
     Yakov shakes a canister by his ear. “Sloshing. Music.” A minute later the diesel sneezes, spits black and catches.

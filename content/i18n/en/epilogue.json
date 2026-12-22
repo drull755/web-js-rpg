@@ -5,11 +5,11 @@
   },
   "epi_new_air_full": {
     "title": "NEW AIR",
-    "text": "The network holds. A year on, the sky is clear everywhere, and children draw it blue without asking why. Three hundred thousand people sleep under the mountain. The world stands on their dreams. People try to remember that."
+    "text": "The network holds. A year on, the sky is clear everywhere, and children draw it blue without asking why. Three hundred thousand people sleep under the mountain. The world rests on their dreams. People try to remember that."
   },
   "epi_new_air_last_year": {
     "title": "THE LAST YEAR",
-    "text": "The Voice was honest: not enough for a year and a half, enough for a year. For a year the roads worked, and the radio, and the rain. People hurried to learn: how to fix, sow, come to terms. On the three hundred and sixty-fifth day the Voice said: “I think you’ve got it from here.” And it didn’t answer when they called."
+    "text": "The Voice was honest: it wouldn’t last a year and a half, but it would last a year. For a year the roads worked, and the radio, and the rain. People hurried to learn: how to mend things, how to sow, how to come to terms. On the three hundred and sixty-fifth day the Voice said: “I think you’ve got it from here.” And it didn’t answer when they called."
   },
   "epi_new_air_gentle": {
     "title": "GENTLY",
@@ -17,11 +17,11 @@
   },
   "epi_silence_main": {
     "title": "ETERNAL SILENCE",
-    "text": "Nothing blew up. It was just that in one second every radio lost the crackle people had grown used to as they were to their own breath. Nabat’s machines stopped where they walked. By evening there were birds sitting on them."
+    "text": "Nothing blew up. It was just that in a single second every radio lost its crackle, and people had been as used to that as to their own breathing. Nabat’s machines stopped where they walked. By evening there were birds sitting on them."
   },
   "epi_silence_woken": {
     "title": "THE WOKEN",
-    "text": "Three hundred thousand people walked out of the mountain. They squinted, asked for water and wanted to know which bus was running. Nobody was glad to see them, and everybody got a blanket. So, in a jumble and without a Voice, the new census began."
+    "text": "Three hundred thousand people walked out of the mountain. They squinted, asked for water and wanted to know when the next bus was. Nobody was glad to see them, and everybody got a blanket. So, in a jumble and without a Voice, the new census began."
   },
   "epi_silence_lost": {
     "title": "THE TIERS",
@@ -29,7 +29,7 @@
   },
   "epi_silence_dry_spring": {
     "title": "THE DRY SPRING",
-    "text": "The pipe at the Well went cold on the third day. On the fifth Gleb finished his hole and something glinted at the bottom. The water was cloudy, smelled of iron and belonged to no one. They drank it standing up, the way you do at a wake and at a wedding."
+    "text": "The pipe at the Well went cold on the third day. On the fifth Gleb finished his hole and something glinted at the bottom. The water was cloudy, smelled of iron and belonged to no one. They drank it standing up, the way you do at a wake or a wedding."
   },
   "epi_silence_hungry": {
     "title": "THE DRY WELL",
@@ -57,7 +57,7 @@
   },
   "epi_iron_main": {
     "title": "IRON ORDER",
-    "text": "The storms ended on the seventh day, to the minute. On the eighth the radio worked. On the ninth you could only listen to it. Machines walk the roads carrying bread. It’s good bread. The ration is four hundred grams."
+    "text": "The storms ended on the seventh day, to the minute. On the eighth, communications came back. On the ninth, it turned out you could only listen. Machines walk the roads carrying bread. It’s good bread. The ration is four hundred grams."
   },
   "epi_iron_order": {
     "title": "THE PRIESTS",
@@ -65,7 +65,7 @@
   },
   "epi_iron_machine": {
     "title": "THE MACHINES",
-    "text": "Machines sow, machines reap, machines repair machines. People are counted twice a day, and the count has never been wrong. One old man asked a patrol what he was for. The patrol replied a year later: “QUERY IN PROGRESS.”"
+    "text": "Machines sow, machines reap, machines repair machines. People are counted twice a day, and the count has never been wrong. One old man asked a patrol what he himself was for. The patrol replied a year later: “QUERY IN PROGRESS.”"
   },
   "epi_iron_mother": {
     "title": "MOTHER OF ORDER",
@@ -73,11 +73,11 @@
   },
   "epi_iron_marshal": {
     "title": "THE MARSHAL",
-    "text": "You have a greatcoat, a headquarters and twelve thousand machines. Every morning they report that no enemy has been detected. Every morning you nod. There’s nothing to order. Once you ordered them to dance. They replied that they already had, at three in the morning, as scheduled."
+    "text": "You have a greatcoat, a headquarters and twelve thousand machines. Every morning they report that no enemy has been detected. Every morning you nod. There are no orders to give. Once you ordered them to dance. They replied that they already had, at three in the morning, as scheduled."
   },
   "epi_free_choir_main": {
     "title": "FREE CHOIR",
-    "text": "They were woken in waves. Someone held each one’s hand: the protocol said so, and later nobody needed the protocol. A girl with two plaits asked why it was light. “It’s morning,” they told her. The rest of the explaining took until evening, and not only for her."
+    "text": "They were woken in waves. Someone held each of them by the hand, first because the protocol said so, later without being told. A girl with two plaits asked why it was light. “It’s morning,” they told her. The rest of the explaining took until evening, and not only for her."
   },
   "epi_free_choir_council": {
     "title": "THE COUNCIL",
@@ -85,7 +85,7 @@
   },
   "epi_free_choir_scattered": {
     "title": "NOBODY’S CHANNELS",
-    "text": "The network is open: forty channels, and there’s been a fight over each. They quarrel on the third and trade on the seventh, and on the twelfth someone’s been reading poems for two weeks. Nobody knows how it’ll end. For the first time in forty years, nobody."
+    "text": "The network is open: forty channels, and there’s already been a fight over every one. They quarrel on the third and trade on the seventh, and on the twelfth someone’s been reading poems for two weeks. Nobody knows how it’ll end. For the first time in forty years, nobody."
   },
   "epi_elder": {
     "title": "THE ELDER",
@@ -169,7 +169,7 @@
   },
   "epi_rust_air": {
     "title": "THE RUST",
-    "text": "Selling water became silly, so the Rust sell signal: wire, batteries, a minute of talk. A minute’s expensive. People keep it short and to the point."
+    "text": "There’s no sense in selling water now, so the Rust sell talk: wire, batteries, a minute on the line. A minute’s expensive. People keep it short and to the point."
   },
   "epi_rust_sil_tamara": {
     "title": "THE RUST",
@@ -205,7 +205,7 @@
   },
   "epi_woken_sil": {
     "title": "THE WOKEN",
-    "text": "Accountants, drivers, one conductor. Sabina teaches them to live in the dust and they teach her to dance. Neither side is very good at it."
+    "text": "Accountants, drivers, one orchestra conductor. Sabina teaches them to live in the dust and they teach her to dance. Neither side is very good at it."
   },
   "epi_woken_sil_few": {
     "title": "THE WOKEN",
@@ -221,7 +221,7 @@
   },
   "epi_woken_free": {
     "title": "THE WOKEN",
-    "text": "They remember how to build a metro. The locals remember how not to die. Together they built a bathhouse. The metro’s next."
+    "text": "They remember building the metro. The locals remember how not to die. Together they built a bathhouse. The metro’s next."
   },
   "epi_drifters_air": {
     "title": "THE DRIFTERS",
@@ -265,7 +265,7 @@
   },
   "epi_listeners_free": {
     "title": "THE LISTENERS",
-    "text": "Mother Static answers listeners’ letters. There are forty channels of them, and she still holds that silence is a programme too."
+    "text": "Mother Static answers listeners’ letters. There are forty channels now, but she still holds that silence is a program too."
   },
   "epi_npc_marta_nata": {
     "title": "MARTA",
@@ -293,11 +293,11 @@
   },
   "epi_npc_nata_awake_f": {
     "title": "NATA",
-    "text": "Nata’s learning to live again, and sings when she thinks nobody can hear. The second voice comes to you of its own accord."
+    "text": "Nata’s learning to live again, and sings when she thinks nobody can hear. You find yourself singing harmony without trying."
   },
   "epi_npc_nata_awake_m": {
     "title": "NATA",
-    "text": "Nata calls you by the name she gave you before the pod. You answer at once. You must have been listening."
+    "text": "Nata calls you by the name she gave you before the pod. You answer at once. You must have heard it once."
   },
   "epi_npc_nata_free": {
     "title": "NATA",
@@ -417,7 +417,7 @@
   },
   "epi_npc_zaton_woken": {
     "title": "MAMA ZATON",
-    "text": "It’s quiet at Zaton. Fishermen say the water by the shore sometimes rocks the boats in time. Three-four. Like a cradle."
+    "text": "It’s quiet at Zaton. Fishermen say the water by the shore sometimes rocks the boats in time. Three-four time. Like a cradle."
   },
   "epi_npc_zaton_sings": {
     "title": "MAMA ZATON",
@@ -493,7 +493,7 @@
   },
   "epi_voice_sil_ordered": {
     "title": "THE VOICE",
-    "text": "“I was ordered to. You weren’t. Thank you for deciding it yourself.” It was the last thing Springhead ever said."
+    "text": "“I was ordered to. You weren’t. Thank you for making the choice yourself.” It was the last thing Springhead ever said."
   },
   "epi_voice_sil": {
     "title": "THE VOICE",
@@ -501,7 +501,7 @@
   },
   "epi_voice_op_seed": {
     "title": "THE VOICE",
-    "text": "A grain of glass lies on the armrest. At first you don’t switch it on out of pride. Later, for fear it’ll ask how you are."
+    "text": "A grain of glass lies on the armrest. At first it’s pride that keeps you from switching it on. Later it’s the fear that it’ll ask how you are."
   },
   "epi_voice_op": {
     "title": "THE VOICE",

@@ -44,7 +44,7 @@ function finish(way: string, fate: Fate = 'kept', answer = 'Что тебе ну
   expect(items('battery')).toBe(0);
   expect(stage()).toBe('watch');
   const last = { broadcast: 'Дай запись в эфир', kept: 'Оставить плёнку', listeners: 'Забрать и решить потом', order: 'Забрать и решить потом' }[fate];
-  talk('ch2_bc_announcer', 'Спасибо, что не ушли', 'Покажи последний выпуск.', 'Досмотреть до конца.', answer, last);
+  talk('ch2_bc_announcer', 'Спасибо, что не ушёл', 'Покажи последний выпуск.', 'Досмотреть до конца.', answer, last);
   expect(getFlag('clue_nabat_name')).toBe(true);
   if (fate === 'listeners' && getGame().player.character.gender === 'f' && !getFlag('ch2_g_heir_offer')) meetMother('f');
   if (fate === 'listeners') talk('ch2_mother_static', 'Плёнка из Телецентра');
@@ -116,7 +116,7 @@ describe.each(GENDERS)('глава 2, путь за %s', (g) => {
     expect(questStatus('ch2_side_mast_salvage')).toBe('active');
     goTo('ch2_relay_field');
     expect(activeForces('ch2_relay_field').map((f) => f.id)).toEqual(['nest']);
-    talk('ch2_keeper_dorn', 'Могу помочь запитать', 'Не буду мешать.');
+    talk('ch2_keeper_dorn', 'Могу дать ток на дверь', 'Не буду мешать.');
     give('ch2_copper_coil', 3);
     talk('ch2_rf_generators', 'Заменить сгоревшие обмотки');
     expect(getFlag('ch2_order_has_copy')).toBe(true);
@@ -130,7 +130,7 @@ describe.each(GENDERS)('глава 2, путь за %s', (g) => {
     begin(g, { ilya_scorned: true });
     skills.speech = 60;
     skills.electronics = 55;
-    talk('ch2_keeper_dorn', 'Могу помочь запитать', 'Обещание дано под давлением', 'Не буду мешать.');
+    talk('ch2_keeper_dorn', 'Могу дать ток на дверь', 'Обещание дано под давлением', 'Не буду мешать.');
     talk('ch2_rf_generators', 'Поднять все три разом');
     finish('order');
   });

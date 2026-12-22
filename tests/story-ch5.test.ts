@@ -104,14 +104,14 @@ describe.each(GENDERS)('глава 5, пол %s', (g) => {
   it('C. слово Саяну: 75, с дружбой Ржавых 85', () => {
     reachCross(g, { ch3_rust_ally: true });
     skills['speech'] = 84;
-    expect(isDisabled(peek(SAYAN, SAYAN), 'Возьми меня словом')).toBe(true);
+    expect(isDisabled(peek(SAYAN, SAYAN), 'Выслушай меня')).toBe(true);
     skills['speech'] = 85;
-    talk(SAYAN, SAYAN, 'Возьми меня словом', 'Ровного ветра');
+    talk(SAYAN, SAYAN, 'Выслушай меня', 'Ровного ветра');
     expect(getRep('drifters')).toBe(25);
     expect(getFlag('ch5_drifters_ally')).toBe(true);
     reachEye('drifters');
     skills['electronics'] = 85;
-    console_('Сжать стену до кольца', 'narrowed');
+    console_('Сжать стену до колец', 'narrowed');
     expect([getRep('drifters'), getRep('voice')]).toEqual([40, 5]);
   });
 
@@ -216,7 +216,7 @@ describe.each(GENDERS)('глава 5, пол %s', (g) => {
 });
 
 describe('глава 5: развилка по полу', () => {
-  const duel = (...tail: string[]) => talk(SAYAN, SAYAN, 'В круг', 'в разрез', 'в разрез', 'в разрез', ...tail);
+  const duel = (...tail: string[]) => talk(SAYAN, SAYAN, 'В круг', 'вразрез', 'вразрез', 'вразрез', ...tail);
 
   it('герой: братание кровью, drifters +35', () => {
     reachCross('m');

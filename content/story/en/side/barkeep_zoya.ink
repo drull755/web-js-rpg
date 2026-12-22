@@ -14,11 +14,11 @@ VAR zoya_board_asked = false
     -> ch8_line_zoya ->
 }
 { zoya_met:
-    {~What’ll it be? Just don’t say “water,” I’ve got enough of that leaking through the roof.|Sit down, don’t hover.|Ah, a regular. So, where’s my money?}
+    {~What’ll it be? Just don’t say “water,” for water you go to Marta.|Sit down, don’t hover.|Ah, a regular. So, where’s my money?}
   - else:
     ~ zoya_met = true
     Behind a counter of rusty barrels stands a huge woman with a tattoo on her forearm. Bottles with no labels line the shelf.
-    “Zoya. This dump is mine. Drinking? No? Then don’t clutter the place.”
+    “Zoya. This dump is mine. Drinking? No? Then don’t take up space.”
 }
 -> hub
 
@@ -32,7 +32,7 @@ VAR zoya_board_asked = false
 + {quest_status("side_zoya_debt") == "active" && quest_status("side_zoya_still") == "none"} [While I deal with the collector, need anything else?]
     -> still_offer
 + {quest_status("side_zoya_still") == "active"} [How’s the moonshine?]
-    “Cactus pulp. Three slabs. The flats are an hour’s walk. Or distill it on the spot, if you know how.”
+    “Waiting on the pulp. Three slabs of cactus, the flats are an hour’s walk. Or distill it on the spot, if you know how.”
     -> hub
 * {get_flag("side_zoya_still_outcome") == "brewed"} [The moonshine’s done. I distilled the pulp right on the flats.]
     Zoya tips a drop from your bottle onto the counter and holds a match to it. It burns blue and steady. She looks at the flame, then at you.
@@ -42,11 +42,11 @@ VAR zoya_board_asked = false
     -> aftermath
 + {not zoya_board_asked} [What’s that job board by the gate?]
     ~ zoya_board_asked = true
-    “The board? That’s my board. I write, you read. I post the jobs, and anybody who can be bothered does them.”
-    “Trouble is, not everybody can read. Yesterday some guy brought a crate back because it said "do not open" on it.”
+    “My board. I write, you read, and whoever can be bothered does the work.”
+    “Trouble is, not everybody can read. Yesterday some guy brought me a crate marked ‘Do not open.’ Opened.”
     -> hub
 + {zoya_board_asked} [Why have a board at all?]
-    “I get a cut of every finished job. Don’t want one — don’t take it, I’m not pushing.”
+    “I get a cut of every finished job. Don’t want a job — don’t take one, I’m not pushing.”
     -> hub
 + [What’s the word?]
     -> rumors
@@ -56,18 +56,18 @@ VAR zoya_board_asked = false
 
 = debt_offer
 “Sour? I owe the Rust a hundred fifty tokens. Their collector’s been sitting here two hours, silent, staring. Worse than a meter.”
-“Pay it — thanks. Don’t — thanks anyway for listening. Just don’t try pity on me, I bite.”
+“Pay it — thanks. Don’t — thanks for hearing me out. Just don’t go pitying me, I bite.”
 + [I’ll help.]
     ~ start_quest("side_zoya_debt")
-    “Seriously? Then listen. Paying for me is the fastest way. But there are others: the collector doesn’t like being argued with.”
+    “Seriously? Then listen. Paying for me is the fastest way. But you could haggle with him, too. Or scare him.”
     -> hub
 + [Sort it out yourself.]
-    “I always do. But sometimes I’d like not to do it alone.”
+    “I always do. But some days, you know, it gets old.”
     -> hub
 
 = debt_status
-“The collector’s there. By the window, chewing a black rusk. What are you going to do?”
-+ {money() >= 150 && not zoya_debt_paid} [Pay her 150 tokens.]
+“There he is, by the window, chewing his rusk. What are you going to do?”
++ {money() >= 150 && not zoya_debt_paid} [Pay the 150 tokens for her.]
     ~ take_money(150)
     ~ zoya_debt_paid = true
     Zoya stares at the tokens a long time, then nods.
@@ -78,7 +78,7 @@ VAR zoya_board_asked = false
         ~ take_money(60)
         ~ zoya_debt_haggled = true
         The collector unexpectedly agrees. Takes sixty tokens and scratches the mark out of his notebook.
-        “You’re good. Should’ve brought you along myself.”
+        “You’re good,” says Zoya. “Should’ve called you in sooner.”
         -> END
       - else:
         The collector looks at you like you’re a door. “Hundred fifty. I don’t haggle.”
@@ -87,7 +87,7 @@ VAR zoya_board_asked = false
 + {not zoya_debt_scared} [Lean on the collector. #check: melee 50]
     { check("melee", 50):
         ~ zoya_debt_scared = true
-        You rest your palm on the grip. The collector looks at the palm, then at you. He finishes his drink, sets down the mug and leaves without looking back.
+        You rest your palm on the grip. The collector looks at the palm, then at you. He finishes his rusk, gets up and leaves without looking back.
         “The Rust don’t like that,” says Zoya. “But I do.”
         -> END
       - else:
@@ -120,7 +120,7 @@ VAR zoya_board_asked = false
   - "scared":
     “The collector left. But the Rust will be back. They always come back.”
   - "beaten":
-    “Two down on the road — and no collector at my table. Only now their friends are sharpening knives for you.”
+    “Those two on the road are gone, and so is my collector. Only now their friends are sharpening their knives for you.”
   - else:
     “Business goes on.”
 }
@@ -129,7 +129,7 @@ VAR zoya_board_asked = false
 = rumors
 { shuffle:
   - “Strangers have been coming into the bar lately. Asking about the bunker past the north ridge. One said a pipe from our creek runs there.”
-  - “Rusty’s radio whispers at night. The Voice, they say. I heard Sanya talking to it. Creepy. But he pays on time.”
-  - “You pay the Rust on time. Or you stop existing. Your pick.”
+  - “Rusty’s radio whispers at night. The Voice, they say. I heard Sanya talking to it. Creepy. But he always pays for his stew.”
+  - “You pay the Rust on time. Or you never pay anybody again. Your pick.”
 }
 -> hub

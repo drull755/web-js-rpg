@@ -30,7 +30,7 @@ VAR pump_rust_deal = false
 * {not jay_discount} [Any discount for regulars? #check: barter 50 #lock]
     ~ jay_discount = true
     Jay looks at you over her goggles for a long moment.
-    “There is. Just don’t tell anyone, or everybody’ll turn regular.”
+    “There is. Just don’t tell anyone, or everybody’ll want to be a regular.”
     -> hub
 + [Some other time. #exit]
     “Uh-huh. That’s what they all say.”

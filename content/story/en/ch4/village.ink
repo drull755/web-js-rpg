@@ -12,47 +12,47 @@
     -> after
 }
 { get_flag("ch4_sabina_met"):
-    {~Sabina is counting someone’s pulse and raises a finger: wait.|“If you’re wounded, sit down. If you aren’t, sit down anyway, my neck is tired.”|Sabina is washing her hands in a third basin. “Talk. I listen with my ears, those are free.”}
+    {~Sabina is counting someone’s pulse and raises a finger: wait.|“If you’re wounded, sit down. If you aren’t, sit down anyway, my neck is tired.”|Sabina is washing her hands in a third basin. “Talk. My hands are busy, my ears aren’t.”}
     -> hub
 }
 ~ set_flag("ch4_sabina_met", true)
 The village stands on stilts made of hospital beds. A woman in a washed-out lab coat shines a light in your eyes before she says hello.
-“Pupils match. What year is it? Wrong, but I won’t argue. Doctor Sabina. I woke up five years ago when my pod broke down. Everyone else here is somebody’s malfunction too.”
+“Pupils match. What year is it? Wrong, but I won’t argue. Doctor Sabina. I woke up five years ago when my pod broke down. Nobody else here woke up on schedule either.”
 “There are three hundred and four more people in Zaton. The reactor’s flooding. In a week they’ll drown in their sleep. That’s why you’re here, isn’t it?”
 -> hub
 
 = hub
 * [Who’s walking around the station?]
-    “The drowned. Their pods opened underwater. The brain’s alive, but the person in it… there isn’t much. They aren’t cruel. They’re cold, and they grab.”
-    “If you can, don’t kill them. Something blunt, or your hand, to the head, once and politely. They’ll lie down a while and get up. Everyone you don’t kill I’ll still need alive.”
+    “The drowned. Their pods opened underwater. The brain’s alive, but the person in it… there isn’t much. They don’t mean any harm. They’re cold, so they grab.”
+    “If you can, don’t kill them. Use something blunt, or your fist, on the head. Once, and politely. They’ll lie there a while and get up. I can use every one of them alive.”
     -> hub
 * [What clogged the pumps?]
-    “The Brood. A leech that ate for forty years and never stood in anyone’s way. It sits in the reactor and drinks through the pipes. It’s afraid of fire: it shied from a blowtorch like a cat.”
+    “The Brood. A leech that’s been eating for forty years, with nobody to stop it growing. It sits in the reactor and drinks through the pipes. It’s afraid of fire: it jumped back from a blowtorch like a cat.”
     -> hub
 + [How do I get in?]
     “Through the airlock, if you don’t mind shooting. Through the drowned vents, if you know how not to breathe. Through the speaker by the entrance, if you know how to talk to old ladies.”
     { get_flag("ch4_wake_agreed"):
         “Or let me in. I’ll gather the orderlies and come to the airlock.”
     }
-    “And people with pumps drop in on Yakov at the ferry. But those are people with pumps, you understand.”
+    “And people with pumps drop in on Yakov at the ferry. The pumps are good. I wouldn’t say the same for the people.”
     -> hub
 + {not get_flag("ch4_wake_agreed")} [Can they be woken?]
     -> wake
-* {get_flag("clue_choir_minds")} [The sleepers are the Choir. The Voice thinks with them.]
+* {get_flag("clue_choir_minds")} [The sleepers are the Choir. The Voice thinks with their heads.]
     -> choir
 * {get_flag("ch4_brood_dead")} [The Brood is dead.]
-    “I heard. The whole village heard.” Sabina folds her hands as if before surgery. “Help me bury the ones who walked. At least the ones with names. They have names on their tags.”
+    “I heard. The whole village heard.” Sabina folds her hands as if before surgery. “Help me bury the ones who walked. Under their own names, at least. It’s all there on their tags.”
     You dig until evening. There are more tags than you thought.
     ~ add_rep("woken", 5)
     -> hub
 + {quest_status("ch4_side_reed_king") == "none"} [Is everyone accounted for? Your people look spooked.]
-    “No, not everyone. There’s a man in the reeds called Reed. My people go out for water, he catches them and sells them to the Rust: healthy, don’t argue, no papers. He has six right now.”
+    “No, not everyone. There’s a man in the reeds called Reed. My people go out for water, he catches them and sells them to the Rust: they’re healthy, they don’t argue, they’ve got no papers. He has six right now.”
     ~ set_flag("reveal_ch4_reed_maze", true)
     ~ start_quest("ch4_side_reed_king")
-    “How you get them back I don’t care. No, that’s a lie. But it won’t be me choosing.”
+    “I don’t care how you get them back. No, that’s a lie. But I’m not the one who has to choose.”
     -> hub
 + {get_flag("ch4_captives") != 0 && quest_status("ch4_side_reed_king") == "active"} [Did the six come back?]
-    “All six. One asked if he could go back in the pod. I told him: we’ll discuss it tomorrow.” She smiles for the first time.
+    “All six. One asked if he could go back in his pod. I told him we’d discuss it tomorrow.” She smiles for the first time.
     ~ complete_objective("ch4_side_reed_king", "report")
     -> hub
 + [I need medicine.]
@@ -64,8 +64,8 @@ The village stands on stilts made of hospital beds. A woman in a washed-out lab 
     -> END
 
 = wake
-“They can. One degree a minute, batches of twenty, and somebody to hold the pulse. If the pumps run and the hall doesn’t flood.”
-“One more thing. Anyone who slept more than thirty years won’t get their memory back. I don’t remember my husband. I know I had one: there’s a mark on my finger. That’s what it costs.”
+“They can. One degree a minute, batches of twenty, and somebody watching the pulse the whole time. If the pumps run and the hall doesn’t flood.”
+“One more thing. Anyone who slept more than thirty years won’t get their memory back. I don’t remember my husband. I know I had one: there’s a ring mark on my finger. That’s the price.”
 ~ set_flag("clue_wake_cost", true)
 + [Get ready. I’ll open the door for you.]
     “Then I’m bringing the orderlies. We’ll meet at the airlock.” She’s already packing her bag, and her hands don’t shake at all.
@@ -77,22 +77,22 @@ The village stands on stilts made of hospital beds. A woman in a washed-out lab 
 
 = choir
 Sabina sits down. Her coat soaks through on the wet plank at once. She doesn’t notice.
-“So when I woke up five years ago, it got stupider by one three-hundredth.”
+“So when I woke up five years ago, it got one three-hundredth dumber.”
 “I wanted to wake them all. Everywhere, all forty stations. So I wanted to kill it, and I called that medicine.” A long pause. “I still want to. Only now I know what it’s called.”
-“You’ll be the one to decide. I’ll come and do what I can, whatever the answer. Except one: don’t switch them off. Just don’t switch them off.”
+“It’s your decision. I’ll come and help, whatever you choose. With one exception: don’t switch them off. Just don’t switch them off.”
 ~ add_rep("woken", 5)
 -> hub
 
 = after
 { get_flag("ch4_sleepers"):
   - "woken":
-    The village has tripled and it hums. Sabina is asleep sitting up, stethoscope around her neck. She opens one eye. “Two hundred and ninety alive. I counted. Don’t wake me, please. It’s my first time doing it on purpose.”
+    The village has tripled and it hums. Sabina is asleep sitting up, stethoscope around her neck. She opens one eye. “Two hundred and ninety alive. I counted. Don’t wake me, please. It’s the first time I’ve fallen asleep on my own.”
   - "preserved":
     “You didn’t wake them. I understand why. I go there every day and wipe the glass.” She turns back to her patient.
   - "partial":
-    “Forty people. At least they decided for themselves. I’m starting to think that’s the correct dose.”
+    “Forty people. At least they decided for themselves. I’m starting to think that’s the right dose.”
   - "core_taken":
-    Sabina looks through you. There are three hundred and four notches on the stilts by the entrance. “I’ll sell you medicine. I’m a doctor. I’m not obliged to talk.”
+    Sabina looks through you. There are three hundred and four notches on the stilts by the entrance. “I’ll sell you medicine. I’m a doctor. Talking to you isn’t part of the job.”
   - else:
     Sabina nods.
 }
@@ -128,16 +128,16 @@ An old man sits on the jetty, fishing in a puddle the size of a stadium. His flo
 
 = hub
 + {quest_status("ch4_side_ferry") == "none"} [Does your boat run?]
-    “It did. Motor rotted, I pole it now. Got arms like oars. Either three cans of fuel, and I’ll fit an old diesel off a barge, or somebody handy strips the motor.”
+    “It did. Motor rotted, I pole it now. Got arms like oars. Bring me three cans of fuel and I’ll fit an old diesel off a barge. Or get somebody handy to rebuild the motor.”
     ~ start_quest("ch4_side_ferry")
     ~ set_flag("reveal_ch4_reed_maze", true)
-    “The pirates in the reeds have cans. They took them without asking, so you take them without asking.”
+    “The pirates in the reeds have cans. They took them without asking, so you take them without asking. Get me running and I’ll tell you a story.”
     -> hub
 + {quest_status("ch4_side_ferry") == "active" && not get_flag("ch4_motor_fixed")} [Let me look at the motor. #check: repair 60]
     { check("repair", 60):
         There’s a crab living in the motor. You evict the crab, clean the plugs, and the motor coughs like it’s alive.
         ~ set_flag("ch4_motor_fixed", true)
-        “Look at that. Thirty years that crab’s been telling me it was the piston.”
+        “Look at that. Thirty years I’ve been blaming the piston, and it was a crab.”
       - else:
         You take off the cover and look inside, and something inside looks back. The cover goes back on.
     }
@@ -183,7 +183,7 @@ Yakov looks at the cylinder in your hands. It’s still warm.
     ~ take_item("ch4_zaton_core", 1)
     ~ give_money(600)
     ~ set_flag("ch4_core_sold", true)
-    He pushes off from the jetty with his pole, though he could have started the motor.
+    He pushes off from the jetty with his pole and doesn’t look back once.
     -> END
 + [I’ll keep it for now.]
     “Well, keep warm.”
@@ -194,7 +194,7 @@ Yakov looks at the cylinder in your hands. It’s still warm.
 # portrait: ch3_dockmaster_gus
 Goose sits under the tarp, hugging an oar and flinching at every splash.
 { get_flag("ch4_gus_code"):
-    “I’ve told you everything! One twelve, lever down. Nobody charges for a secret twice.”
+    “I’ve told you everything! One twelve, lever down. I’m all out of secrets.”
   - else:
     “Quiet! If the Hook finds out I’m alive, they’ll count me and write me off. Listen, the pumps in Zaton were put in by our contractor. Code’s one twelve, then lever down. It’s no use to me now.”
     ~ set_flag("ch4_gus_code", true)
@@ -230,7 +230,7 @@ Goose sits under the tarp, hugging an oar and flinching at every splash.
     “Ah, the business {g("man", "woman")} returns.” Reed is gnawing a frog’s leg. “Well?”
   - else:
     ~ set_flag("ch4_reed_met", true)
-    On a raft, under an awning made from a road sign, sits a man as long as a fishing rod, eating a frog with a knife and fork. Behind him is a cage. In the cage, six people in hospital gowns are playing a word game.
+    On a raft, under an awning made from a road sign, sits a man as long and thin as a fishing rod, eating a frog with a knife and fork. Behind him is a cage. In the cage, six people in hospital gowns are playing a word game.
     “Sit, since you made it. I’m Reed. This is my swamp, and that’s my stock. I’m full right now, so talk before I get hungry.”
 }
 -> hub
@@ -239,7 +239,7 @@ Goose sits under the tarp, hugging an oar and flinching at every splash.
 + {get_flag("ch4_captives") == 0} [Buy the captives: three hundred tokens.]
     { money() >= 300:
         ~ take_money(300)
-        “For six? I’m giving them away, but they refuse to lose to me at word games.” The cage opens.
+        “For six? I’m practically giving them away, but they refuse to lose to me at word games.” The cage opens.
         ~ set_flag("ch4_captives", "bought")
         ~ add_rep("woken", 10)
       - else:
@@ -251,7 +251,7 @@ Goose sits under the tarp, hugging an oar and flinching at every splash.
 + {get_flag("ch4_pump_deal") == 0} [I need diesel pumps. Four hundred tokens.]
     { money() >= 400:
         ~ take_money(400)
-        “Pumps? I have two. The Rust used to have them, and now I do. I’ll float them to the dome. Shout from the airlock.”
+        “Pumps? I have two. They used to be the Rust’s, now they’re mine. I’ll float them to the dome. Shout from the airlock.”
         ~ set_flag("ch4_pump_deal", "reed")
         ~ set_flag("reveal_ch4_zaton_station", true)
       - else:
@@ -270,7 +270,7 @@ Goose sits under the tarp, hugging an oar and flinching at every splash.
 = hire
 You tell him about Yakov, about the stilts, about how there’ll soon be a lot of Woken and all of them will need the far bank. Every day. For money.
 Reed stops chewing. You can watch him multiply.
-“So they’ll come to me by themselves. And pay. And I don’t have to feed them?” He gets up and unlocks the cage. “I’ve been in the wrong business my whole life.”
+“So they’ll come to me on their own. And pay. And I don’t have to feed them?” He gets up and unlocks the cage. “I’ve been in the wrong business my whole life.”
 ~ set_flag("ch4_captives", "hired")
 ~ add_rep("woken", 10)
 ~ add_rep("settlers", 5)
@@ -336,7 +336,7 @@ Behind a counter made from a hospital nightstand stands a portly man in pajamas.
     “I can’t give you a receipt. We’ve been out of tape since the war.”
     -> END
 * [Where do your goods come from?]
-    “From the bottom. The town drowned with its full stock. Lida dives, I appraise. Everything’s expired, therefore nothing is.”
+    “From the bottom. The town went under with all its stock. Lida dives, I appraise. Everything’s expired, therefore nothing is.”
     -> ch4_trader_fedot
 + [Have a nice day. #exit]
     “Come again. We don’t close for lunch. We slept through it.”

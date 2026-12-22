@@ -22,9 +22,9 @@ A big lug in a motorcycle helmet blocks the gap between two rusted buses.
 * [They’re expecting me at the workshops, and you’re holding me up. #check: speech 50 #lock]
     “The workshops… Fine, beat it. But if you’re lying, you’re not getting back in.”
     -> passed
-* [Clap his shoulder: “Brother, come on, we’re the same.” #check: cha 7 #lock]
+* [Clap his shoulder: “Brother, come on, we’re on the same side.” #check: cha 7 #lock]
     He laughs and claps you back hard enough to make your ear ring.
-    “Same, sure. Go on through, {g("brother", "sister")}.”
+    “Same side, sure. Go on through, {g("brother", "sister")}.”
     -> passed
 * [Wait till he looks away and slip past. #check: stealth 45]
     { check("stealth", 45):

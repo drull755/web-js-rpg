@@ -29,7 +29,7 @@
     "id": "medic_lena", "name": "Лена", "title": "медик",
     "sprite": "npc-medic", "faction": "settlers", "dialogue": "medic_lena", "essential": true, "combatAs": "scavenger",
     "trader": { "lootTable": "shop_lena", "money": 180 },
-    "lines": ["Бинты стирать и снова в дело. Других нет.", "Покажи рану. Хм. Жить будешь, если не будешь глупить."]
+    "lines": ["Бинты стирать и снова в дело. Других нет.", "Покажи рану. Хм. Жить будешь, если обойдёшься без глупостей."]
   },
   {
     "id": "farmer_gleb", "name": "Глеб", "title": "фермер",

@@ -22,7 +22,7 @@
   "scrap_breaker": { "name": "Scrap Breaker", "description": "You know where a machine keeps its fuse and where it keeps its weak spot. +10 to hit and +4 damage against machines and robots." },
   "emp_adept": { "name": "EMP Adept", "description": "One discharge and the electronics go dark. +6 damage with electric weapons and +8 damage with explosives against machines." },
   "heavy_hand": { "name": "Heavy Hand", "description": "A mounted machine gun handles like a carbine to you. +10 to hit and +5 damage with heavy weapons; heavy bursts cost 1 AP less." },
-  "armor_piercer": { "name": "Armor Piercer", "description": "You aim for the armor seam, not the centre. Aimed ranged shots: +5 damage and +0.5 crit multiplier." },
+  "armor_piercer": { "name": "Armor Piercer", "description": "You aim for the armor seam, not the center. Aimed ranged shots: +5 damage and +0.5 crit multiplier." },
   "iron_duelist": { "name": "Iron Duelist", "description": "Against a strong foe, get in close. Melee: +6 damage and +10% crit chance." },
   "storm_forged": { "name": "Storm-Forged", "description": "Sandstorms and glass dunes burned the weakness out of you. +15 max HP, +25% fire resistance, +20% explosive resistance." },
   "rad_hardened": { "name": "Used to the Glow", "description": "The counter crackles and you don’t care. +20 max HP, +30% poison resistance, consumables heal 20% more." },

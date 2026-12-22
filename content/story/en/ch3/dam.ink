@@ -34,16 +34,16 @@
     -> free
 }
 { get_flag("ch3_uprising"):
-    “The gates are ours. We’ll hold the pens, you take the Dam. The Craneman’s up there. Without him they’re not fighters, they’re a line for wages.”
+    “The gates are ours. We’ll hold the pens, you take the Dam. The Craneman’s up there. Without him they’re not fighters, they’re a line at the pay window.”
     -> END
 }
 { get_flag("ch3_tamara_met"):
     {~Tamara speaks almost without moving her lips. “Don’t look at me. Look at the bowl.”|“Still alive. All thirty. I count twice a day.”}
   - else:
     ~ set_flag("ch3_tamara_met", true)
-    Behind the wire a woman of about forty sits on the straw, upright, as if on a caravan’s driving seat. The people around her sit a little straighter than the rest.
-    “Tamara. I ran caravans until a caravan got sold with me in it. Thirty people here. Every week thirty leave on the barge, and they bring in thirty new ones.”
-    “They get paid for us in batteries. Forty apiece. I asked. I wanted to know if we’re expensive.”
+    Behind the wire a woman of about forty sits on the straw, her back straight, as if she were driving a caravan. The people around her sit a little straighter than the rest.
+    “Tamara. I ran caravans until a caravan got sold with me in it. Thirty people here. Every week they ship thirty out on the barge and bring in thirty new ones.”
+    “They get paid for us in batteries. Forty a head. I asked. I wanted to know if we were expensive.”
     ~ set_flag("clue_zaton_barges", true)
     ~ set_flag("reveal_ch3_dam_hall", true)
 }
@@ -54,7 +54,7 @@
 
 = hub
 + {get_flag("ch3_way") == 0 && not get_flag("ch3_arms_in")} [What would it take for you to rise up?]
-    “Iron. A dozen knives, a couple of guns. The guards’ gate, over there. Get it through, and we worked out the rest last winter.”
+    “Iron. A dozen knives, a couple of guns. You can get it in through the guards’ gate, over there. The rest we worked out last winter.”
     ~ set_flag("ch3_plan_told", true)
     -> hub
 + {get_flag("ch3_arms_in") && get_flag("ch3_way") == 0} [The weapons are in. Let’s start.]
@@ -63,7 +63,7 @@
     For the first time Tamara looks straight at you.
     “They hardly guard the women’s pen. ‘Women don’t riot.’ Funny, right?” She isn’t laughing. “Gus will write anyone in for money. Or just mouth off to the catcher at the gate.”
     -> hub
-+ {get_flag("ch3_way") != 0 && not get_flag("ch3_pens_decided")} [I decide what happens to you.]
++ {get_flag("ch3_way") != 0 && not get_flag("ch3_pens_decided")} [It’s up to me what happens to you now.]
     -> decide
 * {quest_status("ch3_side_kos_due") == "active" && get_flag("act1_kos_favor") && not get_flag("act1_kos_threatened")} [I need Rita. Kos’s sister.]
     A young woman steps out from behind Tamara, with the same squint as Kos.
@@ -77,7 +77,7 @@
     { check("stealth", 50):
         Two shadows along the wire, then a gate, then the road. Rita doesn’t look back. Then she does.
       - else:
-        The catcher turns around. Rita bites him, you add to it. You leave at a run, and your ribs will remember this.
+        The catcher turns around. Rita bites him, and you finish the job. You leave at a run, and your ribs will remember this.
         ~ hurt(12)
     }
     ~ set_flag("ch3_rita_out", true)
@@ -94,13 +94,13 @@
 The wire is different from the inside. The straw prickles; it smells of fear and cabbage. Tamara moves over to make room beside her. Nobody asks anything.
 “You didn’t have to come,” she says at last.
 * [Crack the guards’ weapons locker. #check: lockpick 55 #lock]
-    The locker stands right by the women’s pen. Who’d guard it here, and above all, from whom? The lock clicks at midnight.
+    The locker stands right by the women’s pen. Who’d think to guard it here? And from whom? The lock clicks at midnight.
     -> uprising
 * [Hit the guard when he opens the door. #check: melee 45 #lock]
-    He comes in with a bucket. The bucket falls louder than he does.
+    He comes in with a bucket. The bucket makes more noise going down than he does.
     -> uprising
 + [Wait for the shift change: two of them open the door, and there are thirty of us.]
-    The door opens. Two against thirty is quick, but not free.
+    The door opens. Thirty against two is quick, but not free.
     ~ hurt(12)
     -> uprising
 + [Leave: it isn’t time yet. #exit]
@@ -116,10 +116,10 @@ The wire is different from the inside. The straw prickles; it smells of fear and
 ~ ch3_pens("freed")
 Nobody shouts. That’s the most frightening part: thirty people stand up in silence, and the gate simply stops being closed.
 { get_flag("ch3_g_captive_disguise"):
-    “She sat with us,” someone says behind you, and it’s passed along like a password. The catchers don’t even get to whistle.
+    “She sat with us,” someone says behind you, and it gets passed along like a password. The catchers don’t even get to whistle.
 }
 A searchlight comes on above the Dam. In the machine hall they’re starting up the Craneman’s exoskeleton, and you can hear it from here.
-“The Dam’s yours,” says Tamara, picking up somebody else’s club. “We’ll hold the pens ourselves. We’ve done enough sitting.”
+“The Dam’s yours,” says Tamara, picking up somebody else’s club. “We’ll hold the pens. We’ve done enough sitting.”
 -> END
 
 = decide
@@ -133,14 +133,14 @@ Tamara waits. Thirty people wait with her and pretend not to listen.
     ~ set_flag("ch3_captives_freed", true)
     ~ add_rep("rust", -15)
     ~ ch3_pens("freed")
-    By morning there’s nothing in the pens but straw and the words “Thank you,” in charcoal, on the wall, large.
+    By morning there’s nothing in the pens but straw and two big words in charcoal on the wall: “Thank you.”
     -> END
 + [Mother Vera will name a price.]
-    “Go and haggle,” Tamara agrees evenly. “We’re in no hurry for now.”
+    “Go and haggle,” Tamara agrees evenly. “We’re not going anywhere just yet.”
     -> END
 + [There’s nothing I can do.]
     ~ ch3_pens("remain")
-    “Clear.” She turns back to her people and starts dividing the bread. Nobody looks at you anymore, and that’s fair.
+    “I see.” She turns back to her people and starts dividing the bread. Nobody looks at you anymore, and that’s fair.
     -> END
 
 = free
@@ -149,7 +149,7 @@ Tamara waits. Thirty people wait with her and pretend not to listen.
   - else:
     Tamara is tightening a strap on somebody else’s vest. “You came after all. I bet you wouldn’t. I lost, thank God.”
 }
-“We’re going out past the old riverbed. We’ll put up a settlement. We’ll call it Freehold, there’s nobody to argue with.” She holds out her hand. “Call and we’ll come. We know how to count debts. We were taught.”
+“We’re going out past the old riverbed. We’ll put up a settlement. We’ll call it Freehold, there’s nobody to argue with.” She holds out her hand. “Call and we’ll come. We know how to keep track of a debt. We had good teachers.”
 -> END
 
 === ch3_pn_gate ===
@@ -165,19 +165,19 @@ Tamara waits. Thirty people wait with her and pretend not to listen.
     -> END
 }
 { get_flag("ch3_way") != 0:
-    The guards’ gate, a lock, a bored catcher. He’s not the one to settle the pens’ fate with.
+    The guards’ gate, a lock, a bored catcher. What happens to the pens isn’t his call.
     { get_flag("ch3_pens_decided") || get_flag("ch3_wardens_down") || get_flag("ch3_pens_fight"):
         -> END
     }
     -> fight
 }
 The guards’ gate: a catcher with a net on his belt, a table, a bowl, a kerosene lamp. “Visiting’s on even days. Today’s even, but I’m odd.”
-* {get_flag("ch3_plan_told")} [Pass the bundle under the wire at the change of guard. #check: stealth 60]
+* {get_flag("ch3_plan_told")} [Slip the bundle under the wire at the change of guard. #check: stealth 60]
     { check("stealth", 60):
         The change of guard lasts half a minute: one has already left, the other is still lying about why he’s late. Twenty seconds are enough for you.
         -> armed
       - else:
-        “And what have we here?” They take the bundle, and you take a boot. You’ll have to find another approach.
+        “And what have we here?” They get the bundle, and you get a boot. You’ll have to find another approach.
         ~ hurt(10)
         ~ add_rep("rust", -5)
         -> END
@@ -191,16 +191,16 @@ The guards’ gate: a catcher with a net on his belt, a table, a bowl, a kerosen
     -> armed
 * {gender == "f" && not get_flag("ch3_g_captive_disguise") && get_flag("ch3_tamara_met")} [Mouth off until they lock you up. #check: speech 50 #lock]
     ~ set_flag("ch3_g_captive_disguise", true)
-    You explain to the catcher what he is, who his mother is, and why the net is on his belt and not in his head. At the third sentence a gate clicks. “You can do your talking in there.” The women’s pen. He didn’t even check you for weapons: “just a woman.”
+    You explain to the catcher what he is, who his mother is, and where he can put that net. At the third sentence a gate clicks. “You can do your talking in there.” The women’s pen. He didn’t even check you for weapons: “just a woman.”
     -> END
 + [Step away. #exit]
     -> END
 
 = fight
-+ [Then we’ll settle it here. With guns.]
++ [Then you and I will settle it. The hard way.]
     ~ set_flag("ch3_pens_fight", true)
     ~ add_rep("rust", -10)
-    The catcher sighs and reaches for his net. “Half an hour short of the end of my shift.” A second one steps out of the booth.
+    The catcher sighs and reaches for his net. “Half an hour. I had half an hour left on my shift.” A second one steps out of the booth.
     -> END
 + [Step away. #exit]
     -> END
@@ -217,7 +217,7 @@ A minute later somebody deep in the pen coughs loudly. Twice. That means “than
 # speaker: Pavel “Cog”
 # portrait: ch3_engineer_pavel
 { get_flag("ch3_quota_broken"):
-    Pavel sits on the floor in front of the Dispenser, listening to it silently hand out filters. “For free. You understand? Just… for free. All this time, it could have done it for free.”
+    Pavel sits on the floor in front of the Dispenser, watching it silently hand out filters. “For free. You understand? Just… for free. All this time it could have been doing it for free.”
     -> END
 }
 { get_flag("ch3_pavel_met"):
@@ -225,7 +225,7 @@ A minute later somebody deep in the pen coughs loudly. Twice. That means “than
   - else:
     ~ set_flag("ch3_pavel_met", true)
     A balding engineer with a cog on a chain stands by a steel wall. In the wall there’s a window, a tray and a sign: “DISPENSER No. 2. ISSUE UPON INTAKE.”
-    “Pavel. They call me Cog. Not because I’m clever, because I get turned.” He nods at the wall. “For every person taken in, forty cells. It beeps and the tray slides out. I hear that beep at home, over dinner.”
+    “Pavel. They call me Cog. Not because I’m clever. Because other people do the turning.” He nods at the wall. “For every person taken in, forty cells. It beeps and the tray slides out. I hear that beep at home, over dinner.”
     ~ set_flag("clue_quota_math", true)
 }
 -> hub
@@ -234,7 +234,7 @@ A minute later somebody deep in the pen coughs loudly. Twice. That means “than
 * [Do you know where they’re taken?]
     “I know. I tell my daughter that Daddy fixes refrigerators.” He touches the cog. “Technically, it’s true.”
     -> hub
-+ {not get_flag("ch3_pavel_agreed") && get_flag("ch3_way") == 0} [It can be reflashed. Let it issue without the people. #check: speech 50 #lock]
++ {not get_flag("ch3_pavel_agreed") && get_flag("ch3_way") == 0} [It can be reflashed. Let it give without taking people. #check: speech 50 #lock]
     Pavel is silent, and it’s a long silence, with forty years’ service behind it.
     “The firmware’s on a factory key. The key’s in the service tray. I look at it every day.” He takes a step back from the console. “I’m going for a smoke. Twenty minutes or so. I don’t smoke.”
     ~ set_flag("ch3_pavel_agreed", true)
@@ -269,7 +269,7 @@ A minute later somebody deep in the pen coughs loudly. Twice. That means “than
     Somewhere above, something beeps. Forty cells. You fixed that, too.
     ~ ch3_take_key("engineer")
     -> END
-* {get_flag("ch3_pavel_agreed")} [Reflash it: issue without taking people in. #check: electronics {ch3_quota_thr()} #lock]
+* {get_flag("ch3_pavel_agreed")} [Reflash it: let it just give. #check: electronics {ch3_quota_thr()} #lock]
     -> reflash
 + {not get_flag("ch3_pavel_agreed")} [Examine the service tray.]
     The factory firmware key is in the tray. So is an engineer’s hand, gently but firmly sliding it shut. You’ll need to talk to Pavel first.
@@ -278,7 +278,7 @@ A minute later somebody deep in the pen coughs loudly. Twice. That means “than
     -> END
 
 = reflash
-Line by line. “ISSUE UPON INTAKE”: strike it. “ISSUE UPON REQUEST.” The machine asks: “OPERATOR?” You type “213,” just to see.
+Line by line. “ISSUE UPON INTAKE”: strike it. “ISSUE UPON REQUEST.” The machine asks: “OPERATOR?” You type “213,” just to see what happens.
 “ACCEPTED.” It didn’t even stop to think.
 The speaker above the tray clicks. “You are taking voices away from me,” says the Voice. There’s no anger in it. There’s something worse: arithmetic. “Each of them would have been alive. In a way.”
 ~ add_rep("voice", -15)
@@ -294,7 +294,7 @@ The kindest deed in the history of the Hook was booked under “optimization.”
 # speaker: The Dam safe
 # portrait: ch3_dam_hall
 { get_flag("ch3_way") != 0:
-    The safe is locked. The plate isn’t in it anymore, but the watchman doesn’t know that. Or nobody’s told him.
+    The safe is locked. The plate isn’t in it anymore. Nobody has told the watchman.
     ~ set_flag("poiDone:ch3_dam_hall:ch3_dh_safe", true)
     -> END
 }
@@ -310,7 +310,7 @@ A gallery above the turbines. The night shift walks below; up here is a steel sa
       - else:
         ~ set_flag("ch3_dh_sneaked", true)
         ~ hurt(15)
-        A rivet rings down the steps all the way to the bottom. They shoot at random, and one of the randoms is you. You lie behind the safe for an hour while the shift decides it was rats.
+        A rivet skips out from under your boot and rings down the steps all the way to the bottom. They shoot at random, but one bullet finds you. You lie behind the safe for an hour until the shift decides it was rats.
         -> safe
     }
 + [Leave. #exit]
@@ -326,7 +326,7 @@ A gallery above the turbines. The night shift walks below; up here is a steel sa
     -> END
 
 = plate
-The toothed plate lies on velvet, next to somebody’s baby teeth in a matchbox. So Mother Vera had something once, too.
+The toothed plate lies on velvet, next to somebody’s baby teeth in a matchbox. So Mother Vera once had something besides the Hook.
 * [Make a copy on the bench and put the original back. #check: electronics 55 #lock]
     ~ set_flag("ch3_key_copied", true)
     The bench hums, burning tooth after tooth. The copy is warm. The original goes back on the velvet just as it lay.
@@ -335,7 +335,7 @@ The toothed plate lies on velvet, next to somebody’s baby teeth in a matchbox.
     -> END
 + [Take the original.]
     ~ add_rep("rust", -15)
-    The velvet is bare. In the morning the Dam will scream. They’ll look for the biggest coward around, and they’ll find Gus before breakfast.
+    The velvet is bare. In the morning the Dam will be in an uproar. They’ll look for the biggest coward around, and they’ll find Gus before breakfast.
     ~ ch3_take_key("theft")
     -> END
 
@@ -355,7 +355,7 @@ The toothed plate lies on velvet, next to somebody’s baby teeth in a matchbox.
     The searchlight stares lazily at the ceiling. You have the key, and there’s nobody to fight.
     -> END
 }
-An alarm switch and a microphone: “ALERT. CALL THE CRANEMAN.” Mother Vera’s champion carries the plate to maintenance himself, around his neck like a medallion.
+An alarm switch and a microphone: “ALERT. CALL THE CRANEMAN.” When the plate goes out for maintenance, Mother Vera’s champion carries it in person, around his neck like a medallion.
 + [Throw the switch and take the key by force.]
     ~ ch3_storm()
     A siren. Below, an exoskeleton built from a harbor crane and a bad temper comes to life. There’s no way back, but there wasn’t one before either.

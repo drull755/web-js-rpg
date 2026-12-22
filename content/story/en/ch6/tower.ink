@@ -18,7 +18,7 @@ VAR ch6_luka_met = false
   - else:
     ~ ch6_luka_met = true
     On the top landing, among pigeon feathers, a skinny man lies with a rifle. He doesn’t turn around.
-    “I heard you from the first step. Didn’t shoot: you’re not wearing gray. Luka. Copyist, formerly.”
+    “I heard you from the first step. I didn’t shoot: you’re not wearing gray. Luka. Copyist. Former.”
     “They burned my dictionary. Eleven years, forty thousand words. Now I’m crossing them out one at a time.”
 }
 { quest_status("ch6_side_bell_tower") == "none":
@@ -35,7 +35,7 @@ VAR ch6_luka_met = false
     Luka is silent. Across the square an acolyte in gray carries two buckets, spilling both.
     “That one’s about sixteen,” Luka says at last. “I’ve had him in my scope for a week. He sings when he thinks he’s alone.”
     -> surrender
-+ [Move his marks onto the Nabat scouts at night. #check: stealth 70 #lock]
++ [Move his range marks to the Nabat scouts while he sleeps. #check: stealth 70 #lock]
     While Luka sleeps, you move the chalk range marks from the Scriptorium gate to the rooftops where the drones’ red eyes hang. In the morning he aims by the marks. And hits.
     -> redirect
 + [I won’t disturb you. #exit]
@@ -43,14 +43,14 @@ VAR ch6_luka_met = false
     -> END
 
 = surrender
-“Take it. I wrote badly with it.” He hands you the rifle, stock first.
+“Take it. I never wrote anything good with it.” He hands you the rifle, stock first.
 ~ give_item("ch6_scribe_rifle", 1)
 ~ set_flag("ch6_luka_outcome", "surrendered")
 ~ add_rep("order", 10)
 -> END
 
 = redirect
-“Iron ones,” says Luka, examining a downed drone. “Red eye. Where did… never mind. Turns out I’ve missed shooting at these too.” He takes a second rifle from its case, the better one. “For the tip. Yes, I noticed.”
+“Iron ones,” says Luka, examining a downed drone. “Red eye. Where did… never mind. These I don’t mind crossing out.” He takes a second rifle from its case, the better one. “For the tip. Yes, I noticed.”
 ~ give_item("ch6_scribe_rifle", 1)
 ~ set_flag("ch6_luka_outcome", "redirected")
 -> END
@@ -58,7 +58,7 @@ VAR ch6_luka_met = false
 === ch6_bt_safe ===
 # speaker: The Observer’s Safe
 # portrait: ch6_bell_tower
-A prewar safe, walled in under the stairs. On top of it is a nest, and in the nest a displeased jackdaw.
+A prewar safe, set into the wall under the stairs. On top of it is a nest, and in the nest a displeased jackdaw.
 + [Crack the safe. #check: lockpick 65 #lock]
     The dial turns with a crunch. Four digits, all of them ones.
     -> open
@@ -72,7 +72,7 @@ A prewar safe, walled in under the stairs. On top of it is a nest, and in the ne
     -> END
 
 = open
-Inside: binoculars with no lenses and a thin booklet. “UNIT 'CATALOG.' PASSPORT. COPY NO. 1.”
+Inside: binoculars with no lenses and a thin booklet. “UNIT ‘CATALOG.’ PASSPORT. COPY NO. 1.”
 ~ give_item("ch6_catalog_passport", 1)
 ~ set_flag("ch6_passport_found", true)
 ~ set_flag("poiDone:ch6_bell_tower:ch6_bt_safe", true)

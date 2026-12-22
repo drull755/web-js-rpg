@@ -39,7 +39,7 @@ VAR ch9_army_losses = false
     The embers hold their heat. Around them are the prints of everyone who sat here and talked until the wind took the words.
     -> hub
 }
-Under the cliff, thirty paces from the Choir Gate, a fire burns. The snow around it is grey, half of it ash. A glow trembles over the pass, and if you stare too long, other people’s dreams get in.
+Under the cliff, thirty paces from the Choir Gate, a fire burns. The snow around it is gray, half of it ash. A glow trembles over the pass, and if you stare too long, other people’s dreams get in.
 { ch9_with_nabat():
     There are plenty of seats by the fire and few people. Those who heard whose side you’re on turned back at the foot of the mountain. Only family stayed.
   - else:
@@ -72,7 +72,7 @@ Under the cliff, thirty paces from the Choir Gate, a fire burns. The snow around
     You told them everything you knew: about the core, about Nabat coming up behind, about three hundred thousand sleepers under this rock.
     They were silent for a long time. Then everyone spoke at once, and that was better than the silence.
 }
-Between you, you counted the ways in.
+Between you, you counted four ways in.
 “The pass. A vanguard with a siege machine is crawling up it. Break it in sight of the gate and the gate might open by itself.”
 “The ice caves. Warm air blows out of them. So there’s a hatch somewhere.”
 “The cable car over the drop. There’s a light in the station at night. Someone lives there.”
@@ -86,10 +86,10 @@ Between you, you counted the ways in.
 = army
 ~ set_flag("ch9_council_bound", true)
 ~ ch9_army_losses = true
-You made no speeches. You just got up and walked to the gate, and ten steps later you heard snow creaking behind you. A lot of snow.
+You made no speeches. You just got up and walked to the gate, and ten steps later you heard snow creaking behind you. All of them were coming.
 They walked side by side, those who sold water and those it was taken from. Some carried a rail for a ram. Some sang, loud and out of tune, so as not to hear other people’s dreams.
-The choir guards met the first of them with fire. The second too. The third were let in: the Regent must have done the count and seen they weren’t going to run out.
-Nine stayed lying at the threshold. Their names were asked of whoever had walked beside them and written on a strip of tarp. The tarp went up on a pole. That’s how the Council got its banner.
+The choir guards met the first wave with fire. The second too. The third the gate let in: the Regent must have done the count and seen there’d be no end to them.
+Nine were left lying at the threshold. The people who’d walked beside them gave their names, and the names went onto a strip of tarp. The tarp went up on a pole. That’s how the Council got its banner.
 ~ give_item("ch9_council_banner", 1)
 ~ add_xp(700)
 ~ ch9_take_way("army")
@@ -99,7 +99,7 @@ Nine stayed lying at the threshold. Their names were asked of whoever had walked
 ~ set_flag("ch9_first_operator", "council")
 ~ set_flag("ch9_operator_witness", true)
 Avdeev is the last to sit down by the fire, wrapped in someone else’s greatcoat. Everyone looks at him. He takes off his hat.
-“Order Number One was signed by me. Not the machine. My hand, a government pen. They told me: or else they strike, and nobody’s left. I signed. Then I slept forty years, and you lived it.”
+“I’m the one who signed Order Number One. Not the machine. The hand was mine, the pen was government issue. They told me: sign, or they strike and nobody’s left. I signed. Then I slept for forty years, and you had to live them.”
 Nobody shouts. Someone passes him a bowl without a word.
 “I’ve got something to say to Nabat as well,” he tells the bowl. “It’s been waiting for my signature on the stand-down. Tell it: it’ll get one.”
 { quest_status("ch9_side_first_operators") == "active":
@@ -118,8 +118,8 @@ The fire burns higher than before: nobody’s saving wood now. Tomorrow it eithe
 * {get_flag("ch9_first_operator") == "awake"} [Bring the first operator to the fire.]
     -> witness
 * {ch10_farewells() >= 3 && not has_item("ch10_broadcast_script")} [Write down what they all said, for the last broadcast.]
-    You sit down by the fire and write. Nothing fancy, just who asked to pass on what. It comes to a page and a half without a single spare word.
-    They press the letters into your hands themselves. It isn’t always clear who for. “To somebody,” one of them says.
+    You sit down by the fire and write. Nothing fancy, just who wanted what passed on. It comes to a page and a half, and not a word is wasted.
+    They press the letters into your hands themselves. It isn’t always clear who they’re for. One is addressed “To somebody”.
     ~ give_item("ch10_broadcast_script", 1)
     ~ give_item("ch10_farewell_letters", 1)
     ~ set_flag("ch10_script_ready", true)
@@ -160,7 +160,7 @@ The fire burns higher than before: nobody’s saving wood now. Tomorrow it eithe
 * [If the Voice goes silent, the water stops.]
     “I know. I learned that arithmetic before you did.”
     { get_flag("ch6_agronomy_book") || quest_status("q_water_pump") == "completed":
-        “But the pump reaches the second layer now, and Gleb’s been arguing with the soil for two months instead of with me. We’ll live. It’ll be mean, but we’ll live.”
+        “But the pump reaches the second layer now, and Gleb’s been arguing with the soil for two months instead of with me. We’ll live. It’ll be lean, but we’ll live.”
       - else:
         “Half will leave. The other half will dig a new well, or their own graves. Don’t decide for us out of pity, {g("grandson", "granddaughter")}. Decide it right.”
     }
@@ -169,15 +169,15 @@ The fire burns higher than before: nobody’s saving wood now. Tomorrow it eithe
     -> END
 
 = bye
-Marta {get_flag("ch8_g_tally_heir"): holds out empty palms: the tally stick is yours now|holds the tally stick and runs a finger along it like the blind along a book}.
+Marta {get_flag("ch8_g_tally_heir"): sits with empty hands: the tally stick is yours now|holds the tally stick and runs a finger along it like the blind along a book}.
 * {not get_flag("ch10_farewell_marta")} [What should I tell them from that chair?]
     ~ set_flag("ch10_farewell_marta", true)
-    “Say names. Not numbers. Two hundred and twelve is a number. Prokhor, who was scared of thunder, is Prokhor.”
+    “Say names. Not numbers. Two hundred and twelve is a number. But Prokhor, who was scared of thunder, that’s Prokhor.”
     “And tell me just one thing: are you coming back?”
     ** [I am.]
-        “Liar,” she says, almost tenderly. “But a good one. You get that from me.”
+        “Liar,” she says, almost tenderly. “But you do it well. You get that from me.”
     ** [I don’t know.]
-        “That’s right. The ones who know never do.”
+        “Good. The ones who were sure never came back.”
     --
     -> END
 + [Time to go. #exit]
@@ -196,7 +196,7 @@ Vik has strung an antenna between two rocks and sits there in headphones. Tears 
 = talk
 * [What are you hearing?]
     “Everyone. See, it isn’t one station here. Everybody’s dreaming their own thing, and all of it’s on air. One woman’s been looking for her flat keys for an hour.”
-    “Twenty years I wanted to catch one live voice. I caught three hundred thousand.”
+    “For twenty years I wanted to catch one live voice. I caught three hundred thousand.”
     -> talk
 * [There are holograms in the snow. They repeat dreams.]
     “Echoes!” Vik pulls the headphones off. “That’s the network shedding the overflow. If you recorded, say, five of them, you could… I don’t know what you could. But you can’t just let it melt!”
@@ -211,7 +211,7 @@ Vik has strung an antenna between two rocks and sits there in headphones. Tears 
 Vik is soldering something on his knee. It smells of rosin and hope.
 * {not get_flag("ch10_farewell_vik")} [When it’s over, what will you do?]
     ~ set_flag("ch10_farewell_vik", true)
-    “If the air’s still there, I’ll go on it. Every morning. Weather, battery prices, who’s got a letter. Boring, you see? I want it to be boring!”
+    “If the airwaves survive, I’ll be on them. Every morning. Weather, battery prices, who’s got a letter. Boring, you see? I want it to be boring!”
     “And if it’s silence… I’ll build a receiver anyway. So there’s something to hear with when somebody speaks first.”
     -> END
 + [Hold that frequency, Vik. #exit]
@@ -232,20 +232,20 @@ Rusty sits apart, his back to the gate. He knows the road here. He used to drive
     -> talk
 * [Got any advice?]
     “Don’t stand in the open on the pass. Avalanche hits where you were, not where you are. See the mark, step aside. And go for its legs.”
-    “And don’t lie to that thing in the gate. I tried. It remembers every time.”
+    “And don’t lie to that thing in the gate. I tried. It still remembers.”
     -> talk
 + [See you. #exit]
     -> END
 
 = bye
 { get_flag("ch8_g_rusty_father"):
-    “Ah, son,” says Rusty. The word’s still new to him, he tries it like a new tooth. “Going, then.”
+    “Ah, son,” says Rusty. The word’s still new to him, he’s testing it like a new tooth. “Going, then.”
   - else:
     “{g("Kid", "Kiddo")},” says Rusty. “Going, then.”
 }
 * {not get_flag("ch10_farewell_rusty")} [Going. Any last words for me?]
     ~ set_flag("ch10_farewell_rusty", true)
-    “I drove you twice and both times to the wrong place. The third time you walked it yourself.” He digs in his pocket and takes out nothing. “That’s all I ever taught you. Don’t thank me.”
+    “I drove you twice and both times to the wrong place. The third time you walked it yourself.” He digs in his pocket and comes up empty. “That’s all I ever taught you. Don’t thank me.”
     { has_item("ch8_wire_toy"):
         He sees the wire toy on you and turns away sharply, as if someone had called his name.
     }
@@ -297,7 +297,7 @@ Nata braids her hair, undoes it and braids it again.
 + [How are the people?]
     “Grumbling. That means alive. Start worrying when they stop.”
     -> END
-+ [Hold on. #exit]
++ [Hang in there. #exit]
     -> END
 
 = bye
@@ -330,11 +330,11 @@ Ilya is writing in the frost, and the ink freezes before he can finish a word. H
 
 = bye
 { get_flag("ch6_ilya_keeper"):
-    Ilya wears the High Keeper’s cloak. It’s too big and burned through in two places: he burned the Letter in it himself.
+    Ilya wears the High Keeper’s cloak. It’s too big and burned through in two places: he was wearing it when he burned the Letter.
   - else:
     Ilya closes his notebook. There are no empty pages left in it.
 }
-* {not get_flag("ch10_farewell_ilya")} [What will you write about today?]
+* {not get_flag("ch10_farewell_ilya")} [What will you put down for today?]
     ~ set_flag("ch10_farewell_ilya", true)
     “The truth. You have no idea how much ink it saves.”
     “Just say it out loud. The Order listened to whispers for forty years. Enough.”
@@ -404,7 +404,7 @@ Mother Vera arrived in a covered sledge with a samovar. The samovar is boiling.
 The samovar’s gone cold. Vera sits without her smile, and it turns out that without it she’s just an ageing woman.
 * {not get_flag("ch10_farewell_vera")} [A final offer?]
     ~ set_flag("ch10_farewell_vera", true)
-    “No haggling. Just once.” She looks at her gloves. “I sold people to this mountain. If you wake them, say so, and the Rust will bring blankets. For free. Just don’t tell anyone, I’d be a laughing stock.”
+    “No haggling. Just this once.” She looks at her gloves. “I sold people to this mountain. If you wake them, say so, and the Rust will bring blankets. For free. Just don’t tell anyone, I’d be a laughing stock.”
     -> END
 + [Goodbye. #exit]
     -> END
@@ -454,7 +454,7 @@ Sayan has set his sails across the wind, and behind them it’s twice as warm.
 Sayan is checking knots. The sails are already furled: he’s ready to ride in any direction.
 * {not get_flag("ch10_farewell_sayan")} [Where will you go after?]
     ~ set_flag("ch10_farewell_sayan", true)
-    “Wherever they’ll remember you. We don’t carry goods. We carry words. Give us a good one.”
+    “Wherever they ask about you. It isn’t goods we carry, it’s words. Give us a good one.”
     -> END
 + [Goodbye. #exit]
     -> END
@@ -465,7 +465,7 @@ Sayan is checking knots. The sails are already furled: he’s ready to ride in a
 { get_flag("ch9_done"):
     -> bye
 }
-Mother Static kneels in the snow, listening to the ground. Behind her the Listeners are silent in the way only they know how.
+Mother Static kneels in the snow, listening to the ground. Behind her the Listeners are silent as only they know how to be.
 + [This is where your Father-Voice lives.]
     “No,” she says, and her face is bright. “This is where the children live. For thirty years I heard children and thought it was the Father.”
     -> END
@@ -476,7 +476,7 @@ Mother Static kneels in the snow, listening to the ground. Behind her the Listen
 * {not get_flag("ch10_farewell_static")} [Shall we be quiet together?]
     ~ set_flag("ch10_farewell_static", true)
     You keep silent together. It lasts a long time and changes nothing. Then she kisses your forehead.
-    “In there, speak softly. They’ve heard loud ones already.”
+    “In there, speak softly. They’ve heard the loud ones already.”
     -> END
 + [Goodbye. #exit]
     -> END
@@ -489,7 +489,7 @@ Mother Static kneels in the snow, listening to the ground. Behind her the Listen
 }
 Rada has run a line of flags right across the camp. “Don’t cross it. There are twelve in there. There were twelve.”
 * [I need to bring down a nest at the cable station.]
-    “Mutants under the ledge? Set it under the third pillar, not the first. The first one holds. The third one lies.”
+    “Mutants under the ledge? Put it under the third pillar, not the first. The first one holds. The third one lies.”
     ~ set_flag("ch9_rada_tip", true)
     -> END
 + [Mind yourself. #exit]

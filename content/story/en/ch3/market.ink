@@ -60,7 +60,7 @@
     -> END
 }
 { get_flag("ch3_vera_fate") == "exiled":
-    The platform is empty. The chair is there; the cup on its arm is still warm. Mother Vera is sitting on her bundles by the exit, waiting for a cart. “I lost, so I’m leaving. It’s business, dear. No need to make a face.”
+    The platform is empty. The chair is there; the cup on its arm is still warm. Mother Vera is sitting on her bundles by the exit, waiting for a cart. “I lost, so I’m leaving. It’s business, dear. Don’t look at me like that.”
     -> END
 }
 { get_flag("ch3_dam_storm") && get_flag("ch3_way") == 0:
@@ -73,7 +73,7 @@
     ~ set_flag("ch3_vera_met", true)
     ~ set_flag("reveal_ch3_pens", true)
     ~ set_flag("reveal_ch3_dam_hall", true)
-    A stout woman sits knitting on a platform made of car doors. All around people yell, haggle and fix things with sledgehammers, and next to her it’s quiet. She’s never raised her voice, because she’s never had to.
+    A stout woman sits knitting on a platform made of car doors. All around her people yell, haggle and fix things with sledgehammers, and next to her it’s quiet. She’s never raised her voice, because she’s never had to.
     “Mother Vera. And you’re the one who went into the Broadcast Center. The whole Belt is buzzing. What are you trading, dear?”
 }
 { get_flag("ch3_way") != 0 && not get_flag("ch3_pens_decided"):
@@ -87,20 +87,20 @@
 = hub
 * [I need the plate from the machine hall. The Choir Key.]
     “The souvenir from the Dam?” The needles don’t miss a stitch. “Pretty thing. Somebody asks for it every year. So it’s worth more than I thought yesterday.”
-    “There’s the Auction. Whoever convinces me they’ll make more on it than I would takes it home. The entry token is fifty. {g("Men are fond of the ring, too", "Women tend to bargain better here")}.”
+    “There’s the Auction. Whoever convinces me they’ll make more on it than I would takes it home. The entry token is fifty. {g("Men are fond of the ring, too", "The women here tend to do better at haggling")}.”
     ~ set_flag("ch3_vera_asked", true)
     -> hub
 + {get_flag("ch3_vera_asked") && not has_item("ch3_auction_token") && get_flag("ch3_way") == 0 && money() >= 50} [Buy an Auction token for fifty.]
     ~ take_money(50)
     ~ give_item("ch3_auction_token", 1)
-    “That’s an investment already. I like it when people invest.”
+    “There, you’ve invested already. I like people who invest.”
     -> hub
 + {has_item("ch3_auction_token") && get_flag("ch3_way") == 0} [I’m ready for the Auction.]
     -> auction
 * {get_flag("ch3_letter_forged") && get_flag("ch3_way") == 0} [Look who your Gus has been writing to. #check: speech 65]
     -> frame
 * {get_flag("clue_barge_marks")} [There are people in your collars lying under the Broadcast Center.]
-    “Four,” Vera says at once. “The tunnel caved in that time. I remember. I remember all of them, dear, that’s the whole of my job.” The needles click. “A loss.”
+    “Four,” Vera says at once. “The tunnel caved in that time. I remember. I remember all of them, dear, that’s what my job is.” The needles click. “A loss.”
     -> hub
 * {get_flag("ch2_record") == "broadcast"} [Did you hear the recording?]
     “The whole market did. Nobody traded for half an hour, can you imagine? Half an hour.” She shakes her head. “And then someone asked how much receivers were going for.”
@@ -119,7 +119,7 @@ The Auction draws half the market. There’s one rule: talk while Mother Vera kn
 { get_flag("act1_kos_threatened"):
     From the crowd Kos lazily raises the price every time you open your mouth.
 }
-* [The key opens nodes. Nodes mean water. I’ll do the opening, and you’ll do the selling. #check: speech {ch3_deal_thr()} #lock]
+* [The key opens nodes. Nodes are water. I’ll open them, you’ll sell it. #check: speech {ch3_deal_thr()} #lock]
     The needles stop.
     “Water,” Vera repeats. “Not parts. Water.” She looks at you without a smile, and that seems to be the highest praise there is.
     -> won
@@ -147,8 +147,8 @@ The plate lands on the table: metal, teeth, not a speck of rust. At the Hook tha
 -> pens
 
 = heiress
-Vera doesn’t let go of it right away.
-“The Hook doesn’t go to sons. A Mother picks a daughter. I never had one of my own, and all I’ve got around me is clerks.” She looks at you over the knitting. “Be my named daughter. Having the Hook behind you is no trinket.”
+Vera doesn’t take her hand off the plate right away.
+“The Hook doesn’t go to sons. A Mother picks a daughter. I never had one of my own, and all I’ve got around me is clerks.” She looks at you over the knitting. “Let me name you my daughter. The Hook at your back is no trinket.”
 * [I will.]
     ~ set_flag("ch3_g_vera_daughter", true)
     ~ add_rep("rust", 30)
@@ -156,14 +156,14 @@ Vera doesn’t let go of it right away.
     “The heiress’s first order of business. A barge is leaving for Zaton, thirty head. Your word and it casts off.”
     -> barge
 * [One old woman has already made me an offer like that. No.]
-    “In demand, then. Value that.” Vera isn’t offended. She’s already redone the math.
+    “So you’re in demand. Enjoy it.” Vera isn’t offended. She’s already redone the math.
     -> pens
 
 = barge
 * [The barge stays. A living worker brings in more than thirty cells a year. #check: speech 70 #lock]
     ~ set_flag("ch3_barge_stopped", true)
     ~ add_xp(200)
-    Vera’s lips move as she adds it up. It adds up. “Hm. My daughter has a head on her. Stop the barge.”
+    Vera’s lips move as she adds it up. It adds up. “Hm. My daughter has a head on her shoulders. Stop the barge.”
     -> pens
 + [Let it go.]
     ~ set_flag("ch3_barge_sent", true)
@@ -173,7 +173,7 @@ Vera doesn’t let go of it right away.
 = frame
 { check("speech", 65):
     Vera reads the letter twice. She puts her knitting aside, the first time you’ve seen her do it.
-    “‘To Keeper Dorn. Barges counted, awaiting payment.’” She calls for Gus. Gus comes, sees the seal and sits down next to the chair instead of on it. He isn’t guilty, but he looks it: he’s been practicing all his life.
+    “‘To Keeper Dorn. Barges counted. Awaiting payment.’” She calls for Gus. Gus comes, sees the seal and sits down next to the chair instead of on it. He isn’t guilty, but he looks it: he’s been practicing all his life.
     “You’ll have time to pack,” Vera tells him gently. Then she sets the plate in front of you. “Loyalty gets paid. Here.”
     ~ set_flag("ch3_gus_framed", true)
     ~ add_rep("rust", 5)
@@ -181,7 +181,7 @@ Vera doesn’t let go of it right away.
     ~ ch3_take_key("frame")
     -> pens
   - else:
-    “Not his hand,” sighs Vera. “Gus misspells ‘payment.’ Every time. It’s how I tell the barges apart.” The letter burns in her ashtray. “Don’t embarrass yourself again.”
+    “That’s not his handwriting,” sighs Vera. “Gus misspells ‘payment.’ Every time. It’s how I know a waybill is his.” The letter burns in her ashtray. “Don’t embarrass yourself again.”
     ~ add_rep("rust", -10)
     -> hub
 }
@@ -189,8 +189,8 @@ Vera doesn’t let go of it right away.
 = pens
 { get_flag("ch3_pens_decided"):
     { get_flag("ch3_pens_fate"):
-      - "remain": “We’ve settled that. Don’t touch what’s been counted.”
-      - else: “The pens are empty. Well. I’ll find something to fill the storage with. Something quieter.”
+      - "remain": “We’ve settled that. What’s been counted stays put.”
+      - else: “The pens are empty. Well. I’ll find something to fill the warehouse with. Something quieter.”
     }
     -> END
 }
@@ -203,7 +203,7 @@ Vera doesn’t let go of it right away.
     -> bought
 * {get_flag("ch3_way") != 0} [It’s not my business. Leave them there.]
     ~ ch3_pens("remain")
-    “That’s how grown-ups talk,” Vera approves. Her approval makes you want to wash your hands.
+    “Now that’s a grown-up conversation,” says Vera approvingly. Her approval makes you want to wash your hands.
     -> END
 + {get_flag("ch3_way") != 0} [I need to think about it.]
     “Think. The barge runs on schedule.”
@@ -219,7 +219,7 @@ Vera writes out a receipt. A real one, with a number: “People, 30 pcs., paid.�
 
 = after
 { get_flag("ch3_rust_ally"):
-    “Partner. The pump barges are standing by the water. If you need them, say Mother sent you.”
+    “Partner. The pump barges are moored and waiting. If you need them, say Mother sent you.”
   - else:
     “The plate’s gone, and here you are. So I’ll sell you something else.”
 }
@@ -238,7 +238,7 @@ Vera writes out a receipt. A real one, with a number: “People, 30 pcs., paid.�
     {~Gus flinches, recognizes you, and flinches again.|“I didn’t say anything! Oh, it’s you. Then I still didn’t.”}
   - else:
     ~ set_flag("ch3_gus_met", true)
-    A long, stooped man with a ledger under his arm backs away until he runs into some crates.
+    A lanky, stooped man with a ledger under his arm backs away until he runs into some crates.
     “Gus. Dockmaster. Records, shipping, nothing personal. If this is about the shortfall, there isn’t one. And if there is, it was before my time.”
 }
 -> hub
@@ -252,7 +252,7 @@ Vera writes out a receipt. A real one, with a number: “People, 30 pcs., paid.�
     “How do you know about…” He hides the money in his boot. It already jingles in there. “Read. Read fast.”
     -> ledger
 * {get_flag("ch3_ledger_read")} [Why did you write all this down?]
-    “How could I not? If you don’t write it down, it’s as if they never were.” Gus blinks. “And they were. I wrote down every one. Didn’t ask names, no. But I made a tick.”
+    “How could I not? If you don’t write them down, it’s as if they never existed.” Gus blinks. “And they did. I wrote down every one. Didn’t ask names, no. But I made a tick.”
     -> hub
 * {quest_status("ch3_side_ghost_barge") == "none"} [What’s that barge sticking out of the sand?]
     “The Hope. The very first one. The crew refused to haul. They say the captain kept an honest log. Nobody goes there now: crabs.”
@@ -263,13 +263,13 @@ Vera writes out a receipt. A real one, with a number: “People, 30 pcs., paid.�
     Gus covers his ears. Then he uncovers one.
     ** [Read it to him.]
         “A woman asked if there’d be a school there. I said there would.” Gus listens standing up, as if to an anthem.
-        “Run two: refused. Crew’s with me,” he repeats, just his lips moving. “So you could. Refuse. I thought that wasn’t a thing.”
+        “Run two: refused. Crew stands with me,” he repeats, just his lips moving. “So you could. Refuse. I didn’t think that ever happened.”
         He opens his own book at the first page and writes the word “Hope” next to the ticks.
     ** [It says the captain refused.]
-        “And what happened to him?” You don’t answer. Gus nods. “Right. Replaced. I saw that entry from our side.”
-        “That he refused, I never saw. We didn’t write that down.” He takes out a pencil. “I will.”
+        “And what happened to him?” You don’t answer. Gus nods. “Right. Replaced. That’s what our books say.”
+        “That he refused, our books don’t say. Nobody wrote that down.” He takes out a pencil. “I will.”
     ** [You didn’t want to know. I’ll keep quiet.]
-        “Thank you,” says Gus, relieved. And a minute later, to your back: “It’s bad, isn’t it? There. I thought so.”
+        “Thank you,” says Gus, relieved. And a minute later, to your back: “It’s bad, isn’t it? Well. I thought so.”
     --
     -> hub
 + {gender == "f" && not get_flag("ch3_g_captive_disguise") && get_flag("ch3_way") == 0 && get_flag("ch3_tamara_met") && money() >= 60} [Put me down for the next shipment. Sixty.]
@@ -316,7 +316,7 @@ A locked desk made from a harbor safe. Chalked on the lid: “DO NOT TOUCH! (ple
 * {get_flag("ch2_seal_stolen") || has_item("ch2_order_blank")} [Write a letter to the Order in Gus’s name. #check: speech 60 #lock]
     ~ set_flag("ch3_letter_forged", true)
     ~ set_flag("poiDone:ch3_hook_market:ch3_hm_ledger_box", true)
-    “To Keeper Dorn. Barges counted, awaiting payment.” A genuine Order seal turns a dirty trick into a document. All that’s left is to show it to Mother Vera.
+    “To Keeper Dorn. Barges counted. Awaiting payment.” A genuine Order seal turns a dirty trick into a document. All that’s left is to show it to Mother Vera.
     -> END
 + [Step away. #exit]
     -> END
@@ -327,13 +327,13 @@ A locked desk made from a harbor safe. Chalked on the lid: “DO NOT TOUCH! (ple
 # speaker: Kos
 # portrait: broker_kos
 { get_flag("ch3_kos_met"):
-    {~“The Hook is the Well, only honest,” says Kos, counting somebody else’s nuts.|“Talk. The walls don’t have ears here, they’ve been sold.”}
+    {~“The Hook is the Well, only honest,” says Kos, counting somebody else’s hex nuts.|“Talk. The walls here don’t have ears. Somebody sold them.”}
   - else:
     ~ set_flag("ch3_kos_met", true)
     { get_flag("act1_kos_threatened"):
-        Kos stands between two wide men and smiles for all three. “Remember my counter? It remembers you. We keep debts under the skin, I did warn you.”
+        Kos stands between two wide men and smiles for all three. “Remember my counter? It remembers you. We keep our debts on the inside of our skulls, I did warn you.”
       - else:
-        Kos stands behind someone else’s counter as if it were his own. “Look who it is. I’m here on business, on business. I sell at the Well, I buy at the Hook. Catch the chain?”
+        Kos stands behind someone else’s counter as if it were his own. “Look who it is. I’m here on business, just business. I sell at the Well, I buy at the Hook. You see how the chain works?”
     }
 }
 -> hub
@@ -345,7 +345,7 @@ A locked desk made from a harbor safe. Chalked on the lid: “DO NOT TOUCH! (ple
     ~ start_quest("ch3_side_kos_due")
     ~ set_flag("ch3_kos_ambush", true)
     -> hub
-* {quest_status("ch3_side_kos_due") == "active" && get_flag("act1_kos_threatened")} [Your counter’s in one piece and so are you. And Vera knows my name now. Making up is cheaper. #check: speech 65 #lock]
+* {quest_status("ch3_side_kos_due") == "active" && get_flag("act1_kos_threatened")} [You’re in one piece, and Vera knows my name now. Peace is cheaper. #check: speech 65 #lock]
     Kos looks at you for a while, then nods to the wide men. They’re disappointed.
     “Logistics,” he sighs. “Cheaper is cheaper. We’re even.”
     ~ set_flag("ch3_kos_ambush", false)
@@ -353,7 +353,7 @@ A locked desk made from a harbor safe. Chalked on the lid: “DO NOT TOUCH! (ple
     -> hub
 * {get_flag("ch3_kos_ambush_down")} [Your boys in the Scrap Sea got what they were waiting for.]
     Kos looks around. The wide men aren’t there, and he seems to notice it for the first time.
-    “Got it, did they.” He moves a nut from one pile to the other. “I told them exercise, not a lie-down. See the difference? They didn’t.”
+    “Got it, did they.” He moves a hex nut from one pile to the other. “I told them exercise, not a lie-down. See the difference? They didn’t.”
     “There was one counter. There were more of them. By my books you don’t owe me anything now.” He isn’t smiling. “And don’t drop by for a while. I’ve got to explain to someone why he’s not coming back.”
     -> hub
 * {get_flag("act1_kos_favor") && not get_flag("act1_kos_threatened") && quest_status("ch3_side_kos_due") == "none"} [You mentioned a favor.]
@@ -365,7 +365,7 @@ A locked desk made from a harbor safe. Chalked on the lid: “DO NOT TOUCH! (ple
 * {get_flag("ch3_ledger_read")} [Marta’s batteries are payment for people.]
     “I buy them at the warehouse,” says Kos. “The warehouse gets them somewhere. Where, I didn’t ask. I told you that back at the Well: I don’t ask.”
     { quest_status("ch3_side_kos_due") != "none" && get_flag("act1_kos_favor"):
-        He goes quiet, then adds: “And now I’ve had to.”
+        He goes quiet, then adds: “And now I’ve had to ask.”
     }
     -> hub
 + [See you. #exit]
@@ -376,7 +376,7 @@ A locked desk made from a harbor safe. Chalked on the lid: “DO NOT TOUCH! (ple
 === ch3_hook_trader ===
 # speaker: Rivet
 # portrait: ch3_hook_trader
-{~A broad-shouldered trader wipes down a barrel with somebody’s shirt. “It all shoots. What doesn’t shoot is heavy, so you can hit people with it.”|“I pay well for filters. At the Hook a filter is money, and money’s just paper.”}
+{~A broad-shouldered trader wipes down a barrel with somebody’s shirt. “It all shoots. What doesn’t shoot is heavy, so you can hit people with it.”|“I pay well for filters. At the Hook a filter is money, and tokens are just small change.”}
 + [Show me what you’ve got.]
     ~ start_trade("ch3_hook_trader")
     -> END
@@ -401,16 +401,16 @@ A locked desk made from a harbor safe. Chalked on the lid: “DO NOT TOUCH! (ple
     The ring is empty. You already have the key, and there’s nothing left to fight for.
     -> END
 }
-A ring of tires. A one-eared ringmaster jabs a finger at the board: “Fist auction! Three fights in a row, no iron, no armor. Last it out and ask Mother for anything. The key from the Dam? The moon, if you like.”
+A ring of tires. A one-eared ringmaster jabs a finger at the board: “Fist auction! Three fights in a row, no iron, no armor. Last all three and ask Mother for anything. The key from the Dam? The moon, if you like.”
 + [Step into the ring.]
     { get_flag("ch3_pit_lost"):
         “Second go is fifty tokens. For the cleaning.”
         -> again
     }
     -> round1
-* {money() >= 200} [Bet two hundred on yourself and come to terms with the bookie. #check: speech 60 #lock]
+* {money() >= 200} [Bet two hundred on yourself and cut a deal with the bookie. #check: speech 60 #lock]
     ~ take_money(200)
-    The bookie listens and darkens, then brightens. You take the first fight, go down beautifully in the second, and the odds collapse. The third man, forewarned, is knocked over by a draft.
+    The bookie scowls as he listens, then brightens. You take the first fight, go down beautifully in the second, and the odds collapse. The third man, forewarned, is knocked over by a draft.
     With the winnings you buy the plate from Vera, and the market spends a week arguing whether that was sport.
     ~ give_money(100)
     -> champion
@@ -430,7 +430,7 @@ A ring of tires. A one-eared ringmaster jabs a finger at the board: “Fist auct
 
 = round1
 First up is a docker they call Bale. Big, slow, polite. “No hard feelings,” he says, and swings.
-+ [Take the punches and answer. #check: end 6]
++ [Take the punches and hit back. #check: end 6]
     { check("end", 6):
         Bale tires first. He sits down on a tire and gives you a thumbs-up.
         -> round2
@@ -444,14 +444,14 @@ First up is a docker they call Bale. Big, slow, polite. “No hard feelings,” 
         -> round2
     }
     ~ hurt(8)
-    He’s the one who knows how to use his fists here. But he’s also drunk, and the ring decides it for you.
+    He’s better with his fists. But he’s also drunk: he trips over a tire, goes down and decides to stay there.
     -> round2
 
 = round2
-Second is Awl: thin, quick, broken nose. He smiles with the gaps.
+Second is Awl: thin, quick, broken nose. He smiles, and there aren’t many teeth in it.
 + [Don’t stand still. #check: agi 6]
     { check("agi", 6):
-        Awl hits where you were. The fourth time, he hits the post.
+        Awl keeps hitting where you just were. The fourth time, there’s a post there.
         -> round3
     }
     -> lost
@@ -469,7 +469,7 @@ Second is Awl: thin, quick, broken nose. He smiles with the gaps.
     -> lost
 
 = round3
-The third comes out to a roar. Vera’s champion, Sledge. He’s left the sledge by the ropes. With arms like that, it makes little difference.
+The third comes out to a roar. Vera’s champion, Sledge. He’s left the sledge by the ropes. With arms like his, it makes little difference.
 + [Hit first and don’t stop. #check: melee 65]
     { check("melee", 65):
         -> knockout
@@ -506,7 +506,7 @@ Sledge goes down neatly, like a wardrobe. The market is silent for a breath and 
 ~ set_flag("poiDone:ch3_hook_market:ch3_hm_pit", true)
 ~ add_rep("rust", 15)
 ~ ch3_take_key("pit")
-Mother Vera comes down from the platform herself, for the third time in ten years, they say, and lays the plate in your split palm. “Fairly won. That’s a rarity these days.”
+Mother Vera comes down from the platform herself, for the third time in ten years, they say, and lays the plate in your battered palm. “Won fair and square. That’s a rarity these days.”
 The bouncers in the aisle step aside. And nod.
 -> END
 
@@ -523,7 +523,7 @@ The bouncers in the aisle step aside. And nod.
 { quest_status("ch3_side_crane_race") == "none":
     ~ start_quest("ch3_side_crane_race")
 }
-Two harbor loaders roar at the line. The Beauty is rusty but mean. The Widow is painted and holds the record. Bets up to two hundred, pays double.
+Two harbor loaders roar at the line. The Beauty is rusty, but mean. The Widow is painted and holds the record. Bets up to two hundred, pays double.
 -> prep
 
 = prep
@@ -534,7 +534,7 @@ Two harbor loaders roar at the line. The Beauty is rusty but mean. The Widow is 
 * {not get_flag("ch3_race_rigged")} [Slip some sand into the Widow’s tank. #check: stealth 50]
     { check("stealth", 50):
         ~ set_flag("ch3_race_rigged", true)
-        A handful of sand. In the Belt nobody considers that evidence.
+        A handful of sand. Out in the Belt nobody would call that evidence.
       - else:
         “Hey! What’re you doing by the tank?” You have to feign a love of machinery. It costs you a bruise.
         ~ hurt(5)

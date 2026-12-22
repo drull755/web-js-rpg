@@ -11,7 +11,7 @@
         }
       },
       "find": {
-        "description": "Inside it stinks of soot and rats. Owl’s in here somewhere — alive or not.",
+        "description": "Inside it stinks of smoke and rats. Owl’s in here somewhere — alive or not.",
         "objectives": {
           "alive": "Find Owl",
           "dead": "Find a trace of him"
@@ -106,8 +106,8 @@
       "start": "The Well"
     },
     "notes": {
-      "Расти: «Шестерни и ремень — в гараже за оврагом. Ключ я тебе дал».": "Rusty: “Gears and belt — in the garage past the gully. I gave you the key.”",
-      "Джей из Ржавых достанет что угодно. Вопрос только в цене.": "Jay of the Rust can get anything. Only question is the price.",
+      "Расти: «Шестерни и ремень — в гараже за оврагом. Ключ я тебе дал».": "Rusty: “The gears and belt are in the garage past the gully. I gave you the key.”",
+      "Джей из Ржавых достанет что угодно. Вопрос только в цене.": "Jay of the Rust can get anything. The only question is the price.",
       "Борс: «Если руки откуда надо — насос можно перебрать и без новых деталей».": "Bors: “If your hands are any good, you can rebuild that pump without new parts.”",
       "Джей: «Каждая десятая бочка — наша. И не вздумайте забыть».": "Jay: “Every tenth barrel is ours. And don’t you dare forget.”"
     }
@@ -140,6 +140,7 @@
       "side_north_pass": "North Trail"
     },
     "notes": {
+      "Богдан: «Ворота я запираю сам. А утром они открыты. Либо у меня склероз, либо кто-то свой».": "Bogdan: “I lock that gate myself. Come morning, it’s open. Either my memory’s going, or it’s one of ours.”",
       "Богдан: «Ворота я запираю сам. А утром они открыты. Либо у меня склероз, либо кто-то свой»": "Bogdan: “I lock that gate myself. Come morning, it’s open. Either my memory’s going, or it’s one of ours.”",
       "Свежие следы у засова — подошва стоптана набок. Такие же у вышки Кеши.": "Fresh tracks by the bolt — sole worn down on one side. Same ones by Kesha’s tower."
     }
@@ -159,7 +160,7 @@
         "description": "The spring is murky and smells sour. Find out what’s poisoning it and how to deal with it.",
         "objectives": {
           "analyze": "Test the water and find the poison",
-          "dig": "Divert the poisoned seam into a new channel",
+          "dig": "Divert the poisoned vein into a new channel",
           "clear": "Kill the acid beetles at the spring"
         }
       },
@@ -170,13 +171,13 @@
         }
       },
       "report_channel": {
-        "description": "The seam’s diverted. Tell Gleb the water will clear soon.",
+        "description": "The poisoned vein is diverted. Tell Gleb the water will clear soon.",
         "objectives": {
           "tell": "Tell Gleb about the new channel"
         }
       },
       "report_beetles": {
-        "description": "The beetles are dead, but the seam’s still there. Tell Gleb.",
+        "description": "The beetles are dead, but the poisoned vein is still there. Tell Gleb.",
         "objectives": {
           "tell": "Tell Gleb about the beetles"
         }
@@ -191,7 +192,8 @@
       "side_poison_spring": "Spring Washout"
     },
     "notes": {
-      "Глеб: «Ручей пахнет как больная зубная боль. Дальше по течению всё жёлтое».": "Gleb: “The creek smells like a bad toothache. Everything downstream’s gone yellow.”",
+      "Глеб: «Ручей пахнет, как больной зуб. Ниже по течению всё жёлтое».": "Gleb: “The creek smells like a rotten tooth. Everything downstream’s gone yellow.”",
+      "Глеб: «Ручей пахнет как больная зубная боль. Дальше по течению всё жёлтое».": "Gleb: “The creek smells like a rotten tooth. Everything downstream’s gone yellow.”",
       "Под источником проходит старая труба — она идёт на запад, в сторону бункера. Что-то в ней гниёт.": "An old pipe runs under the spring — west, toward the bunker. Something’s rotting in it."
     }
   },
@@ -262,7 +264,7 @@
       "side_antenna_hill": "Antenna Hill"
     },
     "notes": {
-      "Саня: «Он зовёт меня по имени. Тебе не понять».": "Sanya: “It calls me by name. You wouldn’t get it.”"
+      "Саня: «Он зовёт меня по имени. Тебе не понять».": "Sanya: “He calls me by name. You wouldn’t get it.”"
     }
   },
   "side_zoya_debt": {
@@ -290,6 +292,7 @@
       "side_toll_road": "Collectors’ Road"
     },
     "notes": {
+      "Зоя: «Он сидит там с утра и ничего не пьёт. Это хуже всего».": "Zoya: “He’s been sitting there since morning and hasn’t touched a drink. That’s the worst part.”",
       "Зоя: «Он сидит там с утра и ничего не пьёт. Это хуже всего»": "Zoya: “He’s been sitting there since morning and hasn’t touched a drink. That’s the worst part.”"
     }
   },
@@ -355,14 +358,14 @@
       "order_archive": "Order Archive"
     },
     "notes": {
-      "Вик: «Поставь катушку в разъём на антенне — и я возьму пеленг».": "Vik: “Put the coil in the antenna socket — and I’ll take a bearing.”",
-      "Под вышкой живут падальщики. Разогнать, обойти или договориться — решать тебе.": "Scavengers live under the tower. Scatter them, slip past, or make a deal — your call."
+      "Вик: «Поставь катушку в разъём на антенне — и я возьму пеленг».": "Vik: “Put the coil in the antenna socket and I’ll take a bearing.”",
+      "Под вышкой живут падальщики. Разогнать, обойти или договориться — решать тебе.": "Scavengers live under the tower. Drive them off, slip past, or make a deal — your call."
     }
   },
   "main_02_bunker": {
     "title": "Springhead’s Door",
     "giverName": "Vik",
-    "summary": "The Voice comes from Springhead, a pre-war bunker to the northeast. Its blast door has a card lock.",
+    "summary": "The Voice comes from Springhead, a prewar bunker to the northeast. Its blast door has a card lock.",
     "stages": {
       "card": {
         "description": "Springhead’s blast door has a card lock. You need a keycard — or skilled hands.",
@@ -390,15 +393,15 @@
       "signal_bunker": "Springhead Bunker"
     },
     "notes": {
-      "Вик: «Карта есть у Ордена — Писарь Илья. Карта есть у Коса — у Коса есть всё, у чего есть цена».": "Vik: “The Order has a card — Ilya the Scribe. Kos has one — Kos has everything that has a price.”",
+      "Вик: «Карта есть у Ордена — Писарь Илья. Карта есть у Коса — у Коса есть всё, у чего есть цена».": "Vik: “The Order has a card, ask Ilya the Scribe. So does Kos. Kos has everything that has a price.”",
       "Вик: «Или руками: вскрыть панель (Электроника) или отжать привод ломом (Ремонт). Только не перепутай — сирену слышно до Колодца».": "Vik: “Or by hand: crack the panel (Electronics) or pry the drive with a crowbar (Repair). Just don’t mess it up — they’ll hear the siren back at the Well.”",
       "Сигнал: «Говорит убежище „Родник“. Чистая вода. Безопасность. Крыша и врач для каждого. Идите на сигнал».": "Signal: “This is Springhead shelter. Clean water. Safety. A roof and a doctor for everyone. Follow the signal.”"
     }
   },
   "main_03_truth": {
-    "title": "Water and the Price",
+    "title": "Water and Its Price",
     "giverName": "Vik",
-    "summary": "The blast door is open. Somewhere deep inside Springhead is the thing that speaks with a voice.",
+    "summary": "The blast door is open. Somewhere deep inside Springhead hides the thing that’s been calling people over the radio.",
     "stages": {
       "core": {
         "description": "Find the source of the Voice deep in the bunker.",
@@ -409,7 +412,7 @@
         }
       },
       "confront": {
-        "description": "The Voice is a pre-war lure: the station gathers people into pods and pays out water to site Well-1 in return. For twenty years someone from the Well has kept the tower relay fed with batteries. Time to talk to the elder.",
+        "description": "The Voice is a prewar lure: the station gathers people into pods and pays out water to site Well-1 in return. For twenty years someone from the Well has kept the tower relay fed with batteries. Time to talk to the elder.",
         "objectives": {
           "expose": "Talk to Elder Marta",
           "blackmail": "Blackmail Marta",
@@ -436,7 +439,7 @@
     "summary": "Old Rusty has taken it upon himself to teach you how to stay alive in the wastes.",
     "stages": {
       "shed": {
-        "description": "Rusty wants the toolbox from the shed by the camp. There’s a sawn-off lying there too — it’s yours if you want it.",
+        "description": "Rusty wants the toolbox from the shed by the camp. There’s a sawed-off lying there too — it’s yours if you want it.",
         "objectives": { "box": "Bring Rusty the toolbox" }
       },
       "fight": {
@@ -456,7 +459,7 @@
     "summary": "The Well is under siege. The machines at the gate demand “operator two-thirteen”.",
     "stages": {
       "siege": {
-        "description": "The Well is under siege. Vik is at the radio, Bogdan at the barricade, Marta by the well frame. Beat the hunters back, lead them away, outnumber them or out-machine them: your call.",
+        "description": "The Well is under siege. Vik is at the radio, Bogdan at the barricade, Marta by the well frame. Beat the hunters back, lead them away, outnumber them or raise a machine of your own against them: your call.",
         "objectives": {
           "fight": "Break the siege at the gate with Bogdan",
           "pipe": "Or lead the hunters into the pipeline through the hatch by the well",
@@ -537,7 +540,7 @@
       }
     },
     "outcomes": {
-      "trust": "You trusted the Voice: fix the mistake together",
+      "trust": "You trusted the Voice: you’ll fix the mistake together",
       "reject": "You rejected the Voice: people will manage on their own",
       "use": "The Voice works for you",
       "nabat": "The Voice is promised to Nabat"
@@ -553,7 +556,7 @@
       "Стая без вожака расходится по пустоши. У ворот Колодца впервые за неделю слышно ветер.": "A pack without a leader scatters across the wastes. For the first time in a week you can hear the wind at the Well’s gate.",
       "Ворота стоят. Богдан считает своих и сбивается: сошлось больше, чем он надеялся.": "The gate holds. Bogdan counts his people and loses track: there are more left than he dared hope.",
       "Колодец цел. Воды в нём нет: неделю пить из бочек.": "The Well stands. There’s no water in it: a week of drinking from barrels.",
-      "На холмах горят костры союзников. Машины посчитали и ушли.": "Allied fires burn on the hills. The machines did the math and left.",
+      "На холмах горят костры союзников. Машины посчитали и ушли.": "Allied fires burn on the hills. The machines did their sums and left.",
       "У ворот стоит Страж. Дети повесили на него венок.": "The Warden stands at the gate. The children hung a wreath on it."
     }
   },
@@ -563,7 +566,7 @@
     "summary": "Marta knows the number: two hundred and twelve. She wants the names.",
     "stages": {
       "names": {
-        "description": "The intake lists sit in three terminals in the Springhead depths. An electronics hand can pull the memory; a stubborn one can copy it out.",
+        "description": "The intake lists sit in three terminals in the Springhead depths. Someone good with electronics can pull them from memory; someone stubborn can copy them out by hand.",
         "objectives": {
           "a": "Intake terminal A (001–071)",
           "b": "Intake terminal B (072–143)",
@@ -587,7 +590,7 @@
   "ch8_side_vik_tower": {
     "title": "The Last Antenna",
     "giverName": "Vik",
-    "summary": "Vik’s tower is being jammed. Fix it and the whole waste will hear the Well.",
+    "summary": "Somebody is jamming the air from Vik’s tower. Fix it and the whole waste will hear the Well.",
     "stages": {
       "tower": {
         "description": "Something is perched on the old relay tower, jamming the air. Drive it off and repair the relay.",
@@ -663,7 +666,7 @@
       "held": {
         "description": "The road to the gate is clear.",
         "objectives": {
-          "hold": "Enter the gate"
+          "hold": "Go through the gate"
         }
       },
       "three_voices": {
@@ -692,7 +695,7 @@
       "ch9_choir_gate": "Choir Gate"
     },
     "notes": {
-      "На севере над перевалом стоит сияние. Рация ловит обрывки: «…мама, я дома…», «…хлеб пахнет…».": "In the north a glow stands over the pass. The radio catches scraps: “…mum, I’m home…”, “…the bread smells…”.",
+      "На севере над перевалом стоит сияние. Рация ловит обрывки: «…мама, я дома…», «…хлеб пахнет…».": "In the north a glow hangs over the pass. The radio catches scraps: “…mum, I’m home…”, “…smell that bread…”.",
       "Лев: «Перед этим зайдите к своим. К огню. Потом может не быть».": "Lev: “Go and see your people first. By the fire. There may not be a later.”"
     }
   },
@@ -701,14 +704,14 @@
     "summary": "In a niche at the Choir Gate sleeps the man who signed Order No. 1.",
     "stages": {
       "wake": {
-        "description": "Wake Avdeev: yourself, by Sabina’s protocol, or with her help. Or leave him asleep.",
+        "description": "Wake Avdeev: on your own, by Sabina’s protocol, or with her help. Or leave him asleep.",
         "objectives": {
           "awake": "Wake the first operator",
           "asleep": "Or leave him asleep"
         }
       },
       "council": {
-        "description": "Avdeev wants to tell the truth to those who lived through his order.",
+        "description": "Avdeev wants to tell the truth to the people who lived under his order for forty years.",
         "objectives": {
           "told": "Bring Avdeev to the council fire"
         }
@@ -768,7 +771,7 @@
   "ch6_main_letter": {
     "title": "The Letter",
     "giverName": "Ilya",
-    "summary": "The Order’s High Keeper invites you to the Scriptorium: an alliance against the Voice in exchange for the Choir’s key frequency. The Letter lies beneath it, and it answers.",
+    "summary": "The Order’s High Keeper invites you to the Scriptorium and offers an alliance against the Voice in exchange for the Choir’s key frequency. Beneath the Scriptorium lies the Letter, and it answers.",
     "stages": {
       "invite": {
         "description": "The City of the Letter is to the northwest, beyond Dead Air. High Keeper Feofan is waiting in the Scriptorium.",
@@ -778,7 +781,7 @@
         }
       },
       "request": {
-        "description": "Feofan wants the key frequency “for study.” Ilya seems to have doubts. Worth asking him before deciding.",
+        "description": "Feofan wants the key frequency “for study.” Ilya seems to have his doubts. Better ask him before you decide.",
         "objectives": {
           "ilya": "Talk to Ilya the Scribe",
           "way": "Get into the Sealed Stacks"
@@ -789,7 +792,7 @@
         "objectives": {
           "readers": "Go through the catacombs with Nina’s Readers",
           "trial": "Or convene the Capitul and accuse Feofan before everyone (Speech, evidence)",
-          "hack": "Or get the Catalog’s service lift open (Speech 60 or Electronics 70)",
+          "hack": "Or talk the Catalog into opening the service lift (Speech 60 or Electronics 70)",
           "gift": "Or give Feofan the key frequency",
           "initiate": "Become a Brother of the Letter",
           "assault": "Or force your way in",
@@ -807,7 +810,7 @@
         "objectives": {
           "schism": "Convene the Capitul: let the Order judge itself",
           "readers": "Or give Nina a copy of the Letter",
-          "blind": "Or silence the terminal and leave Feofan in the quiet (Electronics)",
+          "blind": "Or silence the terminal and leave Feofan with the silence (Electronics)",
           "purged": "Smash the terminal",
           "puppet": "Leave everything as it is"
         }
@@ -815,7 +818,7 @@
     },
     "outcomes": {
       "schism": "The Capitul condemned the Keeper; Ilya leads the Order",
-      "readers": "The copy of the Letter is making the rounds",
+      "readers": "Copies of the Letter are making the rounds",
       "blind": "The Letter fell silent; Feofan was left alone",
       "purged": "The Scriptorium was taken by storm",
       "puppet": "The Order serves Nabat and doesn’t know it"
@@ -833,7 +836,7 @@
   "ch6_side_forbidden_book": {
     "title": "The Forbidden Book",
     "giverName": "Nina",
-    "summary": "Nina wants the Agronomist’s Manual out of the Scriptorium vault and in the hands of someone who knows how to dig.",
+    "summary": "Nina wants you to get the Agronomist’s Manual out of the Scriptorium vault and give it to someone who knows how to dig.",
     "stages": {
       "take": {
         "description": "The Agronomist’s Manual is in the vault of banned books, third shelf on the left.",
@@ -865,13 +868,13 @@
     "summary": "The librarian robot has been searching for book No. 1 for forty years. The last record points to the Bell Tower.",
     "stages": {
       "find": {
-        "description": "Book No. 1 is listed in the observer’s safe at the Bell Tower.",
+        "description": "According to the records, book No. 1 is in the observer’s safe at the Bell Tower.",
         "objectives": {
           "passport": "Open the safe at the Bell Tower and take book No. 1"
         }
       },
       "give": {
-        "description": "Book No. 1 is the Catalog’s own passport. It ought to see it.",
+        "description": "Book No. 1 is the Catalog’s own passport. The robot should see this.",
         "objectives": {
           "freed": "Give the passport to the Catalog"
         }
@@ -911,18 +914,18 @@
     "summary": "Station Zaton-12 is drowning along with three hundred sleepers. And the sleepers are busy with something important.",
     "stages": {
       "arrive": {
-        "description": "In the marshes south of the Hook live people who woke up. Doctor Sabina leads them. She’s the one to start with.",
+        "description": "In the marshes south of the Hook live people who woke up. Doctor Sabina is in charge there. Start with her.",
         "objectives": {
           "village": "Reach the Woken Village",
           "sabina": "Talk to Doctor Sabina"
         }
       },
       "inside": {
-        "description": "Zaton’s pod hall is sealed off by water. There’s the airlock, there are the vents, and there’s a talk with the old station at the entrance.",
+        "description": "Zaton’s pod hall is sealed off by water. You can get in through the airlock, through the vents, or by winning over the old station at the entrance.",
         "objectives": {
           "purge": "Fight your way in through the airlock",
           "vents": "Or swim through the drowned vents",
-          "talk": "Or talk Mother Zaton round",
+          "talk": "Or win over Mother Zaton",
           "wake": "Or bring Sabina and her orderlies to the airlock",
           "pumps": "Or get diesel pumps to the station"
         }
@@ -934,7 +937,7 @@
         }
       },
       "flood": {
-        "description": "The sleepers are the Choir: the Voice thinks with their heads. And the reactor is flooding, so they have a few days left.",
+        "description": "The sleepers are the Choir: the Voice thinks with their heads. But the reactor is flooding, and they have only a few days left.",
         "objectives": {
           "fixed": "Start the pumps or open the emergency drain",
           "brood": "Or kill the Brood in the reactor",
@@ -942,7 +945,7 @@
         }
       },
       "fate": {
-        "description": "The water is going down. What’s left is to decide what happens to the sleepers. The console is waiting.",
+        "description": "The water is going down. All that’s left is to decide what happens to the sleepers. The console is waiting.",
         "objectives": {
           "woken": "Wake them all",
           "partial": "Or wake the ones who ask",
@@ -952,17 +955,17 @@
       }
     },
     "outcomes": {
-      "woken": "The sleepers of Zaton woke up",
+      "woken": "The sleepers of Zaton are awake",
       "partial": "Forty woke up; the rest sleep on",
-      "preserved": "Zaton is dry, the sleepers sleep",
+      "preserved": "Zaton is dry, the sleepers sleep on",
       "core_taken": "The core is out, Zaton is silent"
     },
     "locations": {
       "ch4_woken_village": "Woken Village"
     },
     "notes": {
-      "В книге поставок Крюка все маршруты сходятся на болотах. «Затон-12»: приём, хранение, 304 места.": "In the Hook’s supply ledger every route meets in the marshes. “Zaton-12: intake, storage, 304 berths.”",
-      "Регистр «Затона» указывает дорогу к Хоровой: через станцию «Атмосфера-3», в сердце бури.": "Zaton’s registry shows the road to the Choir Hall: through station Atmos-3, in the heart of the storm."
+      "В книге поставок Крюка все маршруты сходятся на болотах. «Затон-12»: приём, хранение, 304 места.": "In the Hook’s supply ledger, every route leads to the marshes. “Zaton-12: intake, storage, 304 berths.”",
+      "Регистр «Затона» указывает дорогу к Хоровой: через станцию «Атмосфера-3», в сердце бури.": "Zaton’s registry shows the way to the Choir Hall: through station Atmos-3, in the heart of the storm."
     }
   },
   "ch4_side_ferry": {
@@ -988,10 +991,10 @@
   "ch4_side_reed_king": {
     "title": "King of the Reeds",
     "giverName": "Doctor Sabina",
-    "summary": "Reed catches the woken and sells them to the Rust.",
+    "summary": "Reed catches the Woken and sells them to the Rust.",
     "stages": {
       "free": {
-        "description": "Reed keeps six people in a cage in the middle of the maze. Buy them out, fight for them, or explain to him that a ferry pays better.",
+        "description": "Reed keeps six people in a cage in the middle of the maze. Buy them out, take them by force, or explain to him that a ferry pays better.",
         "objectives": {
           "bought": "Buy the captives for 300 tokens",
           "hired": "Or turn the pirates into ferrymen",
@@ -1023,7 +1026,7 @@
         }
       },
       "sing": {
-        "description": "You have all the pages. What’s left is to finish the song.",
+        "description": "You have all the pages. All that’s left is to finish the song.",
         "objectives": {
           "sing": "Take the pages to Mother Zaton"
         }
@@ -1039,21 +1042,21 @@
     "summary": "The road to the Choir runs through a storm that hasn’t let up in forty years.",
     "stages": {
       "camp": {
-        "description": "Beyond Windbreak stands a wall of dust. The Drifters walk through it like a street. Find their camp and talk to the chief.",
+        "description": "Beyond Windbreak stands a wall of dust. The Drifters stroll through it as if it were a street. Find their camp and talk to the chief.",
         "objectives": {
           "camp": "Find the Drifter camp",
           "sayan": "Talk to Chief Sayan"
         }
       },
       "cross": {
-        "description": "There’s more than one way past the wall: through the Maw’s lair, on foot by the wind song, on Sayan’s wagon, by the beacons. A runaway scribe at Windbreak knows one more.",
+        "description": "There’s more than one way past the wall: through the Maw’s lair, on foot by the wind song, on Sayan’s wagon, or by the beacons. A runaway scribe at Windbreak knows one more.",
         "objectives": {
           "maw": "Kill the Maw in the Glass Dunes and go straight through",
           "assault": "Reach the dome through the storm",
-          "walk": "Or walk it by Ilga’s song, from the edge of Windbreak",
+          "walk": "Or walk through by Ilga’s song, from the edge of Windbreak",
           "wagon": "Or earn a seat on Sayan’s wagon",
           "beacons": "Or retune 4 weather beacons",
-          "code": "Or ask Brother Mikhey whom the wall lets through by itself"
+          "code": "Or ask Brother Mikhey who the wall lets through on its own"
         }
       },
       "breach": {
@@ -1063,7 +1066,7 @@
         }
       },
       "eye": {
-        "description": "The sun is shining in the eye of the storm. Under the dome lives station Atmos-3, and she makes this weather.",
+        "description": "The sun is shining in the eye of the storm. Under the dome lives the Atmos-3 station, and she’s the one making this weather.",
         "objectives": {
           "eye": "Enter Atmos-3",
           "priority": "Ask the station what the storm is for"
@@ -1081,38 +1084,38 @@
     "outcomes": {
       "kept": "The storm stands as it stood",
       "stopped": "The sky is clear. We can be seen",
-      "narrowed": "The wall shrank to rings"
+      "narrowed": "The wall has shrunk to rings"
     },
     "locations": {
       "ch5_drifter_camp": "Drifter Camp",
       "ch5_storm_eye": "Atmos-3"
     },
     "notes": {
-      "Кто такой «Набат», станция не сказала. Орден, судя по тетради Михея, разговаривает с ним каждую ночь. Дальше, в Город Литеры.": "The station didn’t say who Nabat is. By Mikhey’s notebook, the Order talks to it every night. Next, the City of the Letter."
+      "Кто такой «Набат», станция не сказала. Орден, судя по тетради Михея, разговаривает с ним каждую ночь. Дальше, в Город Литеры.": "The station didn’t say who Nabat is. Judging by Mikhey’s notebook, the Order talks to it every night. Next stop, the City of the Letter."
     }
   },
   "ch5_side_sail_race": {
     "title": "The Sail Race",
     "giverName": "Chief Sayan",
-    "summary": "Sayan gives a wagon seat to whoever can hold a sail.",
+    "summary": "Sayan gives a seat on his wagon to anyone who can handle a sail.",
     "stages": {
       "race": {
         "description": "The Limper is waiting at the post on the edge of camp: three wheels and a temper.",
         "objectives": {
           "won": "Win the sail race",
-          "skipped": "Earn the wagon seat another way"
+          "skipped": "Earn the seat on the wagon another way"
         }
       }
     },
     "outcomes": {
       "won": "Your notch is on the post",
-      "skipped": "The seat was earned without a race"
+      "skipped": "You earned your seat without a race"
     }
   },
   "ch5_side_buried_caravan": {
     "title": "The Buried Caravan",
     "giverName": "Rosa",
-    "summary": "Something has been knocking under a dune for two weeks. Rosa’s brother is in there.",
+    "summary": "Someone has been knocking under a dune for two weeks. Rosa’s brother is in there.",
     "stages": {
       "dig": {
         "description": "The caravan was buried near the beacons. Clear the cave-in and lead the people out.",
@@ -1129,7 +1132,7 @@
       }
     },
     "outcomes": {
-      "saved": "The caravan was dug out"
+      "saved": "The caravan has been dug out"
     },
     "locations": {
       "ch5_buried_caravan": "Buried Caravan"
@@ -1141,7 +1144,7 @@
     "summary": "Ilga is building a bell out of the glass that lightning left behind.",
     "stages": {
       "glass": {
-        "description": "Fulgurites stick out of the sand in the Glass Dunes. Six are needed.",
+        "description": "Fulgurites stick out of the sand in the Glass Dunes. You need six.",
         "objectives": {
           "glass": "Gather 6 fulgurites"
         }
@@ -1258,7 +1261,7 @@
   "ch2_side_mast_salvage": {
     "title": "Copper From the Masts",
     "giverName": "Lark",
-    "summary": "Three hundred meters of copper on the Mast Field, three dozen gray robes around it, and one redhead who doesn’t want to climb up there herself.",
+    "summary": "Three hundred meters of copper on the Mast Field, three dozen gray cloaks around it, and one redhead who doesn’t want to climb up there herself.",
     "stages": {
       "copper": {
         "description": "Take the coils off the main mast for Lark. Or tell Keeper Dorn about her. Once the masts are live, nobody is getting that copper.",
@@ -1277,7 +1280,7 @@
     },
     "outcomes": {
       "copper": "The copper went to the Hook",
-      "betrayed": "Lark sits under the Order’s watch"
+      "betrayed": "Lark is in the Order’s custody"
     },
     "locations": {
       "ch2_relay_field": "Mast Field",
@@ -1307,10 +1310,10 @@
   "ch3_main_hook": {
     "title": "The Price of Iron",
     "giverName": "The Voice",
-    "summary": "Forty nodes of the Choir are locked with the same plate. It’s in the machine hall at the Dam, with the Rust, and they won’t say what they pay for it.",
+    "summary": "One plate opens all forty nodes of the Choir. The Rust keep it in the machine hall at the Dam. What they pay for everything the Dam gives them, they won’t say.",
     "stages": {
       "gate": {
-        "description": "The way into the Hook is through the Toll Gate: a hundred tokens, somebody’s word, or your fists. They say there’s a drain under the fence on the Scrap Sea side.",
+        "description": "The way into the Hook is through the Toll Gate: a hundred tokens, somebody’s good word, or your fists. They say there’s a drain under the fence on the Scrap Sea side.",
         "objectives": {
           "passed": "Get into the Hook",
           "cleared": "Take out the guards at the Toll Gate"
@@ -1324,7 +1327,7 @@
         }
       },
       "truth": {
-        "description": "The Hook lives off the Dispenser at the Dam. Two parties know what they pay for it: Gus, who keeps the shipping ledger, and the people in the pens.",
+        "description": "The Hook lives off the Dispenser at the Dam. There are two ways to learn what it costs: from Gus, who keeps the shipping ledger, or from the people in the pens.",
         "objectives": {
           "crane": "Beat the Craneman",
           "ledger": "Read Gus’s shipping ledger",
@@ -1343,7 +1346,7 @@
         }
       },
       "storm_won": {
-        "description": "The Craneman is down; the plate was hanging around his neck. Mother Vera is packing her bundles.",
+        "description": "The Craneman is down; the plate was hanging around his neck. Mother Vera is packing her things.",
         "objectives": {
           "way": "Take the Choir Key"
         }
@@ -1397,7 +1400,7 @@
   "ch3_side_ghost_barge": {
     "title": "The Sand Barge",
     "giverName": "Gus",
-    "summary": "The Hope, the very first barge to Zaton, is sticking out of the sand. They say her captain refused to haul.",
+    "summary": "The Hope, the very first barge to Zaton, is sticking out of the sand. They say her captain refused to carry the cargo.",
     "stages": {
       "log": {
         "description": "There’s a nest of dune crabs in the hull and a captain’s log in the wheelhouse.",
@@ -1416,7 +1419,7 @@
   "ch3_side_kos_due": {
     "title": "Kos’s Due",
     "giverName": "Kos",
-    "summary": "Kos forgets nothing: not threats, not favors.",
+    "summary": "Kos never forgets a thing: not a threat, not a favor.",
     "stages": {
       "due": {
         "description": "For the threats, Kos has posted thugs in the Scrap Sea: you can meet them or make peace with their boss. For the favor, he asks something else: get his sister Rita out of the pens.",
@@ -1453,13 +1456,13 @@
       "capture": {
         "description": "Nabat wants you alive.",
         "objectives": {
-          "mode": "Understand what it wants"
+          "mode": "Work out what it wants"
         }
       },
       "officer": {
         "description": "Nabat takes you for a soldier.",
         "objectives": {
-          "mode": "Understand what it wants"
+          "mode": "Work out what it wants"
         }
       },
       "nabat": {
@@ -1479,7 +1482,7 @@
         }
       },
       "felled": {
-        "description": "Nabat’s core is broken.",
+        "description": "Nabat’s core is in pieces.",
         "objectives": {
           "way": "Core destroyed"
         }
@@ -1509,9 +1512,9 @@
       }
     },
     "outcomes": {
-      "new_air": "New Air: the Voice goes on talking and calls no one",
+      "new_air": "New Air: the Voice talks on and calls no one",
       "silence": "Eternal Silence: both have fallen quiet",
-      "operator": "The Operator: now it’s you who speaks",
+      "operator": "The Operator: you do the talking now",
       "iron": "Iron Order: transfer confirmed",
       "free_choir": "Free Choir: the sleepers are waking"
     },
@@ -1549,7 +1552,7 @@
         }
       },
       "foundry": {
-        "description": "The Foundry assembles machines day and night. You can stop it by force, by stealth, by word, or by wit. Or you can choose not to.",
+        "description": "The Foundry builds machines day and night. You can stop it with force, stealth, words, or wits. Or you can leave it running.",
         "objectives": {
           "hammer": "Go in through the gate and destroy the Hammer",
           "sabotage": "Or cross the Minefield and blow up the reactor (Stealth 70, Explosives or Repair)",
@@ -1559,7 +1562,7 @@
         }
       },
       "wreck": {
-        "description": "The Hammer is down and the Foundry is burning. There’s a log somewhere in the wreckage: where did Nabat send its convoys?",
+        "description": "The Hammer is down and the Foundry is burning. Somewhere in the wreckage a log survived: it shows where Nabat sent its convoys.",
         "objectives": {
           "route": "Find Nabat’s routes at the conveyor console or in the Silo South archive"
         }
@@ -1590,7 +1593,7 @@
   "ch7_side_mines": {
     "title": "Metal and Mines",
     "giverName": "Rada",
-    "summary": "Rada needs a clear passage across the Minefield. Five mines: by hand, or with her counter.",
+    "summary": "Rada needs a clear passage across the Minefield. There are five mines to deal with, by hand or with her counter.",
     "stages": {
       "clear": {
         "description": "Five mines block the passage across the Minefield.",
@@ -1637,7 +1640,7 @@
     "summary": "An unsent letter: “The settlement by the well, for Galya.” A prewar address. The Well stands on the same spot.",
     "stages": {
       "deliver": {
-        "description": "Galya can’t be found anymore. But there’s someone at the Well who can read the letter: Marta has lived there longest.",
+        "description": "It’s too late to find Galya. But there’s someone at the Well who should read the letter: Marta has lived there longest.",
         "objectives": {
           "marta": "Give the letter to Marta at the Well"
         }

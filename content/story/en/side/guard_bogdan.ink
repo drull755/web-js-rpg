@@ -17,7 +17,7 @@ VAR bogdan_inspected = false
     -> ch8_bogdan_after ->
 }
 { bogdan_met:
-    {~Halt, who goes there. Oh, you. Go on.|Keep it down. Long night.|Gate’s here, I’m here. Talk.}
+    {~Halt, who goes there? Oh, you. Go on.|Keep it down. Long night.|Gate’s here, I’m here. Talk.}
   - else:
     ~ bogdan_met = true
     A broad-shouldered man with a shotgun slung over his back watches you from the gate’s shadow. The bags under his eyes are the color of a thundercloud.
@@ -41,22 +41,22 @@ VAR bogdan_inspected = false
         “I’ve seen those before. By the tower.”
         -> hub
       - else:
-        Dust, butts, a couple of spent casings. Nothing that says more than “somebody was here.”
+        Dust, cigarette butts, a couple of spent casings. Nothing that says more than “somebody was here.”
         -> hub
     }
-+ {quest_status("side_bogdan_night") == "active" && bogdan_tracks_found && not bogdan_verdict_given} [I found who’s opening the gate.]
++ {quest_status("side_bogdan_night") == "active" && bogdan_tracks_found && not bogdan_verdict_given} [I found out who’s opening the gate.]
     -> verdict
 + {quest_status("side_bogdan_night") == "completed"} [How’s the gate?]
     -> aftermath
 + [What’s the word past the wall?]
     -> rumors
 + [See you. #exit]
-    “Go on. And close doors behind you.”
+    “Go on. And close the doors behind you.”
     -> END
 
 = offer
 “At night they come in from the north. Rust, scavs, who knows. I’m alone on the gate — Kesha up in the tower doesn’t count, he sleeps with his eyes open.”
-“Somebody’s sliding the bolt from inside. Find them — or meet the ones coming in. There’s a reward. Without a reward even the dead don’t walk.”
+“Somebody’s sliding the bolt from inside. Find them — or meet the ones coming in. There’s a reward. Even the dead won’t get up for free around here.”
 + [I’ll do it.]
     ~ start_quest("side_bogdan_night")
     “Just no heroics. I don’t need pretty corpses, I need a gate in one piece.”
@@ -69,7 +69,7 @@ VAR bogdan_inspected = false
 “Talk. Facts only. I’m short on facts and shorter on nerves.”
 You tell him about the tracks. Bogdan says nothing for a while, then breathes out through his nose.
 “Kesha. The kid with the binoculars. I gave him my spare rounds.”
-“Did he tell you anything?” Bogdan looks away. “The Rust promised him a spot at their fire and water with no ration.”
+“And he bragged about it, too.” Bogdan looks away. “Said the Rust promised him a spot at their fire and water with no ration. I thought he was lying.”
 + [Throw him out of the Well.]
     ~ bogdan_spared = false
     ~ bogdan_verdict_given = true
@@ -90,9 +90,9 @@ You tell him about the tracks. Bogdan says nothing for a while, then breathes ou
   - "raid_repelled":
     “Those three don’t come anymore, and the bolt’s shut every morning. Guess whoever was opening it took the hint.”
   - "culprit_exposed":
-    “Kesha’s gone. Tower’s empty. Nights are quieter without him, and days feel guilty.”
+    “Kesha’s gone. Tower’s empty. Nights are quieter without him, and the days feel guilty.”
   - "culprit_spared":
-    “Kesha’s up in the tower, looking at you like a dog that didn’t get kicked out. Make sure he doesn’t let you down.”
+    “Kesha’s up in the tower, looking at you like a dog nobody chased off. Make sure he doesn’t let you down.”
   - else:
     “The gate’s holding.”
 }

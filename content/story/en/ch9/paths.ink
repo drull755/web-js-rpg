@@ -19,7 +19,7 @@
         ~ set_flag("ch9_ice_passed", true)
         -> END
       - else:
-        The ice is cracking. Crawlers first.
+        The ice is cracking. You’ll have to deal with the crawlers first.
         -> END
     }
 }
@@ -38,14 +38,14 @@ The ice here is as blue as an old photograph. There’s a crack in the wall with
 ~ temp v = 80 - ch9_ice_cut()
 * [Walk between the sleepers. #check: stealth {s}]
     { check("stealth", s):
-        You only step where the ice has creaked already. One crawler sighs in its sleep. So do you.
+        You only step where the ice doesn’t creak. One crawler sighs in its sleep. So do you.
         -> through
       - else:
         -> noise
     }
 * [Follow the draught to find a way round. #check: survival {v}]
     { check("survival", v):
-        You lick a finger, hold it up, turn. The way round is narrower than a person, but you skipped breakfast.
+        You lick a finger, hold it up, wait. The way round is tighter than you’d like, but you skipped breakfast.
         -> through
       - else:
         -> noise
@@ -85,7 +85,7 @@ The crawlers unfold like pocket knives.
 
 = hub
 + {get_flag("ch9_council_heard")} [Pick the lock. #check: lockpick 80 #lock]
-    They built this lock properly. It yields with respect, one pin at a time.
+    They built this lock properly. It surrenders with dignity, one pin at a time.
     -> open
 + {get_flag("ch9_council_heard")} [Trick the panel. #check: electronics 75 #lock]
     You convince the panel this is a drill. It believes you. It always liked drills.
@@ -113,7 +113,7 @@ A concrete ledge on three pillars hangs over the platform. Under it snore ridge 
     The third pillar, Rada said. It does look like the most honest one, which means it’s lying.
 }
 + [Set a charge under a pillar. #check: explosives {e} #lock]
-    You walk off twenty paces, then twenty more to be safe. The ledge folds up like a tired man into an armchair.
+    You walk off twenty paces, then twenty more to be safe. The ledge sinks down like a tired man into an armchair.
     ~ set_flag("ch9_nest_down", true)
     ~ add_xp(300)
     -> END
@@ -141,7 +141,7 @@ A drum as tall as a man. The cable’s snapped in three places, and the gearbox 
     Lev is already up to his elbows in the gearbox, humming.
 }
 + [Repair the winch. #check: repair {r} #lock]
-    First the drum doesn’t want to. Then it doesn’t want to louder. Then it turns over and drops a forty-year-old icicle on your boot.
+    First the drum refuses. Then it refuses louder. Then it turns over and drops a forty-year-old icicle on your boot.
     { has_item("ch9_cable_spool"):
         ~ take_item("ch9_cable_spool", 1)
     }
@@ -159,10 +159,10 @@ A drum as tall as a man. The cable’s snapped in three places, and the gearbox 
     -> ch9_ride
 }
 { not get_flag("ch9_nest_down"):
-    Flicking switches five metres from sleeping brutes is a bad idea.
+    Flicking switches five meters from sleeping brutes is a bad idea.
     -> END
 }
-The console’s intact, but it remembers only one command: “STOP. WIND HAZARD.” The wind was forty years ago.
+The console’s intact, but it remembers only one command: “STOP. WIND HAZARD.” The wind died down forty years ago.
 ~ temp r = 80
 { get_flag("ch9_lev_on") == "panel":
     ~ r = r - 10

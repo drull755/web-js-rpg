@@ -276,7 +276,7 @@ describe('Саня: побег за Голосом', () => {
     notify({ type: 'skillCheck', skill: 'electronics', target: 'hill_mast', ok: true });
     expect(stage('side_sanya_runaway')).toBe('back');
     const v = pick(startDialogue('kid_sanya', 'kid_sanya'), 'Я вернулся');
-    pick(v, 'Правду');
+    pick(v, 'Сказать правду');
     expect(outcome('side_sanya_runaway')).toBe('told_truth');
     expect(getRep('voice')).toBe(-5);
   });

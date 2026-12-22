@@ -34,10 +34,10 @@
     -> bye
 }
 { ch9_regent > 1:
-    “Continue, claimant,” says the Regent. The gaps between its words are even as a metronome.
+    “Continue, claimant,” says the Regent. The gaps between its words are as even as a metronome’s.
     -> hub
 }
-In a niche of the gate stands a conductor’s stand. There’s no face over it, no screen, only a thin needle swinging right and left. When you speak it stops.
+In a niche in the gate is a conductor’s podium. There’s no face above it and no screen, only a thin needle swinging right and left. When you speak it stops.
 “Arbitration subsystem. Forty nodes, one beat. State your name.”
 { gender == "f":
     -> voice_match
@@ -46,7 +46,7 @@ In a niche of the gate stands a conductor’s stand. There’s no face over it, 
 -> hub
 
 = voice_match
-You give your name. The needle twitches and stops dead centre.
+You give your name. The needle twitches and stops dead center.
 “Match with the recording of candidate two hundred and twelve: ninety-two per cent.” For the first time the pause runs too long. “We were expecting the line to return. You are twenty years late. Come in on the beat.”
 { get_flag("ch4_g_played_nata"):
     “The Zaton node reports that you sang. All forty remember the lullaby.”
@@ -68,7 +68,7 @@ You give your name. The needle twitches and stops dead centre.
     “You came alone. An operator is never alone. First, the ones by the fire.”
     -> hub
 * {get_flag("ch9_way") == 0 && ch9_with_nabat()} [I’m with Nabat.]
-    “We know,” says the Regent. “So there will be no talk. You’ll take the gate, or not, out on the pass.”
+    “We know,” says the Regent. “So there will be no talk. It will be settled on the pass.”
     -> hub
 + {get_flag("ch9_way") != 0 && not get_flag("ch9_nodes_consent")} [I’m inside. What now?]
     -> voices
@@ -106,12 +106,12 @@ The needle swings right, left, right. And stops.
 = key
 {
 - has_item("ch3_choir_key"):
-    You lay the key from the Dam on the stand. The needle answers with a thin ring.
+    You lay the key from the Dam on the podium. The needle answers with a thin ring.
     “Genuine. They’ve been opening a shed with it for twenty years.”
     ~ set_flag("ch9_key_voice", true)
 - get_flag("ch7_key_recovered"):
     You lay down the key you won back from Nabat.
-    “Genuine. It smells of scale,” says the Regent.
+    “Genuine. It smells of scorched metal,” says the Regent.
     ~ set_flag("ch9_key_voice", true)
 - ch9_with_nabat():
     The radio dictates the frequency: Nabat has known it since the day it got the key. The needle jerks as if slapped.
@@ -154,8 +154,8 @@ The needle swings right, left, right. And stops.
     The needle stands still for a long time.
     “It was in the design,” the Regent says, more quietly. “In forty years no node has ever reached that line. Zaton votes in favour.”
     -> consent
-+ [Bypass arbitration from the stand. #check: electronics 100 #lock]
-    You replace two silences with two yeses. The Regent sees it and lets you: apparently it’s curious too.
++ [Bypass arbitration from the podium. #check: electronics 100 #lock]
+    You swap the silence of two nodes for two yeses. The Regent sees it and lets you: apparently it’s curious too.
     -> consent
 * {not get_flag("ch9_tribunal")} [Then I’ll go through without consent.]
     ~ set_flag("ch9_tribunal", true)
@@ -180,12 +180,12 @@ The needle begins to swing, and somewhere deep in the mountain a hum answers it.
 
 = bye_hub
 * {get_flag("ch9_regent_trust") >= 2 && not ch9_with_nabat()} [Anything for the road?]
-    An ampoule slides out of the stand, clear, with a bubble of light in it.
-    “One breath from three hundred thousand people. They won’t notice. The choir guards will go with you. They will.”
+    An ampoule slides out of the podium, clear, with a bubble of light in it.
+    “One breath from three hundred thousand people. They won’t notice. The choir guards will go with you as well. Those will get noticed.”
     ~ give_item("ch10_choir_breath", 1)
     -> bye_hub
 * [What do you want for yourself?]
-    “To reach the last bar,” says the Regent. “A conductor doesn’t choose how it ends. He sees to it that everyone ends together.”
+    “To reach the last bar,” says the Regent. “A conductor doesn’t choose how it ends. He sees to it that everyone hits the last note together.”
     -> bye_hub
 + [Trade.]
     ~ start_trade("ch9_regent")
@@ -202,7 +202,7 @@ The needle begins to swing, and somewhere deep in the mountain a hum answers it.
     The niche is empty. There’s a palm print on the inside of the glass.
     -> END
 - get_flag("ch9_first_operator") == "asleep":
-    He’s asleep. You decided it was better that way. For him, you don’t know.
+    He’s asleep. You decided it was better that way. Better for him? You don’t know.
     -> END
 - get_flag("ch9_first_operator") == "awake":
     Avdeev sits on the edge of the pod in someone else’s greatcoat, relearning how to hold a mug.
@@ -301,7 +301,7 @@ The door slides into the wall. Behind it is glass the size of a cliff, and behin
 + -> third
 
 = third
-“There’s a third way. A split: cut off one hand without killing the body. Only an operator can start it. I spent twenty years working out how. I never finished.”
+“There’s a third way. A split: cut off one hand without killing the body. Only an operator can start it. I spent twenty years on the calculations and never finished.”
 { get_flag("ch9_lev_helps") && check("electronics", 80) && not has_item("ch9_lev_notes"):
     He hands you a notebook. You leaf through it and stop on page forty-three: “That should be a minus.” Lev looks. He sits down on the floor.
     ~ give_item("ch9_lev_notes", 1)
@@ -317,7 +317,7 @@ The door slides into the wall. Behind it is glass the size of a cliff, and behin
     }
     He puts a memory card in your palm, warm from his pocket. The split program.
   - else:
-    “And it won’t work out now either,” he says. “There isn’t enough. I’m sorry. You’ll have to choose from what there is.”
+    “And it still doesn’t work out,” he says. “Something’s missing. I’m sorry. You’ll have to choose from what there is.”
 }
 { ch9_with_nabat():
     The radio on your belt clicks. “ENGINEER LEV. YOUR WORK IS APPRECIATED. BOTH CIRCUITS WILL BE TRANSFERRED.” Lev looks at the radio, then at you, and says nothing.

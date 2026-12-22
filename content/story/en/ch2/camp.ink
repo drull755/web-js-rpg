@@ -53,15 +53,15 @@
     -> after
 }
 { get_flag("ch2_mother_met"):
-    {~Mother Static listens to a receiver, holding it to her temple like a cold compress. “Speak. He’ll wait.”|“Step softly. Father is almost legible today.”}
+    {~Mother Static listens to a receiver, holding it to her temple like a cold compress. “Speak. He’ll wait.”|“Step softly. Father is almost intelligible today.”}
   - else:
     ~ set_flag("ch2_mother_met", true)
     A tall old woman in a gray robe threaded with copper sits among forty receivers. All of them are on, and none of them is picking up a thing. The hiss is as steady as the rain that never falls here.
-    “Don’t interrupt Him,” she says without opening her eyes. A minute goes by. The hiss doesn’t change. “There. Now you may. I am Mother Static. Did you come to the call, or are you just passing?”
+    “Don’t interrupt Him,” she says without opening her eyes. A minute goes by. The hiss doesn’t change. “There. Now you may. I am Mother Static. Did you come to answer the call, or are you just passing?”
 }
 { get_flag("act1_choice") == "expose" && not get_flag("ch2_expose_said"):
     ~ set_flag("ch2_expose_said", true)
-    “I heard about the Well. You walked out onto the square and told people that Father is a machine. That’s courage. Or deafness. Easy to confuse the two.”
+    “I heard about the Well. You walked out into the square and told people that Father is a machine. That’s courage. Or deafness. Easy to confuse the two.”
 }
 { gender == "f" && not get_flag("ch2_g_heir_offer"):
     -> prophecy
@@ -76,7 +76,7 @@
 * [I need to get into the Broadcast Center.]
     “There’s a door there, and behind the door, His memory. I have the key, and I don’t wear it for looks.” She touches the copper key at her neck.
     “The Jammer stands at the door. Iron, pre-war. It strangles Father on the air. We call it the Muteness.”
-    “Dorn’s gray men want in from the Mast Field, to strain the door with current. The redheaded Rust girl crawls around underground. Everyone wants in. Nobody wants to listen.”
+    “Dorn’s gray men want to force the door with current from the Mast Field. The redheaded Rust girl crawls around underground. Everyone wants in. Nobody wants to listen.”
     ~ set_flag("reveal_ch2_relay_field", true)
     -> hub
 * {not get_flag("ch2_inside") && not has_item("ch2_ether_key")} [The Voice is calling me. Me. Open the door. #check: speech {ch2_faith_thr()} #lock]
@@ -106,7 +106,7 @@ Suddenly she opens her eyes, pale, almost white, and stands up. All forty receiv
     ~ give_item("ch2_ether_key", 1)
     ~ set_flag("ch2_jammer_bypassed", true)
     She takes the copper key from her neck. It’s warm. Behind you someone sobs; someone else kneels right in the ash.
-    “The Muteness will go quiet before it,” says Mother. “You’ll walk, and we’ll listen to you walking.”
+    “The Muteness will fall silent before it,” says Mother. “You’ll walk, and we’ll listen to you walking.”
     You feel uneasy. Mostly because you really do flinch first.
     -> hub
 + [I’m not your daughter. But I respect what you hear. #check: speech 55]
@@ -141,7 +141,7 @@ Mother Static is quiet for so long that you start to make out something like bre
 ~ add_rep("voice", 10)
 ~ give_item("ch2_ether_key", 1)
 ~ set_flag("ch2_jammer_bypassed", true)
-“A Herald,” she decides at last and takes the key from her neck. “The Muteness will go quiet before this. When you’re inside, don’t shout. Memory doesn’t like shouting.”
+“A Herald,” she decides at last and takes the key from her neck. “The Muteness will fall silent before this key. When you’re inside, don’t shout. Memory doesn’t like shouting.”
 -> hub
 
 = deceit
@@ -152,14 +152,14 @@ Mother Static is quiet for so long that you start to make out something like bre
     ~ set_flag("ch2_seal_used", true)
     ~ ch2_enter("deceit")
   - else:
-    “Dorn never writes ‘unhindered.’ He writes ‘against signature.’” She hands the paper back. “A forgery. A good one. Next time, listen to how a man talks first.”
+    “Dorn never writes ‘unhindered.’ He writes ‘to be signed for.’” She hands the paper back. “A forgery. A good one. Next time, listen to how a man talks first.”
     ~ add_rep("voice", -5)
 }
 -> hub
 
 = isya_truth
 You lay the child’s tag in her palm. “SPRINGHEAD-7 / 198.” Mother runs a finger over the numbers.
-“The pod is broken. She was being moved, and she woke up. Nobody found her by the masts. She climbed out.”
+“The pod is broken. She was being moved, and she woke up. Nobody left her by the masts. She climbed out on her own.”
 * [Then she is the Voice’s child.]
     ~ set_flag("ch2_child_voice", true)
     ~ set_flag("clue_static_child", true)
@@ -188,9 +188,9 @@ She listens to the end. The receivers hiss.
   - "split":
     The camp has half the receivers it used to. “Half of them left. Said they’d been praying to the machine that killed their grandmothers.” Mother shrugs. “I always knew Father wasn’t kind. He just isn’t silent.”
   - "hostile":
-    “You gave His voice to the scribes, under someone else’s seal.” She doesn’t raise her tone. “Leave, while they’re listening to me and not to each other.”
+    “You gave His voice to the scribes, under someone else’s seal.” She doesn’t raise her voice. “Leave, while they’re listening to me and not to each other.”
   - else:
-    “Came, took, left. Like everyone. Well, at least you didn’t shoot.”
+    “Came, took, left. Like everyone. Well, at least you didn’t shoot anyone.”
 }
 + {quest_status("ch2_side_static_child") == "active" && has_item("ch2_isya_tag") && not get_flag("ch2_child_voice")} [I found out where Isya came from.]
     -> after_isya
@@ -230,7 +230,7 @@ You show her the “198” tag. Mother traces the numbers for a long time.
 
 = hub
 * {quest_status("ch2_side_static_child") == "none"} [How do you hear him without a receiver?]
-    “Don’t know. They found me by the masts three winters ago. Before that, nothing. It’s cold and somebody’s singing.”
+    “Don’t know. They found me by the masts three winters ago. Before that, nothing. Just cold, and somebody singing.”
     She shows you her wrist: a white scar, neat and square.
     “I dream about a little round bed under the ground, where the wires are. Mother says it’s a dream. You go look. Dreams have to be standing somewhere.”
     ~ start_quest("ch2_side_static_child")
@@ -292,7 +292,7 @@ She looks at the tag for a long time.
 + {not has_item("ch2_lark_map") && not get_flag("ch2_inside")} [Sell me a map of the tunnel.]
     -> map
 * {quest_status("ch2_side_mast_salvage") == "none" && not get_flag("ch2_masts_powered")} [Got any work?]
-    “I’ve got the Mast Field. About three hundred meters of copper, and three dozen gray robes who think it’s sacred. And spiders. Spiders don’t think, they just eat.”
+    “I’ve got the Mast Field. About three hundred meters of copper, and three dozen gray cloaks who think it’s sacred. And spiders. Spiders don’t think, they just eat.”
     “Pull the coils off the main mast for me. You get the map, a reference and my goodwill. My goodwill is a rare item.”
     ~ start_quest("ch2_side_mast_salvage")
     -> hub
@@ -317,12 +317,12 @@ She looks at the tag for a long time.
     -> END
 
 = map
-“The map? I walk by it, you know. A hundred and twenty.”
+“The map? I use it myself, you know. A hundred and twenty.”
 + {money() >= 120} [A hundred and twenty it is.]
     ~ take_money(120)
     -> map_got
 * [We both know you drew it from memory. You’ll draw another. #check: barter 55 #lock]
-    “…Forty years of trading tradition, and I get fleeced by the roadside.” She tears a sheet from her pad. “Take it while I’m being nice.”
+    “…Taught to haggle in the cradle, and I get fleeced by the roadside.” She tears a sheet from her pad. “Take it while I’m being nice.”
     -> map_got
 + [Too much.]
     “Then work. Copper from the masts, and the map’s yours.”
@@ -365,7 +365,7 @@ On the crumpled sheet: the tunnel, a grate, a flooded stretch, and a hatch label
     -> END
 }
 { gender == "f":
-    A ring of whitewashed stones, trampled ash inside. The brother on duty shakes his head and politely blocks the way: sisters have no need of this. He points at your ear, then at the sky. You already do, he means.
+    A ring of whitewashed stones, trampled ash inside. The brother on duty shakes his head and politely blocks the way: sisters have no need of this. He points at your ear, then at the sky. You already hear, he means.
     -> END
 }
 { get_flag("ch2_vow_failed"):
@@ -399,7 +399,7 @@ Just before dawn the ash wind comes up. Your feet belong to someone else and so 
         -> dawn
     }
     -> fall
-* [Breathe the way the wastes teach you: short, through cloth. #check: survival 55]
+* [Breathe the way the wastes teach you: short breaths, through cloth. #check: survival 55]
     { check("survival", 55):
         -> dawn
     }

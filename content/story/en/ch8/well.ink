@@ -61,7 +61,7 @@ VAR ch8_bogdan_axe_given = false
         “And there’s no water. Ever since the Voice went quiet the pipe’s been spitting sand. People are angry, they get a mug a day, and they’re holding the wall on their word of honour.”
     }
     { get_flag("ch5_storm") == "stopped":
-        He jabs a finger upward. For the first time, the sky over the Well is clear. “Pretty, isn’t it? For them it’s a floodlight on the top of our heads. They can see us from a hundred kilometres.”
+        He jabs a finger upward. For the first time, the sky over the Well is clear. “Pretty, isn’t it? For them it’s a floodlight on the top of our heads. They can see us from a hundred kilometers.”
     }
 }
 -> hub
@@ -72,7 +72,7 @@ VAR ch8_bogdan_axe_given = false
         “That’s the odd thing. I thought it was Nabat. But that’s not his hardware. It’s blue, with the Springhead mark. And there are people with it. Barefoot, eyes shut. They walk and they don’t wake up.”
         “The Voice sent them for you. You made a deal with its enemy, so it’s come to ask about it.”
       - else:
-        “Nabat’s seekers. Thin, fast, and they look at a person the way a tailor does. Behind them come hounds and hired men. One bigger one’s in charge. They call it the Prime.”
+        “Nabat’s seekers. Thin, fast, and they look at a person the way a tailor looks at cloth. Behind them come hounds and hired men. One bigger one’s in charge. They call it the Prime.”
         “They keep yelling the same thing: “Surrender the operator.” At first I thought they meant me. I’m the operator here.”
         { get_flag("clue_heir_hunted"):
             -> hunted
@@ -88,11 +88,11 @@ VAR ch8_bogdan_axe_given = false
         “Standing at the gate, buzzing. The kids have already hung a wreath on it. Best thing you’ve done all year, honestly.”
       - else:
         { get_flag("act1_warden_offline"):
-            “Warden-1? Still standing on the charger where you parked it. In one piece. The only angry thing about it is the manual.”
+            “Warden-1? Still standing on the charger where you parked it. In one piece. It’s only mean by the manual.”
           - else:
             “Warden-1? Its own turrets chewed it up that time, but the core’s alive, I can hear it in the background noise. Half of it’s left. Half of one of those is still pretty good.”
         }
-        “Get it up and we’ll have our own machine against their machines. You need a head for electronics or hands for iron. If you dig up a capsule battery, it’ll go easier.”
+        “Get it up and we’ll have our own machine against their machines. You’ll need a head for electronics or a way with metal. If you dig up a capsule battery, it’ll go easier.”
         “You remember the way. Springhead bunker, the niche by the reception hall.”
     }
     -> hub
@@ -133,7 +133,7 @@ Vik puts his fingers on the switch. “Who do I yell to? I know the frequency of
   - else:
     He listens, and his face falls. “Quiet. Either we’re being jammed or nobody owes us anything. You say it. Maybe somebody’s passing by.”
 }
-+ [Talk so that they’ll come. #check: speech 85 #lock]
++ [Give me the microphone. I’ll tell them myself. #check: speech 85 #lock]
     You take the microphone and tell them about forty mouths, about the well, and about what happens when the machines finish here and move on. No fine words. They’d only get in the way.
     The air is silent. Then it clicks.
     “Fifth Outpost caravan,” says a tired voice. “We’re an hour out. Got water to spare?”
@@ -200,7 +200,7 @@ They’re counting. They’re good at counting.
 “If someone drove them off and fixed the relay, I’d call the whole waste. Whoever’s closest will come, even if we’ve never met.”
 + [I’ll go to the tower.]
     ~ start_quest("ch8_side_vik_tower")
-    “Second time in your life you’re fixing my antenna. Third time, I owe you a cake.”
+    “That’ll be the second time in your life you’ve fixed my antenna. Third time, I owe you a cake.”
     -> hub
 + [Not now.]
     “The air can wait. It’s used to it.”
@@ -210,7 +210,7 @@ They’re counting. They’re good at counting.
 ~ set_flag("ch8_tower_on", true)
 Vik listens. Across the band, from end to end, there are voices. Strange, distant, alive. Somebody’s haggling, somebody’s swearing, somebody’s singing.
 “That’s… everyone,” he says quietly. “They were there the whole time.”
-He pulls a long bundle out from under the workbench. “Here. Three years I’ve been building it. Out of the best bits I came across. I’d feel bad shooting it, but it’ll suit you fine.”
+He pulls a long bundle out from under the workbench. “Here, a rifle. Three years I’ve been building it, out of the best bits I came across. I’d feel bad shooting it, but it’ll suit you fine.”
 ~ set_flag("ch8_squad_caravan", true)
 { get_flag("ch8_rally_done") || get_flag("ch8_siege_over"):
     ~ set_flag("ch8_allies", get_flag("ch8_allies") + 1)
@@ -228,7 +228,7 @@ He pulls a long bundle out from under the workbench. “Here. Three years I’ve
     { get_flag("ch8_secret_kept"):
         Vik turns a pencil in his fingers. “You went down there and came back with different eyes. I’m not asking. But when you feel like it, I’ve got a microphone and no habit of gossiping.”
       - else:
-        “Two-thirteen, come in,” says Vik, and laughs at himself. “Sorry. Still getting used to it. You’re her signal’s own child, and I was its fan for three years.”
+        “Two-thirteen, come in,” says Vik, and laughs at himself. “Sorry. Still getting used to it. So you’re that signal’s own child, and I was its fan for three years.”
     }
   - else:
     “Quiet at the gate. That kind of quiet makes me want to check the wiring.” Vik takes off his helmet and looks at the dent.
@@ -237,7 +237,7 @@ He pulls a long bundle out from under the workbench. “Here. Three years I’ve
     “The flyers left the gate, but not the tower. They sit there and hum. If somebody drove them off and fixed the relay, we’d hear the whole waste.”
     + + [I’ll go.]
         ~ start_quest("ch8_side_vik_tower")
-        “Second time you’re fixing my antenna. Third time, I owe you a cake.”
+        “That’ll be the second time you’ve fixed my antenna. Third time, I owe you a cake.”
     + + [Later.]
         “The air can wait.”
 + {quest_status("ch8_side_vik_tower") == "active" && get_flag("ch8_tower_fixed") && get_flag("ch8_tower_clear")} [The antenna’s working.]
@@ -255,11 +255,11 @@ He pulls a long bundle out from under the workbench. “Here. Three years I’ve
 # speaker: Bogdan
 # portrait: guard_bogdan
 { ch8_bogdan_met:
-    {~“We’re standing. What are we waiting for?”|Bogdan checks his bolt for the hundredth time. “Well?”|“Quiet so far. That’s them thinking.”}
+    {~“We’re holding. What are we waiting for?”|Bogdan checks his bolt for the hundredth time. “Well?”|“Quiet so far. That’s them thinking.”}
   - else:
     ~ ch8_bogdan_met = true
     Bogdan stands behind a barricade of concrete and other people’s hopes. The bags under his eyes are still there, only now they’ve been joined by a scrape across his whole cheek.
-    “Eighteen guns, twelve of them shoot. We’ve thrown them back three times. The fourth time they’ll bring ladders. Or just eat the wall.”
+    “Eighteen guns, twelve of them work. We’ve thrown them back three times. The fourth time they’ll bring ladders. Or just eat the wall.”
     { gender == "m":
         -> command
     }
@@ -318,7 +318,7 @@ He holds out a whistle on a cord. Old, brass, bitten.
       - "fight": “The wall’s standing. We buried seven. I remember them all by name, and you should too.”
       - "warden": Bogdan glances at the Warden by the gate. “It walks patrol at night. I say “halt, who goes there”, it says “security active”. Best partner I’ve had in ten years.”
       - "rally": “That many strangers at the gate, and not one shot. I’m not used to it. But I’ll get used to it.”
-      - "pipe": “The water took them. Took ours too. But I counted every one of our people. Every one. Understand? Every one.”
+      - "pipe": “The water took them. Took ours too. But I counted our people. All alive. Understand? All of them.”
       - else: “The wall’s standing.”
     }
     He takes an axe down from the wall and lays it in your hands. “I’ve no reason to swing it any more. I hope.”
@@ -356,7 +356,7 @@ He holds out a whistle on a cord. Old, brass, bitten.
     ~ ch8_marta_met = true
     { get_flag("act1_choice"):
       - "expose": Marta stands in the bucket line like everyone else. No stick, no title. “The Well decided for itself not to surrender. Nobody asked me. It decided well.”
-      - "blackmail": Marta looks at you the way people look at a bill. “Come for your share? Or for us?”
+      - "blackmail": Marta looks at you the way people look at a bill. “Here for your share? Or here for us?”
       - "conspire": “You came.” Marta lets out a breath. “The Council of the Well, all present. There are still two of us.”
       - else: Marta sits on the well frame, watching the gate. “You came back.”
     }
@@ -375,9 +375,9 @@ He holds out a whistle on a cord. Old, brass, bitten.
 + {get_flag("act1_choice") == "blackmail" && not ch8_marta_settled} [I need the hatch under the well.]
     -> settle
 + {get_flag("act1_choice") != "blackmail" || ch8_marta_settled} [I need the hatch under the well.]
-    “It isn’t locked. Hasn’t been for forty years. I used to hide batteries in there.” Marta points with her chin. “Twelve kilometres of pipe. Open the sluice and we’ll be drinking rain for a week. We don’t get rain. But if you’re opening it, open it.”
+    “It isn’t locked. Hasn’t been for forty years. I used to hide batteries in there.” Marta points with her chin. “Twelve kilometers of pipe. Open the sluice and we’ll be drinking rain for a week. We don’t get rain. But if you have to, open it.”
     -> siege_hub
-* {get_flag("clue_well_priority")} [The storms hide the Well. Somebody gave you the highest protection priority.]
+* {get_flag("clue_well_priority")} [The storms hide the Well on purpose. You have the highest protection priority.]
     The mug goes still in Marta’s hand.
     “Priority. Us. Forty mouths and a crooked barrel.” She’s silent for a long time. “I thought she put up with me because I was useful.”
     -> siege_hub
@@ -435,12 +435,12 @@ She pulls the stick from her belt. The wood is dark, with so many notches there�
 
 = settle
 “My hatch, my pipe. The water’s everybody’s. You’ll cut it off for a week, and I’m the one who pays for barrels again?”
-“A hundred and fifty a season I counted out for you. Time you settled up too.”
+“I counted you out a hundred and fifty a season. Time you settled up too.”
 + [It isn’t me who needs it. It’s forty mouths. #check: speech 70 #lock]
     ~ ch8_marta_settled = true
     Marta looks at you for a long time. “Forty-one,” she corrects you. “Go. It isn’t locked.”
     -> siege_hub
-+ {money() >= 300} [Here’s three hundred. For two of your shares.]
++ {money() >= 300} [Here’s three hundred. Two of your payments, back.]
     { take_money(300):
         ~ ch8_marta_settled = true
         Marta counts it. Twice. “It adds up. It isn’t locked.”
@@ -471,7 +471,7 @@ She pulls the stick from her belt. The wood is dark, with so many notches there�
 = between_hub
 * [They were looking for two-thirteen. What does that mean?]
     “There were two hundred and twelve received. I know it by heart, I counted the water by them. There’s no two hundred and thirteenth on the lists.”
-    “Ask Rusty. He’s known that station longer than he says. He does everything longer than he says.”
+    “Ask Rusty. He’s known that station longer than he says. There’s a lot he leaves out.”
     -> between_hub
 * {get_flag("act1_choice") == "conspire" && not get_flag("ch8_cradle_open") && get_flag("reveal_ch8_rodnik_deep")} [Do you know another way down?]
     Marta wipes her hands. “I do. There’s a service lift behind the third pump room. The last elder took me. There’s a door at the bottom, and I never once opened it. I was afraid I’d see Nata behind it. Or not see her.”
@@ -542,7 +542,7 @@ It isn’t a question.
 = home_nata
 Nata crosses the yard slowly, holding on to your shoulder. The sun’s too bright for her, the people too loud. She looks at everything as if she were reading a book with the middle torn out.
 Marta rises from the doorstep. The stick falls. Nobody picks it up.
-“Mum,” says Nata uncertainly. “Why’s your hair gone grey?”
+“Mum,” says Nata uncertainly. “Why’s your hair gone gray?”
 Marta opens her mouth and doesn’t make a sound. Then she takes the four steps she hasn’t been able to take in nineteen years.
 The whole Well turns away at once. Even the children. Even the chickens.
 { not has_item("ch8_tally_stick"):
@@ -615,7 +615,7 @@ Marta is silent for a long time. “I fed her,” she says at last. “And it tu
 # speaker: Frosya
 # portrait: ch8_quartermaster
 { ch8_quartermaster_met:
-    {~“What, shot it all already?”|Frosya licks her pencil. “Go on, I’m writing.”}
+    {~“What, shot it all already?”|Frosya licks her pencil. “Go on, I’m writing it down.”}
   - else:
     ~ ch8_quartermaster_met = true
     A small woman in a red cap sits on a crate of ammo with her feet on a crate of bombs.
@@ -658,7 +658,7 @@ Marta is silent for a long time. “I fed her,” she says at last. “And it tu
     { get_flag("ch8_pipe_flooded") && not get_flag("ch8_done"):
         “There’s no water,” Gleb informs a marrow. “But you and I aren’t proud, we’ll put up with it.”
       - else:
-        “A hound ran across the third bed,” says Gleb. “And you know what, it sprouted. Maybe we should fertilise with them?”
+        “A hound ran across the third bed,” says Gleb. “And you know what, it sprouted. Maybe hounds make good fertiliser?”
     }
 }
 ->->

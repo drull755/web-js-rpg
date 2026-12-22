@@ -14,11 +14,11 @@ VAR ch6_mikhey_met = false
     -> hub
 }
 ~ ch6_nina_met = true
-Under the bridge clatters a printing press built from a sewing machine and somebody’s bed. At the press stands a woman with rolled-up sleeves and lead dust on her cheekbones.
-“Nina. Yes, that arch-heretic. In the Order’s inventory I’m between 'rats' and 'damp.'”
+Under the bridge a printing press clatters away, built from a sewing machine and somebody’s bed. At the press stands a woman with rolled-up sleeves and lead dust on her cheekbones.
+“Nina. Yes, that arch-heretic. In the Order’s inventory I’m between ‘rats’ and ‘damp.’”
 { gender == "f":
     She looks you over and nods, not to you but to her people. Five more women step out from behind the shelves, all with ink on their fingers.
-    “Copyists. The Charter says: 'The Letter is not for a woman’s hand.' Copying it is fine, twelve hours a day. Reading it is not. So we read it.”
+    “Copyists. The Charter says: ‘The Letter is not for a woman’s hand.’ Copying it is fine, twelve hours a day. Reading it is not. So we read it.”
     “We call ourselves the sisters of the copy. The doors in the Scriptorium open from the inside, and we’re the ones who open them. If you want, we’ll open them for you.”
     ~ set_flag("ch6_g_sisters", true)
   - else:
@@ -33,7 +33,7 @@ Under the bridge clatters a printing press built from a sewing machine and someb
 + {not get_flag("ch6_nina_route") && not get_flag("ch6_way_any")} [I need to get into the Sealed Stacks. Quietly.]
     -> route
 + {get_flag("ch6_nina_route") && not get_flag("ch6_way_any")} [Remind me about the catacombs.]
-    “A grate, then a wire, then a post. The grate: a key and a gentle touch. The wire: your eyes. The post: tiptoes. Don’t pet the mites.”
+    “A grate, then a wire, then a post. The grate: a key and a gentle touch. The wire: your eyes. The post: on tiptoe. Don’t pet the mites.”
     -> hub
 + {quest_status("ch6_side_forbidden_book") == "none"} [How can I help the Readers?]
     -> book_offer
@@ -44,11 +44,11 @@ Under the bridge clatters a printing press built from a sewing machine and someb
     ~ set_flag("ch6_plate_given", true)
     ~ give_item("ch6_focus_drops", 1)
     ~ add_xp(80)
-    “A type case! With a proper apostrophe!” Nina hugs it to her chest. “We’ve been printing 'dont' for a year. Take these drops, with our typeface everyone here lives on them.”
+    “A type case! With a proper apostrophe!” Nina hugs it to her chest. “We’ve been printing ‘dont’ for a year. Take these drops. With print this small, everyone here lives on them.”
     -> hub
 + {get_flag("clue_nabat_alive") && get_flag("ch6_order_fate") == 0 && not get_flag("ch6_order_hostile")} [The Letter is a Nabat terminal.]
     -> letter
-+ [I’ll go. #exit]
++ [I’ll be off. #exit]
     “Take a leaflet. Take two, one’s good for starting a fire.”
     -> END
 
@@ -67,7 +67,7 @@ Under the bridge clatters a printing press built from a sewing machine and someb
 The press stops. In the silence you can hear the bridge dripping.
 “Forty years,” says Nina. “They burned books on the orders of an antiaircraft gun.”
 { not has_item("ch6_letter_copy"):
-    “I need a copy. Without paper it’s just one more heresy. Go back to the terminal and take an impression.”
+    “I need a copy. Without paper it’s just one more heresy. Go back to the terminal and make one.”
     -> hub
 }
 “You have the copy with you? Give it here. By morning the whole city will have read it. The Order won’t fall. It’ll crumble. On its own, page by page.”
@@ -88,7 +88,7 @@ The press stops. In the silence you can hear the bridge dripping.
 “Bring it out. We’ll make a copy, and you give the original to someone who knows how to dig. There’s one at the Well, isn’t there?”
 + [I’ll get it.]
     ~ start_quest("ch6_side_forbidden_book")
-    “Third shelf on the left. The chain is new: they’re afraid of it.”
+    “Third shelf on the left. The chain is new: that book scares them.”
     -> hub
 + [Not now.]
     -> hub
@@ -97,7 +97,7 @@ The press stops. In the silence you can hear the bridge dripping.
 ~ set_flag("ch6_book_copied", true)
 ~ give_item("ch6_reader_cloak", 1)
 ~ add_xp(120)
-The book goes from hand to hand, six pens scratching at once. An hour later the manual comes back to you, and Nina keeps its double, warm from the lamp.
+The pages go from hand to hand, six pens scratching at once. An hour later the manual comes back to you, and Nina keeps its double, warm from the lamp.
 “Now it can’t be burned: they’d have to burn all of us. Take the real one to your farmer. And take the cloak. The nights are cold, and you’re one of us now.”
 { get_flag("ch6_order_fate") != 0 && get_flag("clue_nabat_alive"):
     -> END
@@ -106,8 +106,8 @@ The book goes from hand to hand, six pens scratching at once. An hour later the 
 
 = after
 { get_flag("ch6_order_fate"):
-  - "readers": “Third printing.” Nina points at an empty shelf that held leaflets yesterday. “The acolytes come at night. They’re shy about it, they say it’s for a friend.”
-  - "schism": “Your new Keeper sent an official paper: 'we request your return.' With a seal. I replied that I’d think about it. Also with a seal. I carved it myself.”
+  - "readers": “Third printing.” Nina points at an empty shelf that held leaflets yesterday. “The acolytes come at night. They’re shy about it. They say it’s for a friend.”
+  - "schism": “Your new Keeper sent an official paper: ‘we request your return.’ With a seal. I replied that I’d think about it. Also with a seal. I carved it myself.”
   - "purged": “You can walk into the Scriptorium now and take a book. Just walk in. The girls have been crying for three days. From joy, and because there’s blood on the card index.”
   - "puppet": “Feofan walks around smiling. I don’t like it. He never knew how.”
   - else: “Their Letter’s gone mute. The brothers wander around lost and, can you imagine, they’ve started reading.”
@@ -120,7 +120,7 @@ The book goes from hand to hand, six pens scratching at once. An hour later the 
 }
 + [Here’s the Agronomist’s Manual.]
     -> book_copy
-+ [I'll be going. #exit]
++ [I’ll be going. #exit]
     -> END
 
 // ── Asya ───────────────────────────────────────────────────────────
@@ -145,7 +145,7 @@ The book goes from hand to hand, six pens scratching at once. An hour later the 
 + {quest_status("ch6_side_bell_tower") == "active" && not get_flag("ch6_asya_note")} [What do I say to make him listen?]
     ~ set_flag("ch6_asya_note", true)
     She digs in a crate for a long time and pulls out a scorched notebook.
-    “They didn’t burn all of it. I pulled it out. Show him. He thinks every word is gone.”
+    “It didn’t all burn. I saved what I could. Show him. He thinks every word is gone.”
     -> hub
 + {get_flag("ch6_luka_outcome") != 0 && not get_flag("ch6_asya_thanked")} [About Luka.]
     ~ set_flag("ch6_asya_thanked", true)
@@ -164,7 +164,7 @@ The book goes from hand to hand, six pens scratching at once. An hour later the 
 # speaker: Brother Mikhey
 # portrait: ch5_brother_mikhey
 { get_flag("ch6_order_fate"):
-    “They’ve put me back on the list of the living,” says Mikhey. “Backdated. I could have skipped two years of candle dues.”
+    “They’ve put me back on the list of the living,” says Mikhey. “Backdated. Now I owe two years of candle dues.”
     -> END
 }
 { ch6_mikhey_met:

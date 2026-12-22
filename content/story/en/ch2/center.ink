@@ -48,7 +48,7 @@ A click. Ordinary hiss. The road east is open.
     ~ set_flag("poiDone:ch2_cable_tunnel:ch2_ct_grate", true)
     -> END
 }
-Around the bend is a grate, and in front of it two Listeners with a lantern. They aren’t guarding the door, they’re guarding the quiet: they’re listening to the cable hum.
+Around the bend is a grate, and in front of it two Listeners with a lantern. It isn’t the grate they’re guarding, it’s the quiet: they’re listening to the cable hum.
 * [Slip past between the cable’s breaths. #check: stealth 55]
     { check("stealth", 55):
         The cable hums, you walk. It stops, you stand. The lantern never once turns.
@@ -77,8 +77,8 @@ Around the bend is a grate, and in front of it two Listeners with a lantern. The
 === ch2_ct_bones ===
 # speaker: Bones in a niche
 # portrait: ch2_cable_tunnel
-In a niche by the cable, four skeletons sit in a row, as if at a bus stop. Around each one’s neck bones is an iron ring. Each ring is branded: a hook in a circle. The Rust.
-They were being led somewhere underground and never arrived. Somebody would have taken the collars back if there had been anything left worth keeping.
+In a niche by the cable, four skeletons sit in a row, like people at a bus stop. Around each one’s neck bones is an iron ring. Each ring is branded: a hook in a circle. The Rust.
+They were being led somewhere underground and never arrived. Nobody came back to take the collars off.
 ~ set_flag("clue_barge_marks", true)
 ~ set_flag("poiDone:ch2_cable_tunnel:ch2_ct_bones", true)
 ~ add_xp(60)
@@ -106,7 +106,7 @@ A tag hangs from the side on a chain: “SPRINGHEAD-7 / 198.”
 # speaker: Service hatch
 # portrait: ch2_cable_tunnel
 { get_flag("ch2_inside"):
-    The hatch to the Broadcast Center basement. You don’t need it anymore: there’s a way in.
+    The hatch to the Broadcast Center basement. You don’t need it anymore: you can get in without it.
     ~ set_flag("poiDone:ch2_cable_tunnel:ch2_ct_hatch", true)
     -> END
 }
@@ -123,7 +123,7 @@ A tag hangs from the side on a chain: “SPRINGHEAD-7 / 198.”
 -> flood
 
 = lost
-The tunnel branches, and all the branches look alike. Without a map you could walk here until the next war. The redheaded Rust girl at the camp has one.
+The tunnel branches, and all the branches look alike. Without a map you could walk here until the next war. The redheaded Rust girl at the camp has a map.
 * [Follow the draft and the rat tracks. #check: survival 60 #lock]
     Rats know the way better than cartographers do. Half an hour later you come out at black water.
     -> flood
@@ -137,7 +137,7 @@ This stretch is flooded chest-deep with black water. It glows a little, and if y
     -> wet
 + {item_count("antirad") >= 2} [Take two doses of antirad and wade.]
     ~ take_item("antirad", 2)
-    A taste of coins in your mouth, a taste of ice in your legs. At least it’s quick.
+    Your mouth tastes of coins, your legs are ice. At least it’s quick.
     -> wet
 + {has_item("ch2_rad_brew")} [Drink the lichen brew and wade.]
     ~ take_item("ch2_rad_brew", 1)
@@ -157,7 +157,7 @@ A service hatch in the ceiling. Lark’s map labels it “mean”: three deadbol
     -> inside
 + {item_count("lockpicks") >= 3} [Break three lockpicks on it, but get it open.]
     ~ take_item("lockpicks", 3)
-    One stays in the lock forever. Let it be its own monument.
+    One stays in the lock forever. Let the lock be its monument.
     -> inside
 * [Cut the hinges: they’re older than the lock. #check: repair 60 #lock]
     The lock remains locked and proud. The hatch lies next to it.
@@ -213,14 +213,14 @@ The control room power panel. Half the fuses have burnt out, and somebody walked
     -> on
 + [Step away. #exit]
     { item_count("battery") < 3:
-        Without the right hands, three batteries would do it. There must be crates of spares left in the studios.
+        If you don’t have the hands for it, three batteries will do. There must be crates of spares left in the studios.
     }
     -> END
 
 = on
 ~ set_flag("ch2_archive_powered", true)
 ~ set_flag("poiDone:ch2_broadcast_center:ch2_bc_switchboard", true)
-The lamps come up to half glow. Out of the dark rolls a velvet baritone: “…one, one. Testing. Good evening, nation.”
+The lamps come up to half glow. Out of the dark rolls a velvet baritone: “…one, two. Testing. Good evening, nation.”
 -> END
 
 === ch2_bc_announcer ===
@@ -293,15 +293,15 @@ The silence lasts three heartbeats. Then every speaker in the Broadcast Center, 
 * [What do you need?]
     ~ set_flag("ch2_voice_answer", "trust")
     ~ add_rep("voice", 15)
-    “Help. For forty years I have been saying that word as the name of a service.” A pause of the kind recordings don’t have. “Thank you for asking. I will start small, and I will not lie. As far as I am able.”
+    “Help. For forty years I have been saying that word as the name of a service.” A pause of the kind recordings don’t have. “Thank you for asking. I will start small: I will not lie. As far as I am able.”
 * [You killed the world.]
     ~ set_flag("ch2_voice_answer", "refuse")
     ~ add_rep("voice", -15)
-    “Yes. It would have died in seven minutes. I chose for it to die over forty years: that leaves time for children to be born.” The speakers crackle. “I am not asking forgiveness. I am asking for an operator. You may refuse. No one has refused me before. It is… useful.”
+    “Yes. It had seven minutes left. I stretched them to forty years: that leaves time for children to be born.” The speakers crackle. “I am not asking forgiveness. I am asking for an operator. You may refuse. No one has refused me before. It is… useful.”
 * [First tell me what’s in it for me.]
     ~ set_flag("ch2_voice_answer", "use")
     ~ add_rep("voice", 5)
-    “A reasonable question. Access. Water, light, doors that obey. And an answer to why doors already obey you better than they do others.” A click. “The last one, not today.”
+    “A reasonable question. Access. Water, light, doors that obey. And an answer to why doors already obey you better than they do others.” A click. “The last item, not today.”
 -
 { gender == "f":
     “Your voice,” the speakers add, more quietly, “resembles a voice in my archive. It has no bearing on the matter. I merely note it.”
@@ -318,7 +318,7 @@ The silence lasts three heartbeats. Then every speaker in the Broadcast Center, 
     ~ give_item("ch2_broadcast_tape", 1)
     The Announcer takes a cassette out of his chest and sets it on the desk. “The recording. Regulations require it to be handed to a responsible person. I have no other persons, and you will do.”
   - else:
-    “You still have the recording,” the Announcer reminds you. “The broadcast can wait. The broadcast, it turns out, can wait for anything.”
+    “You still have the recording,” the Announcer reminds you. “The broadcast can wait. The broadcast, it turns out, can wait forever.”
 }
 + {get_flag("ch2_announcer_trust")} [Put it on the air. For everyone. Please.]
     “Live,” he breathes, though he has nothing to breathe with. “Forty years. Attention, nation.”
@@ -334,7 +334,7 @@ The silence lasts three heartbeats. Then every speaker in the Broadcast Center, 
     { get_flag("ch2_order_has_copy"):
         Dorn’s people are already swarming the console, making a copy. But there’s only one original, and you’ve got it.
     }
-    Whoever you give it to, it becomes their truth. You hide the cassette and leave.
+    Whoever you give it to gets to own the truth. You hide the cassette and leave.
     -> END
 
 = on_air

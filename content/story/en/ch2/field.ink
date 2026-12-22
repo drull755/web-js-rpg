@@ -12,7 +12,7 @@
   - else:
     ~ set_flag("ch2_dorn_met", true)
     A dry man in a gray cloak with an embroidered “L” stands at a folding table. On it are a map, a compass, and a cup of tea he hasn’t touched.
-    “Keeper Dorn, expedition of the Order. You are the find that Scribe Ilya reported.” He consults the log. “Height average, stubbornness above average. Accurately recorded.”
+    “Keeper Dorn, expedition of the Order. You are the find Scribe Ilya reported.” He consults the log. “Height average, stubbornness above average. Accurately recorded.”
     { get_flag("ilya_scorned"):
         “There is also a note: ‘debtor.’ So this conversation will cost more.”
     }
@@ -28,14 +28,14 @@
     “We know who, naturally. We need it in writing.”
     -> hub
 * [What do you make of the Listeners?]
-    “People who pray to a malfunction. Harmless, as long as they don’t hold a key. They hold a key. That is harm.”
+    “People who pray to a malfunction. They would be harmless if they didn’t have a key.”
     -> hub
-+ {not get_flag("ch2_dorn_deal") && not get_flag("ch2_inside")} [I can help you power the door from the Mast Field.]
++ {not get_flag("ch2_dorn_deal") && not get_flag("ch2_inside")} [I can get power to that door. From the Mast Field.]
     -> deal
 + {get_flag("ch2_dorn_deal") && not get_flag("ch2_masts_powered")} [Remind me about the generators.]
     “Three generators, all dead. Either rebuild each one or bring them up together from the control panel. There’s a nest over the third. An engineer went to have a look. Now we have no engineer.”
     -> hub
-+ {quest_status("ch2_side_mast_salvage") == "active" && not get_flag("ch2_lark_paid")} [A Rust scav means to strip your masts. Her name’s Lark.]
++ {quest_status("ch2_side_mast_salvage") == "active" && not get_flag("ch2_lark_paid")} [A Rust scav is planning to strip your masts. Her name’s Lark.]
     -> betray
 + {has_item("ch2_broadcast_tape") && get_flag("ch2_tape_open")} [The last broadcast recording. For the Order.]
     -> tape
@@ -74,12 +74,12 @@
 -> hub
 
 = betray
-“Lark.” He writes the name down without a change of expression. “Theft of public knowledge in an especially conductive amount.”
+“Lark.” He writes the name down without a change of expression. “Grand theft, copper. Highly conductive.”
 * [She’s behind the Listeners’ camp. Go get her.]
     ~ set_flag("ch2_lark_betrayed", true)
     ~ set_flag("ch2_lark_friend", false)
     ~ give_money(80)
-    Dorn counts out eighty tokens in an even stack. “The Order pays for accuracy. Everything else the Order simply remembers.”
+    Dorn counts out eighty tokens and squares the stack with a fingernail. “Accuracy, the Order pays for. Everything else it writes down.”
     -> hub
 * [On second thought, I was mistaken.]
     “Mistakes are expensive. This one is free.”
@@ -181,8 +181,8 @@ Dorn’s tent. The cot is made so tightly you could cut yourself on the edge. On
         ~ add_rep("order", -5)
         -> hub
     }
-* {not get_flag("ch2_seal_stolen")} [I’ve been sent for the seal. Urgent, against signature. #check: speech 55 #lock]
-    “Against signature” are the magic words. The novice hands you the case himself and spends a while looking for where to sign.
+* {not get_flag("ch2_seal_stolen")} [I’ve been sent for the seal. It’s urgent. I’ll sign for it. #check: speech 55 #lock]
+    “I’ll sign for it” are the magic words. The novice hands you the case himself and spends a while looking for a place for you to sign.
     -> seal
 * {not has_item("ch2_order_blank")} [Crack the box of papers. #check: lockpick 45 #lock]
     Inside is a stack of blank forms, already stamped. Nobody will miss one. The Order counts letters, not blanks.
@@ -213,10 +213,10 @@ The coils sit on bolts, the bolts sit on rust. Something rustles higher up.
     The bolts give in one by one. The coils go into the sack whole, like eggs.
     -> got
 * [Rip them off. #check: str 7 #lock]
-    The mast groans but doesn’t argue. The coils are slightly oval. Copper is copper.
+    The mast groans but doesn’t argue. The coils come out slightly oval. Copper is copper.
     -> got
 * [Snip them off and don’t think about consequences.]
-    The last coil goes down ringing like a bell. A lantern lights up at the outpost: the gray robes have seen you.
+    The last coil goes down ringing like a bell. A lantern lights up at the outpost: the gray cloaks have seen you.
     ~ add_rep("order", -5)
     -> got
 + [Climb down. #exit]
@@ -276,10 +276,10 @@ A crater full of warm water. Ash doesn’t settle on it; it melts on the way dow
     ~ start_quest("ch2_side_ash_hermit")
     -> trade_hub
 * [Did you see the mast fall?]
-    “I did. I was young, worked as a lineman. The Broadcast Center went off at nine-oh-four, and at nine-oh-five came the silence. All of it. As if somebody put a finger to their lips.”
+    “I did. I was young, worked as a lineman. The Broadcast Center went off at nine-oh-four, and at nine-oh-five came the silence. Everywhere. As if somebody had put a finger to their lips.”
     “The mast fell later. Out of hurt feelings, I expect.”
     -> trade_hub
-* {quest_status("ch2_side_ash_hermit") == "completed" && not get_flag("ch2_hermit_moved")} [Your lungs are rattling. The Well has a medic and clean water. #check: medicine 60 #lock]
+* {quest_status("ch2_side_ash_hermit") == "completed" && not get_flag("ch2_hermit_moved")} [Your lungs are rattling. The Well has a medic, Lena, and clean water. #check: medicine 60 #lock]
     The old man coughs for a long time, as if he means that to be his objection.
     “Lena, you say? Give her the recipe? So it doesn’t stay in the pipe with me…” He looks at his jars. “All right. You talked me into it. But nobody takes the pipe. In case I don’t like it there.”
     ~ set_flag("ch2_hermit_moved", true)

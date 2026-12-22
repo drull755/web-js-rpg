@@ -14,11 +14,11 @@ VAR clue_rusty_radio = false
     -> ch8_rusty_after ->
 }
 { rusty_met:
-    {~You again. Well, talk.|Ah, it’s you. Water won’t pump itself.|What are you standing there for? Ask.}
+    {~You again. Well, talk.|Ah, it’s you. That water won’t pump itself.|What are you standing there for? Ask.}
     -> tut_router
 }
 ~ rusty_met = true
-A grey-haired man in a jacket stitched from an old tire squints at you over a tin mug.
+A gray-haired man in a jacket stitched from an old tire squints at you over a tin mug.
 “So you’re up. Thought the storm had buried you for good. Three days you lay under that tarp.”
 -> tut_router
 
@@ -35,14 +35,14 @@ A grey-haired man in a jacket stitched from an old tire squints at you over a ti
     ~ set_flag("tut:skip", true)
     ~ set_flag("tut:hints", false)
     “Well, if you have — take this, so you’re not wandering empty-handed.”
-    He pulls a sawn-off and a handful of shells from under the tarp.
+    He pulls a sawed-off and a handful of shells from under the tarp.
     ~ give_item("sawed_off", 1)
     ~ give_item("ammo_shell", 6)
     “The Well’s further down the road, you’ll find it on the map. People and work there.”
     -> hub
 + [No. I don’t remember anything.]
     “Figured. Fine, I’ll teach you while I’m feeling kind.”
-    “Stretch your legs first: my toolbox is in the shed by the camp. Bring it here. There’s a sawn-off lying about too — take it, you need it more than me.”
+    “Stretch your legs first: my toolbox is in the shed by the camp. Bring it here. There’s a sawed-off lying around too — take it, you need it more than me.”
     ~ start_quest("tut_basics")
     “The box is heavy, mind. Don’t lug junk around — you’ll break your back.”
     + + [I’ll bring it. #exit]
@@ -81,7 +81,7 @@ Rusty takes the box and grunts under its weight.
 ~ take_item("tut_toolbox", 1)
 ~ set_flag("tut:toolbox", true)
 “Good. Now hush… Hear that? A rat’s scratching at the fence. Big one, size of a dog.”
-“Get rid of it. Hit first, before it smells you. And if it gets bad — run, rats don’t leave the camp.”
+“Get rid of it. Hit first, before it smells you. And if it gets bad — run, rats won’t follow you out of camp.”
 + [I’ll handle it. #exit]
     “Watch your feet.”
     -> END
@@ -97,12 +97,12 @@ Rusty takes the box and grunts under its weight.
 = tut_report
 ~ set_flag("tut:reported", true)
 “Saw that. Your hands remember how to hold a gun.”
-“One more thing. When you talk to people, you can’t say everything you’d like. Sometimes you need a smooth tongue, sometimes a sharp eye. Try it.”
+“One more thing. Talking to people takes skill too. Sometimes it’s a smooth tongue that helps, sometimes a sharp eye. Try it.”
 * [Rats don’t come here on their own. Something driving them? #check: per 4]
     { check("per", 4):
         “Sharp eyes. Something’s pushing them in from the east. Don’t go there yet.”
       - else:
-        “They come and go. Don’t fill your head with it.”
+        “They come and go. Don’t trouble your head about it.”
     }
 * [Lend me some shells, for old times’ sake. #check: speech 50 #lock]
     “Smooth talker. Fine, here’s a couple.”
@@ -114,7 +114,7 @@ Rusty takes the box and grunts under its weight.
 
 = hub
 * [Where am I?]
-    “The Well. Last clean water for forty miles, if they’re not lying. And everybody lies around here, except me.”
+    “By the Well. Last clean water for forty miles, if they’re not lying. And everybody lies around here, except me.”
     He snorts, but his eyes don’t laugh.
     -> hub
 * [Where do I start?]
@@ -154,7 +154,7 @@ Rusty takes the box and grunts under its weight.
     -> ch5_rusty_weather ->
     -> hub
 + [I’ll be going. #exit]
-    “Go. And watch your feet: the wastes love a yawner.”
+    “Go. And watch your feet: the wastes love a daydreamer.”
     -> END
 
 = pump_offer

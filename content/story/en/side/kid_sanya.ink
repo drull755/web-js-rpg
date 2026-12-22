@@ -21,7 +21,7 @@ VAR sanya_back = false
     A skinny teenager sits on a crate, a little black box on a wire pressed to his ear. There’s more desert in his eyes than on the whole map.
     “I’m Sanya. Quiet, it’s coming…”
     He freezes. Then breathes out.
-    “It’s not. I can’t do it like he does.”
+    “No. Thought I heard it.”
 }
 -> hub
 
@@ -82,13 +82,13 @@ VAR sanya_back = false
 
 = report
 You tell him what you heard. Sanya leans forward.
-+ [The truth: the voice repeats a recorded phrase.]
++ [(Tell the truth) It’s a recording. The same phrase, on a loop.]
     ~ sanya_truth = true
     ~ sanya_reported = true
     “The same one? Every time?” He goes pale. “But he called me by name.”
-    “…So he was saying a name from the recording. Everyone hears their own. Thanks for telling me.”
+    “…So everybody hears their own name in there. Thanks for telling me.”
     -> END
-+ [Lie: it’s just static.]
++ [(Lie) It’s just static out there.]
     ~ sanya_truth = false
     ~ sanya_reported = true
     “Just static?” Sanya rubs his nose, let down. “Fine. Maybe I made it up.”
@@ -100,9 +100,9 @@ You tell him what you heard. Sanya leans forward.
   - "stayed":
     “I stayed. Lena’s teaching me to clean wounds. Says I might turn out useful. Who knows?”
   - "told_truth":
-    “I know it’s a recording now. But who switched it on — that’s what I need to find out. Without running off into the wastes.”
+    “I know it’s a recording now. But somebody switched it on. That’s what I’m going to find out. Without running off into the wastes.”
   - "told_lie":
-    “You said static, but I still hear him. Maybe I’m just seeing things.”
+    “You said static, but I still hear him. Maybe I’m just hearing things.”
   - else:
     “I’m still here.”
 }
@@ -110,5 +110,5 @@ You tell him what you heard. Sanya leans forward.
 
 = rumors
 “The Voice talks at night. Nobody hears it but me and Rusty. Rusty keeps quiet.”
-“Once he said: 'The bunker waits for those who remember.' What does that mean?”
+“Once he said: ‘The bunker waits for those who remember.’ What does that mean?”
 -> hub

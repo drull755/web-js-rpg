@@ -73,7 +73,7 @@ describe.each(GENDERS)('глава 3, путь за %s', (g) => {
     talk('ch3_dh_gate', 'Дёрнуть рубильник');
     storm(true);
     expect(stage()).toBe('after');
-    talk('ch3_captive_tamara', 'Я решаю, что с вами будет.', 'Вы свободны. Все.');
+    talk('ch3_captive_tamara', 'Теперь мне решать, что с вами будет.', 'Вы свободны. Все.');
     done('uprising');
   });
 
@@ -96,7 +96,7 @@ describe.each(GENDERS)('глава 3, путь за %s', (g) => {
     talk('ch3_dh_safe', 'Дождаться', 'Вскрыть.', 'Снять копию');
     expect(getFlag('ch3_key_copied')).toBe(true);
     expect(getFlag('ch3_gus_fate')).toBe('exiled');
-    talk('ch3_captive_tamara', 'Я решаю, что с вами будет.', 'Открыть ворота ночью');
+    talk('ch3_captive_tamara', 'Теперь мне решать, что с вами будет.', 'Открыть ворота ночью');
     done('theft');
   });
 
@@ -107,7 +107,7 @@ describe.each(GENDERS)('глава 3, путь за %s', (g) => {
     talk('ch3_dh_safe', 'Дождаться', 'Открыть ключом Павла.', 'Забрать оригинал.');
     talk('ch3_pn_gate', 'Значит, решим с тобой.');
     expect(winForces('ch3_pens')).toEqual(['wardens']);
-    talk('ch3_captive_tamara', 'Я решаю, что с вами будет.', 'Вы свободны. Все.');
+    talk('ch3_captive_tamara', 'Теперь мне решать, что с вами будет.', 'Вы свободны. Все.');
     done('theft');
   });
 
@@ -161,7 +161,7 @@ describe.each(GENDERS)('глава 3, путь за %s', (g) => {
     talk('ch3_hm_ledger_box', 'Написать от имени Гуся');
     talk('ch3_mother_vera', 'Посмотри, кому пишет');
     expect(getFlag('ch3_gus_framed')).toBe(true);
-    talk('ch3_captive_tamara', 'Я решаю, что с вами будет.', 'Я ничего не могу сделать.');
+    talk('ch3_captive_tamara', 'Теперь мне решать, что с вами будет.', 'Я ничего не могу сделать.');
     done('frame');
   });
 

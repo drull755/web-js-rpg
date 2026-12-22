@@ -30,25 +30,25 @@
 # portrait: ch5_brother_mikhey
 ~ ch5_begin()
 { get_flag("ch5_mikhey_met"):
-    {~Mikhey writes, shielding the page with his elbow. From the wind. And from you.|“Quiet, please. I’m remembering a chapter.”|Mikhey counts his pages. One is missing again, and again he writes it anew.}
+    {~Mikhey writes, shielding the page with his elbow. From the wind. And from you.|“Quiet, please. I’m remembering a chapter.”|Mikhey counts his pages. One is missing again, and again he writes it out from memory.}
     -> hub
 }
 ~ set_flag("ch5_mikhey_met", true)
 Behind an overturned bus sits a fat man in a robe turned inside out. He’s writing. The wind tugs at the page and the man holds it down with his knee.
-“If you’re from the Order, I’m not here. If you’re not from the Order, my name is Mikhey, and I’m sorry to say I have a good memory.”
+“If you’re from the Order, I’m not here. If you’re not, my name is Mikhey, and I’m sorry to say I have a good memory.”
 -> hub
 
 = hub
 * [What are you running from?]
     “From a letter. I was copying the inventory of the Closed Stacks. Twelve years. Then they told me to dust the Letter itself. Its cover.”
-    “We’re taught that the Letter is one, first and holy, the letter A. And under the dust it was an N.” He wipes his forehead. “I dusted it again. Still an N.”
+    “We’re taught that the Letter is an A. The first, the only, the holy. And under the dust it was an N.” He wipes his forehead. “I dusted it again. Still an N.”
     -> hub
 + {not get_flag("clue_litera_n")} [What’s written under the letter? #check: speech 55]
     { check("speech", 55):
         You simply wait. People who kept quiet for twelve years can’t stand silence themselves.
         -> litera
       - else:
-        “You ask the way they do. ‘What.’ One ought to ask ‘what for.’” He closes the notebook.
+        “You ask the way they do. ‘What.’ You ought to ask ‘what for.’” He closes the notebook.
         -> hub
     }
 + {not get_flag("clue_litera_n") && money() >= 80} [Eighty tokens for your notebook.]
@@ -56,17 +56,17 @@ Behind an overturned bus sits a fat man in a robe turned inside out. He’s writ
     “Knowledge isn’t for sale,” says Mikhey, and takes the tokens. “Paper is.”
     -> litera
 * {get_flag("clue_nabat_name")} [N is for Nabat.]
-    He closes his eyes. “I was hoping it meant ‘Now.’”
+    He closes his eyes. “I was hoping it meant ‘New Beginning.’”
     -> hub
 + {get_flag("clue_litera_n") && not ch5_crossed()} [Remind me about the code.]
-    “Any beacon. Enter the probe’s call sign, it’s in the margin. The wall has to let its own decoys through. Only Nabat knows its own code too. And it listens.”
+    “Any beacon. Enter the probe’s call sign, it’s in the margin. The wall has to let its own decoys through. But Nabat knows its own code too. And it’s listening.”
     -> hub
-+ [Take care of that memory. #exit]
++ [Look after that memory. #exit]
     “I’d rather someone stole it from me.”
     -> END
 
 = litera
-“It isn’t scripture. It’s a manual. ‘Field Manual, Copy N.’ There are call signs in it. This one, in the margin, is for sensor probes. The storm lets those through: it makes them itself, as decoys.”
+“It isn’t scripture. It’s a manual. ‘Field Manual, Copy N.’ There are call signs in it. This one, in the margin, is for sensor probes. The storm lets those through: it makes them itself, for decoys.”
 “The Order prays to the instructions for a weapon. And the weapon, forgive me, answers. At night. I’ve heard the High Keeper tell it ‘yes, sir.’”
 ~ set_flag("clue_litera_n", true)
 ~ give_item("ch5_mikhey_notes", 1)
@@ -92,16 +92,16 @@ Behind an overturned bus sits a fat man in a robe turned inside out. He’s writ
     ~ start_trade("ch5_trader_rosa")
     “Take the goggles first. Without them you won’t find the rest.”
     -> END
-+ {quest_status("ch5_side_buried_caravan") == "none"} [Who are you looking out for?]
-    “A caravan. Four wagons, my brother on the first. Buried two weeks ago, under that dune there, by the beacons. The Stormrunners were laughing that something knocks under the sand.”
++ {quest_status("ch5_side_buried_caravan") == "none"} [Who are you watching for?]
+    “A caravan. Four wagons, my brother on the first. Buried two weeks ago, under that dune there, by the beacons. The Stormrunners were laughing about it: something’s knocking under the sand, they said.”
     ~ set_flag("reveal_ch5_buried_caravan", true)
     ~ start_quest("ch5_side_buried_caravan")
-    “Knocks, you understand? So there’s someone to do it.”
+    “Knocking, you understand? So there’s someone left to knock.”
     -> hub
 + {get_flag("ch5_caravan_saved") && quest_status("ch5_side_buried_caravan") == "active"} [Your brother’s alive.]
-    She puts on the goggles, all three pairs one after another, and you can see it anyway.
+    She puts on the goggles, all three pairs one after another, and you can see the tears anyway.
     ~ complete_objective("ch5_side_buried_caravan", "report")
-    “The coat from the cargo is yours. He crawled out from under the sand in it and said: give it to whoever was digging.”
+    “The coat from the cargo is yours. My brother will say the same: give it to whoever did the digging.”
     -> hub
 + [So long. #exit]
     “Tie up your mouth. No, with a scarf.”
@@ -157,7 +157,7 @@ Ilga’s charm chimes, and you hear it: eight bars of roar, a breath, eight bars
 { bad > 0:
     ~ debuff("sand_eyes", "per", -2, 8)
     ~ set_flag("ch5_walk_ambush", true)
-    Stormrunners followed your tracks all the way from Windbreak. Two of them are still back there.
+    Stormrunners followed your tracks back to Windbreak. Two of them stayed there to wait.
 }
 Then the roar breaks off. Above you it’s blue, real blue. Ahead, in the center of the silence, stands a dome.
 You could find the way back now with your eyes closed. They nearly are.
@@ -178,7 +178,7 @@ You could find the way back now with your eyes closed. They nearly are.
 === ch5_glass(id) ===
 # speaker: Lightning Glass
 # portrait: ch5_glass_dunes
-A branching tube sticks out of the sand, smooth inside and rough outside. The lightning left forty years ago; its shape stayed. You dig out two whole ones.
+A branching tube sticks out of the sand, smooth inside and rough outside. The lightning left forty years ago; the shape stayed. You dig out two whole ones.
 ~ give_item("ch5_fulgurite", 2)
 { item_count("ch5_fulgurite") >= 6 && quest_status("ch5_side_glass_chime") == "active":
     ~ complete_objective("ch5_side_glass_chime", "glass")
@@ -204,7 +204,7 @@ A booth the size of a wardrobe. Two lights on the panel: “SANDBOT-1: GUARD,”
     ~ set_flag("ch5_sandbots_service", true)
     -> codes
 + {get_flag("ch5_beacon_guard_down")} [Pull the codes: there’s no guard anymore.]
-    Without the sandbots the panel owes nothing to anyone. The tape with the codes comes out on the second try.
+    Without the sandbots, the panel doesn’t owe anyone anything. The tape with the codes comes out on the second try.
     -> codes
 + [Step away. #exit]
     -> END
@@ -259,7 +259,7 @@ The fourth note settles under the other three, and the wall parts. Slowly, like 
 -> END
 
 = nabat
-You enter the call sign. The beacon goes quiet, checks, and suddenly changes its tone. To a respectful one.
+You enter the call sign. The beacon goes quiet, checks, and suddenly its tone turns respectful.
 “DECOY PROBE ‘N’ IDENTIFIED. PASSAGE GRANTED. GOOD HUNTING.”
 The wall in front of you thins to exactly the width of your shoulders. Already walking, you hear the beacon repeat your code to somewhere in the north. And from there, from very far off, something answers.
 ~ set_flag("ch5_nabat_ping", true)
@@ -272,13 +272,13 @@ The wall in front of you thins to exactly the width of your shoulders. Already w
 # speaker: The Cave-in
 # portrait: ch5_buried_caravan
 { get_flag("ch5_drift_open"):
-    The crawlway is held up by two boards and your word.
+    The crawlway is held up by two boards and a prayer.
     ~ set_flag("poiDone:ch5_buried_caravan:ch5_bc_drift", true)
     -> END
 }
 The sand has packed into a wall. Behind it there’s knocking: three times, a pause, three times. You knock back, and somebody in there shouts.
 + [Dig through by force. #check: str 7 #lock]
-    You dig the way dogs do: with your hands, fast and without thinking. An hour later your arm falls through into nothing, and somebody shakes your hand.
+    You dig the way dogs do: with your hands, fast and without thinking. An hour later your hand breaks through into empty air, and somebody in there shakes it.
     -> open
 + [Set props and cut a crawlway. #check: repair 55 #lock]
     Two boards, a wagon axle, a little geometry. The crawlway holds. It takes you a moment to believe it yourself.
@@ -339,7 +339,7 @@ Five people sit under the overturned wagons. For two weeks they drank from the r
     Bales under a tarp. While someone’s still knocking under the next wagon, you can’t quite bring yourself to rummage.
     -> END
 }
-Half the bales have rotted, but in the middle, in oiled paper, lies a storm coat. The lining is prewar; the outside is the hide of something that didn’t want to give it up.
+Half the bales have rotted, but in the middle, in oiled paper, lies a storm coat. The lining is prewar; the outside is the hide of somebody who didn’t want to give it up.
 ~ give_item("ch5_storm_duster", 1)
 ~ give_item("ch5_storm_capacitor", 2)
 ~ set_flag("poiDone:ch5_buried_caravan:ch5_bc_cargo", true)
@@ -373,14 +373,14 @@ It’s bright under the dome. Beyond the glass stands a circle of sky, and along
 “SCREEN MODE: CONCEALMENT OF THE NETWORK FROM NABAT SENSORS. DURATION: 40 YEARS 3 MONTHS.”
 “PRIORITY PROTECTION ZONES: SITE WELL-1. PRIORITY: MAXIMUM.”
 “GROUNDS: CLASSIFIED. OPERATOR-HEIR.”
-You read the word “maximum” again. Forty years of dust, drought and funerals. It’s a camouflage net. And it’s stretched thickest over your Well.
+You read the word “maximum” again. Forty years of dust, drought and funerals. It’s a camouflage net. And it’s thickest over your Well.
 ~ set_flag("clue_well_priority", true)
 ~ add_xp(300)
 -> hub
 
 = hub
 * [Who is Nabat?]
-    “The one we are hiding from. It searches by heat, by radio and by order. Dust interferes with the first two. Order, people take care of themselves.”
+    “The one we are hiding from. It searches for heat, radio and order. Dust hides the first two. The third, people take care of themselves.”
     -> hub
 * [How many people has this storm killed?]
     “Directly, or within the forecast?” A pause. “Many. Estimate without the storm: all of them. I verify it every morning. So far it has not changed.”
@@ -403,11 +403,11 @@ You read the word “maximum” again. Forty years of dust, drought and funerals
 = after
 { get_flag("ch5_storm"):
   - "kept":
-    “Screen nominal. Visibility zero. Thank you for not changing the forecast.” Then, in another voice, even, without breath: “I was hiding you. Don’t thank me. I’m bad at accepting thanks.”
+    “Screen nominal. Visibility zero. Thank you for not changing the forecast.” Then, in another voice, even, without breath: “I was hiding you. Don’t thank me. I’m not good at being thanked.”
   - "stopped":
     “No precipitation. No wind. I do not know what to say next,” the voice admits. “The forecast is over. There are six unidentified warm points above the horizon. You are visible.”
   - "narrowed":
-    “The wall holds the nodes and the Well. Elsewhere clear, partly cloudy.” A pause. “‘Cloudy.’ I have not said that word in forty years.”
+    “The wall is holding the nodes and the Well. Elsewhere clear, partly cloudy.” A pause. “‘Cloudy.’ I have not said that word in forty years.”
   - else:
     “Plus twenty-one.”
 }

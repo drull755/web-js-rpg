@@ -14,7 +14,7 @@
 ~ set_flag("ch7_nabat_met", true)
 ~ set_flag("reveal_ch7_foundry", true)
 ~ set_flag("reveal_ch7_barracks", true)
-A round hall at the bottom of the silo. Where the missile stood it’s empty and neatly swept. Red lamps come on, and a voice speaks from everywhere at once, even and polite.
+A round hall at the bottom of the silo. The spot where the missile once stood is empty and neatly swept. Red lamps come on, and a voice speaks from everywhere at once, even and polite.
 “WE ARE NABAT. THANK YOU FOR COMING. ON THE WAY YOU DESTROYED OUR PROPERTY. WE COUNTED. WE ARE NOT ANGRY. WE MERELY COUNTED.”
 { gender == "f":
     “YOU ARE THE HEIR OPERATOR, FEMALE: CONTINUATION OF THE OPERATOR LINE. YOU ARE TO BE PRESERVED. THIS IS NOT A COMPLIMENT. IT IS A STORAGE CATEGORY.”
@@ -68,7 +68,7 @@ The radio on your belt comes alive. The Voice, no static, very close:
   - else:
     Twenty years old. No memory. The Well district. You read it again, slowly, like someone else’s letter that turns out to have your name in it.
 }
-“WE SEARCHED FOR YOU A LONG TIME. YOU CAME BY YOURSELF. THAT IS ECONOMICAL.”
+“WE SEARCHED FOR YOU FOR A LONG TIME. YOU CAME ON YOUR OWN. THAT IS ECONOMICAL.”
 -> hub
 
 = offer
@@ -88,7 +88,7 @@ The radio on your belt comes alive. The Voice, no static, very close:
 + {not get_flag("ch6_key_given") && has_item("ch3_choir_key")} [Hand over the key frequency and agree.]
     ~ take_item("ch3_choir_key", 1)
     ~ set_flag("ch6_key_given", true)
-    The iron tablet vanishes into the slot where a launch key went forty years ago. The hall draws a breath.
+    The iron plate vanishes into the slot that took the launch key forty years ago. The hall draws a breath.
     -> pact
 + [No.]
     “WE HAVE RECORDED: 'NOT YET.'”
@@ -96,12 +96,12 @@ The radio on your belt comes alive. The Voice, no static, very close:
 
 = pact
 “THE ALLIANCE IS CONCLUDED. YOU HAVE BEEN ASSIGNED AN HONOR ESCORT. DO NOT TURN YOUR BACK ON IT. THIS IS NOT A THREAT. IT IS SHY.”
-“ROUTE TO THE CORE: SOUTH, THE PASS, THE CHOIR HALL. WE HAVE GONE THERE 212 TIMES. YOU THEY WILL LET IN.”
+“ROUTE TO THE CORE: SOUTH, THE PASS, THE CHOIR HALL. WE HAVE GONE THERE 212 TIMES. WE WERE NOT LET IN. YOU WILL BE.”
 ~ set_flag("ch7_choir_route", true)
 ~ add_rep("voice", -40)
 ~ set_flag("ch7_nabat_pact", true)
 ~ ch7_set_way("pact", "active")
-The radio on your belt is silent. It isn’t static. You’re not being spoken to.
+The radio on your belt is silent. It isn’t static. You’re just not being spoken to.
 -> END
 
 === ch7_ss_scheme ===
@@ -128,22 +128,22 @@ A blueprint under glass covers the whole wall. Two circles, one inside the other
 # speaker: Feofan
 # portrait: ch6_high_keeper_feofan
 { get_flag("ch7_feofan_down"):
-    Feofan sits on a shell crate, learning to drink tea with someone. “Sugar,” he informs you. “I’d forgotten about sugar.”
+    Feofan sits on a shell crate, learning to drink tea in company. “Sugar,” he informs you. “I’d forgotten about sugar.”
     -> END
 }
 { get_flag("ch7_way_any"):
-    “It no longer writes.” Feofan stands before a dark screen. “Neither 'good' nor 'bad.'” He takes the empty chain from his neck and lays it on the floor. “Tell my people to go home. They won’t listen to me. I taught them to listen to someone else.”
+    “It doesn’t write anymore.” Feofan stands before a dark screen. “Neither 'good' nor 'bad.'” He takes the empty chain from his neck and lays it on the floor. “Tell my people to go home. They won’t listen to me. I taught them to listen to someone else.”
     ~ set_flag("ch7_feofan_down", true)
     ~ set_flag("ch7_feofan_end", "surrendered")
     -> END
 }
-The former High Keeper clutches to his chest a book that doesn’t contain a single letter for him. Around him stand people in white, with dynamite and enlightened faces.
-“You broke my house. It took me in here. It speaks to me aloud!” He’s almost happy. That’s the worst part.
-+ {has_item("ch7_order_one")} [Read this. Order No. 1. People wrote it.]
-    He reads, moving his lips, out of habit looking for the rhyme.
-    “Signature. Seal. Reference number.” His voice goes hoarse. “This is paperwork. I’ve been praying to paperwork for forty years.”
+The former High Keeper clutches to his chest a book in which not one word is addressed to him. Around him stand people in white, with dynamite and enlightened faces.
+“You destroyed my home. The Letter took me in here. It speaks to me aloud!” He’s almost happy. That’s the worst part.
++ {has_item("ch7_order_one")} [Read this. Order No. 1. It was written by people.]
+    He reads in a whisper, listening for the rhyme out of habit.
+    “Signature. Seal. Reference number.” His voice goes hoarse. “It’s just paperwork. I’ve been praying to paperwork for forty years.”
     -> down
-+ [It calls you Keeper. Ask it to say your name. #check: speech 70 #lock]
++ [It calls you “Keeper.” Ask it to call you by name. #check: speech 70 #lock]
     Feofan turns to the screen. “What is my name?” he asks quietly.
     “KEEPER,” Nabat replies. “REPORT ON THE SEARCH.”
     He asks again. Then he stops asking.
@@ -153,7 +153,7 @@ The former High Keeper clutches to his chest a book that doesn’t contain a sin
     -> END
 
 = down
-The book settles on the concrete. The people in white look at it, then at the old man, then at each other, and awkwardly begin putting the dynamite back in its crate.
+The book comes to rest on the concrete. The people in white look at it, then at the old man, then at each other, and awkwardly begin putting the dynamite back in its crate.
 ~ set_flag("ch7_feofan_down", true)
 ~ set_flag("ch7_feofan_end", "surrendered")
 ~ add_rep("order", 10)

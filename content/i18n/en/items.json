@@ -355,7 +355,7 @@
   },
   "ch3_choir_cell": {
     "name": "Choir Power Cell",
-    "description": "A grey cell engraved with a frequency. The batteries Marta asked about."
+    "description": "A gray cell engraved with a frequency. The batteries Marta asked about."
   },
   "ch3_choir_key": {
     "name": "Choir Key",
@@ -519,7 +519,7 @@
   },
   "ch5_surgery_kit": {
     "name": "Field Surgery Kit",
-    "description": "Scalpel, thread, spirit. The rest depends on your hands. Heals crippled arms, legs and head."
+    "description": "Scalpel, thread, alcohol. The rest depends on your hands. Heals crippled arms, legs and head."
   },
   "ch5_fulgurite": {
     "name": "Fulgurite",
@@ -611,7 +611,7 @@
   },
   "ch6_rare_book": {
     "name": "Rare Book",
-    "description": "Intact, dry, with colour plates. The Order pays double."
+    "description": "Intact, dry, with color plates. The Order pays double."
   },
   "ch6_printing_plate": {
     "name": "Printing Plate",
