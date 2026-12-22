@@ -42,6 +42,38 @@ export function queueWindow(count: number, current: number, availW: number): Que
   return { indices, plateW: Math.min(QUEUE_MAX_W, plateW), hidden: count - k };
 }
 
+// ── Поля карты под интерфейс ───────────────────────────────────────
+
+/** Высота строки очереди инициативы. */
+export const QUEUE_H = 30;
+/** Высота ряда боевых кнопок над панелью HUD (самая высокая — «КОНЕЦ ХОДА») и зазор под ним. */
+export const COMBAT_ROW_H = 56;
+export const COMBAT_ROW_GAP = 4;
+/** Ширина панели атаки у правого края и её отступ вместе с рамкой. */
+export const ATTACK_PANEL_W = 264;
+const ATTACK_PANEL_PAD = 16;
+const MAP_INSET_GAP = 8;
+
+export interface Insets {
+  top: number;
+  right: number;
+  bottom: number;
+  left: number;
+}
+
+/**
+ * На сколько CSS-пикселей камера карты может уйти за край карты: столько закрывают вырез экрана и — в бою —
+ * очередь ходов сверху, ряд кнопок снизу и панель атаки справа. Без этого крайние клетки не вывести из-под интерфейса.
+ */
+export function mapInsets(combat: boolean, safe: { top: number; right: number; left: number }): Insets {
+  return {
+    top: safe.top + (combat ? 6 + QUEUE_H + MAP_INSET_GAP : 0),
+    right: safe.right + (combat ? ATTACK_PANEL_W + ATTACK_PANEL_PAD : 0),
+    bottom: combat ? COMBAT_ROW_GAP + COMBAT_ROW_H + MAP_INSET_GAP : 0,
+    left: safe.left,
+  };
+}
+
 // ── Силуэты ────────────────────────────────────────────────────────
 
 export interface Point2 {

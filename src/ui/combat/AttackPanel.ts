@@ -9,9 +9,10 @@ import { charsFit } from '../textwrap';
 import { hpLine, isLowHp, segmentStates } from '../segments';
 import { FONT_SIZE, METAL, theme } from '../theme';
 import { makeTermText } from '../widgets';
+import { ATTACK_PANEL_W } from './layout';
 import { chanceText, coverLine, damageLine } from './state';
 
-export const ATTACK_PANEL_W = 264;
+export { ATTACK_PANEL_W };
 const DEPTH = 20;
 const PAD = 10;
 const BTN_H = 44;

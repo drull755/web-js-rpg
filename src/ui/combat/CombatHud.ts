@@ -4,13 +4,14 @@ import { cssSize } from '../../platform/display';
 import type { Inventory } from '../../model/types';
 import { beltLabel } from './state';
 import type { Rect } from '../metal';
+import { COMBAT_ROW_GAP, COMBAT_ROW_H } from './layout';
 import { MetalButton } from '../MetalButton';
 import { charsFit } from '../textwrap';
 import { FONT_SIZE, METAL, MIN_TOUCH, theme } from '../theme';
 import { makeText } from '../widgets';
 
 const DEPTH = 15;
-const ROW_GAP = 4;
+const ROW_GAP = COMBAT_ROW_GAP;
 
 export interface CombatHudLayout {
   /** Верх нижней панели HUD. */
@@ -86,7 +87,7 @@ export class CombatHud {
       b.setPosition(x - w / 2, baseY - h / 2);
       x -= w + ROW_GAP;
     };
-    place(this.endTurnBtn, 116, 56);
+    place(this.endTurnBtn, 116, COMBAT_ROW_H);
     place(this.fleeBtn, 68, MIN_TOUCH);
     place(this.crouchBtn, 96, MIN_TOUCH);
 

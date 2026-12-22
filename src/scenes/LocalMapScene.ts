@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { t } from '../core/i18n';
 import { pushBackHandler } from '../platform/back';
 import { containerName } from '../world/names';
-import { cssSize, fitCamera, getDpr } from '../platform/display';
+import { cssSize, fitCamera, getDpr, getSafeArea } from '../platform/display';
 import { addXp, newCharacter, skillValue } from '../model/character';
 import { findItemDef } from '../model/content';
 import { openContainer } from '../model/loot';
@@ -39,6 +39,7 @@ import { applyContainerDiff, exploredMask, killedSet, spawnKillId, writeLocation
 import { ExitMarks, confirmOverMap, leaveToWorld } from './map/Transitions';
 import { advanceTime, gameEvents, getGame, hasGame, locationDiff, setCurrentLocation } from '../model/game';
 import { combatEvents } from '../ui/combatEvents';
+import { mapInsets } from '../ui/combat/layout';
 import { isEncounterId } from '../world/travel';
 import { WORLD_STRINGS } from '../world/strings';
 import type { GenerateParams } from '../worldgen/types';
@@ -132,6 +133,8 @@ export class LocalMapScene extends Phaser.Scene {
   private step?: Step;
   private path: Point[] = [];
   private target?: Point;
+  /** Поверх карты лежит интерфейс боя (очередь, кнопки). */
+  private combatUi = false;
   private zoomIndex: number = DEFAULT_ZOOM_INDEX;
   private following = true;
   private seed = 0;
@@ -342,6 +345,13 @@ export class LocalMapScene extends Phaser.Scene {
     // Окно контейнера забирает предметы и сообщает об этом — обновляем пометки «пусто».
     const offPlayer = playerEvents.on('changed', () => this.refreshMarks());
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, offPlayer);
+    // В бою поверх карты лежат очередь и кнопки — границы камеры другие.
+    const offMode = combatEvents.on('combatMode', (on) => {
+      this.combatUi = on;
+      this.layout();
+    });
+    this.combatUi = false;
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, offMode);
     // Квест, взятый прямо здесь (дверь бункера → терминал, Расти → насос), сразу ставит свои POI.
     const offQuest = questEvents.on('started', () => this.syncQuestPois());
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, offQuest);
@@ -1188,7 +1198,7 @@ export class LocalMapScene extends Phaser.Scene {
     this.layout();
   }
 
-  /** Камера карты: область над HUD, зум = DPR × уровень, границы — края карты. */
+  /** Камера карты: область над HUD, зум = DPR × уровень, границы — края карты с запасом под интерфейс. */
   private layout(): void {
     const cam = this.cameras.main;
     if (!this.map) {
@@ -1201,7 +1211,15 @@ export class LocalMapScene extends Phaser.Scene {
     cam.setOrigin(0.5, 0.5);
     cam.setViewport(0, 0, this.scale.width, viewHeight);
     cam.setZoom(getDpr() * ZOOM_LEVELS[this.zoomIndex]!);
-    cam.setBounds(0, 0, this.map.width * TILE_SIZE, this.map.height * TILE_SIZE);
+    // Запас за краем карты: крайние клетки можно вывести из-под очереди ходов и боевых кнопок.
+    const k = getDpr() / cam.zoom;
+    const inset = mapInsets(this.combatUi, getSafeArea());
+    cam.setBounds(
+      -inset.left * k,
+      -inset.top * k,
+      this.map.width * TILE_SIZE + (inset.left + inset.right) * k,
+      this.map.height * TILE_SIZE + (inset.top + inset.bottom) * k,
+    );
     if (this.following) cam.centerOn(this.player.x, this.player.y);
   }
 

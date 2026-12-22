@@ -6,9 +6,9 @@ import type { Rect } from '../metal';
 import { charsFit } from '../textwrap';
 import { FONT_SIZE, METAL, theme } from '../theme';
 import { makeTermText } from '../widgets';
-import { QUEUE_GAP, QUEUE_MORE_W, queueWindow } from './layout';
+import { QUEUE_GAP, QUEUE_H, QUEUE_MORE_W, queueWindow } from './layout';
 
-export const QUEUE_H = 30;
+export { QUEUE_H };
 const DEPTH = 12;
 
 /**

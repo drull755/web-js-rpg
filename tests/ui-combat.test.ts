@@ -3,7 +3,7 @@ import type { AttackPreview, BodyPart } from '../src/rules/combat/types';
 import { BODY_PARTS } from '../src/rules/combat/types';
 import { combatEvents } from '../src/ui/combatEvents';
 import { hudState } from '../src/ui/events';
-import { QUEUE_GAP, QUEUE_MAX_W, QUEUE_MIN_W, QUEUE_MORE_W, fitSilhouette, queueWindow, silhouette, stackColumn } from '../src/ui/combat/layout';
+import { ATTACK_PANEL_W, COMBAT_ROW_GAP, COMBAT_ROW_H, QUEUE_GAP, QUEUE_H, QUEUE_MAX_W, QUEUE_MIN_W, QUEUE_MORE_W, fitSilhouette, mapInsets, queueWindow, silhouette, stackColumn } from '../src/ui/combat/layout';
 import {
   applyCombatInput,
   chanceText,
@@ -194,5 +194,17 @@ describe('ОЗ в карточке цели', () => {
     expect(isLowHp(7, 20)).toBe(false);
     expect(isLowHp(0, 20)).toBe(true);
     expect(isLowHp(5, 0)).toBe(false);
+  });
+});
+
+describe('поля карты под интерфейс', () => {
+  const safe = { top: 5, right: 10, left: 30 };
+  it('в бою крайние клетки выходят из-под очереди и кнопок, вне боя — только из-под выреза экрана', () => {
+    const m = mapInsets(true, safe);
+    expect(m.top).toBeGreaterThan(safe.top + 6 + QUEUE_H);
+    expect(m.bottom).toBeGreaterThan(COMBAT_ROW_GAP + COMBAT_ROW_H);
+    expect(m.right).toBeGreaterThan(safe.right + ATTACK_PANEL_W);
+    expect(m.left).toBe(30);
+    expect(mapInsets(false, safe)).toEqual({ top: 5, right: 10, bottom: 0, left: 30 });
   });
 });
