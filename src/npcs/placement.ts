@@ -111,6 +111,41 @@ function free(map: MapData, p: Point, taken: readonly Point[], blocked?: (x: num
 }
 
 /**
+ * NPC — препятствие, обойти его в узком коридоре нельзя. true — если в клетке `p` он отрежет часть карты от входа
+ * (`taken` — клетки других жителей).
+ */
+export function blocksPassage(map: MapData, p: Point, taken: readonly Point[] = []): boolean {
+  const e = map.entrance;
+  const closed = new Set(taken.map((t) => idx(map, t.x, t.y)));
+  const count = (): number => {
+    const seen = new Uint8Array(map.width * map.height);
+    const q: Point[] = [e];
+    seen[idx(map, e.x, e.y)] = 1;
+    const open = (x: number, y: number): boolean => isWalkable(map, x, y) && !closed.has(idx(map, x, y));
+    for (let h = 0; h < q.length; h++) {
+      const c = q[h]!;
+      // По диагонали идут, только если свободны обе соседние клетки: такие пары связаны и прямыми шагами.
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+        const x = c.x + dx;
+        const y = c.y + dy;
+        if (!open(x, y) || seen[idx(map, x, y)]) continue;
+        seen[idx(map, x, y)] = 1;
+        q.push({ x, y });
+      }
+    }
+    return q.length;
+  };
+  const before = count();
+  closed.add(idx(map, p.x, p.y));
+  return count() < before - 1;
+}
+
+/** Ближайшая к `from` свободная клетка, где NPC не перегородит проход. */
+function nearestOpen(map: MapData, from: Point, taken: readonly Point[], blocked?: (x: number, y: number) => boolean): Point | undefined {
+  return cellsByDistance(map, from, map.width + map.height).find((c) => free(map, c.p, taken, blocked) && !blocksPassage(map, c.p, taken))?.p;
+}
+
+/**
  * Клетки для `count` NPC: сначала места лагеря, затем проходимые клетки у входа (по расстоянию,
  * при равенстве — по хешу координат, чтобы не выстраиваться в линию). Детерминировано от карты.
  */
@@ -129,7 +164,7 @@ export function pickSpots(
     res[i] = { x: p.x, y: p.y };
     out.push(res[i]!);
   };
-  const usable = (p: Point): boolean => inBounds(map, p.x, p.y) && free(map, p, all(), blocked);
+  const usable = (p: Point): boolean => inBounds(map, p.x, p.y) && free(map, p, all(), blocked) && !blocksPassage(map, p, all());
   // Сначала места своей роли, потом любые места лагеря.
   roles.forEach((role, i) => {
     const s = role ? spots.find((q) => q.role === role && usable(q)) : undefined;
@@ -155,7 +190,7 @@ export function pickSpots(
   for (const c of near) {
     while (next < count && res[next]) next++;
     if (next >= count) break;
-    if (free(map, c.p, all(), blocked)) take(next, c.p);
+    if (free(map, c.p, all(), blocked) && !blocksPassage(map, c.p, all())) take(next, c.p);
   }
   return res;
 }
@@ -202,18 +237,24 @@ export function ensurePlacements(
   // Починка: карта могла поменяться (другой сид в dev, правка генератора).
   const ok: Point[] = [];
   const broken: NpcPlacement[] = [];
+  const loc = game.world.locations[locationId];
+  // Старые сохранения: житель мог встать в узком коридоре — отходит в сторону, но не на клетку игрока.
+  const player = game.locations[locationId]?.playerPos;
+  const aside = (x: number, y: number): boolean => !!blocked?.(x, y) || (x === player?.x && y === player.y);
   for (const p of here) {
-    if (inBounds(map, p.x, p.y) && free(map, p, ok, blocked)) ok.push({ x: p.x, y: p.y });
-    else broken.push(p);
+    if (inBounds(map, p.x, p.y) && free(map, p, ok, blocked)) {
+      if (!loc?.handmadeMap && blocksPassage(map, p, ok)) Object.assign(p, nearestOpen(map, p, ok, aside));
+      ok.push({ x: p.x, y: p.y });
+    } else broken.push(p);
   }
   // Квестовый POI с координатами от генератора или метка ручной карты — NPC встаёт ровно туда, если клетка свободна.
-  const loc = game.world.locations[locationId];
   const pois = loc?.pois ?? [];
   const marked = loc?.handmadeMap ? handmadeNpcSpots(loc.handmadeMap) : {};
   const missing: string[] = [];
   for (const npcId of wanted) {
     const poi = pois.find((q) => q.type === 'npc' && q.npcId === npcId && q.x !== undefined && q.y !== undefined);
-    const at = poi ? { x: poi.x!, y: poi.y! } : marked[npcId];
+    let at: Point | undefined = poi ? { x: poi.x!, y: poi.y! } : marked[npcId];
+    if (poi && at && !loc?.handmadeMap && isWalkable(map, at.x, at.y) && blocksPassage(map, at, ok)) at = nearestOpen(map, at, ok, blocked) ?? at;
     if (at && inBounds(map, at.x, at.y) && free(map, at, ok, blocked)) {
       game.npcs.push({ npcId, locationId, x: at.x, y: at.y });
       ok.push(at);
