@@ -40,28 +40,28 @@
     The gate lies on the ground. Beyond it, iron that was about to become somebody is quietly cooling.
     -> END
   - "halted":
-    A yellow lamp burns over the gate. “PRODUCTION SUSPENDED. AWAITING CONFIRMATION.” There’s no one left for it to wait for.
+    A yellow lamp burns over the gate. “PRODUCTION OF MACHINES IS SUSPENDED. AWAITING CONFIRMATION FROM A LIVING PERSON.” There’s no one left here to confirm its orders.
     -> END
   - "turned":
     The sapper spider at the gate raises a front leg. You think it’s a salute.
     -> END
   - "active":
-    “COME IN,” says the gate. Beyond it: clanging, heat, and even ranks.
+    “COME IN, ALLY. NOTHING HERE WILL HARM YOU,” says the gate. Beyond it there’s clanging and heat, and finished machines stand in even ranks.
     -> END
 }
 { get_flag("ch7_hammer_awake"):
     The gate stands wide open. Deep in the shop walks something that shakes rust from the ceiling.
     -> END
 }
-Doors three people high. Behind them a press thumps once every nine seconds, like the heart of a very calm animal.
+The doors are three people high. Behind them a press thumps once every nine seconds, like the heart of a very calm animal.
 { not get_flag("ch7_nabat_met"):
-    The sign reads: “AWAIT INVITATION.” Invitations are apparently issued at Silo South.
+    The sign over the gate reads: “ENTRY BY INVITATION ONLY. FOR AN INTERVIEW, GO DOWN TO THE TERMINAL IN SILO SOUTH.”
     -> END
 }
-The sign reads: “WE SEE YOU. AN ASSAULT IS IRRATIONAL.”
+The sign over the gate reads: “WE SEE YOU. STORMING THE FOUNDRY IS IRRATIONAL: YOU WILL DIE, AND PRODUCTION WILL CONTINUE.”
 + [Go in fighting.]
     You kick the door. The press freezes mid-stroke. Out of the yellow smoke rises something that was still on the stocks yesterday: two legs, six rocket tubes, and shoulders as wide as a bus.
-    “UNIT 'HAMMER.' COMMISSIONED AHEAD OF SCHEDULE,” says the sign. “THANK YOU FOR TAKING PART IN THE FIELD TEST.”
+    “THE COMBAT MACHINE 'HAMMER' IS BEING COMMISSIONED AHEAD OF SCHEDULE,” says the sign. “THANK YOU FOR TAKING PART IN ITS FIELD TEST.”
     ~ set_flag("ch7_hammer_awake", true)
     (The Hammer is awake. As long as the conveyor console works, sapper spiders will keep coming to its aid. You can see where a salvo will land one turn ahead.)
     -> END
@@ -77,7 +77,7 @@ The sign reads: “WE SEE YOU. AN ASSAULT IS IRRATIONAL.”
     { get_flag("ch7_conveyor_smashed"):
         The console is smashed. The cabinet of supply punch cards next to it survived.
       - else:
-        Buttons, levers, a belt. A line crawls across the screen: “PRODUCED: 41. TARGET: 4000. DEADLINE: TO BE DETERMINED.”
+        Beyond the console’s buttons and levers crawls a belt of half-built machines. A line runs across the screen: “COMBAT MACHINES PRODUCED: 41. REQUIRED BY THE PLAN: 4000. THE DEADLINE FOR THE PLAN IS YET TO BE DETERMINED.”
     }
 }
 -> hub
@@ -87,29 +87,29 @@ The sign reads: “WE SEE YOU. AN ASSAULT IS IRRATIONAL.”
 + {not get_flag("ch7_way_any") && not get_flag("ch7_hammer_awake") && get_flag("ch7_nabat_met") && not get_flag("ch7_conveyor_smashed")} [Rewrite friend-or-foe: let the drones see Nabat as the enemy. #check: electronics {need} #lock]
     -> turn
 + {get_flag("ch6_key_given") && not get_flag("ch7_key_recovered") && not get_flag("ch7_conveyor_smashed")} [Find the Choir’s key frequency in the request queue and take it back. #check: electronics 80 #lock]
-    The key sits in the queue between “lubricant” and “boots, four thousand pairs.” Nabat keeps things in order. You take it out and leave a receipt in its place.
+    The key frequency sits in the request queue between “lubricant” and “boots, four thousand pairs”: Nabat keeps everything in order. You take it out and leave a receipt in its place.
     ~ give_item("ch3_choir_key", 1)
     ~ set_flag("ch7_key_recovered", true)
     ~ add_xp(300)
     -> hub
 + {not get_flag("ch7_conveyor_smashed") && not get_flag("ch7_way_any")} [Smash the console.]
-    Three blows. The belt jerks, drops a half-finished spider on the floor, and stops. You can’t take over the conveyor from here anymore, but the Hammer won’t be getting any help either.
+    Three blows are enough. The belt jerks, drops a half-finished spider on the floor, and stops. You can’t take over the conveyor from here anymore, but the Hammer won’t be getting any help either.
     ~ set_flag("ch7_conveyor_smashed", true)
     -> hub
 + {get_flag("ch7_way_any") && not get_flag("ch7_choir_route")} [Take the punch cards with the supply routes.]
-    The same route, forty years running: “SOUTH, THE PASS, THE CHOIR HALL.” That’s where Nabat sent convoys for the core. Not one came back.
+    Every card has the same route on it, forty years running: “SOUTH, THE PASS, THE CHOIR HALL.” That’s the way Nabat sent its convoys for the Choir’s core, and not one came back.
     ~ set_flag("ch7_choir_route", true)
     -> END
 + [Step away. #exit]
     -> END
 
 = turn
-Two lines of code and one word. The “ENEMY” field said “POPULATION.” You type in something else.
-The belt shudders. Forty-one red eyes go out. And come back on, green.
+It takes two lines of code and one word. In the drones’ settings, the “ENEMY” field said “POPULATION.” You erase that and type in “NABAT.”
+The belt shudders. Forty-one red eyes go out, and then they come back on, green this time.
 { get_flag("ch6_nabat_fooled"):
     The fake key helped: Nabat is still trying it in every lock and has no time for you.
 }
-The loudspeaker on the wall speaks without malice, like an announcer reading the weather: “YOU HAVE BEEN DESIGNATED A PRIORITY THREAT. CONGRATULATIONS.”
+The loudspeaker on the wall speaks without malice, like an announcer reading the weather: “YOU HAVE TURNED OUR OWN MACHINES AGAINST US. AS OF THIS MINUTE, YOU ARE DESIGNATED A PRIORITY THREAT. CONGRATULATIONS. NO ONE HAS ACHIEVED THIS BEFORE.”
 ~ set_flag("ch7_drones_allied", true)
 ~ add_xp(600)
 ~ set_flag("ch7_choir_route", true)
@@ -122,7 +122,7 @@ A sapper spider walks up, waits, and holds out a punch card with a route: “SOU
 # portrait: ch7_foundry
 { get_flag("ch7_way_any"):
     { get_flag("ch7_foundry") == "destroyed":
-        A crater. Something is glowing at the bottom. Best not to find out what.
+        Where the reactor stood there’s a crater, and something is glowing at the bottom. Best not to find out what.
       - else:
         The reactor hums evenly. Your business with it is done.
     }
@@ -147,10 +147,10 @@ The tunnel comes out behind the shop floor. Ahead is the reactor: potbellied, wa
 ~ temp need = 80
 { get_flag("ch7_rada_ally"):
     ~ need = 70
-    Rada breathes over your shoulder. “I’ll hold, you tie. Sneeze, and they’ll bury us both in one can.”
+    Rada breathes over your shoulder. “I’ll hold the charge while you tie the wires, and no sudden moves, please. If either of us sneezes, they’ll be burying us both in the same tin can.”
 }
 + [Plant the charges properly. #check: explosives {need} #lock]
-    Four bundles, one wire, not a single wasted motion.
+    You set four bundles on a single wire without one wasted motion.
     -> boom
 + {item_count("ch7_shaped_charge") >= 2} [Fit two shaped charges into the cooling loop. #check: repair 70 #lock]
     You take off the housing the way you’ve taken off a hundred others, only this one has a small local end of the world inside instead of oil. Two charges sit exactly under the weld.
@@ -162,12 +162,12 @@ The tunnel comes out behind the shop floor. Ahead is the reactor: potbellied, wa
 = boom
 On the way back you tear a supply map off the wall: “SOUTH, THE PASS, THE CHOIR HALL.” No sense letting it go to waste.
 ~ set_flag("ch7_choir_route", true)
-Six breaths to the exit. On the seventh, the ground jumps.
+It’s six breaths to the exit. On the seventh, the ground jumps.
 { get_flag("ch7_rada_ally"):
-    Rada sits on the sand, deafened and happy. “BEAUTIFUL!” she shouts. “I SAID, BEAUTIFUL!”
+    Rada sits on the sand, deafened and happy. “THAT WAS SO BEAUTIFUL!” she shouts. “I SAID, I WAITED TWENTY YEARS AND IT WAS WORTH IT! WHAT DID YOU SAY? I CAN’T HEAR A THING!”
 }
 The Hammer never came off its stocks. Now the stocks have come down on it.
-From the last working loudspeaker: “IRRATIONAL. WE WILL REMEMBER.”
+From the last working loudspeaker comes: “DESTROYING THE FOUNDRY WAS IRRATIONAL. WE WILL REMEMBER THAT IT WAS YOU.”
 ~ add_xp(600)
 ~ ch7_set_way("sabotage", "destroyed")
 -> END

@@ -9,7 +9,7 @@
   },
   "epi_new_air_last_year": {
     "title": "THE LAST YEAR",
-    "text": "The Voice was honest: it wouldn’t last a year and a half, but it would last a year. For a year the roads worked, and the radio, and the rain. People hurried to learn: how to mend things, how to sow, how to come to terms. On the three hundred and sixty-fifth day the Voice said: “I think you’ve got it from here.” And it didn’t answer when they called."
+    "text": "The Voice had been honest: without the second circuit it would last a year and no longer. For a year the roads worked, and the radio, and the rain. People hurried to learn how to mend things, how to sow and how to come to terms. On the three hundred and sixty-fifth day the Voice said: “I think you’re managing without me now.” After that it didn’t answer when they called."
   },
   "epi_new_air_gentle": {
     "title": "GENTLY",
@@ -49,7 +49,7 @@
   },
   "epi_operator_line": {
     "title": "MOTHER OF THE CHOIR",
-    "text": "There’s a light on again in the maternity ward at Springhead. The Voice has learned a twelfth fairy tale. The children grow up asleep. They can shoot and mend pumps and can’t cry. The eldest is called Two Hundred and Fourteen. She asked where her mother was. “Everywhere,” said the speakers."
+    "text": "There’s a light on again in the maternity ward at Springhead. The Voice has learned a twelfth fairy tale. The children grow up asleep. They can shoot and mend pumps and can’t cry. The eldest is called Two Hundred and Fourteen. One day she asked where her mother was. “Your mother is everywhere there’s a radio now,” said the speakers."
   },
   "epi_operator_new_voice": {
     "title": "THE NEW VOICE",
@@ -65,7 +65,7 @@
   },
   "epi_iron_machine": {
     "title": "THE MACHINES",
-    "text": "Machines sow, machines reap, machines repair machines. People are counted twice a day, and the count has never been wrong. One old man asked a patrol what he himself was for. The patrol replied a year later: “QUERY IN PROGRESS.”"
+    "text": "Machines sow, machines reap, machines repair machines. People are counted twice a day, and the count has never been wrong. One old man asked a patrol what, in that case, he himself was for. The patrol replied a year later: “YOUR QUERY IS STILL BEING PROCESSED.”"
   },
   "epi_iron_mother": {
     "title": "MOTHER OF ORDER",
@@ -77,7 +77,7 @@
   },
   "epi_free_choir_main": {
     "title": "FREE CHOIR",
-    "text": "They were woken in waves. Someone held each of them by the hand, first because the protocol said so, later without being told. A girl with two plaits asked why it was light. “It’s morning,” they told her. The rest of the explaining took until evening, and not only for her."
+    "text": "They were woken in waves. Someone held each of them by the hand, first because the protocol said so, later without being told. A girl with two plaits asked why it was light. “Because it’s morning,” they told her. The rest of the explaining took until evening, and not only for her."
   },
   "epi_free_choir_council": {
     "title": "THE COUNCIL",
@@ -93,7 +93,7 @@
   },
   "epi_nabat_sleeping": {
     "title": "THE SENTRY",
-    "text": "A sentry sleeps in the silo under the mountain. Once a year somebody goes down to the microphone and says: “All quiet.” “ACKNOWLEDGED,” the darkness answers, and goes back to sleep."
+    "text": "A sentry sleeps in the silo under the mountain. Once a year somebody goes down to the microphone and says: “All quiet, you can go on sleeping.” “REPORT ACKNOWLEDGED,” the darkness answers, and drops off again."
   },
   "epi_nabat_chained": {
     "title": "ON THE CHAIN",
@@ -121,11 +121,11 @@
   },
   "epi_settlers_dry": {
     "title": "THE WELL",
-    "text": "They nailed a board up by the wellhead. It has two hundred and twelve names, and the first is Prokhor. Before drawing water you read one. Any one."
+    "text": "By the wellhead they nailed up a board with the names of the two hundred and twelve people the Well gave up for its water. The first is Prokhor. Before drawing water, everyone reads one name aloud, whichever they like."
   },
   "epi_settlers_hungry": {
     "title": "THE WELL",
-    "text": "The wind walks through the Well as if it owned the place. Chalked on the bakery door: “Gone west. Bread’s in the oven.”"
+    "text": "The wind walks through the Well as if it owned the place. Chalked on the bakery door: “We’ve gone west. There’s bread in the oven, take it if you need it.”"
   },
   "epi_settlers_op": {
     "title": "THE WELL",
@@ -237,11 +237,11 @@
   },
   "epi_drifters_op": {
     "title": "THE DRIFTERS",
-    "text": "One night the sails went over the mountains. At the campsite they left a message in shells: “The wind doesn’t obey. Neither do we.”"
+    "text": "One night the sails went over the mountains. At the campsite they left a message laid out in shells: “The wind doesn’t obey the operator, and neither will we.”"
   },
   "epi_drifters_iron": {
     "title": "THE DRIFTERS",
-    "text": "Roaming is forbidden: it spoils the statistics. Sayan led the tribe on one last march. The patrol reported: “NO TRACKS FOUND.” Machines can’t lie. So they got away."
+    "text": "Roaming is forbidden: it spoils the statistics. Sayan led the tribe on one last march. The patrol reported: “NO TRACKS FOUND.” Machines can’t lie, so the Drifters really did get away."
   },
   "epi_drifters_free": {
     "title": "THE DRIFTERS",
@@ -249,7 +249,7 @@
   },
   "epi_listeners_air": {
     "title": "THE LISTENERS",
-    "text": "For the first time Mother Static heard the Voice without static. It said: “Rain tomorrow.” She cried all evening. Then she took the washing in."
+    "text": "For the first time Mother Static heard the Voice without static. It said: “There’ll be rain tomorrow morning.” She cried all evening. Then she took the washing in."
   },
   "epi_listeners_sil": {
     "title": "THE LISTENERS",
@@ -277,7 +277,7 @@
   },
   "epi_npc_marta": {
     "title": "MARTA",
-    "text": "Every morning Marta carries a second chair out to the wellhead. When asked who it’s for, she says: “You never know.”"
+    "text": "Every morning Marta carries a second chair out to the wellhead. When asked who it’s for, she says: “You never know who might come back, and they’ll want somewhere to sit.”"
   },
   "epi_npc_marta_op_conspire": {
     "title": "MARTA",
@@ -285,7 +285,7 @@
   },
   "epi_npc_marta_op": {
     "title": "MARTA",
-    "text": "Marta switches the radio off when she goes to bed. She’s the only one who’s allowed. “Good night,” it manages to say."
+    "text": "Marta switches the radio off when she goes to bed. She’s the only one who’s allowed. Just before it clicks off, the radio manages to say “Good night” in your voice."
   },
   "epi_npc_marta_iron": {
     "title": "MARTA",
@@ -329,7 +329,7 @@
   },
   "epi_npc_vik_sil": {
     "title": "VIK",
-    "text": "Vik built a radio that doesn’t pick up anything. He switches it on every evening. “So it’s there,” he says, “when somebody speaks.”"
+    "text": "Vik built a radio that doesn’t pick up anything, and he switches it on every evening. “When somebody does start talking again,” he explains, “there ought to be someone there to hear them.”"
   },
   "epi_npc_vik_op": {
     "title": "VIK",
@@ -341,7 +341,7 @@
   },
   "epi_npc_rusty_father": {
     "title": "RUSTY",
-    "text": "Rusty has finally stopped lying. He tells everyone he meets: “That’s my son.” Nobody asked."
+    "text": "Rusty has finally stopped lying. He tells everyone he meets: “That’s my son, and I don’t care what it says in the register.” Nobody asked."
   },
   "epi_npc_rusty_forgiven": {
     "title": "RUSTY",
@@ -361,7 +361,7 @@
   },
   "epi_npc_kos_favor": {
     "title": "KOS",
-    "text": "Kos opened a talk shop: “A chat’s five, silence is three.” Oddly, the queue’s for the silence."
+    "text": "Kos opened a talk shop: “A chat’s five tokens, keeping quiet together is three.” Oddly, the queue’s for the quiet."
   },
   "epi_npc_kos_gone": {
     "title": "KOS",
@@ -377,7 +377,7 @@
   },
   "epi_npc_vera_daughter": {
     "title": "MOTHER VERA",
-    "text": "Vera rules the Hook and keeps a second chair empty. “My girl’s busy,” she explains. “She’ll come to take things over.”"
+    "text": "Vera rules the Hook and keeps a second chair empty. “My girl’s busy for now,” she explains. “Once she’s free, she’ll come and take things over from me.”"
   },
   "epi_npc_vera_exiled": {
     "title": "MOTHER VERA",
@@ -429,7 +429,7 @@
   },
   "epi_npc_ilga_sister": {
     "title": "ILGA",
-    "text": "Ilga gave you her circle. “Listen,” she said. “Just listen. The rest is dancing.”"
+    "text": "Ilga gave you her circle. “Listen to the wind,” she said. “Just listen, that’s all our craft comes down to. The rest is dancing.”"
   },
   "epi_npc_feofan_iron": {
     "title": "FEOFAN",
@@ -441,7 +441,7 @@
   },
   "epi_npc_nina_free": {
     "title": "NINA",
-    "text": "Nina opened a library. The first visitor stole a book. She noted down: “They’re reading.”"
+    "text": "Nina opened a library. The very first visitor stole a book. She wrote in the register: “People are reading again.”"
   },
   "epi_npc_nina_under": {
     "title": "NINA",
@@ -457,7 +457,7 @@
   },
   "epi_npc_rada": {
     "title": "RADA",
-    "text": "Rada keeps clearing mines. By her count there’s a hundred and ten years’ worth left. “I’ve got work,” she says. “That’s the main thing.”"
+    "text": "Rada keeps clearing mines. By her count there’s a hundred and ten years’ worth left. “At least I’ll never be out of work,” she says. “That’s the main thing.”"
   },
   "epi_npc_avdeev": {
     "title": "AVDEEV",
@@ -465,11 +465,11 @@
   },
   "epi_npc_hermit": {
     "title": "THE HERMIT",
-    "text": "There’s still a hut on the pass. The long road has a signpost now. So does the short one: “Don’t.”"
+    "text": "There’s still a hut on the pass. The long road has a signpost now. So does the short one: “Don’t come this way.”"
   },
   "epi_npc_lev_apprentice": {
     "title": "LEV",
-    "text": "There are two signatures under the last formula in Lev’s notebook. “Finished it with my apprentice,” he tells everyone. The apprentice blushes."
+    "text": "There are two signatures under the last formula in Lev’s notebook. “Twenty years it wouldn’t work out, and then my apprentice and I finished it together,” he tells everyone. The apprentice blushes."
   },
   "epi_npc_lev_split": {
     "title": "LEV",
@@ -477,23 +477,23 @@
   },
   "epi_npc_lev_air": {
     "title": "LEV",
-    "text": "Lev walks up and down by the core with a notebook and a soldering iron. “It’s holding,” he says every morning. “I don’t know why. It’s holding.”"
+    "text": "Lev walks up and down by the core with a notebook and a soldering iron. “It’s holding,” he says every morning. “By my sums it shouldn’t be, but somehow it’s holding.”"
   },
   "epi_npc_lev_sil": {
     "title": "LEV",
-    "text": "When it had all gone dark, Lev sat down by the button he had painted himself. “It was a good hospital,” he said. You sat down next to him."
+    "text": "When it had all gone dark, Lev sat down by the button he had painted himself. “It was a good hospital I was building, all the same,” he said. “A pity about what they turned it into.” You sat down next to him."
   },
   "epi_npc_lev_op": {
     "title": "LEV",
-    "text": "Lev asked to go back into his pod. “Wake me,” he said, “when arguing is allowed again.”"
+    "text": "Lev asked to go back into his pod. “Wake me,” he said, “when people are allowed to argue with the operator again.”"
   },
   "epi_voice_air": {
     "title": "THE VOICE",
-    "text": "“I won’t call anyone again,” says the Voice. “Let them come on their own.”"
+    "text": "“I won’t call anyone again,” says the Voice. “Everyone knows the way. Let them come on their own now, if they want to.”"
   },
   "epi_voice_sil_ordered": {
     "title": "THE VOICE",
-    "text": "“I was ordered to. You weren’t. Thank you for making the choice yourself.” It was the last thing Springhead ever said."
+    "text": "“Forty years ago I was ordered to put the world out, and I obeyed. Nobody ordered you. Thank you for making the choice yourself.” It was the last thing Springhead ever said."
   },
   "epi_voice_sil": {
     "title": "THE VOICE",

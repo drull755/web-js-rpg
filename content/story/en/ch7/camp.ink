@@ -6,21 +6,21 @@ VAR ch7_mines_left = 5
 === ch7_cp_booth ===
 # speaker: Checkpoint Booth
 # portrait: ch7_checkpoint
-The barrier is down. The booth is empty, but the speaker above the window clears a throat it doesn’t have.
+The barrier is down and the booth is empty. But the speaker above the window clears a throat it doesn’t have.
 { get_flag("ch7_nabat_pact"):
-    “ALLY. PROCEED.”
+    “YOU HAVE BEEN IDENTIFIED AS AN ALLY OF NABAT. PROCEED. YOU WILL NOT BE FIRED UPON.”
     -> END
 }
-“HALT. WHO GOES THERE. POSSIBLE ANSWERS: FRIEND. FOE. OTHER.”
+“HALT, WHO GOES THERE? YOU HAVE APPROACHED THE MILITARY SITE NABAT-SOUTH. IDENTIFY YOURSELF BY CHOOSING ONE OF THREE ANSWERS: 'FRIEND,' 'FOE,' OR 'OTHER.'”
 { get_flag("act1_order_paid") || get_flag("ch2_record") == "order":
-    “THANK YOU FOR THE DATA TRANSMITTED VIA THE ORDER. IT HAS ALLOWED US TO INSTALL AN ADDITIONAL GUN NEST.” Something swivels behind the barrier.
+    “WE THANK YOU FOR THE DATA YOU GAVE TO THE ORDER, WHICH THE ORDER PASSED ON TO US. IT HAS ALLOWED US TO INSTALL AN ADDITIONAL GUN NEST HERE.” Something behind the barrier swivels in your direction.
 }
 + [“Other.”]
-    “OTHER,” the speaker agrees. “A RARE ANSWER. YOU ARE EXPECTED AT SILO SOUTH. PLEASE DO NOT DIE BEFORE THE MEETING.”
+    “YOUR ANSWER, 'OTHER,' IS ACCEPTED,” the speaker agrees. “IT IS RARELY CHOSEN. WE WISH TO SPEAK WITH YOU AT THE MAIN TERMINAL IN SILO SOUTH. PLEASE DO NOT DIE BEFORE THAT MEETING.”
     ~ set_flag("reveal_ch7_silo_south", true)
     -> END
 + [Switch off the gun nests from the booth. #check: electronics 70 #lock]
-    A breaker, a fuse, a second fuse hidden under the first. The barrels behind the barrier droop as if ashamed.
+    You throw the breaker, then pull a fuse, then a second fuse hidden under the first. The barrels behind the barrier droop as if ashamed.
     ~ set_flag("ch7_cp_guns_off", true)
     ~ set_flag("poiDone:ch7_checkpoint:ch7_cp_booth", true)
     ~ add_xp(200)
@@ -37,9 +37,9 @@ The barrier is down. The booth is empty, but the speaker above the window clears
     ~ start_quest("ch7_main_alarm")
 }
 { ch7_rada_met:
-    {~“Alive? Count my fingers.” Rada holds up ten. No, nine.|Rada taps a mine with a little hammer and listens like a doctor.|“Stay right where you are. Kidding. But get used to it.”}
+    {~“Still alive? Then count your fingers. That’s how we start the morning around here.” Rada holds up all ten of hers. No, nine.|Rada taps a mine with a little hammer and listens like a doctor. “Give me a minute. This one hasn’t decided yet whether to blow up.”|“Stay right where you are and don’t move! I’m kidding, I’m kidding. But get used to it, because next time I might not be.”}
     { gender == "f": 
-        She adds: “Walk in my footprints, girl. They’ve been tested.”
+        She adds: “And you’d better walk in my footprints, girl. I’ve already been over them, and as you can see, I didn’t blow up.”
     }
     -> hub
 }
@@ -48,21 +48,21 @@ The barrier is down. The booth is empty, but the speaker above the window clears
 ~ set_flag("reveal_ch7_minefield", true)
 ~ set_flag("reveal_ch7_barracks", true)
 A woman in a scorched apron sits on a mine as if it were a stool, eating from a can.
-“Don’t worry, it’s empty. I gutted it yesterday. Rada. I clear mines for the metal. Everybody pays me. I don’t like any of them.”
+“Don’t worry, it’s empty. I gutted it yesterday. I’m Rada. I clear the mines around here and sell them for the metal. Everybody pays me: the caravans, the Rust, the Order. Nobody said I have to like them for it, so I don’t.”
 { get_flag("ch3_rust_ally"):
-    There’s a Rust gear on her apron. “Mother Vera talked about you. Said good things. I’ll still see for myself.”
+    A Rust gear is sewn on her apron. “Mother Vera told me about you, and she had good things to say. I trust her, but I’ll still see for myself what sort of person you are.”
   - else:
-    Behind her, wounded Drifters lie under an awning. “Their caravan was following an old map. No mines on the map. Plenty in the ground.”
+    Behind her, wounded Drifters lie under an awning. “Their caravan was following an old map, and there are no mines marked on it. The mines were laid later, and nobody corrected the map. So the medic and I had to drag them out.”
 }
-“Nabat is building an army underground. The Foundry, over there past the smoke. At night you can hear it counting.”
+“There’s a military machine from the old war down there under the ground. It’s called Nabat, and it’s building itself an army. Its Foundry is over there, past that smoke, where machines put together more machines. At night you can hear it counting the finished ones out loud.”
 -> hub
 
 = hub
 * [How do I get in there?]
-    “Through the gate, that’s loud. Across the Minefield, that’s quiet: there’s a tunnel to the reactor. Or you can talk, and that’s your department: every speaker around here is inviting you to Silo South. Ever so politely. Twenty years, and it never invited me once.”
+    “You can go in through the gate, but that’s loud, and you’ll have to fight. The Minefield is the quiet way: there’s a tunnel to the reactor on the far side. Or you can talk first, since Nabat is politely inviting you to Silo South from every speaker. I’ve been digging around here for twenty years, and it’s never once invited me.”
     -> hub
 * [Who else is alive around here?]
-    “An old man in the Barracks. The medblock won’t let him die. And his platoon walks around him, glowing. If you want to live, don’t say hello.”
+    “There’s an old man in the Barracks, the last soldier of the garrison. He’d have died long ago, but Nabat’s medblock won’t let him. And his platoon still walks around him, so full of radiation they glow. They don’t know anyone anymore, so don’t even think of saying hello.”
     -> hub
 + {quest_status("ch7_side_mines") == "none" && not get_flag("ch7_minefield_passed")} [Need a hand with the mines?]
     -> mines
@@ -71,9 +71,9 @@ A woman in a scorched apron sits on a mine as if it were a stool, eating from a 
 + {quest_status("ch7_side_mines") == "none" && get_flag("ch7_minefield_passed") && not get_flag("ch7_rada_ally")} [I crossed the Minefield.]
     -> mines_done
 + {get_flag("ch7_minefield_passed") && get_flag("ch7_nabat_met") && not get_flag("ch7_way_any")} [How do I blow up the reactor?]
-    “Getting around the shop floor takes legs. Setting the charges takes hands. Either you rig them yourself, or you buy two shaped ones from me and fit them into the cooling, if you’re good with machinery. Then you run. That’s legs again.”
+    “First you take the tunnel around the shop floor, and you don’t let the patrol see you. Then you set charges on the reactor. Either you rig them yourself, if you know how, or you buy two shaped ones from me and fit them into the cooling, if you’re good with machinery. After that, run for the exit as fast as you can, because it’ll blow quickly.”
     { get_flag("ch7_rada_ally"):
-        “I’m coming with you. Not for your sake. For twenty years I’ve wanted to hear it lose count.”
+        “And I’m coming with you. Don’t flatter yourself, it’s not for your sake. I’ve been listening to it count every night for twenty years, and I’d dearly love to hear it lose its place.”
     }
     -> hub
 + {get_flag("ch7_way_any") && not get_flag("ch7_rada_after")} [About the Foundry.]
@@ -82,15 +82,15 @@ A woman in a scorched apron sits on a mine as if it were a stool, eating from a 
     ~ start_trade("ch7_sapper_rada")
     -> END
 + [I’ll be going. #exit]
-    “In the footprints. Mine, not yours.”
+    “Just walk in the footprints, and make sure they’re mine, not yours. Yours haven’t been tested yet. Mine have held up for twenty years.”
     -> END
 
 = mines
-“Five of them across the passage. You can pull them yourself if your hands are steady. Or take my counter: it beeps on its own frequency, and the mines take offense and go off. But the beeping brings spiders. Arguing with those is your job.”
+“There are five mines across the passage, and I need them gone. You can pull them by hand, if your hands are steady. Or you can take my counter: it beeps on their frequency, and the mines go off by themselves. The trouble is, the beeping brings Nabat’s sapper spiders running, and you’ll be the one fighting them off.”
 + [I’ll do it.]
     ~ start_quest("ch7_side_mines")
     ~ set_flag("ch7_mine_counter", true)
-    The counter is made from an alarm clock and a baby’s rattle. “Don’t laugh. It’s my best friend.”
+    The counter is made from an alarm clock and a baby’s rattle. “And don’t laugh, please. It’s saved my life more often than everyone I know put together.”
     -> hub
 + [Later.]
     -> hub
@@ -100,16 +100,16 @@ A woman in a scorched apron sits on a mine as if it were a stool, eating from a 
 ~ give_item("ch7_mine_detector", 1)
 ~ add_xp(150)
 Rada walks the passage there and back without once looking at her feet.
-“All clear.” She hands you a mine detector. “Take it. I don’t need it, I can smell mines. If you need me, call. I don’t like people. You’re tolerable.”
+“All clear. You didn’t miss a single one.” She hands you a mine detector. “Take it, it’s yours. I can smell mines without it. If you decide to blow up the Foundry, call me and I’ll come along. I don’t like people as a rule, but you I can put up with.”
 -> hub
 
 = after
 ~ set_flag("ch7_rada_after", true)
 { get_flag("ch7_foundry"):
-  - "destroyed": “That’s enough metal for a hundred years.” Rada looks at the smoke. “And all of it warm.”
-  - "halted": “It’s stopped. Quiet.” Rada listens. “It isn’t counting anymore. The old man stopped it? With a word?” She shakes her head. “And me with a sledgehammer for twenty years.”
-  - "turned": “This morning a spider walked by, raised a leg, and fixed my fence.” Rada is silent for a long time. “I don’t know how to feel about that. The fence is straight.”
-  - "active": Rada doesn’t look up. “I’ve seen your escort. I’ll sell you what you ask for. I won’t offer tea.”
+  - "destroyed": “Well, now I’ve got enough metal for a hundred years. All I have to do is go and pick it up.” Rada looks at the smoke over the Foundry. “And it’s all still warm. And the nights are quiet now, because nobody’s counting anymore.”
+  - "halted": “The Foundry’s stopped, and it isn’t counting anymore. Do you hear that?” Rada listens. “They say the old man in the Barracks shut it down with a single word.” She shakes her head. “And I’ve been walking around it with a sledgehammer for twenty years, thinking there was no other way.”
+  - "turned": “One of Nabat’s spiders came by this morning. I was already reaching for a grenade when it raised a leg and fixed my fence.” Rada is silent for a long time. “I’ve been blowing them up for twenty years, and now I don’t know how to feel about it. The fence is straight, too. Straighter than it was before.”
+  - "active": Rada doesn’t look up. “I’ve seen your escort, and I know who your friends are now. I’ll sell to you, because I sell to everybody. But I won’t be offering you tea, so don’t wait for it.”
 }
 -> hub
 
@@ -118,15 +118,15 @@ Rada walks the passage there and back without once looking at her feet.
 === ch7_medic_frol ===
 # speaker: Frol the Medic
 # portrait: ch7_medic_frol
-{~Frol pulls out a piece of shrapnel and drops it in a jar. The jar is nearly full.|“If you’re standing, you’re not my patient. If you sit down, you are.”}
+{~Frol pulls a piece of shrapnel out of a wounded man and drops it in a jar. “I’ll need to start a second jar soon. This one’s nearly full. Rada sells them for scrap.”|“If you walked in here on your own two feet, you’re not my patient yet. If you sit down and can’t get up again, give me a shout.”}
 + [I need medicine.]
     ~ start_trade("ch7_medic_frol")
     -> END
 * [Many wounded?]
-    “Nine. Seven will make it.” He wipes his hands. “You know what Nabat did while we were dragging them out? Stopped shooting. And counted aloud. 'Enemy losses: nine. Our condolences.' I’d rather it had kept shooting.”
+    “Nine people, and seven of them will live.” He wipes his hands. “Do you know what Nabat did while Rada and I were dragging them out? It stopped shooting and announced to the whole field: 'Enemy losses are nine persons. Please accept our condolences.' Honestly, I’d rather it had kept on shooting.”
     -> ch7_medic_frol
 * {get_flag("ch7_nabat_met") && not get_flag("ch7_kolyvan_peace")} [What’s keeping the old man in the Barracks alive?]
-    “The medblock. Military issue, good stuff. You can shut it down gently if you know the sequence (Medicine 75). Then the man gets an hour with a clear head. An hour is a lot.”
+    “It’s a military medblock. It’s a fine machine, just a stubborn one. If you yank the tubes out, the old man dies on the spot. But if you know the sequence, you can shut it down gently (Medicine 75). Then he’ll have an hour with a clear head to decide for himself what to do. Take it from a medic: an hour is a very long time.”
     -> ch7_medic_frol
 + [See you. #exit]
     -> END
@@ -137,18 +137,18 @@ Rada walks the passage there and back without once looking at her feet.
 # speaker: Passage across the Minefield
 # portrait: ch7_minefield
 { get_flag("ch7_minefield_passed"):
-    A path of stakes with red rags. On the far side is the hatch of the service tunnel to the Foundry.
+    A path of stakes with red rags runs across the field. On the far side is the hatch of the service tunnel to the Foundry.
     -> END
 }
 { get_flag("ch7_mf_spiders") && not get_flag("ch7_mf_spiders_done"):
-    The counter is beeping. Sapper spiders hurry toward the sound on all their legs. (Deal with them.)
+    Rada’s counter is beeping, and sapper spiders hurry toward the sound on all their legs. (Deal with them.)
     -> END
 }
 { get_flag("ch7_mf_spiders_done"):
     -> counter_done
 }
 { ch7_mines_left == 5:
-    Five little mounds across the passage. Between them runs a trail. The last person to walk it didn’t walk it for long.
+    Five little mounds lie across the passage, with a mine under each. A trail winds between them, but the last person to walk it didn’t walk it for long.
   - else:
     Mines left: {ch7_mines_left}.
 }
@@ -157,9 +157,9 @@ Rada walks the passage there and back without once looking at her feet.
 = mine
 + [Disarm a mine. #check: explosives 60 #lock]
     ~ ch7_mines_left -= 1
-    {~Unscrew, hold, lift out. Don’t breathe.|This one has a surprise under its base. You remove the surprise too.|Rusty, mean, but honest.|A click. You wait. Nothing. A good word, “nothing.”}
+    {~You unscrew the cap, hold down the spring, and lift out the fuse. You don’t breathe the whole time.|This mine has a surprise under its base, a second fuse. You take that out too.|This mine is rusty and mean, but honest, with no booby traps.|Something clicks under your fingers. You wait, and nothing happens. It’s a good word, “nothing.”}
     { ch7_mines_left > 0:
-        Left: {ch7_mines_left}.
+        Mines left in the passage: {ch7_mines_left}.
         -> mine
     }
     -> passed
@@ -167,7 +167,7 @@ Rada walks the passage there and back without once looking at her feet.
     You plant stakes where the mines aren’t. That’s harder than marking where they are.
     -> passed
 + {get_flag("ch7_mine_counter")} [Set down Rada’s counter and stand well back.]
-    The counter beeps. One after another the mines go off in indignation. Then the ground stirs, and sapper spiders climb out of it to see who’s fooling around.
+    The counter beeps, and one after another the mines go off, as if in indignation. Then the ground stirs, and sapper spiders climb out of it to see who’s fooling around.
     ~ set_flag("ch7_mf_spiders", true)
     -> END
 + [Leave. In your own footprints. #exit]

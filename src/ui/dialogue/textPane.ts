@@ -1,5 +1,5 @@
 /**
- * Окно реплик: печать посимвольно, прокрутка пальцем и колесом, тап допечатывает.
+ * Окно реплик: печать посимвольно, прокрутка пальцем и колесом, тап допечатывает, потом листает.
  * Рисуются только видимые строки (без масок — устойчиво к зуму камеры, как TermList).
  */
 import Phaser from 'phaser';
@@ -10,7 +10,20 @@ import { gameSettings, textCps } from '../settings';
 import { makeTermText } from '../widgets';
 import { layoutParagraphs, type PaneLine } from './layout';
 
+/** Высота строки реплики. */
+const LINE_H = 19;
+
+/** Сколько строк и знаков в строке помещается в окно w×h; справа место под полосу прокрутки и пометку «▼ ещё». */
+export function paneFit(w: number, h: number, moreLabel: string, fontPx: number = FONT_SIZE.body, lineH = LINE_H): { visible: number; chars: number } {
+  return {
+    visible: Math.max(1, Math.floor(h / lineH)),
+    chars: charsFit(w - 14 - moreLabel.length * FONT_SIZE.small * 0.5, fontPx),
+  };
+}
+
 export class TextPane {
+  /** Тап по тексту, когда всё напечатано и долистано до конца (до того тап листает дальше). */
+  onTap?: () => void;
   private lines: PaneLine[] = [];
   private starts: number[] = [];
   private total = 0;
@@ -41,11 +54,9 @@ export class TextPane {
     private readonly onTypedAll: () => void,
     moreLabel: string,
     fontPx: number = FONT_SIZE.body,
-    private readonly lineH = 19,
+    private readonly lineH = LINE_H,
   ) {
-    this.visible = Math.max(1, Math.floor(h / lineH));
-    // справа место под полосу прокрутки и пометку «▼ ещё»
-    this.chars = charsFit(w - 14 - moreLabel.length * FONT_SIZE.small * 0.5, fontPx);
+    ({ visible: this.visible, chars: this.chars } = paneFit(w, h, moreLabel, fontPx, lineH));
     for (let i = 0; i < this.visible; i++) {
       this.texts.push(makeTermText(scene, x, y + i * lineH, '', { fontSize: `${fontPx}px` }));
     }
@@ -79,7 +90,9 @@ export class TextPane {
         this.dragging = false;
         return;
       }
-      this.skip();
+      if (this.typing) this.skip();
+      else if (this.offset < this.maxOffset()) this.scrollTo(this.offset + Math.max(1, this.visible - 1), true);
+      else this.onTap?.();
     });
     this.zone.on(Phaser.Input.Events.GAMEOBJECT_POINTER_WHEEL, (_p: unknown, _dx: number, dy: number) => {
       this.scrollTo(this.offset + Math.sign(dy) * 2, true);
@@ -168,6 +181,11 @@ export class TextPane {
     this.offset = Phaser.Math.Clamp(v, 0, this.maxOffset());
     if (byUser) this.userScrolled = true;
     this.render();
+  }
+
+  /** Показать конец текста. */
+  toEnd(): void {
+    this.scrollTo(this.maxOffset(), false);
   }
 
   private render(): void {

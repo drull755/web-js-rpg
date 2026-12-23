@@ -15,19 +15,19 @@ VAR ch6_ilya_told_errand = false
     -> after
 }
 { ch6_ilya_met:
-    {~Ilya writes without raising his head, but the pen freezes when you come up.|“Go ahead. I’ve already made a mistake in line three.”}
+    {~Ilya writes without raising his head, but the pen freezes when you come up. “I’m listening. Let me just put in the full stop, or I’ll never remember where I left off.”|“Go ahead, you’re not disturbing me. I’ve already made a mistake in line three, so the whole sheet has to be done again.”}
     -> hub
 }
 ~ ch6_ilya_met = true
 { get_flag("ch6_order_hostile"):
     Ilya sits on a crate of leaflets looking at his clean hands. Without ink they seem to belong to someone else.
-    “I left. In the robe. I believe that’s called heresy. Or Tuesday. Nobody writes down the days here.”
+    “I walked out of the Order in my robe, without even taking my inkwell. The Charter calls that heresy, and I believe it happened on a Tuesday. I can’t be more exact: nobody here among the Readers writes down the days.”
   - else:
     In the Scriptorium Ilya looks younger than he did at the Well: here he’s a student again. He has a desk of his own, a real one, no barrels.
-    “I hoped you’d come. And I hoped you wouldn’t. I recorded both options.”
+    “I hoped you’d come, because I have no one here to ask for advice. And I hoped you wouldn’t, because you’d have been safer. I recorded both options.”
 }
 { ilya_scorned && not ch6_ilya_forgave:
-    “One more thing. You owe me the station’s memory. I wrote it down. Remember?”
+    “And one more thing, since you’re here. You promised the Order the memory of Springhead station and never handed it over. I wrote that down at the time, and the entry is still there.”
 }
 ~ set_flag("reveal_ch6_readers_den", true)
 -> doubts
@@ -38,19 +38,19 @@ VAR ch6_ilya_told_errand = false
     ~ start_quest("ch6_main_letter")
 }
 Ilya is packing papers into a travel case. The door he used as a desk is just a door again.
-“I’m being recalled to the Scriptorium. And so are you. The High Keeper invites you in person. In forty years he hasn’t invited anyone. I checked.”
+“I’m being recalled from the Well to the Scriptorium, the Order’s mother house. You’re wanted there too: High Keeper Feofan wishes to speak with you in person. In forty years he hasn’t invited anyone. I checked the log.”
 { get_flag("ch2_voice_answer") == "trust":
-    “He writes: ‘one last chance to come to your senses.’ I wouldn’t take offense. He’s like that with everyone.”
+    “He knows you trusted the Voice, and he writes: ‘one last chance to come to your senses.’ I wouldn’t take offense. He writes that way to everyone, even the man who sells us candles.”
   - else:
-    “He writes: ‘an alliance against the Voice.’ He doesn’t say what he wants from you. That tells us something too.”
+    “He offers you ‘an alliance against the Voice.’ What he wants from you in return, he doesn’t say. I’d make a separate note of that: when the Keeper leaves something out, that tells us something too.”
 }
-“The City of the Letter is to the northwest, beyond Dead Air. I’ll set out first. See you there.”
+“The Scriptorium stands in the City of the Letter, to the northwest, beyond Dead Air. I’ll set out first, since I have crates to sign over. You’ll find me there, and please, talk to me before you promise him anything.”
 -> END
 
 = doubts
-“He wants your key frequency. ‘For study.’ I’ve been keeping inventories for twelve years. Do you know how many things taken for study have come back to the shelf? I do. None.”
-“And another thing: there’s a hum in the Sealed Stacks. Books don’t hum.”
-He lowers his voice. “There are people living under the bridge. We call them heretics. Their leader is Nina. I marked the place on your map. I did no such thing.”
+“The Keeper wants your key frequency to the Choir, supposedly for study. I’ve kept inventories for twelve years, and I know how many things taken for study have come back to the shelf. None.”
+“And beneath us, in the Sealed Stacks, where no one but him may enter, something hums at night. Books, you know, don’t hum.”
+He lowers his voice. “There are people living under the bridge whom we call heretics. Their leader, Nina, knows more about the stacks than I do. I’ve marked the place on your map. If anyone asks, I did no such thing.”
 -> hub
 
 = hub
@@ -60,19 +60,19 @@ He lowers his voice. “There are people living under the bridge. We call them h
     ~ act1_order_paid = true
     ~ add_rep("order", 10)
     Ilya takes the drive, finds the line “debtor” in the inventory, and neatly crosses it out. With a ruler.
-    “I won’t send this up. Not until I know who’s really up there.”
+    “I won’t send this drive up. It can stay with me. First I want to know who up there really asked for the station’s memory, and what they want it for.”
     -> hub
 * {ilya_scorned && not ch6_ilya_forgave} [I broke my word. Write that down too. #check: speech 60 #lock]
     ~ ch6_ilya_forgave = true
     ~ ilya_scorned = false
-    “I’m writing: ‘admits it.’ You know, in twelve years that’s a first.” He blows on the ink. “The debt is forgiven. The record stays.”
+    “I’m writing: ‘broke a promise, admits it.’ You know, in twelve years you’re the first person who has asked me to put that down.” He blows on the ink. “The debt is forgiven. But the record stays, or what kind of inventory would this be?”
     -> hub
 + {has_item("ch6_feofan_letters") && not ch6_ilya_told_errand} [Read this. It’s about you.]
     -> errand
 + {get_flag("ch6_g_brother") && not get_flag("ch6_ilya_brother_talk")} [You won’t look at me.]
     ~ set_flag("ch6_ilya_brother_talk", true)
-    “You took the vow for the sake of a lie. I took mine for the sake of the truth. It seems we both had the wrong building.”
-    “But if it comes to a trial, call me. People believe an angry witness more.”
+    “You took the vow of a Brother of the Letter for the sake of a lie: you needed to get downstairs. I took mine for the sake of the truth, and it seems there hasn’t been any here for forty years. So we both had the wrong building.”
+    “I’m angry with you, and I won’t pretend otherwise. But if it comes to putting the Keeper on trial, call me as a witness. People believe an angry witness more than they believe a friend.”
     ~ set_flag("ch6_ilya_witness", true)
     -> hub
 + {not get_flag("ch6_order_hostile") && not has_item("ch6_capitul_seal") && not ch6_trial_called && not get_flag("ch6_way_trial")} [How does one put a Keeper on trial?]
@@ -81,35 +81,35 @@ He lowers his voice. “There are people living under the bridge. We call them h
     ~ set_flag("ch6_ilya_knows", true)
     ~ set_flag("ch6_ilya_witness", true)
     The pen snaps. Ilya looks at the pieces, then lays them exactly parallel to the edge of the desk.
-    “An operating manual. I’ve known the canon by heart since I was nine. ‘Check power.’ I thought it was about the spirit.”
-    “If you convene the Capitul, I’ll say it. Aloud. Before everyone. I’m scared, but I’ve already written down that I will.”
+    “So it’s an operating manual. I’ve known the canon by heart since I was nine, and there’s a line in it: ‘check power.’ All my life I thought it meant the power of the spirit. And it meant the wiring.”
+    “If you convene the Capitul, our twelve elders, I’ll tell them this aloud, with the Keeper in the room. I’m scared. But I’ve already written down that I will, and I don’t alter my records.”
     -> hub
 + [Take care of yourself. #exit]
-    “I’m a copyist. Nothing in my life is more dangerous than paper. Or wasn’t.”
+    “What could happen to me? I’m a copyist. There’s never been anything in my life more dangerous than paper, and the worst it does is cut your finger. Until you arrived, at least.”
     -> END
 
 = errand
 ~ ch6_ilya_told_errand = true
 ~ set_flag("ch6_ilya_witness", true)
 Ilya reads the letter once. Once is enough.
-“‘Do not tell him the purpose.’” He puts the letter down and wipes his hands on his robe, though they’re dry. “I asked you for the station’s memory. I thought I was saving it. And they just lowered me into the Well like a bucket.”
-“I’m ashamed. And I’m angry. I don’t know which column that goes in.”
+“It says here: ‘Do not tell him the purpose.’ ‘Him’ is me.” He puts the letter down and wipes his hands on his robe, though they’re dry. “I asked you for the station’s memory, and I thought I was saving it for people. They’d simply lowered me into the Well like a bucket on a rope and waited for me to come up full.”
+“I’m ashamed to face you, and I’m very angry with the Keeper. For twelve years I’ve been sorting everything into columns, and I don’t know which one this goes in.”
 ~ add_xp(100)
 -> hub
 
 = trial_advice
-“The Capitul. Twelve elders. They can remove a Keeper if the charge holds up. You’ll have to ring the bell and bring evidence. The more the better: old men believe in paper.”
+“Only the Capitul can try a Keeper: twelve elder brothers. If the charge holds up, they’ll remove him. To summon them you ring the bell in the hall, and then you lay out your evidence. Bring everything you can find: those old men trust paper more than people.”
 { ilya_scorned && not ch6_ilya_forgave:
-    “I have the seal to summon them. But I have you down as a debtor. Debtors aren’t issued seals.”
+    “I’m the one who keeps the seal, and no one may ring the bell without it. But I have you down as a debtor, and debtors aren’t issued seals. Let’s settle that business with the station’s memory first.”
     -> hub
 }
 { rep("order") >= 20 || get_flag("ch6_ilya_witness"):
-    He takes a heavy bronze disc from his sleeve. “The Capitul seal. The scribe is supposed to keep it. No one remembers why. I think I’ve worked it out.”
+    He takes a heavy bronze disc from his sleeve. “This is the Capitul seal. No one may ring the bell without it. The scribe is supposed to keep it, and nobody remembers why anymore. I think I’ve worked it out: so there’d be someone to hand it to you.”
     ~ give_item("ch6_capitul_seal", 1)
     ~ set_flag("ch6_ilya_witness", true)
     -> hub
 }
-“I have the seal. But to the Order you’re still nobody. Show me something worth the risk. Paper. With a signature.”
+“I keep the seal that summons the Capitul. But to the Order you’re still nobody, and if I simply hand it over, they’ll throw us both out. Bring me something worth the risk: a paper with the Keeper’s signature. He keeps those in his cell.”
 (Order reputation of 20 or more, or the letters from the Keeper’s cell.)
 -> hub
 
@@ -117,23 +117,23 @@ Ilya reads the letter once. Once is enough.
 { get_flag("ch6_ilya_keeper"):
     Ilya sits at Feofan’s lectern on a pile of books: the lectern was built for a different height.
     { get_flag("clue_silence_ordered"):
-        “For forty years we searched for a key for those who would have burned us. I ordered that carved above the entrance. The brothers are arguing about the typeface.”
+        “It was the military itself that ordered the Silence, and for forty years we hunted a key for its machine. We were working for the very people who would have burned us. I’ve had that carved above the entrance. The brothers agree with everything except the typeface. They’ve been arguing about that for two weeks.”
       - else:
-        “We opened a reading room. On Tuesdays. Yesterday three people came, one of them to get warm. I wrote down: three.”
+        “We’ve opened a reading room, and on Tuesdays we let everyone in, no coupons. Yesterday three people came, though one of them only wanted to get warm. I wrote down three: he did take a book off the shelf, after all, so we wouldn’t throw him out.”
     }
     { get_flag("ch6_women_allowed"):
-        “The copyists have already found forty errors in the canon. Feofan copied it out himself. He’s asked to be shown every one.”
+        “The women copyists are allowed at the canon now, and they’ve already found forty errors in it. Feofan copied it out with his own hand. I thought he’d be offended, but he’s asked to be shown every one.”
     }
-    “If it comes to war, the Order will come. We’re poor shots. But there are many of us, and we know how to stand in line.”
+    “If it comes to war with Nabat, the Order will come to your aid. You have my word as Keeper. We’re poor shots. But there are many of us, and we can hold a line for hours: we learned that queuing for candles.”
     -> END
 }
 { get_flag("ch6_order_fate"):
-  - "purged": “The Scriptorium is empty now. The books are intact. I go there at night and check them. Someone has to.”
-  - "readers": Ilya holds a leaflet by two fingers. “There’s a typo in line four. Nina said: let it be. People read it typo and all. I didn’t sleep that night. I think she’s right.”
-  - "puppet": “The Keeper is happy. The whole Order is happy. But I’ve read the reception log. You gave them the key.” He isn’t asking. He’s already written it down.
-  - else: “The Letter has gone silent. The brothers say it’s angry. I’m the only one who knows it’s simply switched off. It’s a hard thing to know alone. How do you do it?”
+  - "purged": “The Scriptorium has been empty since you were there, but the books are intact. I go at night and check the shelves against the inventory. There’s no one left to read them, but someone still has to check.”
+  - "readers": Ilya holds a leaflet by two fingers. “There’s a typo in line four. I asked Nina to reprint the whole run, and she said to let it be, people will read it typo and all. I didn’t sleep that night. I think she’s right.”
+  - "puppet": “The Keeper is happy, and the whole Order is happy with him. But I’ve read the reception log: you’re the one who gave him the Choir’s key frequency.” He isn’t asking. He’s already written it down.
+  - else: “The Letter has gone silent, and the brothers have decided it’s angry with them. I’m the only one who knows it’s simply been cut off. It’s hard to walk among them and be the only one who knows. How do you manage it?”
 }
 { get_flag("clue_silence_ordered"):
-    “For forty years we searched for a key for those who would have burned us.”
+    “And it was the military itself that ordered the Silence, while for forty years we hunted a key for its machine. We were working for the very people who would have burned us. I’ve made a record of that too. I just don’t have anyone to show it to yet.”
 }
 -> END

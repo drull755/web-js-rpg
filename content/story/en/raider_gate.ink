@@ -7,24 +7,24 @@ VAR gate_outcome = ""
 # speaker: Cord
 # portrait: raider_gate
 { gate_outcome:
-  - "passed": “Move along while I’m feeling nice.” -> END
-  - "bribe": “Paid up. Don’t hang around.” -> END
+  - "passed": “I already let you through once, so keep moving and stay out of my sight while I’m feeling nice.” -> END
+  - "bribe": “You’re paid up, I remember. Go on through, and don’t hang around in the gate.” -> END
   - "fight":
     The raider raises his sawed-off without a word.
     ~ start_combat()
     -> END
 }
 A big lug in a motorcycle helmet blocks the gap between two rusted buses.
-“Hold it. This gate’s ours. Twenty tokens to pass. No tokens — you leave your boots.”
+“Hold it! The Rust run this gate, and it costs twenty tokens to pass. If you haven’t got the tokens, you can pay with your boots. I’m not proud.”
 -> hub
 
 = hub
 * [They’re expecting me at the workshops, and you’re holding me up. #check: speech 50 #lock]
-    “The workshops… Fine, beat it. But if you’re lying, you’re not getting back in.”
+    “So they’re expecting you at the workshops… Fine, beat it, I don’t feel like fighting with the mechanics. But if it turns out you’re lying, I’m not letting you back out.”
     -> passed
 * [Clap his shoulder: “Brother, come on, we’re on the same side.” #check: cha 7 #lock]
     He laughs and claps you back hard enough to make your ear ring.
-    “Same side, sure. Go on through, {g("brother", "sister")}.”
+    “Same side, sure, I’ve known you since you were in diapers! All right, go on through, {g("brother", "sister")}, that was a good one.”
     -> passed
 * [Wait till he looks away and slip past. #check: stealth 45]
     { check("stealth", 45):
@@ -32,19 +32,19 @@ A big lug in a motorcycle helmet blocks the gap between two rusted buses.
         -> passed
       - else:
         Glass crunches under your boot. The raider spins around.
-        “You little rat!”
+        “You little rat, you thought you’d crawl right past me?!”
         -> fight
     }
 * {money() >= 20} [Pay twenty tokens.]
     -> bribe
 * {money() < 20} [I don’t have that much.]
-    “Then the boots. Or get lost.”
+    “Then take off those boots, they’ve got some wear left in them. And if you can’t part with them, get lost, because nobody goes through here for free.”
     -> hub
 * [Come and take it.]
-    “Gladly.”
+    “Gladly. I’ve been bored out of my skull since morning.”
     -> fight
 + [Back off. #exit]
-    “Smart. Walk away while you’ve still got legs.”
+    “Now that’s smart. Walk away while you’ve still got something to walk on.”
     -> END
 
 = passed
@@ -56,9 +56,9 @@ A big lug in a motorcycle helmet blocks the gap between two rusted buses.
 { take_money(20):
     ~ gate_outcome = "bribe"
     ~ add_rep("rust", 2)
-    The tokens vanish into his glove. “Pleasure. Go on through.”
+    The tokens vanish into his glove. “It’s a pleasure doing business with you, not like with some people. Go on through, nobody’s going to touch you.”
   - else:
-    “Count it first, genius.”
+    “Count how many tokens you’ve got first, genius, and then stick them in my face.”
 }
 -> END
 

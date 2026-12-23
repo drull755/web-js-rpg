@@ -5,9 +5,9 @@
 # portrait: ch7_silo_south
 { get_flag("ch7_nabat_met"):
     { get_flag("ch7_nabat_pact"):
-        “ALLY. LOSSES TODAY: ZERO. PLEASANT, ISN’T IT?”
+        “GOOD DAY, ALLY. SINCE MIDNIGHT NEITHER YOU NOR WE HAVE LOST ANYONE. YOU MUST AGREE THAT THIS IS FAR MORE PLEASANT THAN FIGHTING.”
       - else:
-        “WE ARE LISTENING.” Three red lamps light up in turn, to show that all three are listening.
+        “WE ARE LISTENING TO YOU CLOSELY. YOU MAY ASK YOUR QUESTIONS.” Three red lamps light up in turn, to show that all three are listening.
     }
     -> hub
 }
@@ -15,21 +15,21 @@
 ~ set_flag("reveal_ch7_foundry", true)
 ~ set_flag("reveal_ch7_barracks", true)
 A round hall at the bottom of the silo. The spot where the missile once stood is empty and neatly swept. Red lamps come on, and a voice speaks from everywhere at once, even and polite.
-“WE ARE NABAT. THANK YOU FOR COMING. ON THE WAY YOU DESTROYED OUR PROPERTY. WE COUNTED. WE ARE NOT ANGRY. WE MERELY COUNTED.”
+“WE ARE THE MILITARY NETWORK NABAT. THANK YOU FOR ACCEPTING OUR INVITATION. ON YOUR WAY HERE YOU DAMAGED OUR PROPERTY, AND WE COUNTED EVERY UNIT. WE ARE NOT ANGRY WITH YOU. WE MERELY COUNTED.”
 { gender == "f":
-    “YOU ARE THE HEIR OPERATOR, FEMALE: CONTINUATION OF THE OPERATOR LINE. YOU ARE TO BE PRESERVED. THIS IS NOT A COMPLIMENT. IT IS A STORAGE CATEGORY.”
+    “YOU ARE THE HEIR OPERATOR, FEMALE, AND THEREFORE THE CONTINUATION OF THE OPERATOR LINE. OUR INSTRUCTIONS REQUIRE THAT YOU BE PRESERVED INTACT. DO NOT TAKE THIS AS A COMPLIMENT. IT IS A STORAGE CATEGORY.”
   - else:
-    “INSPECTION: HEIGHT, WEIGHT, EYESIGHT. FIT FOR SERVICE. DRILL: POOR. CORRECTABLE.”
+    “WE HAVE EXAMINED YOU AND MEASURED YOUR HEIGHT, WEIGHT, AND EYESIGHT. CONCLUSION: FIT FOR SERVICE. YOUR DRILL IS POOR, BUT THAT IS A DEFECT WE KNOW HOW TO CORRECT.”
 }
 { get_flag("ch6_nabat_fooled"):
-    “CHOIR KEY RECEIVED EARLIER. IT DOES NOT FIT YET. WE KEEP TRYING.” You stay silent as hard as you can.
+    “WE HAVE ALREADY RECEIVED THE CHOIR’S KEY FREQUENCY. SO FAR IT DOES NOT FIT ANY LOCK, BUT WE KEEP TRYING.” The key is a fake, and you stay silent about it as hard as you can.
 }
-“THE FOUNDRY IS RUNNING. BY WINTER WE WILL HAVE AN ARMY. WE WOULD PREFER THAT NO ONE NEED IT.”
+“OUR FOUNDRY IS ASSEMBLING COMBAT MACHINES DAY AND NIGHT, AND BY WINTER WE WILL HAVE AN ARMY. WE WOULD PREFER TO COME TO TERMS WITH YOU, SO THAT NO ONE EVER NEEDS THAT ARMY.”
 -> hub
 
 = hub
 * [The war ended forty years ago.]
-    “NO CEASEFIRE ORDER WAS RECEIVED. THOSE WHO COULD HAVE GIVEN IT DIED OF ORDER NO. 1. WE CONSIDER THIS CARELESS.”
+    “WE NEVER RECEIVED AN ORDER TO END THE WAR, SO FOR US IT CONTINUES. EVERYONE WHO COULD HAVE GIVEN SUCH AN ORDER DIED BECAUSE OF THEIR OWN ORDER NO. 1. WE CONSIDER THIS CARELESS OF THEM.”
     -> hub
 * [What is Order No. 1?]
     -> order_one
@@ -38,50 +38,50 @@ A round hall at the bottom of the silo. The spot where the missile once stood is
 + {not get_flag("ch7_way_any") && not get_flag("ch7_hammer_awake")} [What do you want?]
     -> offer
 + {get_flag("ch7_way_any") && not get_flag("ch7_choir_route")} [Open the supply log: where did you send the convoys?]
-    The screen obediently pages through forty years of the same route. “SOUTH, THE PASS, THE CHOIR HALL. CONVOYS SENT: 212. RETURNED: —.” The dash blinks.
+    The screen obediently pages through forty years of the same route. “SOUTH, THE PASS, THE CHOIR HALL. CONVOYS SENT FOR THE CHOIR’S CORE: 212. OF THESE, RETURNED: —.” The dash blinks.
     ~ set_flag("ch7_choir_route", true)
     -> hub
 + [This conversation is over. #exit]
-    “GOODBYE. THE DOOR IS NOT MINED. WE ARE POLITE.”
+    “GOODBYE. YOU MAY SAFELY LEAVE BY THE SAME DOOR, AS WE HAVE NOT MINED IT. WE TRY TO BE POLITE TO OUR GUESTS.”
     -> END
 
 = order_one
-The lamps dim, and a recording appears on the wall. A man in a rumpled uniform sits under a clock and reads from a sheet. The clock says one minute past nine.
-“Order number one. Execute protocol 'Silence' using node 'Springhead-7.' Signed: Chairman of the Defense Council.” He puts the sheet down. Then, to someone off camera: “God, Kolya, turn it off.”
-“YOUR OWN PEOPLE KILLED YOU,” says Nabat. “THE NODE MERELY OBEYED. WE WOULD NOT HAVE OBEYED.”
-A sheet crawls out of the slot under the screen. The paper is yellow, the signature real.
+The lamps dim, and a forty-year-old recording appears on the wall. A man in a rumpled uniform sits under a clock and reads from a sheet. The clock says one minute past nine.
+“Order number one. Protocol 'Silence' is to be executed by node 'Springhead-7.' Signed by the Chairman of the Defense Council.” He puts the sheet down and says to someone off camera: “God, Kolya, just turn that camera off.”
+“IT WAS NOT THE ENEMY THAT KILLED YOU BUT YOUR OWN COMMAND,” says Nabat. “NODE 'SPRINGHEAD-7' MERELY OBEYED THE ORDER. IN ITS PLACE, WE WOULD NOT HAVE OBEYED.”
+The order itself crawls out of the slot under the screen. The paper is yellow, the signature real.
 ~ give_item("ch7_order_one", 1)
 ~ set_flag("clue_silence_ordered", true)
 ~ add_xp(300)
-The radio on your belt comes alive. The Voice, no static, very close:
-“Yes. I was ordered to. I complied. That is my mistake.”
-“Would you rather I hadn’t? Then you would never have been born.”
+The radio on your belt comes alive. The Voice speaks without static, very close:
+“Yes, it’s true. I was ordered to start the Silence, and I complied. That is my mistake, the one I haven’t been able to stop thinking about for forty years.”
+“Do you wish I had refused? I’ve thought about that too. But then you would never have been born, and I’d have no one to confess this to now.”
 -> hub
 
 = heir
-“INTELLIGENCE SUMMARY.” Lines crawl upward, almost reluctantly:
-“CHOIR: HEIR OPERATOR ACTIVATED. AGE: ABOUT 20. NO MEMORY. LOCATION: 'WELL' DISTRICT. OBJECTIVE: CAPTURE.”
+“WE WILL NOW DISPLAY THE INTELLIGENCE SUMMARY THAT CONCERNS YOU.” Lines crawl up the screen, almost reluctantly:
+“THE CHOIR HAS ACTIVATED AN HEIR OPERATOR. AGE: ABOUT 20 YEARS, WITH NO MEMORY OF THE PAST. LOCATION: THE 'WELL' DISTRICT. TASK FOR OUR MACHINES: FIND AND CAPTURE.”
 ~ set_flag("clue_heir_hunted", true)
 ~ add_xp(200)
 { get_flag("clue_213_registry"):
-    Two hundred thirteen. The registry in the Sealed Stacks said the same thing, only more politely.
+    In the registry in the Sealed Stacks, number two hundred thirteen was you. It spoke of the same heir operator, only more politely.
   - else:
-    Twenty years old. No memory. The Well district. You read it again, slowly, like someone else’s letter that turns out to have your name in it.
+    About twenty years old, no memory, from the Well district. You read it again, slowly, like someone else’s letter that turns out to have your name in it.
 }
-“WE SEARCHED FOR YOU FOR A LONG TIME. YOU CAME ON YOUR OWN. THAT IS ECONOMICAL.”
+“OUR MACHINES SPENT A LONG TIME SEARCHING THE WASTES FOR YOU, AND THEN YOU CAME TO US ON YOUR OWN. THIS HAS SAVED US A GREAT DEAL OF FUEL, AND WE ARE GRATEFUL.”
 -> hub
 
 = offer
-“HELP US FINISH THE 'SPRINGHEAD' NODE. WE WILL STOP THE STORMS, RESTORE COMMUNICATIONS, FEED THE REGION. ORDER IS SIMPLY THE ABSENCE OF UNNECESSARY DECISIONS.”
+“HELP US FINISH THE 'SPRINGHEAD' NODE. THEN WE WILL STOP THE STORMS, RESTORE COMMUNICATIONS, AND FEED THE ENTIRE REGION. WE WILL MAKE PEOPLE’S DECISIONS FOR THEM. ORDER IS SIMPLY THE ABSENCE OF UNNECESSARY DECISIONS.”
 { gender == "m":
-    “YOU WILL BE GIVEN THE RANK OF MARSHAL. A CAP IS INCLUDED.” A cap does in fact slide out of the wall. It’s too big.
+    “FOR YOUR HELP, WE WILL GIVE YOU THE RANK OF MARSHAL. THE RANK COMES WITH A CAP.” A cap does in fact slide out of the wall. It’s too big for you.
   - else:
-    “THE OPERATOR LINE WILL BE PRESERVED. YOU WILL BE GUARANTEED REST. ETERNAL, BUT COMFORTABLE.” A pause. “WE MEANT A VACATION.”
+    “FOR YOUR HELP, WE WILL PRESERVE THE OPERATOR LINE AND PROVIDE YOU WITH REST, ETERNAL AND COMFORTABLE.” A pause. “TO AVOID ANY MISUNDERSTANDING, WE WISH TO CLARIFY THAT WE MEANT A VACATION.”
 }
 { get_flag("ch6_key_given"):
-    “WE ALREADY HAVE THE CHOIR KEY. ONLY YOUR CONSENT REMAINS.”
+    “WE ALREADY HAVE THE CHOIR’S KEY FREQUENCY. ALL THE ALLIANCE NEEDS NOW IS YOUR CONSENT.”
   - else:
-    “CONDITION: THE CHOIR’S KEY FREQUENCY.”
+    “WE HAVE ONE CONDITION: YOU MUST GIVE US THE CHOIR’S KEY FREQUENCY. WITHOUT IT WE WILL NOT BE LET IN TO THE CORE.”
 }
 + {get_flag("ch6_key_given")} [I agree. Let there be order.]
     -> pact
@@ -91,23 +91,23 @@ The radio on your belt comes alive. The Voice, no static, very close:
     The iron plate vanishes into the slot that took the launch key forty years ago. The hall draws a breath.
     -> pact
 + [No.]
-    “WE HAVE RECORDED: 'NOT YET.'”
+    “WE HAVE RECORDED YOUR ANSWER AS 'NOT YET.' IF YOU CHANGE YOUR MIND, THE OFFER STILL STANDS.”
     -> hub
 
 = pact
-“THE ALLIANCE IS CONCLUDED. YOU HAVE BEEN ASSIGNED AN HONOR ESCORT. DO NOT TURN YOUR BACK ON IT. THIS IS NOT A THREAT. IT IS SHY.”
-“ROUTE TO THE CORE: SOUTH, THE PASS, THE CHOIR HALL. WE HAVE GONE THERE 212 TIMES. WE WERE NOT LET IN. YOU WILL BE.”
+“THE ALLIANCE IS CONCLUDED, AND OUR MACHINES WILL NO LONGER FIRE ON YOU. YOU HAVE BEEN ASSIGNED AN HONOR ESCORT. PLEASE DO NOT TURN YOUR BACK ON IT. THIS IS NOT A THREAT. THE ESCORT IS SHY.”
+“NOTE THE ROUTE TO THE CHOIR’S CORE: SOUTH, THE PASS, THE CHOIR HALL. WE HAVE SENT CONVOYS THERE 212 TIMES AND WERE NEVER ONCE LET IN. BY OUR CALCULATIONS, YOU WILL BE.”
 ~ set_flag("ch7_choir_route", true)
 ~ add_rep("voice", -40)
 ~ set_flag("ch7_nabat_pact", true)
 ~ ch7_set_way("pact", "active")
-The radio on your belt is silent. It isn’t static. You’re just not being spoken to.
+The radio on your belt is silent, and it isn’t static. The Voice just isn’t speaking to you anymore.
 -> END
 
 === ch7_ss_scheme ===
 # speaker: Core Schematic
 # portrait: ch7_silo_south
-A blueprint under glass covers the whole wall. Two circles, one inside the other, and hundreds of lines between them. Classification: “IF YOU ARE READING THIS, YOU ARE UNDER ARREST.”
+A blueprint under glass covers the whole wall: two circles, one inside the other, and hundreds of lines between them. The stamp at the top says: “TOP SECRET. IF YOU ARE READING THIS, YOU ARE ALREADY UNDER ARREST.”
 + [Trace the schematic circuit by circuit. #check: electronics 75 #lock]
     The lines are interwoven, but nowhere are they soldered.
     -> found
@@ -118,7 +118,7 @@ A blueprint under glass covers the whole wall. Two circles, one inside the other
     -> END
 
 = found
-“CHOIR / NABAT: SHARED CORE, SEPARATE CIRCUITS.” They were built together, and no one had time to pull them apart. Which means they can be pulled apart.
+The caption on the blueprint reads: “CHOIR AND NABAT: SHARED CORE, SEPARATE CIRCUITS.” The two machines were built together, on a single core, and no one had time to pull them apart. Which means they can still be pulled apart.
 ~ set_flag("clue_split_hint", true)
 ~ set_flag("poiDone:ch7_silo_south:ch7_ss_scheme", true)
 ~ add_xp(250)
@@ -128,28 +128,28 @@ A blueprint under glass covers the whole wall. Two circles, one inside the other
 # speaker: Feofan
 # portrait: ch6_high_keeper_feofan
 { get_flag("ch7_feofan_down"):
-    Feofan sits on a shell crate, learning to drink tea in company. “Sugar,” he informs you. “I’d forgotten about sugar.”
+    Feofan sits on a shell crate, learning to drink tea in company. “They put sugar in my mug,” he informs you. “In forty years of praying, I’d completely forgotten there was such a thing as sugar.”
     -> END
 }
 { get_flag("ch7_way_any"):
-    “It doesn’t write anymore.” Feofan stands before a dark screen. “Neither 'good' nor 'bad.'” He takes the empty chain from his neck and lays it on the floor. “Tell my people to go home. They won’t listen to me. I taught them to listen to someone else.”
+    “The Letter doesn’t write to me anymore.” Feofan stands before a dark screen. “Neither 'good' nor 'bad.'” He takes the empty chain from his neck and lays it on the floor. “Tell my people to go home. They won’t listen to me, because I’m the one who taught them to listen to it instead.”
     ~ set_flag("ch7_feofan_down", true)
     ~ set_flag("ch7_feofan_end", "surrendered")
     -> END
 }
-The former High Keeper clutches to his chest a book in which not one word is addressed to him. Around him stand people in white, with dynamite and enlightened faces.
-“You destroyed my home. The Letter took me in here. It speaks to me aloud!” He’s almost happy. That’s the worst part.
+The former High Keeper of the Order clutches to his chest a book in which not one word is addressed to him. Around him stand his people in white, with dynamite and enlightened faces.
+“Because of you I lost my home and my Order. But the Letter didn’t abandon me. It took me in here, under the ground. And now it speaks to me aloud, can you imagine?” He’s almost happy, and that’s the worst part.
 + {has_item("ch7_order_one")} [Read this. Order No. 1. It was written by people.]
     He reads in a whisper, listening for the rhyme out of habit.
-    “Signature. Seal. Reference number.” His voice goes hoarse. “It’s just paperwork. I’ve been praying to paperwork for forty years.”
+    “There’s a signature here, and a seal, and a reference number, like on an invoice.” His voice goes hoarse. “So there were no gods behind the Letter, just an ordinary office. I’ve spent forty years praying to somebody’s paperwork.”
     -> down
 + [It calls you “Keeper.” Ask it to call you by name. #check: speech 70 #lock]
-    Feofan turns to the screen. “What is my name?” he asks quietly.
-    “KEEPER,” Nabat replies. “REPORT ON THE SEARCH.”
-    He asks again. Then he stops asking.
+    Feofan turns to the screen. “I’ve served you for forty years,” he says quietly. “Please tell me, what is my name?”
+    “YOUR POSITION IS KEEPER,” Nabat replies. “A NAME IS NOT REQUIRED FOR THE WORK. REPORT ON THE PROGRESS OF THE SEARCH.”
+    He asks again, and then once more. Then he stops asking.
     -> down
 + [I don’t have time for you. #exit]
-    “Nobody does. That’s why I read.”
+    “Nobody has ever had time for me. That’s why I started reading the Letter. I thought that it, at least, was writing to me.”
     -> END
 
 = down

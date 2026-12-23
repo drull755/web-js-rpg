@@ -10,7 +10,7 @@
 # speaker: Ice Crack
 # portrait: ch9_ice_caves
 { get_flag("ch9_ice_passed"):
-    A crack like any other. Now you know where it leads: to the airlock, deeper in.
+    A crack like any other, only now you know where it leads: deeper into the mountain, to the service airlock.
     -> END
 }
 { get_flag("ch9_ic_ambush"):
@@ -77,7 +77,7 @@ The crawlers unfold like pocket knives.
     -> END
 }
 { ch9_with_nabat():
-    “NO DETOUR REQUIRED,” the radio remarks in Nabat’s voice. You look the hatch over anyway.
+    “NO DETOUR IS REQUIRED. THE VANGUARD WILL OPEN THE MAIN GATE,” the radio remarks in Nabat’s voice. You look the hatch over anyway.
   - else:
     A hatch marked “SERVICE. NO NEED TO KNOCK”. A mechanical lock and a panel below it, both intact.
 }
@@ -166,7 +166,7 @@ The console’s intact, but it remembers only one command: “STOP. WIND HAZARD.
 ~ temp r = 80
 { get_flag("ch9_lev_on") == "panel":
     ~ r = r - 10
-    Lev stands at your shoulder giving hints: “Not that one. That one’s for the sauna.”
+    Lev stands at your shoulder giving hints: “No, no, leave that switch alone, it turns on the bosses’ sauna. You want the one next to it.”
 }
 + [Reprogram the controls. #check: electronics {r} #lock]
     “WIND HAZARD LIFTED,” the console types with evident relief.
@@ -191,11 +191,11 @@ The console’s intact, but it remembers only one command: “STOP. WIND HAZARD.
 }
 The car glides up to the platform. Inside there’s plush upholstery and a sign: “Do not rock.”
 + [Ride to the upper airlock.]
-    Lev sits opposite, both hands on the rail. “I designed a network of three hundred thousand minds,” he says, staring firmly at the ceiling. “And I’m afraid of heights. Don’t laugh.”
+    Lev sits opposite, both hands on the rail. “I designed a network of three hundred thousand minds,” he says, staring firmly at the ceiling, “and in three years I never dared to get into this car, because I’m afraid of heights. Please don’t laugh.”
     The drop beneath you glows from inside. Somewhere below there’s singing.
     ~ set_flag("ch9_lev_helps", true)
     ~ give_item("ch9_lev_pistol", 1)
-    “Take this,” he says at the top, holding out a pistol. “I built it myself. I never did work up the nerve to fire it.”
+    “Take this, you need it more than I do,” he says at the top, holding out a pistol. “I built it myself, in case the neighbours ever came to introduce themselves. But I never did work up the nerve to fire it.”
     ~ ch9_take_way("cable")
     ~ add_xp(500)
     -> END
@@ -209,63 +209,63 @@ The car glides up to the platform. Inside there’s plush upholstery and a sign:
     -> again
 }
 A man in pre-war overalls and two scarves drops his soldering iron.
-“A living person!” he says. “Sorry, I mean, the living do come by, but they usually eat rather than say hello. Lev. Engineer. Slept through the end of the world, woken for minor repairs.”
+“A living person!” he says. “Sorry, living things do turn up here, but they usually want to eat me, not say hello. My name’s Lev, I’m an engineer, one of the people who built the Choir. I slept through the end of the world in a pod, and three years ago they woke me for some minor repairs.”
 { gender == "m" && get_flag("ch4_g_called_lev"):
     -> called_lev
 }
 -> hub
 
 = called_lev
-He leans forward suddenly. “Wait. The Zaton node told me Lev had come to see her. A young one. And here I am, old. Was that you she meant?”
-“It was,” you say.
-“Then there’s something in you. She doesn’t make mistakes, she only mixes things up.” Lev wipes his hands. “Sit down. I’m going to teach you. I have to hand this to somebody before I fall asleep again.”
+He leans forward suddenly. “Wait. The Zaton node sent me word that Lev had come to see her, and a young one at that. But I’m Lev, and I’ve been sitting here, old, and I haven’t been anywhere. Was it you she called by my name?”
+“Yes, it was me,” you say.
+“Then there must be something of me in you. She mixes up names and years, but she’s never wrong about people.” Lev wipes his hands. “Sit down, I’m going to teach you. I have to pass on what I know to somebody before I fall asleep again.”
 -> apprentice
 
 = apprentice
 ~ set_flag("ch9_g_apprentice", true)
 ~ set_flag("ch9_lev_helps", true)
 ~ add_xp(400)
-He draws in the snow until dark. Two hands, one body. Power, memory, eyes. By evening you understand half of it and know how to ask about the rest.
-“The split,” he says. “This is where you cut. If your hand shakes, it all burns. Mine shakes. Yours doesn’t.”
+He draws a diagram in the snow until dark: one body with two hands, and in them the power, the memory and the eyes. By evening you understand half of it and know how to ask about the rest.
+“This is called the split,” he says, drawing a line with a twig. “You have to cut right here, exactly between the two hands, and if you flinch, all of it burns at once. My fingers shake these days and yours don’t. So the cutting will be up to you.”
 -> hub
 
 = again
-“Oh, it’s you. Careful, that’s solder.”
+“Oh, it’s you, come in. Just watch your step, there’s hot solder on the floor.”
 -> hub
 
 = hub
 * {not get_flag("ch9_done")} [You built the Choir?]
-    “I built a hospital,” he says. “Three hundred thousand people would wait it out, wake up and go home. Then the phone rang: while they’re at it, let them think. Then: while they’re at it, let them fight. I signed every time. I have good handwriting.”
+    “I thought I was building a hospital,” he says. “Three hundred thousand people would sleep through the war, wake up and go home. Then the phone rang and I was told that since they were asleep anyway, their minds might as well do some thinking. Then it rang again: they might as well do some fighting too. And I signed every time. I have good handwriting.”
     -> hub
 * {gender == "m" && not get_flag("ch9_g_apprentice") && not get_flag("ch9_done")} [Teach me. I pick things up fast. #check: int 7 #lock]
-    He sets you a problem about three pumps and one pipe. You solve it two ways. Lev looks at the second and slowly smiles: “At your age I only found the first.”
+    He sets you a problem about three pumps and one pipe. You solve it two ways. Lev looks at the second and slowly smiles: “At your age I only found the first one, and I was proud of it for a week.”
     -> apprentice
 * {gender == "m" && not get_flag("ch9_g_apprentice") && not get_flag("ch9_done")} [Hand me the iron, I’ll show you. #check: electronics 70 #lock]
     You resolder his board in a minute. Lev silently takes off his second scarf and gives it to you. It appears to be a diploma.
     -> apprentice
 * {gender == "f" && not get_flag("ch9_lev_helps")} [Nata. Do you remember her? She was an operator candidate.]
-    “The girl with the lullaby!” Lev sits down. “She sang, and forty nodes went quiet. I thought, there’s someone I’d hand all this to. And you… hold on. Say something else.”
-    “What should I say?”
-    “That’ll do,” he says, and blows his nose into his scarf for a long time.
+    “Of course I do, the girl with the lullaby!” Lev sits down. “She sang at her test, and all forty nodes went quiet to listen. I thought then that she was the one I’d hand all this over to. And you… hold on a moment. Say something else.”
+    “What do you want me to say?”
+    “Nothing more, that’ll do. You have her voice,” he says, and blows his nose into his scarf for a long time.
     -> hub
 * {not get_flag("ch9_lev_helps") && not get_flag("ch9_done")} [You built it, so you help take it apart. #check: speech 70 #lock]
-    “I knew somebody would say that,” he sighs. “I’ve been rehearsing my answer for three years. It’s yes.”
+    “I always knew that one day somebody would come and say that to me,” he sighs. “For three years I’ve been rehearsing a polite refusal. And now here you are in front of me, and my answer is yes, I’ll help.”
     ~ set_flag("ch9_lev_helps", true)
     -> hub
 * {get_flag("ch9_nest_down") && not get_flag("ch9_winch_ok") && not get_flag("ch9_panel_ok") && get_flag("ch9_lev_on") == 0} [Shall we get the cable car running together?]
-    “I have two hands and there are two things broken,” he says. “But my hands are frozen, so call it one. Where do you want me?”
+    “Let’s! Two things are broken, the winch and the controls, and I have two hands,” he says. “But they’re so frozen you’d better count them as one, so I can only help you with one or the other. Where do you want me?”
     ** [On the winch.]
         ~ set_flag("ch9_lev_on", "winch")
     ** [On the controls.]
         ~ set_flag("ch9_lev_on", "panel")
     --
-    “Right. It’s been a while since anyone told me where to stand.”
+    “Right, on my way! You know, it’s been ages since anyone told me where to stand, and it turns out I’ve missed it.”
     -> hub
 * {not get_flag("ch9_nest_down")} [Does the cable car work?]
-    “It would. But there are… neighbours under the ledge. I say hello, they haven’t answered yet. And there’s the winch. And the controls. So, no.”
+    “It could, but not at the moment. The winch is broken, the controls are stuck, and you can’t get near either of them, because there are… neighbours living under the ledge. Big shaggy ones. I say hello from a distance, but they haven’t answered yet.”
     -> hub
 * {get_flag("ch9_way") != 0 && not get_flag("ch9_key_voice")} [The Regent wants the key frequency.]
-    “The key? The metal one?” Lev waves a hand. “That was for the bosses. I set the frequency myself. My wife’s birthday, in megahertz.” He writes the figures on a scrap. “She laughed. She said a ring would’ve been more romantic.”
+    “Does he mean the metal key?” Lev waves a hand. “That was made for the bosses. All the door needs is the frequency, and I set that myself. It’s my wife’s birthday, in megahertz.” He writes the figures on a scrap and hands it to you. “She laughed at the time and said a ring would’ve been more romantic.”
     ~ set_flag("ch9_key_voice", true)
     -> hub
 + [What have you got to trade?]

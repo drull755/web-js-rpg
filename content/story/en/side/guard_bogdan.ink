@@ -17,11 +17,11 @@ VAR bogdan_inspected = false
     -> ch8_bogdan_after ->
 }
 { bogdan_met:
-    {~Halt, who goes there? Oh, you. Go on.|Keep it down. Long night.|Gate’s here, I’m here. Talk.}
+    {~Halt, who goes there? Oh, it’s you. Go on through, but next time say something first, because I had my finger on the trigger.|Talk if you want, just keep it down. It was a long night, and my head’s like an empty barrel.|The gate’s still here, and so am I. Tell me what you’ve got.}
   - else:
     ~ bogdan_met = true
     A broad-shouldered man with a shotgun slung over his back watches you from the gate’s shadow. The bags under his eyes are the color of a thundercloud.
-    “Bogdan. I answer for the fence. The fence is winning so far, but we’re heading for a draw.”
+    “I’m Bogdan, and I answer for the gate and the fence here. Every night somebody out there tests how strong it is. The fence is winning so far, but we’re heading for a draw.”
 }
 -> hub
 
@@ -29,8 +29,8 @@ VAR bogdan_inspected = false
 + {quest_status("side_bogdan_night") == "none"} [You look like you haven’t slept in a week.]
     -> offer
 + {quest_status("side_bogdan_night") == "active" && not bogdan_tracks_found} [What’s with the gate?]
-    “Raiders come down the north trail, in threes. Thing is, mornings the bolt’s been slid back from inside. Inside, you get me?”
-    “Either meet them on the trail or find who’s letting them in. Whichever’s faster — your call.”
+    “The raiders come down the north trail, always three of them. Thing is, in the mornings I find the bolt slid back from the inside. From the inside, you get me? That means one of our own is letting them in.”
+    “You can meet them on the trail and teach them not to come here. Or look the gate over and find whoever’s opening it for them. The choice is yours, either one suits me.”
     -> hub
 + {quest_status("side_bogdan_night") == "active" && not bogdan_tracks_found && not bogdan_inspected} [Check the bolt and the ground by the gate. #check: per 6]
     ~ bogdan_inspected = true
@@ -38,7 +38,7 @@ VAR bogdan_inspected = false
         Crouching by the bolt, you spot a print in the dust: a sole worn down on the left side. Whoever stood here walks like a sentry who’s done too many night shifts.
         ~ complete_objective("side_bogdan_night", "trace")
         Bogdan comes over and looks at the print.
-        “I’ve seen those before. By the tower.”
+        “I’ve seen that sole before,” he says. “There are tracks just like it all around our lookout tower.”
         -> hub
       - else:
         Dust, cigarette butts, a couple of spent casings. Nothing that says more than “somebody was here.”
@@ -51,36 +51,36 @@ VAR bogdan_inspected = false
 + [What’s the word past the wall?]
     -> rumors
 + [See you. #exit]
-    “Go on. And close the doors behind you.”
+    “Go on, good luck to you. And close the doors behind you. We’ve got enough trouble with that already.”
     -> END
 
 = offer
-“At night they come in from the north. Rust, scavs, who knows. I’m alone on the gate — Kesha up in the tower doesn’t count, he sleeps with his eyes open.”
-“Somebody’s sliding the bolt from inside. Find them — or meet the ones coming in. There’s a reward. Even the dead won’t get up for free around here.”
+“That’s because I haven’t. At night they come at us from the north, the Rust, scavengers, all kinds of trash, and I’m alone on the gate. There’s Kesha up in the lookout tower too, but he doesn’t count. He’s learned to sleep with his eyes open.”
+“And one of our own is opening the bolt for them from inside. Find him, or meet the ones who come down the trail. I’ll pay you for the work. Around here even the dead won’t get up for free.”
 + [I’ll do it.]
     ~ start_quest("side_bogdan_night")
-    “Just no heroics. I don’t need pretty corpses, I need a gate in one piece.”
+    “Then it’s settled. Just no heroics, please. We’ve got plenty of good-looking corpses already, and what I need is a gate in one piece.”
     -> hub
 + [Not my night.]
-    “Well, our nights are long. Change your mind — I’m here.”
+    “That’s your business. The nights are long here, so if you change your mind, you’ll find me in the same place, at the gate.”
     -> hub
 
 = verdict
-“Talk. Facts only. I’m short on facts and shorter on nerves.”
+“Tell me who it is. But give me facts, not guesses, because I’m the one who’ll have to look that person in the eye.”
 You tell him about the tracks. Bogdan says nothing for a while, then breathes out through his nose.
-“Kesha. The kid with the binoculars. I gave him my spare rounds.”
-“And he bragged about it, too.” Bogdan looks away. “Said the Rust promised him a spot at their fire and water with no ration. I thought he was lying.”
+“So it’s Kesha, our lookout. The kid with the binoculars. I gave him my own spare rounds, so he wouldn’t be so scared up there by himself.”
+“And he bragged about it to my face.” Bogdan looks away. “He told me the Rust had promised him a spot at their fire and water with no ration. I thought he was making it up to sound older.”
 + [Throw him out of the Well.]
     ~ bogdan_spared = false
     ~ bogdan_verdict_given = true
-    “Agreed. It’s a shame, but agreed.”
+    “Agreed. Anyone who opens the gate to strangers has no place behind it. I’m sorry for the kid, but I agree.”
     He shoulders the shotgun and heads for the tower.
     -> END
 + [Let him work it off. We’ll need him yet.]
     ~ bogdan_spared = true
     ~ bogdan_verdict_given = true
-    “You sure? Fine. But I won’t take my eyes off that tower.”
-    “And tell him you vouched for him. Let him know he owes you.”
+    “Are you sure? All right, he can stay and work it off. But I’m not taking my eyes off that tower from now on.”
+    “I’ll tell him you vouched for him. Let him know who he owes, and who he’ll be letting down if he ever touches that bolt again.”
     -> END
 + [Let me think.]
     -> hub
@@ -88,20 +88,20 @@ You tell him about the tracks. Bogdan says nothing for a while, then breathes ou
 = aftermath
 { get_flag("side_bogdan_night_outcome"):
   - "raid_repelled":
-    “Those three don’t come anymore, and the bolt’s shut every morning. Guess whoever was opening it took the hint.”
+    “Those three don’t come down the north trail anymore, and the bolt’s shut every morning. Looks like whoever was opening it took the hint too. I never did find out who it was, so now I sleep with one eye open.”
   - "culprit_exposed":
-    “Kesha’s gone. Tower’s empty. Nights are quieter without him, and the days feel guilty.”
+    “Kesha’s gone from the Well, and the tower’s empty. The nights are quieter without him, but in the daytime I look up there and feel guilty.”
   - "culprit_spared":
-    “Kesha’s up in the tower, looking at you like a dog nobody chased off. Make sure he doesn’t let you down.”
+    “Kesha’s back up in the tower, and he looks at you like a dog nobody chased off. He does his job, I’ll give him that. But you’re the one who vouched for him, so make sure he doesn’t let you down.”
   - else:
-    “The gate’s holding.”
+    “The gate’s holding up, and I’m holding on to the gate.”
 }
 -> hub
 
 = rumors
 { shuffle:
-  - “The radio on Rusty’s table whispers at night. He says it’s static. I say it’s the Voice. Rusty changes the subject.”
-  - “Past the north ridge there’s a bunker, they say. A door this big, thick iron. People go in. Fewer come back.”
-  - “The Rust take tribute on the trail. Tribute, toll, tax, call it what you like — it’s always the one without a knife who pays.”
+  - “The radio on Rusty’s table whispers at night. He says it’s static, and I tell him it’s the Voice. After that Rusty always wants to talk about the weather.”
+  - “They say there’s a bunker past the north ridge, with an iron door as thick as my arm. Plenty of people go there, but I’ve let a lot fewer back in through this gate.”
+  - “The Rust take money from people on the trail. One day they call it tribute, the next day a toll, then a tax, but it’s always the one without a knife who pays.”
 }
 -> hub

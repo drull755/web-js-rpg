@@ -9,9 +9,9 @@ import { cssSize, fitCamera, getSafeArea } from '../platform/display';
 import { choose, currentView, deliveryReply, endDialogue, startDialogue, type DialogueChoice, type DialogueView } from '../story';
 import { CrtOverlay, glowShadow } from '../ui/crt';
 import { ChoiceList, type ChoiceRow } from '../ui/dialogue/choiceList';
-import type { PaneLine } from '../ui/dialogue/layout';
+import { layoutParagraphs, type PaneLine } from '../ui/dialogue/layout';
 import { drawPortrait } from '../ui/dialogue/portrait';
-import { TextPane } from '../ui/dialogue/textPane';
+import { paneFit, TextPane } from '../ui/dialogue/textPane';
 import { log, uiEvents } from '../ui/events';
 import { makeMetalTexture, type Rect } from '../ui/metal';
 import { FONT_SIZE, MIN_TOUCH, theme } from '../ui/theme';
@@ -30,6 +30,8 @@ const GAP = 8;
 const PAD = 8;
 /** Высота верхнего окна не меньше: имя + 3–4 строки текста. */
 const MIN_TOP = 116;
+/** Имя собеседника с чертой под ним. */
+const NAME_H = 32;
 
 /** Вариант для списка: «Уйти» в конце разговора — отдельная строка без индекса ink. */
 /** `give` — подпись строки «Отдать: …» или отчёта по квесту этому NPC (не из ink). */
@@ -40,6 +42,7 @@ type Row = { choice?: DialogueChoice; close?: true; give?: string };
  * реплики печатаются (тап допечатывает) и прокручиваются; снизу нумерованные варианты ≥ 48 px
  * с проверками навыков. «Назад» не обрывает разговор: выбирает вариант `#exit`, если он есть,
  * а в конце разговора закрывает окно. Карта и HUD на паузе.
+ * Длинная реплика, которой тесно рядом с вариантами, сначала занимает всё окно; «ОТВЕТИТЬ» открывает варианты.
  * Запуск: `scene.launch('Dialogue', { npcId, knot })`; по закрытии — `storyEvents.dialogueEnded`.
  */
 export class DialogueScene extends Phaser.Scene {
@@ -53,6 +56,10 @@ export class DialogueScene extends Phaser.Scene {
   private list?: ChoiceList;
   private crts: CrtOverlay[] = [];
   private closing = false;
+  /** Длинная реплика показана во всё окно, варианты ещё не открыты. */
+  private reading = false;
+  /** Реплику уже прочитали и открыли варианты. */
+  private read = false;
 
   constructor() {
     super('Dialogue');
@@ -63,6 +70,7 @@ export class DialogueScene extends Phaser.Scene {
     this.view = null;
     this.echo = undefined;
     this.closing = false;
+    this.read = false;
   }
 
   create(): void {
@@ -120,6 +128,7 @@ export class DialogueScene extends Phaser.Scene {
   private back(): void {
     if (!this.view) return this.close();
     if (this.pane?.typing) return this.pane.skip();
+    if (this.reading) return this.openChoices();
     if (this.view.ended) return this.close();
     const exit = this.view.choices.find((c) => c.exit && !c.disabled);
     if (exit) this.pick(exit);
@@ -127,13 +136,22 @@ export class DialogueScene extends Phaser.Scene {
 
   private onKey(ev: KeyboardEvent): void {
     if (ev.key === 'Escape') return this.back();
-    if (ev.key === ' ' || ev.key === 'Enter') return this.pane?.skip();
+    if (ev.key === ' ' || ev.key === 'Enter') return this.reading && !this.pane?.typing ? this.openChoices() : this.pane?.skip();
     const n = Number(ev.key);
     if (Number.isInteger(n) && n >= 1 && n <= 9) this.pickRow(n - 1);
   }
 
+  /** Реплика прочитана: сжать её до верхнего окна и показать варианты. */
+  private openChoices(): void {
+    if (!this.reading) return;
+    this.read = true;
+    this.rebuild(true);
+    this.pane?.toEnd();
+  }
+
   private pickRow(i: number): void {
     if (this.pane?.typing) return this.pane.skip();
+    if (this.reading) return this.openChoices();
     const row = this.rows[i];
     if (!row) return;
     if (row.close) return this.close();
@@ -149,6 +167,7 @@ export class DialogueScene extends Phaser.Scene {
       return;
     }
     this.echo = c.text;
+    this.read = false;
     this.rebuild(false);
   }
 
@@ -165,6 +184,7 @@ export class DialogueScene extends Phaser.Scene {
       return;
     }
     this.echo = echo;
+    this.read = false;
     this.rebuild(false);
   }
 
@@ -224,9 +244,18 @@ export class DialogueScene extends Phaser.Scene {
     this.rows = this.rowsFor(v);
     const inner = box.h - BEZEL * 2;
     const maxRows = Math.max(1, Math.floor((inner - GAP - MIN_TOP - PAD) / MIN_TOUCH));
-    const listRows = Math.min(this.rows.length, maxRows);
+    const paras: PaneLine[] = [];
+    if (this.echo) paras.push({ text: `> ${this.echo}`, tone: 'dim' });
+    for (const line of v.lines) paras.push({ text: line, tone: 'main' });
+    const topFor = (rows: number): number => inner - GAP - rows * MIN_TOUCH - PAD;
+    const portraitFor = (h: number): number => Math.min(72, h - PAD * 2);
+    let listRows = Math.min(this.rows.length, maxRows);
+    // Реплике тесно рядом с вариантами — сначала она одна на всё окно.
+    const fit = paneFit(box.w - BEZEL * 2 - PAD * 3 - portraitFor(topFor(listRows)), topFor(listRows) - PAD * 2 - NAME_H, t('dlg.more'));
+    this.reading = !this.read && listRows > 1 && layoutParagraphs(paras, fit.chars).length > fit.visible;
+    if (this.reading) listRows = 1;
     const bottomH = listRows * MIN_TOUCH + PAD;
-    const topH = inner - GAP - bottomH;
+    const topH = topFor(listRows);
     const top: Rect = { x: BEZEL, y: BEZEL, w: box.w - BEZEL * 2, h: topH };
     const bottom: Rect = { x: BEZEL, y: BEZEL + topH + GAP, w: box.w - BEZEL * 2, h: bottomH };
     makeMetalTexture(this, CASE_TEXTURE, box.w, box.h, { seed: 913, radius: 12, rivets: true, rust: 0.45, wells: [top, bottom] });
@@ -236,7 +265,7 @@ export class DialogueScene extends Phaser.Scene {
     for (const r of [topS, botS]) this.add.rectangle(r.x, r.y, r.w, r.h, p.screen.num).setOrigin(0);
 
     // верх: портрет, имя, реплики
-    const portrait = Math.min(72, topS.h - PAD * 2);
+    const portrait = portraitFor(topS.h);
     // имя из ink (`# speaker:`), иначе из NpcDef — общим узлам вроде generic_villager
     const speaker = v.speaker ?? (v.npcId ? findNpcDef(v.npcId)?.name : undefined);
     drawPortrait(this, topS.x + PAD, topS.y + PAD, portrait, v.portrait ?? v.npcId, speaker);
@@ -245,8 +274,9 @@ export class DialogueScene extends Phaser.Scene {
     const name = (speaker ?? '').toUpperCase();
     glowShadow(makeTermText(this, textX, topS.y + PAD - 2, name, { fontSize: `${FONT_SIZE.large}px`, color: p.bright.css }), p.main.css);
     this.add.rectangle(textX, topS.y + PAD + 26, textW, 1, p.dim.num).setOrigin(0);
-    const paneY = topS.y + PAD + 32;
+    const paneY = topS.y + PAD + NAME_H;
     this.pane = new TextPane(this, textX, paneY, textW, topS.y + topS.h - PAD - paneY, () => this.showChoices(), t('dlg.more'));
+    this.pane.onTap = () => this.openChoices();
 
     // низ: варианты (появляются, когда реплика допечатана)
     this.list = new ChoiceList(this, botS.x + PAD, botS.y + PAD / 2, botS.w - PAD * 2, listRows * MIN_TOUCH, (i) => this.pickRow(i));
@@ -257,13 +287,10 @@ export class DialogueScene extends Phaser.Scene {
       this.crts.push(crt);
     }
 
-    const paras: PaneLine[] = [];
-    if (this.echo) paras.push({ text: `> ${this.echo}`, tone: 'dim' });
-    for (const line of v.lines) paras.push({ text: line, tone: 'main' });
     this.pane.setContent(paras, instant);
   }
 
   private showChoices(): void {
-    this.list?.setRows(this.rows.map((r) => this.toChoiceRow(r)));
+    this.list?.setRows(this.reading ? [{ text: t('dlg.reply') }] : this.rows.map((r) => this.toChoiceRow(r)));
   }
 }

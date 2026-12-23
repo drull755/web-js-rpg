@@ -16,10 +16,10 @@ Somebody has piled a cairn on the ridge. Under the top stone there’s a note, b
     -> escort
 }
 { get_flag("ch9_siege"):
-    They’re coming. It’s too late to leave, and there’s nowhere to go: the gate is behind you.
+    The machines are already coming up the pass. It’s too late to leave, and there’s nowhere to go: the gate is behind you.
     -> siege_hub
 }
-Lights are climbing the switchbacks, steady and evenly spaced. Behind them crawls something the size of a house, and you feel every step it takes through your soles.
+Lights are climbing the switchbacks, steady and evenly spaced: it’s Nabat’s vanguard. Behind them crawls something the size of a house, and you feel every step it takes through your soles.
 -> hub
 
 = hub
@@ -41,7 +41,7 @@ Lights are climbing the switchbacks, steady and evenly spaced. Behind them crawl
 
 = siege_hub
 * {get_flag("ch7_officer_code") && not get_flag("ch9_wave1_down")} [Step onto the ridge and call out Kolyvan’s officer code.]
-    “CLEARANCE ACCEPTED,” the switchbacks answer from a dozen speakers. “FIRST ECHELON: STAND DOWN.”
+    “OFFICER CLEARANCE ACCEPTED,” the switchbacks answer from a dozen speakers. “FIRST ECHELON WILL CEASE ITS ADVANCE AND RETURN TO ITS STARTING POSITIONS.”
     The leading lights stop, think and turn back. The ones behind keep coming: Avalanche’s orders outrank yours.
     ~ set_flag("ch9_wave1_down", true)
     -> END
@@ -49,11 +49,11 @@ Lights are climbing the switchbacks, steady and evenly spaced. Behind them crawl
     -> END
 
 = escort
-Nabat’s machines stand below. They aren’t hiding. They’re waiting for you.
+Nabat’s machines stand below on the switchbacks. They aren’t hiding. They’re waiting for you to lead them to the gate.
 + {get_flag("ch9_council_heard") && not get_flag("ch9_sally")} [Lead them to the gate.]
     ~ set_flag("ch9_sally", true)
     You raise a hand and the rows start moving. Golden figures come out of the gate to meet you: the choir guards. They line up across the road and link arms.
-    “Please,” they say in chorus. “They’re asleep.”
+    “Please, stop here,” they say in chorus. “Three hundred thousand people are asleep behind this gate, and they have done you no harm.”
     -> END
 + {get_flag("ch9_sally")} [Break through the guards. #exit]
     -> END
@@ -68,38 +68,38 @@ Nabat’s machines stand below. They aren’t hiding. They’re waiting for you.
     -> again
 }
 A hut made of sailcloth and stones. A barrel and one eye look out at you.
-“No toll, and I’m not after company,” says the eye. “Axes, armour, liquor. The liquor’s not for sale.”
+“I don’t charge a toll for the pass, and I’m not after company,” says the eye. “I can sell you an axe or some armour. There’s liquor too, but that’s not for sale. I need it myself.”
 -> hub
 
 = again
-“Ah. You again.” The eye warms by half a degree.
+“Ah, it’s you again. Well, since you got here in one piece, tell me what you came for.” The eye warms by half a degree.
 -> hub
 
 = hub
 * [Are you a Drifter?]
-    “Was. Took a caravan by the short road. It turned out very short.” He goes quiet. “Since then I’ve stood here telling people where the long one is.”
+    “I was, once. Then I took a caravan by the short road, and that’s where the road ended for everyone who followed me.” He goes quiet. “Since then I’ve stood on this pass and pointed people to the long one. That one at least gets you there.”
     { rep("drifters") >= 30:
         “Sayan was asking after you down there,” you say. The Hermit spends a long time wiping a barrel that’s already clean.
     }
     -> hub
 * {quest_status("ch9_side_hermit") == "none"} [Machines will be coming through here soon. Leave.]
-    “They already do. Scouts. Three of them, closer every night.” He nods at fresh scratches on the rock. “I’m not leaving. Someone has to tell people about the long road. Want to help, help. If not, buy an axe and move on.”
+    “They’re already here: three of Nabat’s scouts, and every night they get closer to the hut.” He nods at fresh scratches on the rock. “But I’m not leaving, because somebody has to show people the long road. If you want to help, help me fight them off. If you don’t, buy an axe and be on your way.”
     ** [I’ll help. Where are they?]
         ~ start_quest("ch9_side_hermit")
         ~ set_flag("ch9_hermit_raid", true)
-        “Right there,” he says, and puts out the lamp.
+        “Right there, behind that rock. They’re here already,” he says, and puts out the lamp.
         -> END
     ** [That’s your war.]
-        “Like everything else,” he agrees.
+        “It’s mine, like everything else on this pass,” he agrees. “I never really thought you’d stay.”
         -> hub
 * {get_flag("ch9_hermit_raid") && not get_flag("ch9_hermit_saved") && ch9_with_nabat()} [(To the machines) Leave this post alone. That’s an order.]
     Three shadows on the ridge freeze and walk away. The Hermit isn’t looking at them. He’s looking at you.
-    “So that’s how it is,” he says. “Well. Thanks for that much.”
+    “So that’s how it is. They take orders from you,” he says. “I don’t want to know what you paid for that. But they’ve left me alone, and I thank you for it.”
     ~ set_flag("ch9_hermit_saved", true)
     -> hub
 * {get_flag("ch9_hermit_saved") && quest_status("ch9_side_hermit") == "active"} [They won’t be coming back.]
     He comes all the way out of the hut, for the first time in a year by the look of it. He walks around the wreckage and kicks a piece.
-    “All right,” he says. “You can have the armour at an honest price. Three thousand and not a token less: I’ve got my pride.”
+    “All right then, you can have the thermal armour at an honest price,” he says. “Three thousand and not a token less: it’s worth that much, and I’ve still got my pride.”
     ~ set_flag("ch9_hermit_friend", true)
     ~ add_rep("drifters", 5)
     ~ complete_quest("ch9_side_hermit", "saved")
@@ -108,7 +108,7 @@ A hut made of sailcloth and stones. A barrel and one eye look out at you.
     ~ take_money(3000)
     ~ give_item("ch9_thermal_armor", 1)
     ~ set_flag("ch9_hermit_armor", true)
-    “Wear it well. It’s warm. I’ve cried in it.”
+    “Wear it in good health. It’s so warm you can even cry in it in a hard frost. I’ve tested that.”
     -> hub
 + [Show me your goods.]
     ~ start_trade("ch9_hermit")
@@ -136,14 +136,14 @@ A hut made of sailcloth and stones. A barrel and one eye look out at you.
     -> END
 }
 { n:
-    - 1: A woman made of light stands a metre above the snow. “Mum, I’m home,” she tells a door that isn’t there. “Mum, I’m home. Mum…”
-    - 2: A boy glows inside the ice. He’s showing someone a fish. “This big! No, this big!” There’s no fish. He’s happy.
-    - 3: A man with flowers waits on the cable car platform. He checks his watch, straightens the bouquet and checks his watch again. “She’s late,” he tells you. “She’s always late.”
+    - 1: A woman made of light stands a metre above the snow. “Mum, I’m home, open up,” she tells a door that isn’t there. “Mum, it’s me, I’m home now. Mum…”
+    - 2: A boy glows inside the ice, holding his hands apart to show someone the fish he caught. “It was this big! No, even bigger, this big!” There’s no fish, but he’s happy.
+    - 3: A man with flowers waits on the cable car platform. He checks his watch, straightens the bouquet and checks his watch again. “She’s late again,” he tells you. “She’s always late, but she always comes.”
     - 4: A soldier stands by the wall, reading aloud from someone else’s list. When he gets to the end he blushes and starts again.
-    - else: Behind the tents someone unseen is baking bread. There’s no smell, but your mouth waters. “Careful, it’s hot,” says the empty air.
+    - else: Behind the tents someone unseen is baking bread. There’s no smell, but your mouth waters. “Careful, don’t burn yourself, it’s still hot,” says the empty air.
 }
 { get_flag("ch8_voice_stance") == "reject":
-    Then the figure turns to you, and its voice is different: “Wake us.”
+    Then the figure turns to you, and its voice changes, as if many were speaking at once: “Wake us. We’ve been dreaming the same dream for too long.”
 }
 { quest_status("ch9_side_echoes") == "none":
     ~ start_quest("ch9_side_echoes")
@@ -170,12 +170,12 @@ A hut made of sailcloth and stones. A barrel and one eye look out at you.
 ~ give_item("ch9_echo_record", 1)
 ~ add_xp(120)
 { get_flag("ch9_echo_count") >= 5:
-    The fifth recording joins the others and they begin to sound together. It isn’t words. It’s a chord.
+    The fifth recording joins the others and they begin to sound together. You can’t make out words any more: five strangers’ dreams have become one chord.
     Something clicks in the rock nearby, and a tray slides out of a niche you’d taken for a crack. On it lies a blade as thin as a tuning fork. It sings when you touch it.
     { get_flag("ch8_voice_stance") == "reject":
-        “It’s the only sharp thing we have,” says the chord. “Cut it. Wake us.”
+        “This blade is the only sharp thing we have,” says the chord. “Use it to cut whatever keeps us asleep, and wake us.”
       - else:
-        “Thank you for listening,” says the chord, and scatters into three hundred thousand voices.
+        “Thank you for listening to our dreams to the end,” says the chord. “Take this blade from all of us.” Then it scatters into three hundred thousand voices.
     }
     ~ take_item("ch9_echo_record", 5)
     ~ give_item("ch9_choir_blade", 1)

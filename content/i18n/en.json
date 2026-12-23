@@ -481,6 +481,7 @@
   "dlg.checkFail": "too low",
   "dlg.checkRisk": "risky",
   "dlg.more": "▼ more",
+  "dlg.reply": "[REPLY]",
   "dlg.error": "The talk broke off: dialogue error.",
   "story.log.itemGot": "Received: {item} ×{n}",
   "story.log.itemLost": "Handed over: {item} ×{n}",

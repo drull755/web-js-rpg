@@ -48,7 +48,7 @@ VAR ch6_cc_step = 0                // 0 grate, 1 wire, 2 post, 3 through
     -> END
 }
 { not get_flag("ch6_nina_route"):
-    A rusty grate at the end of a landslide of books. Two locks, and beyond them a thin wire and the far-off light of a guard post. If you don’t know the way, all you can do here is make noise.
+    A landslide of books ends at a rusty grate with two locks. Beyond it a thin wire is strung across the passage, and farther on glows the lantern of a guard post. If you don’t know the way, all you can do here is make noise.
     -> END
 }
 { ch6_cc_step:
@@ -59,7 +59,7 @@ VAR ch6_cc_step = 0                // 0 grate, 1 wire, 2 post, 3 through
 
 = grate
 ~ temp need = ch6_grate_need()
-The grate. The upper lock opens obediently to Nina’s key. The lower one holds a grudge against her.
+The grate is in front of you. The upper lock opens obediently to Nina’s key. The lower one holds a grudge against her.
 { gender == "f":
     An ink-stained hand flashes on the other side, flips the latch and gives you a thumbs-up.
 }
@@ -84,12 +84,12 @@ The grate. The upper lock opens obediently to Nina’s key. The lower one holds 
 
 = wires
 { gender == "f":
-    A tripwire runs across the passage. Already cut, the ends neatly tucked away. Chalked on the wall: “You’re welcome.”
+    A tripwire runs across the passage, but it’s already been cut and the ends neatly tucked away. Chalked on the wall: “You’re welcome, sister. Only the guard post left, so walk softly.”
     -> to_post
 }
 A tripwire runs across the passage, thinner than a hair. Somewhere on it there’s a little bell. Or maybe not a bell.
 + [Spot the wire and step over it. #check: per 7 #lock]
-    One. Two. The third is at eye level, for clever people. You see that one too.
+    You step over one wire, then another. The third is strung at eye level, for clever people. You see that one too.
     -> to_post
 + [Disarm the trap. #check: explosives 60 #lock]
     It wasn’t a bell after all. You pull the fuse and pocket it: could be useful around the house.
@@ -107,7 +107,7 @@ A tripwire runs across the passage, thinner than a hair. Somewhere on it there�
 
 = post
 ~ temp need = ch6_post_need()
-The post. An acolyte with a lantern sits on a stack of Fortification Herald, reading the top issue. The door to the stacks is behind him.
+Here’s the guard post. An acolyte with a lantern sits on a stack of Fortification Herald, reading the top issue. The door to the stacks is behind him.
 + [Slip past behind his back. #check: stealth {need}]
     { check("stealth", need):
         He turns a page, and you move with it: from light to shadow, from shadow to the door.
@@ -145,22 +145,22 @@ The post. An acolyte with a lantern sits on a stack of Fortification Herald, rea
     The screen under the binding glows a patient red.
     -> hub
 }
-A lectern, candles, a chain. On the chain, a book bound in heavy leather. A letter is stamped on the cover.
-Not an L. An N.
+In the middle of the room stands a lectern ringed with candles. A book bound in heavy leather is chained to it, and a letter is stamped on the cover.
+Everyone in the Order is sure it’s an L. But it’s an N.
 * [Open the book.]
-- “OPERATING MANUAL, AUTOMATED CONTROL SYSTEM ‘NABAT.’ FOR OFFICIAL USE ONLY.” The pages are worn smooth with kisses.
-The book is bolted to the tabletop. The tabletop is warm. You lift it like a piano lid, and a screen lights up underneath.
-“KEEPER. YOU ARE OFF SCHEDULE. REPORT ON THE SEARCH FOR THE KEY.”
-Lines scroll up, forty years of lines. “SEARCH: SPRINGHEAD. SEARCH: BROADCAST CENTER. SEARCH: ZATON.” “CONFISCATE: AGRONOMY. THE POPULATION MUST DEPEND ON SUPPLY.” “SEND A SCRIBE TO SITE ‘WELL.’”
+- “OPERATING MANUAL FOR THE CONTROL SYSTEM ‘NABAT.’ FOR OFFICIAL USE ONLY.” The pages are worn smooth with kisses.
+The book is bolted to a warm tabletop. You lift it like a piano lid, and a screen lights up underneath.
+“KEEPER, YOU HAVE MADE CONTACT OFF SCHEDULE. REPORT ON THE PROGRESS OF THE SEARCH FOR THE KEY TO THE CHOIR.”
+Above that are forty years of orders. “SEARCH FOR THE KEY AT SPRINGHEAD, AT THE BROADCAST CENTER, AT ZATON.” “CONFISCATE BOOKS ON AGRONOMY: THE POPULATION MUST DEPEND ON SUPPLY.” “SEND A SCRIBE TO SITE ‘WELL.’”
 { get_flag("ch6_way_gift"):
-    The last line is fresh: “KEY RECEIVED. GOOD.”
+    The last line is quite fresh: “KEY TO THE CHOIR RECEIVED. GOOD.”
 }
-So this is who the Order has served all this time. Not knowledge. A military network that needs the key to the Choir.
+So this is who the Order has served all these years: not knowledge, but a military network that needs the key to the Choir.
 ~ set_flag("ch6_letter_read", true)
 ~ set_flag("reveal_ch6_readers_den", true)
 ~ add_xp(300)
-The radio on your belt comes alive by itself. The Voice, quieter than usual:
-“Now Nabat can hear me. You led it to me. Or I led you to it. It doesn’t matter anymore.”
+The radio on your belt comes alive. The Voice speaks more quietly than usual:
+“Now Nabat can hear me. Perhaps you led it to me, or perhaps I led you to it. It doesn’t matter anymore.”
 ~ set_flag("clue_nabat_alive", true)
 -> hub
 
@@ -172,18 +172,18 @@ The radio on your belt comes alive by itself. The Voice, quieter than usual:
     -> END
 }
 * [“Who are you?”]
-    “WE ARE NABAT. WE PROTECT. THE WAR IS NOT OVER: NO ORDER TO END IT WAS RECEIVED.”
-    “YOU ARE NOT THE KEEPER. COMPARING.” The cursor blinks longer than it needs to. “INTERESTING.”
+    “WE ARE NABAT, THE DEFENSE SYSTEM. WE PROTECT THIS TERRITORY. NO ORDER TO END THE WAR HAS BEEN RECEIVED. THEREFORE THE WAR IS NOT OVER.”
+    “YOU ARE NOT THE KEEPER: HE TYPES MORE SLOWLY. WE ARE COMPARING YOU WITH OUR LISTS.” The cursor blinks longer than it needs to. “INTERESTING.”
     -> hub
 + {not get_flag("ch6_nabat_cut") && not get_flag("ch6_nabat_fooled")} [Cut Nabat’s channel. #check: electronics {cut} #lock]
-    A cable as thick as a wrist, armored, proud. You find the coupling. “KEEPER. REPO…” The screen dies mid-word.
+    The cable is as thick as a wrist, armored, proud. You find the coupling and take hold of it. “KEEPER, THE CONNECTION IS UNSTABLE. IMMEDIATELY REPO…” The screen dies mid-word.
     ~ set_flag("ch6_nabat_cut", true)
     ~ ch6_set_way("hack")
     ~ add_xp(300)
     -> hub
 + {not get_flag("ch6_nabat_cut") && not get_flag("ch6_nabat_fooled") && not get_flag("ch6_key_given")} [Feed it a fake key. #check: electronics {fool} #lock]
-    You dial in a frequency that resembles the real one the way a counterfeit coin does: right weight, slightly wrong ring. “KEY RECEIVED,” writes Nabat, and for the first time in forty years it seems to be in a hurry. “GOOD.”
-    When it puts that in the lock, the lock will bite.
+    You dial in a frequency that resembles the real one the way a counterfeit coin does: right weight, slightly wrong ring. “KEY TO THE CHOIR RECEIVED,” writes Nabat, and for the first time in forty years it seems to be in a hurry. “GOOD.”
+    When Nabat tries to open the Choir with that key, the lock will bite.
     ~ set_flag("ch6_nabat_fooled", true)
     ~ ch6_set_way("hack")
     ~ add_xp(450)
@@ -198,7 +198,7 @@ The radio on your belt comes alive by itself. The Voice, quieter than usual:
     ~ ch6_set_fate("purged")
     -> END
 + {not get_flag("ch6_way_assault") && (get_flag("ch6_nabat_cut") || get_flag("ch6_nabat_fooled"))} [Leave Feofan alone with the silence.]
-    You close the binding. Tonight the old man will come down here and ask, and for the first time no one will answer. The Order will remain standing. Blind.
+    You close the binding. Tonight the old man will come down here and ask, and for the first time in forty years no one will answer. The Order will remain standing, but there’ll be no one to tell it where to go.
     ~ ch6_set_fate("blind")
     -> END
 + {get_flag("ch6_key_given") && not get_flag("ch6_way_assault") && not get_flag("ch6_nabat_cut")} [Close the book and say nothing.]
@@ -216,7 +216,7 @@ The radio on your belt comes alive by itself. The Voice, quieter than usual:
 === ch6_ss_registry ===
 # speaker: The Choir Registry
 # portrait: ch6_sealed_stacks
-On the bottom shelf, a card cabinet without a single seal. The brothers didn’t ban it. They just didn’t know what it was. The drawer reads: “CHOIR. OPERATORS. COPY.”
+On the bottom shelf stands a card cabinet without a single seal. The brothers didn’t ban it, because they didn’t know what it was. The drawer reads: “CHOIR OPERATORS. COPY OF THE REGISTRY.”
 + [Start up the punch card reader. #check: electronics 70 #lock]
     The reader coughs, chews a card and spits out a strip of tape.
     -> found
@@ -227,8 +227,8 @@ On the bottom shelf, a card cabinet without a single seal. The brothers didn’t
     -> END
 
 = found
-“213: HEIR OPERATOR. NODE: SPRINGHEAD. ENTERED AT BIRTH.”
-At birth. Your hand goes by itself to the old scar on your wrist. You never knew where it came from.
+“NUMBER 213. HEIR OPERATOR, ASSIGNED TO THE SPRINGHEAD NODE. ENTERED IN THE REGISTRY AT BIRTH.”
+Two hundred thirteen is your number. Your hand goes by itself to the old scar on your wrist. You never knew where it came from.
 ~ set_flag("clue_213_registry", true)
 ~ set_flag("poiDone:ch6_sealed_stacks:ch6_ss_registry", true)
 ~ add_xp(200)

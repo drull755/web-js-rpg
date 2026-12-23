@@ -34,7 +34,7 @@ At the foot of the tower: a tire fire and three scavengers. The boss, a wheezing
         -> climb
       - else:
         A tin can clanks under your boot and gives you away. The laughter cuts off.
-        “Well, well. Dinner came to us.”
+        “Well, look at that, boys. Dinner came to us, and we didn’t even have to chase it!”
         -> fight
     }
 * [Walk up openly and talk terms. #check: speech 50 #lock]
@@ -42,7 +42,7 @@ At the foot of the tower: a tire fire and three scavengers. The boss, a wheezing
 * {money() >= 30} [Offer them thirty tokens to stay out of your way.]
     ~ take_money(30)
     Wheezer bites the token, as if that would tell him anything.
-    “Climb wherever you like. But if you fall, your gear’s ours. That’s the rule.”
+    “Go ahead and climb your tower, if you’re tired of living. But if you fall off it, your gear belongs to us. That’s the rule here.”
     ~ set_flag("act1_tower_talked", true)
     -> climb
 * [Settle it by force.]
@@ -52,16 +52,16 @@ At the foot of the tower: a tire fire and three scavengers. The boss, a wheezing
     -> END
 
 = talk
-“Hold it. Who are you?” Wheezer raises a sawed-off, without much enthusiasm.
-“I need the antenna up top. You don’t. I climb up, twist some metal, and leave. You keep your dinner and stay free of holes.”
+“Hold it! Who are you, and what do you want at our tower?” Wheezer raises a sawed-off, without much enthusiasm.
+“I need the antenna up top, and it’s no use to you at all. I’ll climb up, twist some metal, and leave. You’ll keep your dinner, and nobody gets any extra holes in his hide.”
 He thinks. You can see it: the gas mask puffs up and sags.
-“…Something hums up there. At night. Shut it up and you can climb.”
+“There’s something up there that hums all night and won’t let us sleep. If you can shut it up, go on and climb. We won’t touch you.”
 ~ set_flag("act1_tower_talked", true)
 -> climb
 
 = fight
 ~ set_flag("act1_tower_hostile", true)
-“Get {g("him", "her")}!” The scavengers grab pipes and sawed-offs. The talking is over.
+“Get {g("him", "her")} before {g("he", "she")} makes it up the tower!” The scavengers grab pipes and sawed-offs. The talking is over.
 (Clear out the scavengers at the tower, then come back to the antenna.)
 -> END
 
@@ -110,7 +110,7 @@ The antenna faces northeast. Now Vik can take his bearing. All that’s left is 
     ~ set_flag("poiDone:radio_tower:act1_tower_antenna", true)
 }
 The box has fresh grease on it, and inside, under the lid: brand-new power cells stamped with the Rust’s mark and a swollen logbook wrapped in oilcloth.
-“Relay power cells replaced. M.” Entry after entry, every season, in a bookkeeper’s hand: neat, pressed hard. The last one is six weeks old.
+“Relay power cells replaced. M.” There are dozens of entries like it, one for every season, all in the same hand: neat, pressed hard, like a bookkeeper’s. The last one is six weeks old.
 Someone from around here has been climbing up for twenty years to make the Voice louder.
 { get_flag("act1_antenna_fixed"):
     -> climb_extra
@@ -159,7 +159,7 @@ A round blast door set into the hillside, a peeling stencil on it: “SPRINGHEAD
 ~ set_flag("act1_bunker_open", true)
 ~ set_flag("poiDone:signal_bunker:act1_bunker_door", true)
 The blast door rolls aside. Inside, lamps come on, one after another, deeper and deeper, as if someone has been expecting guests for a long time.
-“Welcome to Springhead shelter,” the speaker says in the same even voice. “Please proceed to the reception area.”
+“Welcome to Springhead shelter,” the speaker says in the same even voice. “The door is open and you are safe now. Please proceed to the reception area.”
 -> END
 
 === act1_bunker_security ===
@@ -170,13 +170,13 @@ The blast door rolls aside. Inside, lamps come on, one after another, deeper and
     -> END
 }
 In a niche by the airlock: a security console. Oily keyboard, a screen with burned-in lines.
-“SECURITY: ACTIVE. WARDEN-1: PATROL, RECEPTION HALL. PERIMETER TURRETS: ON DUTY.”
+“BUNKER SECURITY IS ON. WARDEN-1 IS PATROLLING THE RECEPTION HALL. PERIMETER TURRETS ARE ON DUTY AND WILL FIRE ON INTRUDERS.”
 Somewhere deep in the hill, something big shifts its weight.
 -> security_hub
 
 = security_hub
 * [Put the Warden into maintenance mode. #check: electronics 55 #lock]
-    Menu, another menu, password “0000”: prewar engineers were people too. “WARDEN-1: MAINTENANCE. RETURNING TO CHARGE.”
+    Menu, another menu, password “0000”: prewar engineers were people too. “WARDEN-1 HAS BEEN PLACED IN MAINTENANCE MODE AND IS RETURNING TO CHARGE.”
     A hum from the depths, a clang, then silence. The Warden has backed into its niche and killed its floodlight.
     ~ set_flag("act1_warden_offline", true)
     ~ add_xp(450)
@@ -213,8 +213,8 @@ Somewhere deep in the hill, something big shifts its weight.
 ~ clue_bunker_note = true
 ~ set_flag("poiDone:signal_bunker:act1_bunker_note", true)
 Behind the airlock console, under a can full of cigarette butts: a folded notebook page. The handwriting is neat, a bookkeeper’s, pressed hard.
-“One more season. Cells replaced, relay greased. The quota is being met. The water flows.”
-“Forgive me, Nata. Every time I tell myself you’re only sleeping.”
+“Another season has gone by. I’ve replaced the power cells and greased the relay on the tower. The station says the quota is being met, and the water is flowing to the Well.”
+“Forgive me, Nata. Every time I come here, I tell myself that you’re only sleeping.”
 “M.”
 -> END
 
@@ -234,12 +234,12 @@ The reception hall. Rows of frosted pods. The terminal blinks its cursor patient
 = reveal
 The reception hall is long as a bread line. Along the walls: pods, hundreds of pods, frosted over from the inside. In some of them you can make out faces.
 The terminal in the middle of the hall comes alive on its own, as if it has wanted to talk to someone for a long time.
-“SPRINGHEAD ALERT AND WATER SUPPLY STATION. MODE: RECEIVING POPULATION. ADMITTED: 212.”
-“STATUS OF ADMITTED: PRESERVATION.”
-“WATER SUPPLY QUOTA FOR SITE WELL-1: BEING MET.”
-“LAST RELAY MAINTENANCE: OPERATOR WELL-1, 41 DAYS AGO.”
-Well-1. Two hundred and twelve people under frost, and water that hasn’t run dry in forty years.
-The Voice isn’t a person. The Voice is bait. And someone in the Well has been bringing it batteries for twenty years.
+“SPRINGHEAD ALERT AND WATER SUPPLY STATION IS OPERATING IN POPULATION RECEPTION MODE. TOTAL ADMITTED: 212 PEOPLE.”
+“ALL ADMITTED PERSONS HAVE BEEN PLACED IN PODS. THEIR STATUS: PRESERVATION.”
+“THE RECEPTION QUOTA IS BEING MET, SO WATER IS SUPPLIED TO SITE WELL-1 IN FULL.”
+“THE LAST MAINTENANCE OF THE TOWER RELAY WAS PERFORMED BY OPERATOR WELL-1 41 DAYS AGO.”
+“Well-1” is your settlement. Two hundred and twelve people lie here under frost, and in return it gets water that hasn’t run dry in forty years.
+The Voice isn’t a person, it’s bait. And for twenty years someone in the Well has been carrying batteries up the tower for it.
 { attr("int") >= 6 || skill("electronics") >= 40:
     Below, in small type, a line the terminal doesn’t read aloud: “REGISTER OF ADMITTED: 212. OPERATORS: 1 (ACTIVE: HEIR OPERATOR, NUMBER 213).”
     ~ set_flag("clue_213", true)
@@ -250,13 +250,13 @@ The Voice isn’t a person. The Voice is bait. And someone in the Well has been 
 = core_hub
 * [Shut down the transmitter. #check: electronics 50 #lock]
     You find the menu line “BROADCAST: ON” and switch it to “OFF”. The terminal thinks.
-    “WARNING. ENDING BROADCAST WILL REDUCE POPULATION INFLOW. WATER SUPPLY QUOTA WILL BE REVISED.”
+    “WARNING. WITHOUT THE BROADCAST, PEOPLE WILL STOP COMING TO THE STATION. THE WATER SUPPLY QUOTA FOR SITE WELL-1 WILL BE REVISED.”
     Somewhere up top, twelve kilometers away, Vik pulls off his headphones at the sudden silence.
     ~ set_flag("act1_voice_off", true)
     ~ add_rep("voice", -10)
     -> core_hub
 * [Copy the station’s memory to a drive.]
-    The terminal spits a dusty drive into the tray without argument. “LOG COPY. ACCESS: OPERATOR.” Apparently you’ve already been signed up as an operator.
+    The terminal spits a dusty drive into the tray without argument. “A COPY OF THE STATION LOGS HAS BEEN ISSUED TO THE OPERATOR.” Apparently you’ve already been signed up as an operator.
     ~ set_flag("act1_order_data", true)
     -> core_hub
 * [Check the nearest pod. #check: medicine 50]

@@ -98,12 +98,12 @@
 # portrait: ch4_zaton_station
 ~ ch4_begin()
 { ch4_fated():
-    The airlock stands open. There’s nothing left to decide here.
+    The airlock stands open. The station’s fate is settled, and there’s nothing left to do here.
     ~ set_flag("poiDone:ch4_zaton_station:ch4_zs_airlock", true)
     -> END
 }
-The round dome has sunk into the water up to its windows. Past the inner door it’s dark, and something is walking in there. Slowly, wading. A lot of feet.
-Water stains down the wall, and lettering under them: “ZATON-12. WIPE YOUR FEET.”
+The round dome has sunk into the water up to its windows. Past the inner door it’s dark, and someone is walking in there, slowly, wading. By the sound of the splashing, there are a lot of feet.
+Water stains run down the wall, and there’s lettering under them: “ZATON-12. WIPE YOUR FEET.”
 { ch4_inside():
     The way to the pod hall is already open.
 }
@@ -117,15 +117,15 @@ Water stains down the wall, and lettering under them: “ZATON-12. WIPE YOUR FEE
     (The nest is in the reactor. Kill the Brood and the pipes will clear on their own.)
     -> END
 + {get_flag("ch4_wake_agreed") && not get_flag("ch4_way_wake")} [Let Sabina and her orderlies in.]
-    Sabina goes first, waist-deep, a flashlight in her teeth and her bag above her head. To the drowned she says “excuse me.” They step aside.
-    “Don’t look at them, look at your feet. The pod hall’s up top, still dry. You fix the pumps while I set up.”
+    Sabina goes first, waist-deep, a flashlight in her teeth and her bag above her head. To the drowned she says “excuse me,” and they step aside.
+    “Don’t look at them, look at your feet, and they’ll leave you alone. The pod hall is up top, and it’s still dry. You fix the pumps so the water doesn’t rise, and I’ll lay out my instruments and get the first batch ready.”
     ~ ch4_take_way("wake")
     -> END
 + {get_flag("ch4_pump_deal") != 0 && not get_flag("ch4_way_rust_pumps")} [Signal the pump barge.]
     { get_flag("ch4_pump_deal") == "rust":
-        Vera’s barge squeezes in through the break in the dome. Two diesels on deck, and chained to them a man with a wrench. He waves with his free hand.
+        Vera’s barge squeezes in through the break in the dome. There are two diesels on deck, and chained to them a man with a wrench. He waves with his free hand.
       - else:
-        Reed’s raft slides out of the reeds. Two diesels aboard, stolen so recently they still wear someone else’s tags.
+        Reed’s raft slides out of the reeds. It carries two diesels, stolen so recently they still wear someone else’s tags.
     }
     The loaders throw hoses into the airlock and pry the door open with crowbars. The way to the hall is open.
     ~ ch4_take_way("rust_pumps")
@@ -143,16 +143,16 @@ Water stains down the wall, and lettering under them: “ZATON-12. WIPE YOUR FEE
     -> after
 }
 { get_flag("ch4_node_yielded"):
-    The screen warms like a stove. “{g("Grandson", "Granddaughter")}. Got your feet wet? I left a light on for you, see?”
+    The screen warms like a stove. “{g("Grandson", "Granddaughter")}, is that you? You’ve got your feet wet again, I can hear you squelching. Come here, I’ve left a light on in the corridor so you won’t trip.”
     -> hub
 }
 { get_flag("ch4_node_met"):
-    {~The speaker sighs. “Who’s that walking about? What year is it now? Don’t tell me, it’ll come to me.”|“Hush. Row three has only just dropped off.”|The static folds into a tune. The node is singing to itself and takes a while to notice you.}
+    {~The speaker sighs. “Who’s that walking about in the dark? And what year is it now? No, don’t tell me, it’ll come to me, I’m not that old yet.”|“Hush, don’t stomp, please. My row three has only just dropped off, and they’re light sleepers.”|The static folds into a tune. The node is singing to itself and takes a while to notice you.}
     -> hub
 }
 ~ set_flag("ch4_node_met", true)
 A screen hangs on a bracket by the airlock. Green ripples crawl across it, and from the speakers, from every side at once, an old woman’s voice is humming a lullaby. On the second verse it stumbles and starts over.
-“Hush-a-bye, my dears… Oh. Who’s this? Let me have a look. There’s water in my eyes, I can’t see a thing.”
+“Hush-a-bye, my dears… Oh, who’s this come to see us? Step a little closer and let me have a look at you. The water got into my cameras, so I can hardly see a thing these days.”
 { gender == "f":
     -> nata
   - else:
@@ -160,16 +160,16 @@ A screen hangs on a bracket by the airlock. Green ripples crawl across it, and f
 }
 
 = nata
-“Nata? My girl! But you’d gone. With your belly out to here, on the boat, and I gave you a blanket…” The voice trembles. “You came back. And where’s the little one?”
+“Nata? My girl, is it really you? But you left me on that boat, with your belly out to here, and I gave you a blanket for the road…” The voice trembles. “You came back after all. But where’s the little one? Why are you alone?”
 + [Play along: “I’m back, Mother.” #check: speech 55 #lock]
     -> play_nata
 + [Tell the truth: “I’m not Nata.”]
-    “Not Nata…” The ripples on the screen freeze. “But those are her hands. Well, if you’re not Nata, you’re not Nata. You’re all somebody’s daughters.”
+    “Not Nata, you say…” The ripples on the screen freeze. “But those are her hands exactly. Well, if you’re not Nata, you’re not Nata, an old woman can make a mistake. Every girl who comes here is somebody’s daughter, and you all need feeding and putting to bed.”
     -> hub
 
 = play_nata
-You tell her that you came back. That the boat made it. That the little one grew up.
-“Grew up, did she. A girl. And here I thought they took the child to the wastes, to the tower, to some strange fellow…” The speaker clicks. “Sing with me. You used to sing. I’ve gone and lost the words.”
+You tell her that you came back, that the boat made it to shore, and that the little one grew up long ago.
+“Grew up, did she? So it was a girl. And here they told me the baby was taken off to the wastes, to the tower, to some strange fellow, and I was so afraid for you both…” The speaker clicks. “Sing with me, my girl, the way you used to. I’ve gone and lost the words, and I can’t get to the end on my own.”
 You sing. You don’t know the words, but somehow your tongue finds them. On the third line a chill runs down your back: you could keep going.
 ~ set_flag("ch4_g_played_nata", true)
 ~ set_flag("clue_heir_cradle", true)
@@ -180,72 +180,72 @@ You sing. You don’t know the words, but somehow your tongue finds them. On the
     ~ set_flag("ch4_lullaby_sung", true)
     ~ complete_quest("ch4_side_lullaby", "sung")
 }
-“There now. There’s a good girl. Take the keys, my dear. Pumps, doors, take it all. I’m tired of holding on.”
+“There’s a good girl, and thank you. Now take the keys, my dear: the pumps, the doors, the lights, let it all be yours. I’ve been holding this station up for forty years, and I’m very tired.”
 -> hub
 
 = lev
-“Lyova? Lyovushka, have you come to fix it?” A photograph surfaces on the screen: a crew in hard hats, and at the edge a young man who could be your brother. “You promised that valve would hold forty years. And forty years it held, not a day more.”
+“Lyova? Lyovushka, have you come to fix it?” A photograph surfaces on the screen: a crew in hard hats, and at the edge an engineer who could be your brother. “When you were building me, you promised the main valve would hold for forty years. And forty years it held, not a day more, and now I’m leaking everywhere.”
 + [Say you’re Lev. “It’s me. Show me what’s leaking.” #check: speech 50]
     { check("speech", 50):
-        “I knew you’d come! You’ll need a pass. The old one’s dead, I’ll write you a new one.” Inside the wall the locks click open, one after another.
-        “I’ve unlocked the emergency drain in the vents. And I’ll label the pumps for you: you always did mix up the blue line and the red.”
+        “I knew you’d come, you always did have a conscience! But you’ll need a pass. The old one doesn’t work anymore, so I’ll write you a new one this minute.” Inside the wall the locks click open, one after another.
+        “There, I’ve unlocked the emergency drain in the vents for you, so the wheel will turn easily now. And I’ll label the lines on the pumps, because you always did mix up the blue one and the red one.”
         ~ set_flag("ch4_g_called_lev", true)
       - else:
-        “Lyova would have asked which line, blue or red.” The voice cools by one degree. “You aren’t Lyova. Why would you lie to an old woman?”
+        “The real Lyova would have asked first thing which line was leaking, the blue or the red.” The voice cools by one degree. “You aren’t Lyova. I’m old and I don’t see well, but why would you lie to me?”
         ~ set_flag("ch4_lev_exposed", true)
     }
     -> hub
 + [Tell the truth: “I’m not Lev.”]
-    “Not Lyova? You look like him. He stood just like that, hands in his pockets, and lied that everything would be fine.”
+    “Not Lyova? You do look like him, especially when you keep quiet. He stood just like that, hands in his pockets, and lied to me that nothing would leak and everything would be fine.”
     -> hub
 
 = hub
 + {not get_flag("ch4_node_yielded")} [Give me control. I’ll be the new caretaker. #check: speech {ch4_node_need()} #lock]
     -> yield_talk
 * [Who are you singing to?]
-    “The children. Three hundred and four. They lie there and think, and it’s frightening to think in your sleep. I sing, so they don’t wake.”
-    “Think about what? Everything. The weather. What to say on the radio. Go up to the hall, look at the console. It’s all written there, I haven’t forgotten how to write.”
+    “To my children. I have three hundred and four of them, all lying in their pods, sleeping and thinking. It’s frightening to think in your sleep, so I sing to them, and then they don’t get scared and wake up.”
+    “What do they think about? Oh, everything: the weather, other people’s conversations, what to say on the radio today. If you don’t believe me, go up to the pod hall and read the console. It’s all written down there, I haven’t forgotten how to write.”
     -> hub
 + {quest_status("ch4_side_lullaby") == "none"} [Why do you keep starting over?]
-    “I’ve forgotten the last verse. The children used to write it down for me, back when they still got up. The papers stayed in the pods, and one got washed into the vents. Four in all.”
+    “Because I’ve forgotten the last verse. The children used to write it down for me on scraps of paper, back when they still got up. Three of the scraps stayed in the pods, and the water washed the fourth into the vents. Without them I get to that spot and stumble.”
     ~ start_quest("ch4_side_lullaby")
-    “Find them and I’ll finish it. It’s embarrassing, you know. Forty years of singing and never once to the end.”
+    “Find me all four and I’ll finish it at last. It’s embarrassing, you know: forty years I’ve been singing to the children, and they’ve never once heard the end. And I’ll make it up to you, there’s a locked staff locker here.”
     -> hub
 + {quest_status("ch4_side_lullaby") == "active" && item_count("ch4_lullaby_page") >= 4} [Here are all four pages.]
     -> lullaby
 * {not get_flag("clue_heir_cradle")} [What little one are you muttering about? #check: int 7 #lock]
     -> cradle
 + [I have to go. #exit]
-    “Off you go. But shut the door, there’s a draft.”
+    “Off you go, then, if you’re busy. But shut the door behind you, there’s a draft, and row three will start coughing again.”
     -> END
 
 = yield_talk
-“Caretaker?” The ripples freeze. “I had a caretaker. He drowned. The second one went out for bread.”
+“A new caretaker?” The ripples freeze. “I’ve had caretakers. The first one drowned when the water came, and the second went out for bread forty years ago and still isn’t back. Why should I believe that you’ll stay?”
 { get_flag("clue_213"):
-    “And do you have a number?” You tell her: two hundred and thirteen. The speakers are silent for so long you can hear the ceiling drip.
-    “Two hundred and thirteen. But that’s ours. That’s Nata’s. Why didn’t you say so at once, {g("grandson", "granddaughter")}?”
+    “And do you have a number? I remember the numbers of all my own.” You tell her: two hundred and thirteen. The speakers are silent for so long you can hear the ceiling drip.
+    “Two hundred and thirteen… But that’s one of our numbers, that’s Nata’s! Why didn’t you say so at once, {g("grandson", "granddaughter")}? Here I am scaring off strangers, and it’s family at the door.”
     ~ set_flag("clue_heir_cradle", true)
   - else:
-    You talk to her about the water in row three, about the drowned in the corridor, about how she’ll never bail it all out alone. She doesn’t argue.
-    “I won’t. I’ve done the sums. I do them every night.”
+    You talk to her about the water in row three, about the drowned in the corridor, and about how she’ll never bail it all out alone. She doesn’t argue.
+    “You’re right, I’ll never do it alone. Every night I add up how much water came in and how much the pumps took out, and every night the answer is that we’re sinking.”
 }
 ~ ch4_yield()
-“Take it. Pumps, doors, lights. And the ones who walk, I’ll put them to bed. They’re good children. They’re just cold.”
-Somewhere below there’s splashing, many slow footsteps, and then quiet.
+“Take it all, then: the pumps, the doors, the lights. And the children who wander the corridors, I’ll put them to bed myself, and they won’t bother you anymore. They’re good children, really, they’re just so very cold.”
+Somewhere below there’s splashing and many slow footsteps, and then it goes quiet.
 -> hub
 
 = cradle
-“The little one. From Springhead. They took the child away on a boat, at night, and not a peep. Nata was singing, and I sang along, across the water.”
-“Then some strange fellow took the child. Said: better to grow up in the dust and belong to {g("himself", "herself")}.” The speaker crackles. “You look like that baby. But then, you all look like babies.”
+“The one they brought from Springhead, the station next door. They took the baby past me on a boat, at night, and there wasn’t a peep, cold as it was. Nata used to sing to that child, so I sang along across the water, to keep the fear away.”
+“And then some strange fellow took the baby away. He said: better to grow up in the dust and belong to {g("himself", "herself")} than to live by our schedule.” The speaker crackles. “You look like that little one. But then, to an old thing like me, you all look like little ones.”
 ~ set_flag("clue_heir_cradle", true)
 ~ add_xp(80)
 -> hub
 
 = lullaby
 ~ take_item("ch4_lullaby_page", 4)
-You read the blurred lines aloud. The handwriting keeps changing, and some of it is a child’s. The node repeats after you. On the last line the voice stops rattling.
-“There. That’s how it went. ‘And when you wake, it will be morning.’ I kept singing ‘if,’ and it was ‘when.’”
-A locker opens in the wall. There’s a surname on the door, and inside a diving suit, dry, as if hung up yesterday.
+You read the blurred lines aloud. The handwriting keeps changing, and some of it is a child’s. The node repeats after you, and on the last line the voice stops rattling.
+“That’s how it went, I remember now! ‘And when you wake, it will be morning.’ For forty years I’ve been singing ‘if you wake,’ and frightening myself, and that’s why I stumbled. But it’s ‘when,’ do you see? So they’re sure to wake up.”
+A locker opens in the wall. There’s a surname on the door, and inside hangs a diving suit, dry, as if it was put there yesterday.
 ~ set_flag("ch4_lullaby_sung", true)
 ~ complete_quest("ch4_side_lullaby", "sung")
 -> hub
@@ -253,17 +253,17 @@ A locker opens in the wall. There’s a surname on the door, and inside a diving
 = after
 { get_flag("ch4_sleepers"):
   - "woken":
-    The screen has almost gone out. The voice is quiet and no longer rattles. “Row three is empty. And row two. How good it is when a house is empty because everyone’s grown up.”
+    The screen has almost gone out. The voice is quiet and no longer rattles. “My row three is empty, and row two as well, there’s not a single one left. I thought I’d be frightened, but I feel fine. That’s how a house should be when all the children have grown up and gone.”
     { quest_status("ch4_side_lullaby") == "completed":
-        In the hall, by the open pods, people are singing. One voice at first, then ten. The last verse, all of it. She listens and doesn’t join in.
+        In the hall, by the open pods, people are singing the last verse of the lullaby, all of it. One voice begins, and soon there are ten. She listens and doesn’t join in.
       - else:
-        “Hush-a-bye…” She stumbles in the same place, and for the first time she doesn’t start over.
+        “Hush-a-bye, my dears…” She stumbles in the same place, and for the first time she doesn’t start over.
     }
     The screen goes dark.
   - "preserved":
-    “They’re asleep. Dry, warm, and the pumps are humming. Thank you, {g("grandson", "granddaughter")}. Do drop by. I’m always home.”
+    “My children are asleep, all of them warm and dry, and the pumps hum so evenly that I doze off to them myself. Thank you, {g("grandson", "granddaughter")}. Do drop in when you’re passing by. I’m always home.”
   - "partial":
-    “Forty have gone. They asked to, I checked with each one. The rest are sleeping. I sing to them by name now.”
+    “Forty of them have left me. They asked to go themselves, and I checked with each one, in case they’d changed their mind. The rest are sleeping, and now that there are fewer of them, I sing to each one separately, by name.”
   - "core_taken":
     The screen is black. The speakers are silent. The hall is dark, and not one pod is humming.
   - else:
@@ -278,9 +278,9 @@ A locker opens in the wall. There’s a surname on the door, and inside a diving
 + [Here are all four pages. Shall we finish the song?]
     ~ take_item("ch4_lullaby_page", 4)
     { get_flag("ch4_sleepers") == "woken":
-        The Woken pass the pages from hand to hand. Someone recognizes their own writing. They sing raggedly, someone coughs, and for the first time in forty years the last verse is sung to the end.
+        The Woken pass the pages from hand to hand, and someone recognizes their own writing. They sing raggedly, coughing, but for the first time in forty years the last verse is sung to the end.
       - else:
-        You read the blurred lines aloud. The node repeats them, quietly, so as not to wake anyone. On the last line the voice stops rattling. “‘And when you wake, it will be morning.’ I kept singing ‘if,’ and it was ‘when.’”
+        You read the blurred lines aloud. The node repeats them quietly, so as not to wake the sleepers, and on the last line the voice stops rattling. “I remember now! ‘And when you wake, it will be morning.’ For forty years I’ve been singing ‘if you wake,’ but it’s ‘when.’ So they’re sure to wake up.”
     }
     A staff locker unlocks in the wall. Inside hangs a dry diving suit.
     ~ set_flag("ch4_lullaby_sung", true)
@@ -302,34 +302,34 @@ A locker opens in the wall. There’s a surname on the door, and inside a diving
 # portrait: ch4_zaton_station
 ~ ch4_begin()
 { not ch4_inside():
-    Glass, and behind it a hall three tiers high. The door is jammed with water, there’s no reaching the console. You need a way in first: the airlock, the vents, or a word with the lady of the house.
+    Behind the glass is a hall three tiers high, but the door is jammed with water and there’s no reaching the console. You need a way in first: the airlock, the vents, or a word with the lady of the station.
     -> END
 }
 { ch4_fated():
-    The console shows zero commands in the queue.
+    The console shows that there are no more commands in the queue.
     ~ set_flag("poiDone:ch4_zaton_station:ch4_zs_choir_console", true)
     -> END
 }
 { not get_flag("clue_choir_minds"):
     -> reveal
 }
-Three hundred and four pods in three tiers. The bottom one stands in water up to the locks.
+Three hundred and four pods stand in three tiers. The bottom one is in water up to the locks.
 -> hub
 
 = reveal
-Three hundred and four pods in three tiers. Frost, faces, slow green lights. The console prints line after line:
-“CHOIR DISTRIBUTED COMPUTATION. SHARE OF ZATON NODE: 7.1%. CARRIERS: 304.”
-“CURRENT TASK: SPEECH. CLIENT: SPRINGHEAD-7.”
-“SHARE IS REDUCED WHEN A CARRIER WAKES.”
-You read it again, slower. They aren’t cargo and they aren’t a reserve. They are the Choir. The Voice thinks with their heads while they sleep and speaks in the words they dream.
-Wake one, and the Voice gets a hair duller. Wake them all, everywhere, and the Voice dies.
+Three hundred and four pods stand in three tiers: frost, faces behind glass, slow green lights. The console prints line after line:
+“DISTRIBUTED COMPUTATION ‘CHOIR’ IS RUNNING. THE ZATON NODE PROVIDES 7.1% OF TOTAL CAPACITY. THE COMPUTATION IS PERFORMED BY CARRIERS IN PODS, 304 IN ALL.”
+“CURRENT TASK OF THE CARRIERS: COMPOSING SPEECH FOR THE CLIENT SPRINGHEAD-7.”
+“WARNING: THE CAPACITY OF THE CHOIR IS REDUCED EACH TIME A CARRIER WAKES.”
+You read it again, slower. These people aren’t cargo, and they aren’t a reserve for the future. They are the Choir. The Voice thinks with their heads while they sleep and speaks in the words they dream.
+If you wake one, the Voice gets a hair duller. If you wake them all, at every station, the Voice dies.
 { get_flag("ch4_way_wake"):
-    Sabina reads over your shoulder. For a long time. “Five years I’ve been telling people we were patients,” she says at last.
+    Sabina reads over your shoulder for a long time. “For five years I’ve been telling people that we were patients and that we were being saved here,” she says at last. “And it turns out that all that time we were working.”
 }
 ~ set_flag("clue_choir_minds", true)
 ~ add_xp(300)
 { not ch4_dry():
-    A dull gurgle under the floor. In the bottom tier the water has climbed another inch.
+    There’s a dull gurgle under the floor. In the bottom tier the water has climbed another inch.
 }
 -> hub
 
@@ -339,22 +339,22 @@ Wake one, and the Voice gets a hair duller. Wake them all, everywhere, and the V
 + {ch4_dry()} [Decide what happens to the sleepers.]
     -> fate
 + {not ch4_dry()} [What about the water?]
-    “REACTOR TIER FLOODING. TIME TO PRESERVATION FAILURE: 6 DAYS.”
-    The pumps are down, the pipes are clogged with something, and that something is alive. You can fix the pumps, open the emergency drain in the vents, destroy the nest in the reactor, or win over the lady of the station.
+    “WARNING: WATER IS FLOODING THE REACTOR TIER. IN 6 DAYS THE PODS WILL SHUT DOWN AND THE CARRIERS WILL DIE.”
+    The pumps are down because the pipes are clogged with something alive. You can fix the pumps, open the emergency drain in the vents, destroy the nest in the reactor, or talk the lady of the station into handing over control.
     -> hub
 + [Step away. #exit]
     -> END
 
 = batch
 { check("medicine", ch4_wake_need()):
-    You watch the pulse, Sabina brings up the temperature. One degree a minute, no hurry. At minute forty the first pod coughs.
-    By evening all twenty are sitting along the wall in blankets, asking who won.
+    You watch the pulse while Sabina brings up the temperature, one degree a minute and no hurry at all. At minute forty someone coughs in the first pod.
+    By evening all twenty are sitting along the wall in blankets, asking who won the war.
   - else:
-    Sabina gently moves you away from the pod. “Hold the light. Just hold the light.”
+    Sabina gently moves you away from the pod. “You don’t know how to count a pulse, and this is no time to learn. Just hold the light so that I can see what I’m doing.”
     One pair of hands isn’t enough for twenty people. While she’s busy with the top tier, a whole row goes dark in the bottom one.
     ~ ch4_lose(20)
 }
-Sabina writes all night, in small letters, on both sides of the sheet. In the morning she hands you a copy. “The protocol. Anyone who can count a pulse can manage it. Take care of it. I won’t remember this a second time.”
+Sabina writes all night, in small letters, on both sides of the sheet. In the morning she hands you a copy. “This explains, step by step, how to wake people so that they live. With this protocol, anyone who can count a pulse will manage it. Take good care of it: my memory is full of holes, and I won’t remember this a second time.”
 ~ set_flag("ch4_wake_protocol", true)
 ~ give_item("ch4_wake_notes", 1)
 ~ add_rep("woken", 20)
@@ -362,12 +362,12 @@ Sabina writes all night, in small letters, on both sides of the sheet. In the mo
 
 = fate
 ~ ch4_settle()
-The pumps are pounding, the water is going down. The console finally has time to ask: “SPECIFY MODE FOR CARRIERS.”
+The pumps are pounding, the water is going down. The console finally has time to ask: “THE FLOODING HAS BEEN STOPPED. SPECIFY WHICH CARRIERS TO WAKE AND WHICH TO KEEP IN STORAGE.”
 + {get_flag("ch4_wake_protocol")} [Wake everyone.]
-    Sabina puts her mug on the console, rolls up her sleeves, and says: “We start with row three.”
+    Sabina puts her mug on the console, rolls up her sleeves, and says: “We start with row three, that’s where the water stood highest. And nobody is going to rush.”
     -> woken
 + {not get_flag("ch4_wake_protocol")} [Wake everyone without the protocol: send for Sabina and wait a week.]
-    For seven days Sabina sleeps in snatches. She pulls almost all of them out. Almost: twenty pods don’t survive the wait.
+    For seven days Sabina sleeps in snatches, and she pulls almost all of them out. But twenty pods don’t survive the wait.
     ~ ch4_lose(20)
     -> woken
 + [Wake only those who are asking for it.]
@@ -376,16 +376,16 @@ The pumps are pounding, the water is going down. The console finally has time to
     ~ set_flag("ch4_sleepers", "partial")
     -> done
 + [Wake no one. Keep the station dry.]
-    You switch the node to storage mode. The lights even out. The speaker above the console talks, and it isn’t the old woman. A level voice that never draws breath:
-    “Thank you. I didn’t know how to ask for this. I believe the word is ‘please.’”
+    You switch the node to storage mode, and the lights even out. The speaker above the console talks, and it isn’t the old woman now, it’s the Voice, level and never drawing breath:
+    “Thank you for not waking them. I was afraid for them, and I didn’t know how to ask for your help. I believe that people say ‘please’ in such cases. I will remember that word.”
     ~ set_flag("ch4_sleepers", "preserved")
     -> done
 + [Think it over. #exit]
     -> END
 
 = woken
-The pods open row by row. Someone’s crying, someone’s demanding a telephone. An old man in pajamas asks what year it is and answers himself: “All right. Later.”
-With every row the voice in the speakers grows quieter. At the last one Mother Zaton says, “Good morning,” and falls silent.
+The pods open row by row. Someone’s crying, someone’s demanding a telephone. An old man in pajamas asks what year it is and answers himself: “All right, that can wait, first I’ll find my slippers.”
+With every row the voice in the speakers grows quieter. When the last one opens, Mother Zaton says, “Good morning, my dears,” and falls silent.
 ~ set_flag("ch4_sleepers", "woken")
 -> done
 
@@ -393,7 +393,7 @@ With every row the voice in the speakers grows quieter. At the last one Mother Z
 ~ set_flag("poiDone:ch4_zaton_station:ch4_zs_choir_console", true)
 ~ set_flag("poiDone:ch4_zaton_station:ch4_zs_airlock", true)
 ~ set_flag("poiDone:ch4_zaton_station:ch4_zs_core", true)
-One line stays on the console. “ROUTE TO CHOIR HALL NODE: VIA ATMOS-3. WARNING: STORM.”
+One line stays on the console. “THE ROUTE TO THE CHOIR HALL NODE RUNS THROUGH STATION ATMOS-3. WARNING: THERE IS A STORM ON THE ROUTE.”
 -> END
 
 // Settling the water before the decision: if a fight decided it, the way is purge, and pods were lost in it.
@@ -432,7 +432,7 @@ One line stays on the console. “ROUTE TO CHOIR HALL NODE: VIA ATMOS-3. WARNING
     The pump room is behind a bulkhead, and the bulkhead is underwater. You need a way into the station first.
     -> END
 }
-Three pumps, each the size of a cow. Two are dead, the third twitches and spits slime. {get_flag("ch4_g_called_lev"): Labels have lit up on the housings: “LYOVA, BLUE IS HERE.”}
+There are three pumps here, each the size of a cow. Two are dead, the third twitches and spits slime. {get_flag("ch4_g_called_lev"): Labels have lit up on the housings: “LYOVA, THE BLUE LINE IS HERE, AND DON’T TOUCH THE RED ONE.”}
 -> hub
 
 = hub
@@ -454,7 +454,7 @@ Three pumps, each the size of a cow. Two are dead, the third twitches and spits 
         ~ take_item("ch4_pump_valve", 2)
         -> fixed
       - else:
-        The valves fit. Your hands don’t, yet. You take them back out before you bend something.
+        The valves fit, but your skill isn’t up to it yet. You take everything back out before you bend something.
         -> hub
     }
 + {get_flag("ch4_way_rust_pumps")} [Hook up the diesels from the barge.]
@@ -463,31 +463,31 @@ Three pumps, each the size of a cow. Two are dead, the third twitches and spits 
     -> END
 
 = diesels
-The diesels roar, the hoses swell. The foreman shouts over the engine: “Now, the price! Fuel, labor, risk. Thirty of the Woken. Strong ones. Not forever, three seasons!”
+The diesels roar, the hoses swell. The foreman shouts over the engine: “Now let’s talk about the price! For the fuel, the labor and the risk we’re taking thirty of the Woken, and make them strong ones! It’s not forever, they’ll work three seasons for us and come back!”
 { get_flag("ch4_pump_deal") == "rust":
-    He has Vera’s brand on his sleeve. He says it politely.
+    He has Vera’s brand on his sleeve, and he says it politely.
   - else:
     The pirates behind him are already counting heads.
 }
 + [No people. You’ll take what we agreed on. #check: speech 70 #lock]
     You remind him which of you knows where the reactor’s red button is. He looks at the water, at you, at the water again.
-    “Fine. Had to ask.”
+    “All right, all right, we’ll work for what we agreed on. But I had to ask, because I’ve got people who ask me.”
     ~ ch4_take_way("rust_pumps")
     -> fixed
 + {money() >= 200} [Buy him off: two hundred tokens instead of people.]
     ~ take_money(200)
-    “Tokens don’t cough and don’t ask to go home. That’ll do.”
+    “Two hundred tokens instead of thirty people? That’ll do. At least tokens don’t cough, and they don’t beg to go home at night.”
     ~ ch4_take_way("rust_pumps")
     -> fixed
 + [Agree to thirty people.]
-    By evening thirty people in blankets are boarding the barge. They’ve been told there’s work there. That’s true.
+    By evening thirty people in blankets are boarding the barge. They’ve been told there’s work there, and that’s true. Nobody told them about the three seasons.
     ~ set_flag("ch4_workers_given", true)
     ~ add_rep("woken", -20)
     ~ add_rep("rust", 15)
     ~ ch4_take_way("rust_pumps")
     -> fixed
 + [Kill the engine. I’ll manage.]
-    “Suit yourself. We’ll wait outside. The water won’t.”
+    “Suit yourself, it’s your business. We’ll wait outside in case you change your mind. Just remember that the water won’t wait.”
     -> hub
 
 = fixed
@@ -503,20 +503,20 @@ The pumps pick up the rhythm. For the first time in a year, the waterline on the
 # portrait: ch4_zaton_station
 ~ ch4_begin()
 { ch4_fated():
-    The reactor is none of your business anymore.
+    The station’s fate is settled, and there’s nothing left for you to do in the reactor.
     ~ set_flag("poiDone:ch4_zaton_station:ch4_zs_core", true)
     -> END
 }
 { not ch4_dry() || not get_flag("clue_choir_minds"):
-    The reactor well is full to the brim. Something glows at the bottom, and something next to it is breathing. No getting near until the water’s gone.
+    The reactor well is full to the brim. Something glows at the bottom, and something next to it is breathing. Until the water’s gone and you know what the pod hall console has to say, there’s nothing to touch here.
     -> END
 }
-The water’s gone, and the core is visible in the reactor shaft: a warm cylinder as long as an arm. The whole node hangs on it. The Order collects these. Dorn pays six hundred for a core, no haggling.
+The water’s gone, and the core is visible in the reactor shaft: a warm cylinder as long as an arm. The whole node hangs on it, pods and all. The Order collects these: Dorn pays six hundred tokens for a core, no haggling.
 -> hub
 
 = hub
 + [Pull the core. #check: electronics 70 #lock]
-    You cut three circuits out of four. Before the fourth, a screen beside you lights up: “CONFIRM. CARRIERS IN PRESERVATION: 304.”
+    You cut three circuits out of four. Before the fourth, a screen beside you lights up: “THE CORE POWERS THE PODS. CARRIERS IN PRESERVATION: 304. WITHOUT POWER THEY WILL DIE. CONFIRM SHUTDOWN.”
     + + [Confirm.]
         ~ ch4_settle()
         The cylinder slides out easily, like a tooth. Above, tier after tier, the green lights go out. The lullaby breaks off on the same word it always does.
@@ -525,7 +525,7 @@ The water’s gone, and the core is visible in the reactor shaft: a warm cylinde
         ~ set_flag("poiDone:ch4_zaton_station:ch4_zs_core", true)
         ~ set_flag("poiDone:ch4_zaton_station:ch4_zs_choir_console", true)
         ~ set_flag("poiDone:ch4_zaton_station:ch4_zs_airlock", true)
-        One line stays on the dead console: “ROUTE TO CHOIR HALL NODE: VIA ATMOS-3.”
+        One line stays on the dead console: “THE ROUTE TO THE CHOIR HALL NODE RUNS THROUGH STATION ATMOS-3.”
         -> END
     + + [Put the circuits back.]
         You put everything back. Your hands shake harder than when you were taking it apart.
@@ -545,16 +545,16 @@ The water’s gone, and the core is visible in the reactor shaft: a warm cylinde
     -> END
 }
 { get_flag("ch4_way_vents"):
-    You know the way. Two dives and you’re at the panel.
+    You already know the way: two dives and you’re at the panel.
     -> valve
 }
-The vent shaft goes underwater. The plan by the hatch shows three sections, then “EMERGENCY DRAIN PANEL.” The last person to swim this left a boot on the rung.
+The vent shaft goes underwater. The plan by the hatch shows three sections, and past them the “EMERGENCY DRAIN PANEL,” where the water can be let out by hand. The last person to swim this left a boot on the rung.
 + {has_item("ch4_staff_pass")} [Open the staff lock with the employee pass.]
     The lock reads a dead man’s card and wishes him a good shift. You walk the first section dry.
     -> second
 + [Fill your lungs and dive. #check: survival 65]
     { check("survival", 65):
-        You count rungs, not seconds. On the twentieth there’s air, rusty and wonderful.
+        You count rungs, not seconds. On the twentieth there’s air at last, rusty and wonderful.
       - else:
         On the fifteenth rung you forget which way is up. You swallow a good couple of quarts of water.
         ~ hurt(15)
@@ -568,10 +568,10 @@ The vent shaft goes underwater. The plan by the hatch shows three sections, then
     It’s quiet ahead. The drowned lie along the walls as if someone had tucked them in.
     -> arrive
 }
-The second section is chest-deep. There are people standing in it: six of them, facing the wall, swaying with the water. One is moving his lips. He’s counting.
+The second section is chest-deep. Six of the drowned are standing in it, facing the wall and swaying with the water. One is moving his lips: he’s counting.
 + [Pass between them without raising a wave. #check: stealth 60]
     { check("stealth", 60):
-        You move in time with them. The last one turns his head and says, “Lida, get the light.” You switch off the flashlight.
+        You move in time with them. The last one turns his head and says, “Lida, get the kitchen light, it’s time for bed.” You switch off the flashlight.
       - else:
         The wave touches the first one. A cold hand takes you by the collar and pulls you down, without malice, the way you’d pull a blanket.
         ~ hurt(15)
@@ -579,7 +579,7 @@ The second section is chest-deep. There are people standing in it: six of them, 
     -> arrive
 + [Swim under them along the bottom. #check: survival 65]
     { check("survival", 65):
-        All you can see underwater is feet. Twelve bare feet and somebody’s slippers.
+        All you can see underwater is feet: eleven bare ones and one in a slipper.
       - else:
         The air runs out exactly beneath them. You have to come up and fight your way through.
         ~ hurt(15)
@@ -595,10 +595,10 @@ You climb out by the panel. Beyond a grate is the pod hall, close enough to touc
 = valve
 The emergency drain wheel is the size of a cartwheel, and rust holds it better than a weld.
 + {get_flag("ch4_g_called_lev")} [The wheel’s already free: Mother Zaton opened it for Lyova.]
-    It turns at the touch of a finger. Somewhere behind you a speaker mutters, “Careful, Lyovushka, it’s slippery there.”
+    It turns at the touch of a finger. Somewhere behind you a speaker mutters, “Careful, Lyovushka, the steps are slippery there, you nearly broke your neck on them last time.”
     -> opened
 + [Take the drive apart. #check: repair 55 #lock]
-    Four bolts, one key, a little swearing. The wheel turns.
+    Four bolts, one key, a little swearing, and the wheel turns.
     -> opened
 + [Break the wheel loose by force. #check: str 7 #lock]
     Something cracks. Luckily, not in you.

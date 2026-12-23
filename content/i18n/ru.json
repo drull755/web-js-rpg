@@ -481,6 +481,7 @@
   "dlg.checkFail": "не хватает",
   "dlg.checkRisk": "можно рискнуть",
   "dlg.more": "▼ ещё",
+  "dlg.reply": "[ОТВЕТИТЬ]",
   "dlg.error": "Разговор прервался: ошибка в диалоге.",
   "story.log.itemGot": "Получено: {item} ×{n}",
   "story.log.itemLost": "Отдано: {item} ×{n}",

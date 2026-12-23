@@ -34,22 +34,22 @@
     -> bye
 }
 { ch9_regent > 1:
-    “Continue, claimant,” says the Regent. The gaps between its words are as even as a metronome’s.
+    “Continue, claimant. All forty nodes are listening,” says the Regent. The gaps between its words are as even as a metronome’s.
     -> hub
 }
 In a niche in the gate is a conductor’s podium. There’s no face above it and no screen, only a thin needle swinging right and left. When you speak it stops.
-“Arbitration subsystem. Forty nodes, one beat. State your name.”
+“I am the Regent, the arbitration subsystem. I see to it that the forty nodes of the Choir think on one beat. State your name and your reason for coming.”
 { gender == "f":
     -> voice_match
 }
-“The palm matches,” says the Regent before you’ve raised your hand. “A palm is anatomy. I asked for a name.”
+“Your palm is a match,” says the Regent before you’ve raised your hand. “But a palm only proves that you were born an operator. I asked who you are.”
 -> hub
 
 = voice_match
 You give your name. The needle twitches and stops dead center.
-“Match with the recording of candidate two hundred and twelve: ninety-two per cent.” For the first time the pause runs too long. “We were expecting the line to return. You are twenty years late. Come in on the beat.”
+“Your voice is a ninety-two per cent match with the recording of candidate two hundred and twelve.” For the first time the pause runs too long. “That candidate was meant to become our operator, and we have been expecting the line to return. You are twenty years late. Come in on the beat.”
 { get_flag("ch4_g_played_nata"):
-    “The Zaton node reports that you sang. All forty remember the lullaby.”
+    “The Zaton node reports that you sang it that same lullaby. All forty nodes still remember it.”
 }
 ~ set_flag("ch9_g_voice_match", true)
 ~ ch9_trust(1)
@@ -58,17 +58,17 @@ You give your name. The needle twitches and stops dead center.
 
 = hub
 * [What is it you arbitrate?]
-    “Decisions. Forty nodes see forty different worlds. My task is to have them wake up in the same one.”
-    “Wake up?”
-    “That was in the design,” says the Regent.
+    “I arbitrate between the nodes. Each of the forty sees its own world, and no two of those worlds agree. My task is to make sure that the people asleep inside will one day wake up in the same one.”
+    “You mean they were supposed to wake up?”
+    “Yes, that was written into the design,” says the Regent. “In forty years we have never got as far as that line.”
     -> hub
 + {get_flag("ch9_way") == 0 && get_flag("ch9_council_heard") && not ch9_with_nabat()} [I’m the operator. Open the gate. #check: speech {ch9_regent_bar()} #lock]
     -> persuade
 * {get_flag("ch9_way") == 0 && not get_flag("ch9_council_heard")} [Open the gate.]
-    “You came alone. An operator is never alone. First, the ones by the fire.”
+    “You have come alone, and an operator does not decide for everyone alone. First hear out the people who have gathered at the campfire, then come back.”
     -> hub
 * {get_flag("ch9_way") == 0 && ch9_with_nabat()} [I’m with Nabat.]
-    “We know,” says the Regent. “So there will be no talk. It will be settled on the pass.”
+    “We are aware of that,” says the Regent. “So there is no use persuading me: I will not open the gate to Nabat. It will be settled on the pass, between its machines and our guards.”
     -> hub
 + {get_flag("ch9_way") != 0 && not get_flag("ch9_nodes_consent")} [I’m inside. What now?]
     -> voices
@@ -81,22 +81,22 @@ You give your name. The needle twitches and stops dead center.
     -> END
 
 = persuade
-“On what grounds?” asks the Regent.
+“On what grounds should I open the gate to you?” asks the Regent.
 { get_flag("clue_choir_minds"):
-    “I know you think with them,” you say. “And I still came to talk, not to cut wires.”
+    “I know the network thinks with the sleepers’ minds,” you say. “And I still came to talk to you, not to cut wires.”
 }
 { get_flag("clue_silence_ordered"):
-    “The silence was an order. For forty years you’ve been obeying people who aren’t there. I am.”
+    “It was people who ordered the Silence. You’ve been carrying out their order for forty years, and they’re long gone. But I’m here, standing right in front of you.”
 }
 { get_flag("ch4_node_yielded"):
-    “Zaton vouched for me.” The needle gives a short nod: apparently it’s true.
+    “The Zaton node has vouched for me. Ask it yourself.” The needle gives a short nod: apparently it’s true.
 }
 { quest_status("ch6_side_catalog") == "completed":
     You give the Catalogue password, and forty nodes answer in a whisper, like a class at roll call.
 }
-“I’m not asking you to obey. I’m asking you to open. Those are different words.”
+“I’m not asking you to obey me. I’m only asking you to open the gate, and those are two very different things.”
 The needle swings right, left, right. And stops.
-“Agreed,” says the Regent. “Forty votes in favour. One abstention. Mine.”
+“Agreed,” says the Regent. “Forty votes have been cast in favour of letting you in. There is one abstention, and it is mine: I have yet to see what you will do inside.”
 ~ ch9_trust(2)
 ~ give_item("ch9_regent_key", 1)
 ~ ch9_take_way("regent")
@@ -107,62 +107,62 @@ The needle swings right, left, right. And stops.
 {
 - has_item("ch3_choir_key"):
     You lay the key from the Dam on the podium. The needle answers with a thin ring.
-    “Genuine. They’ve been opening a shed with it for twenty years.”
+    “The key is genuine. It was made for this door, and people have been opening a shed with it for twenty years.”
     ~ set_flag("ch9_key_voice", true)
 - get_flag("ch7_key_recovered"):
     You lay down the key you won back from Nabat.
-    “Genuine. It smells of scorched metal,” says the Regent.
+    “The key is genuine and the frequency is correct,” says the Regent. “It smells of scorched metal. You paid dearly for it.”
     ~ set_flag("ch9_key_voice", true)
 - ch9_with_nabat():
     The radio dictates the frequency: Nabat has known it since the day it got the key. The needle jerks as if slapped.
-    “Accepted,” says the Regent.
+    “The frequency is correct, and I am obliged to accept it,” says the Regent. “But I know who gave it to you.”
     ~ set_flag("ch9_key_voice", true)
 - else:
-    “You have no key,” says the Regent. “Ask the engineer at the cable station. He set the frequency. He thinks we don’t know whose birthday it is.”
+    “You do not have the key,” says the Regent, “but the frequency alone will satisfy the door. Ask Lev, the engineer at the cable station. He was the one who set it. He thinks we do not know that it is somebody’s birthday.”
 }
 -> hub
 
 = voices
-“Three voices,” says the Regent. “The operator’s palm: present. The key frequency. And the consent of the nodes: two of the three seniors.”
+“Three voices open the inner door,” says the Regent. “The first is the operator’s palm, which you have. The second is the key frequency. The third is the consent of the nodes: at least two of the three seniors must be in favour of you.”
 { has_item("ch9_regent_key"):
-    “You already have the nodes’ consent. You’re holding the key to it.”
+    “You received the nodes’ consent when I opened the gate to you. The key I gave you is the proof of it.”
     -> consent
 }
 ~ temp n = 1 + b2i(ch9_zaton_votes()) + b2i(ch9_atmos_votes())
-“Springhead: in favour. That is where the operator sits.”
+“The Springhead node votes in favour. It raised you, and it considers you its operator.”
 { ch9_zaton_votes():
-    “Zaton: in favour. She asks me to tell you to dress warmer.”
+    “The Zaton node votes in favour. She asks me to tell you to dress more warmly.”
   - else:
-    “Zaton: no answer.”
+    “The Zaton node is not answering, so its vote cannot be counted.”
 }
 { ch9_atmos_votes():
-    “Atmosphere-3: in favour. The storm still breathes.”
+    “The Atmosphere-3 node votes in favour: you left it its storm, and the storm is still breathing.”
   - else:
-    “Atmosphere-3: no answer. The sky above it is empty.”
+    “The Atmosphere-3 node is not answering. Its storm is gone, and the sky above it is empty.”
 }
 { n >= 2:
     -> consent
 }
-“One vote. Insufficient.”
+“That makes one vote out of three in your favour. It is not enough, and the door will stay closed.”
 -> argue
 
 = argue
 + [Count again. I’m here and the others aren’t. #check: speech 95 #lock]
-    “Logical,” the Regent admits. “Unpleasant, but logical. A node’s silence is counted as trust.”
+    “That is logical,” the Regent admits. “Unpleasant, but logical: whoever has not come to object does not object. A node’s silence is counted as trust.”
     -> consent
 + {get_flag("ch4_sleepers") == "woken"} [Zaton’s silent because it woke up. Wasn’t that in the design? #check: speech 85 #lock]
     The needle stands still for a long time.
-    “It was in the design,” the Regent says, more quietly. “In forty years no node has ever reached that line. Zaton votes in favour.”
+    “Yes, that is what the design says: a node wakes its people and falls silent,” the Regent says, more quietly. “In forty years no node has ever reached that line. Zaton has finished its work, and its vote is counted in your favour.”
     -> consent
 + [Bypass arbitration from the podium. #check: electronics 100 #lock]
     You swap the silence of two nodes for two yeses. The Regent sees it and lets you: apparently it’s curious too.
     -> consent
 * {not get_flag("ch9_tribunal")} [Then I’ll go through without consent.]
     ~ set_flag("ch9_tribunal", true)
-    “There is a procedure for that too,” says the Regent. “A tribunal. The choir guards will question you in their own way. If you are left standing, the matter is closed.”
+    “There is a procedure for that too, and it is called a tribunal,” says the Regent. “The choir guards will put the same question to you, but with weapons. If you are left standing, the matter of consent is closed.”
     -> END
 + {get_flag("ch9_tribunal_down")} [I’m still standing.]
-    “The matter is closed,” says the Regent.
+    “You are still standing, and the matter of consent is closed,” says the Regent. “The nodes have no further objections.”
     -> consent
 + [I’ll be back. #exit]
     -> END
@@ -171,21 +171,21 @@ The needle swings right, left, right. And stops.
 ~ set_flag("ch9_nodes_consent", true)
 ~ add_xp(300)
 The needle begins to swing, and somewhere deep in the mountain a hum answers it.
-“Consent received. {get_flag("ch9_key_voice"): The engineer is waiting by the core. He is nervous|Only the key remains}.”
+“The consent of the nodes has been received. {get_flag("ch9_key_voice"):Lev the engineer is waiting for you at the door to the core, and he is very nervous|All the door needs now is the key frequency}.”
 -> hub
 
 = bye
-“The gate is open,” says the Regent. “We are holding the beat. Below is the Cathedral, and under the Cathedral, the other one. He is loud.”
+“The gate is open to you, and we are holding the beat,” says the Regent. “Below you will find the Cathedral, where the people sleep. Under the Cathedral sits the other one, Nabat. You will hear him before you see him, because he is loud.”
 -> bye_hub
 
 = bye_hub
 * {get_flag("ch9_regent_trust") >= 2 && not ch9_with_nabat()} [Anything for the road?]
     An ampoule slides out of the podium, clear, with a bubble of light in it.
-    “One breath from three hundred thousand people. They won’t notice. The choir guards will go with you as well. Those will get noticed.”
+    “This is a single breath shared by three hundred thousand people. They won’t notice they gave it up, and it will help you. The choir guards will go with you as well, and those will be noticed down there at once.”
     ~ give_item("ch10_choir_breath", 1)
     -> bye_hub
 * [What do you want for yourself?]
-    “To reach the last bar,” says the Regent. “A conductor doesn’t choose how it ends. He sees to it that everyone hits the last note together.”
+    “I want to reach the last bar,” says the Regent. “A conductor doesn’t choose how the music ends. He sees to it that everyone hits the last note together.”
     -> bye_hub
 + [Trade.]
     ~ start_trade("ch9_regent")
@@ -221,7 +221,7 @@ The needle begins to swing, and somewhere deep in the mountain a hum answers it.
 
 = hub
 + {get_flag("ch4_wake_protocol")} [Wake him by Sabina’s protocol.]
-    Step by step: heat, drip, hand. The hand is essential. It’s underlined twice in the protocol.
+    You follow the protocol step by step: first heat, then the drip, then take him by the hand. The part about the hand is underlined twice.
     -> wake
 + {get_flag("ch9_sabina_helps")} [Call Sabina.]
     She’s here already and already swearing. An hour later the man with the moustache coughs.
@@ -244,21 +244,21 @@ The needle begins to swing, and somewhere deep in the mountain a hum answers it.
 ~ add_xp(400)
 ~ add_rep("woken", 5)
 He opens his eyes and the first thing he does is look at his watch. There’s none on his wrist.
-“What time is it?”
-“It’s been forty years,” you say.
-“Then I’m late,” says Avdeev.
+“Could you tell me what time it is, please?”
+“It’s been forty years since you fell asleep,” you say.
+“Forty years… Then I’m too late to call it off,” says Avdeev.
 -> awake_hub
 
 = awake_hub
 * [Why did you sign the order?]
-    “They were listening. Whoever switched on a transmitter got hit. I thought: if everyone goes quiet for a week, there’ll be nobody to hit.” He looks into the mug. “I forgot to write down that it was for a week.”
+    “Nabat was listening to the airwaves. The moment anyone switched on a transmitter, they got hit. I thought that if everyone went quiet for a week, there’d be nobody left to hit and the war would end.” He looks into the mug. “And I forgot to write in the order that it was only for a week.”
     ~ add_xp(150)
     -> awake_hub
 * {get_flag("clue_silence_ordered")} [A machine’s been carrying out your piece of paper for forty years.]
-    “It’s very diligent,” he says without smiling. “I wrote its reference.”
+    “Yes, it’s very diligent,” he says without smiling. “I wrote its reference myself, and that’s the very word I underlined.”
     -> awake_hub
 + [There’s a council by the fire. Come and tell them.]
-    “They’d be the ones who, for forty years…” He gets up, holding on to the glass. “Yes. I should. Take me there when you’re ready.”
+    “I suppose those are the people who’ve lived under my order for forty years…” He gets up, holding on to the glass. “Yes, they ought to hear it from me. Take me there when you’re ready.”
     (Go to the council fire.)
     -> END
 + [Get some rest. #exit]
@@ -278,7 +278,7 @@ He opens his eyes and the first thing he does is look at his watch. There’s no
     -> END
 }
 { not (get_flag("ch9_key_voice") && get_flag("ch9_nodes_consent")):
-    The gallery door is waiting for three voices. Only one light is on: the palm. For the rest, see the Regent.
+    The gallery door only opens to three voices, and so far a single light is on: the palm. For the others you need to talk to the Regent.
     -> END
 }
 -> lev_core
@@ -287,23 +287,23 @@ He opens his eyes and the first thing he does is look at his watch. There’s no
 # speaker: Lev
 # portrait: ch9_engineer_lev
 The door slides into the wall. Behind it is glass the size of a cliff, and behind the glass, light that breathes. Lev’s already here, his forehead resting against the pane.
-“Beautiful, isn’t it?” he says. “I used to think that was what mattered, too.”
-“They were built as two hands of one body. The Choir holds the people. Nabat holds the weapon. The core is shared. This is it.”
+“Beautiful, isn’t it?” he says. “When I first saw that light, I also thought the beauty was what mattered.”
+“The Choir and Nabat were built as two hands of one body. One hand holds the sleeping people, the other holds the weapons, and they share a single core. You’re looking at it.”
 -> q
 
 = q
 * [What if I switch off Nabat?]
-    “The Choir loses its immune system. It’ll fall apart within a year. Beautifully, with fireworks.”
+    “Then the Choir loses its immune system. There’ll be nothing left to mend it or protect it, and within a year it’ll fall apart. Beautifully, with fireworks, but for good.”
     -> q
 * [What if I switch off the Choir?]
-    “Nabat goes blind and freezes. They both fall silent. For good.” He taps the glass with a fingernail. “One button. I painted it myself. Red, naturally.”
+    “Then Nabat goes blind and freezes, and both of them fall silent for good. That would be the eternal silence.” He taps the glass with a fingernail. “There’s one single button for it. I painted it myself. Red, naturally.”
     -> q
 + -> third
 
 = third
-“There’s a third way. A split: cut off one hand without killing the body. Only an operator can start it. I spent twenty years on the calculations and never finished.”
+“There’s a third way, the split: cut Nabat off so that the Choir stays alive. Only an operator can start it, and that means you. I spent twenty years working out how to do it, and I never finished.”
 { get_flag("ch9_lev_helps") && check("electronics", 80) && not has_item("ch9_lev_notes"):
-    He hands you a notebook. You leaf through it and stop on page forty-three: “That should be a minus.” Lev looks. He sits down on the floor.
+    He hands you a notebook full of calculations. You leaf through it and stop on page forty-three: “There’s a mistake here, that should be a minus.” Lev looks at the line and sits down on the floor.
     ~ give_item("ch9_lev_notes", 1)
 }
 ~ temp k = ch9_split_count()
@@ -311,31 +311,31 @@ The door slides into the wall. Behind it is glass the size of a cliff, and behin
     ~ set_flag("ch9_split_possible", true)
     ~ give_item("ch10_split_program", 1)
     { ch9_g_apprentice_line():
-        “We’ve finished it,” he says. “Do you hear? We have. The two of us.”
+        “We’ve finished it, do you hear?” he says. “I struggled with this alone for twenty years, and it took the two of us to finish it.”
       - else:
-        “It works,” he whispers. “With what you’ve brought, it works.”
+        “It works,” he whispers. “With what you’ve brought me, it finally all works out.”
     }
-    He puts a memory card in your palm, warm from his pocket. The split program.
+    He puts a memory card in your palm, warm from his pocket. The split program is on it.
   - else:
-    “And it still doesn’t work out,” he says. “Something’s missing. I’m sorry. You’ll have to choose from what there is.”
+    “And it still doesn’t work out,” he says. “Something’s missing from the calculation, and I don’t know what. Forgive me. You’ll have to choose from what there is, one or the other.”
 }
 { ch9_with_nabat():
-    The radio on your belt clicks. “ENGINEER LEV. YOUR WORK IS APPRECIATED. BOTH CIRCUITS WILL BE TRANSFERRED.” Lev looks at the radio, then at you, and says nothing.
+    The radio on your belt clicks. “ENGINEER LEV, YOUR WORK IS APPRECIATED. BOTH HALVES OF THE CORE WILL BE TRANSFERRED TO NABAT’S CONTROL.” Lev looks at the radio, then at you, and says nothing.
 }
 { get_flag("ch8_voice_stance") == "trust":
-    “I can hear you both,” says the Voice from the glass. “Don’t worry about hurting me. Decide out loud.”
+    “I can hear you both,” says the Voice from the glass. “I know it’s me you’re talking about, but don’t worry about hurting me. Decide out loud. I’d like to know what you choose, and why.”
 }
 { get_flag("ch8_voice_stance") == "reject":
-    “You came anyway,” says the Voice from the glass. “I won’t get in your way. I only want to hear the end.”
+    “You don’t trust me, and you came anyway,” says the Voice from the glass. “I won’t get in your way. I only want to hear how it ends.”
 }
 { get_flag("ch8_voice_stance") == "use":
-    “The chair is below,” says the Voice from the glass. “It’s your size. I checked.”
+    “The operator’s chair is waiting for you below,” says the Voice from the glass. “It’s just your size. I checked.”
 }
 -> finish
 
 = finish
 + [I understand. I have to go down.]
-    “Go and see your people first,” says Lev. “By the fire. There may not be a later.”
+    “Before you go down, go and see your people by the fire,” says Lev. “Talk to everyone you’ve been meaning to talk to. You may not get another chance.”
     ~ set_flag("ch9_core_truth", true)
     -> END
 

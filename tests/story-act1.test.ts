@@ -455,7 +455,7 @@ describe('подсказки: Марта знает конец сообщени�
     let v = startDialogue('elder_marta', 'elder_marta');
     v = pick(v, 'поговорить о «Роднике»');
     v = pick(v, 'Выложить всё');
-    expect(v.lines.join(' ')).toContain('Слово „врач“');
+    expect(v.lines.join(' ')).toContain('слово „врач“');
     expect(disabled(v, 'Шантаж')).toBeFalsy();
     endDialogue();
   });

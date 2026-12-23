@@ -3,7 +3,7 @@
     "id": "ch8_quartermaster", "name": "Фрося", "title": "кладовщица ополчения",
     "sprite": "npc-villager-2", "faction": "settlers", "dialogue": "ch8_quartermaster", "essential": true,
     "trader": { "lootTable": "ch8_shop_well", "money": 900, "repair": true },
-    "lines": ["Патроны под роспись. Крестик — тоже роспись.", "Верни, что не взорвётся."]
+    "lines": ["Патроны выдаю под роспись. Не умеешь писать — ставь крестик, я и крестики считаю.", "Всё, что не взорвётся, верни потом на склад, у меня каждая гильза записана."]
   },
   {
     "id": "ch8_nata", "name": "Ната", "title": "принятая 212",
@@ -13,6 +13,6 @@
   {
     "id": "ch8_rodnik_avatar", "name": "Голос", "title": "«Родник-7»",
     "sprite": "npc-terminal", "faction": "voice", "dialogue": "ch8_avatar", "essential": true,
-    "lines": ["Говорит „Родник“."]
+    "lines": ["Говорит станция „Родник“. Подойди ближе, я давно хочу с тобой поговорить."]
   }
 ]
