@@ -10,7 +10,7 @@ import { getPlayer, hasPlayer, notifyPlayerChanged, playerEvents, setPlayer, sta
 import { countItem } from '../model/inventory';
 import { skillCheckXp } from '../model/leveling';
 import { attemptLockpick, LOCKPICK_MINUTES } from '../rules/lockpick';
-import { setRestGate } from '../rules/rest';
+import { restBlockFor, setRestGate } from '../rules/rest';
 import type { ContainerState } from '../model/types';
 import { findPath, findPathToNearest } from '../rules/pathfinding';
 import { log } from '../ui/events';
@@ -316,12 +316,8 @@ export class LocalMapScene extends Phaser.Scene {
     this.pois = new MapPois(this, def, map, DEPTH.marks);
     if (this.handmade) this.signs = new MapSigns(this, this.handmade.signs, DEPTH.signs);
     this.restoreLocation(map, this.enemies);
-    // Сон из КПК: нельзя, пока в поле зрения живой враг (или идёт бой).
-    setRestGate(() =>
-      this.combat?.engaged || this.enemies?.list.some((e) => e.c.alive && e.c.faction === 'hostile' && this.fog?.isVisible(e.c.pos.x, e.c.pos.y))
-        ? 'pda.sleep.enemies'
-        : null,
-    );
+    // Сон из КПК: только когда в локации не осталось живых врагов.
+    setRestGate(() => restBlockFor(!!this.combat?.engaged, (this.enemies?.list ?? []).map((e) => e.c), (x, y) => !!this.fog?.isVisible(x, y)));
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => setRestGate(null));
     // Сюжетные флаги (пульт охраны, тревога в бункере): босс, турели, волна охраны — сразу и при смене флага.
     if (def && locationSpawnsEnemies(def, this.handmade?.spawns)) {

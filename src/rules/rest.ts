@@ -1,6 +1,6 @@
 /**
  * Сон (решение 2026-12-21): восстанавливает ОЗ, еда и вода не обязательны.
- * Скорость — 2 + Выносливость/2 ОЗ в час. Спать нельзя в бою и когда рядом виден враг
+ * Скорость — 2 + Выносливость/2 ОЗ в час. Спать можно только в локации без живых врагов
  * (проверку регистрирует текущая карта через setRestGate).
  */
 import { derivedStats, effectiveAttributes } from '../model/character';
@@ -27,11 +27,30 @@ export function sleepHeal(c: Character, hours: number): number {
   return c.hp - before;
 }
 
-/** Почему нельзя спать: ключ строки i18n или null. Ставит активная карта. */
-let gate: () => 'pda.sleep.enemies' | null = () => null;
-export function setRestGate(fn: (() => 'pda.sleep.enemies' | null) | null): void {
+/** Почему нельзя спать — ключ строки i18n: враг рядом (или идёт бой) либо локация ещё не зачищена. */
+export type RestBlock = 'pda.sleep.enemies' | 'pda.sleep.uncleared';
+
+/** Спать можно только там, где не осталось ни одного живого врага, даже если игрок его ещё не видел. */
+export function restBlockFor(
+  engaged: boolean,
+  units: Iterable<{ alive: boolean; faction: string; pos: { x: number; y: number } }>,
+  visible: (x: number, y: number) => boolean,
+): RestBlock | null {
+  if (engaged) return 'pda.sleep.enemies';
+  let left = false;
+  for (const u of units) {
+    if (!u.alive || u.faction !== 'hostile') continue;
+    if (visible(u.pos.x, u.pos.y)) return 'pda.sleep.enemies';
+    left = true;
+  }
+  return left ? 'pda.sleep.uncleared' : null;
+}
+
+/** Проверку ставит активная карта. */
+let gate: () => RestBlock | null = () => null;
+export function setRestGate(fn: (() => RestBlock | null) | null): void {
   gate = fn ?? (() => null);
 }
-export function restBlocked(): 'pda.sleep.enemies' | null {
+export function restBlocked(): RestBlock | null {
   return gate();
 }

@@ -58,6 +58,7 @@
   "pda.sleep.prompt": "ABOUT {h} H OF SLEEP TO FULLY RESTORE HP.",
   "pda.sleep.healthy": "YOU ARE HEALTHY. YOU CAN JUST PASS AN HOUR.",
   "pda.sleep.enemies": "YOU CAN'T SLEEP: ENEMIES NEARBY.",
+  "pda.sleep.uncleared": "YOU CAN'T SLEEP: THERE ARE STILL ENEMIES HERE. FINISH THEM OFF OR GO SOMEWHERE SAFE, SUCH AS A SETTLEMENT.",
   "pda.sleep.untilHealed": "SLEEP UNTIL HEALED ({h} H)",
   "pda.sleep.hour": "SLEEP 1 HOUR",
   "pda.sleep.log": "You slept {h} h. HP restored: {hp}.",
