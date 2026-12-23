@@ -3,7 +3,7 @@
 === ch4_vik_choir ===
 Vik takes off his headphones slowly, like a helmet after a fight.
 “Hold on. So when I tune in to the Voice and write down every word, I’m really listening to three hundred people asleep in pods?”
-“Three hundred in Zaton alone. There are forty stations like it, so it’s thousands.”
+“Three hundred in Zaton alone,” you say. “There are forty stations like it, so it’s thousands.”
 He puts the headphones on the table and pushes them away, then pulls them back. “For three years I’ve been saying ‘hello’ into that microphone and sulking because nobody answered. And all that time they were asleep and couldn’t wake up.”
 ->->
 

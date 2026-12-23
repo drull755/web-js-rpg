@@ -14,12 +14,12 @@ VAR ch6_mikhey_met = false
     -> hub
 }
 ~ ch6_nina_met = true
-Under the bridge a printing press clatters away, built from a sewing machine and somebody’s bed. At the press stands a woman with rolled-up sleeves and lead dust on her cheekbones.
+Under the bridge clatters a printing press built from a sewing machine and somebody’s bed. The woman at it has her sleeves rolled up and lead dust on her cheekbones.
 “I’m Nina. Yes, that arch-heretic. In the Order’s inventory I’m listed between ‘rats’ and ‘damp,’ under ‘threats to books.’”
 { gender == "f":
-    She looks you over and nods, not to you but to her people. Five more women step out from behind the shelves, all with ink on their fingers.
-    “We’re copyists for the Order. The Charter says: ‘The Letter is not for a woman’s hand.’ They let us copy books twelve hours a day, but not read them. So, naturally, we read them.”
-    “We call ourselves the sisters of the copy. Some of us still work in the Scriptorium and open its doors from the inside. If you need it, we’ll open them for you too.”
+    She looks you over and nods, not to you but to her people. Five more women step out from behind the shelves, all with inky fingers.
+    “We’re the Order’s copyists. The Charter says: ‘The Letter is not for a woman’s hand.’ We could copy books twelve hours a day, but not read them. So, naturally, we read them.”
+    “We call ourselves the sisters of the copy. Some of us still work in the Scriptorium and open its doors from the inside. We’ll open them for you too.”
     ~ set_flag("ch6_g_sisters", true)
   - else:
     “We’re the Readers: we copy the books the Order hides from people and give them away. For that they pronounced anathema on us. We printed that too, with a picture, and it’s going faster than the primer.”
@@ -55,10 +55,10 @@ Under the bridge a printing press clatters away, built from a sewing machine and
 = route
 ~ set_flag("ch6_nina_route", true)
 ~ set_flag("reveal_ch6_catacombs", true)
-“There are catacombs under the Scriptorium. The Order dumped its discarded books there for a century, and now mites the size of dogs live in them. They were raised on nothing but paper, so every one of them is well-read.”
-“One passage leads straight to the Sealed Stacks. There’s a grate at the start: here’s the key to the upper lock, but the lower one you’ll have to pick yourself. Beyond that an alarm wire is strung across the passage, and past the wire, right by the door, sits an acolyte with a lantern.”
+“There are catacombs under the Scriptorium. The Order has been dumping discarded books there for forty years, and now they’re full of mites the size of dogs. They were raised on nothing but paper, so they’re all very well-read.”
+“One passage leads straight to the Sealed Stacks. First there’s a grate: here’s the key to the upper lock, but the lower one you’ll have to pick yourself. Then comes an alarm wire strung across the passage, and right by the door sits an acolyte with a lantern.”
 { gender == "f":
-    “It’ll be easier for you than for most: the sisters will lift the lower latch from the inside, and they’ve already cut the wire. All that’s left is a simpler lock and a quiet step past the guard post.”
+    “You’ll have it easier: the sisters will lift the lower latch from the inside, and they’ve already cut the wire. That leaves a simpler lock and a quiet step past the guard post.”
 }
 (The Book Catacombs are marked on your map.)
 -> hub
@@ -138,7 +138,7 @@ The pages go from hand to hand, six pens scratching at once. An hour later the m
 * {quest_status("ch6_side_bell_tower") == "none"} [Who’s shooting from the Bell Tower?]
     Asya stops smiling.
     “That’s Luka, my brother. He was the best copyist in the Scriptorium, and he spent eleven years compiling a dictionary, until the Order went and burned it. Now he sits up in the Bell Tower with a rifle and shoots at their patrols, one man a day.”
-    “Sooner or later they’ll climb up there and kill him. Get him down before they do, only alive. Please.”
+    “Sooner or later they’ll climb up there and kill him. Get to him before they do, and bring him down alive. Please.”
     ~ start_quest("ch6_side_bell_tower")
     ~ set_flag("reveal_ch6_bell_tower", true)
     -> hub

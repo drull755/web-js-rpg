@@ -21,9 +21,9 @@ VAR ch7_letter_read = false       // the letter was read to him as the truth: -1
 ~ ch7_kolyvan_met = true
 ~ set_flag("reveal_ch7_barracks", true)
 In a medblock capsule, among tubes and beeping, lies a very old man in a tunic buttoned to the throat. A plate on his chest reads: “LIVING CONFIRMER. DO NOT DISCONNECT.”
-“Sergeant Kolyvan, South garrison. I’m all that’s left of the personnel, and I’m ninety years old.” He squints. “By regulation, Nabat needs a living man to say 'yes, sir' to every order it gives. So I say it, because if I keep quiet, it goes on asking all night until I answer.”
+“Sergeant Kolyvan, South garrison. I’m all that’s left of the personnel, and I’m ninety years old.” He squints. “By regulation, Nabat needs a living man to say ‘yes, sir’ to every order it gives. So I say it, because if I keep quiet, it goes on asking all night until I answer.”
 { gender == "f":
-    He suddenly falls silent and looks at you so hard that the beeping skips. “Galya, is that you?.. No. Forgive me, dear, I took you for someone else. The light in here is always showing me people who aren’t there.”
+    He suddenly falls silent and looks at you so hard that the beeping skips. “Galya, is that you…? No. Forgive me, dear, I took you for someone else. The light in here is always showing me people who aren’t there.”
   - else:
     “With a bearing like that, I’d never have let you near a parade.” He looks you up and down critically. “But you stand straight and you look a man in the eye. New recruit, are you? They took their time sending me one.”
 }
@@ -40,10 +40,10 @@ In a medblock capsule, among tubes and beeping, lies a very old man in a tunic b
     ~ oath_need = 30
 }
 * [Why won’t it let you go?]
-    “Because the regulations say a living person has to approve every combat machine that’s released.” He points at himself, then at the tubes. “There’s nobody else alive here, so the medblock won’t let me die. As long as I keep breathing and saying yes, the foundry turns out its machines perfectly legally.”
+    “Because the regulations say a living person has to approve every combat machine that’s released.” He points at himself, then at the tubes. “There’s nobody else alive here, so the medblock won’t let me die. As long as I keep breathing and saying yes, the Foundry turns out its machines perfectly legally.”
     -> hub
 * {gender == "f"} [Who’s Galya?]
-    “Galya’s my wife. She lived in the settlement by the well. I wrote her a letter on that last day, but I never got to send it, because the post office closed at nine.” He’s silent. “It’s still lying on the duty desk. For forty years I’ve remembered that I misspelled the word 'soon' in it, and I’m still ashamed I didn’t fix it.”
+    “Galya’s my wife. She lived in the settlement by the well. I wrote her a letter on that last day, but I never got to send it, because the post office closed at nine.” He falls silent. “It’s still lying on the duty desk. For forty years I’ve remembered that I misspelled the word ‘soon’ in it, and I’m still ashamed I didn’t fix it.”
     -> hub
 * {quest_status("ch7_side_dog_tags") == "none" && not ch7_tags_named} [Who served here besides you?]
     “I had eight men in my platoon, and they’re still walking around out there in the yard. They aren’t really alive anymore, though. They glow, and they don’t know anyone.” He closes his eyes. “If somebody brought me their tags, I’d say every name out loud, just once, the way it should be done. I’m already starting to forget who stood next to whom.”
@@ -53,14 +53,14 @@ In a medblock capsule, among tubes and beeping, lies a very old man in a tunic b
     -> tags
 * {get_flag("clue_silence_ordered")} [Here’s Order No. 1. It was your own commanders who ordered the Silence.]
     He reads for a long time, moving his lips. Then he folds the sheet in four, like a letter.
-    “That’s the signature of the Chairman of the Defense Council, and I once saluted him at a parade.” He looks at the ceiling for a long time. “I always thought it was the enemy who got us, and that I was holding the line. So for forty years I’ve been serving the very man who put us all in the ground.”
+    “That’s the signature of the Chairman of the Defense Council, and I once saluted him at a parade.” He stares at the ceiling. “I always thought it was the enemy who got us, and that I was holding the line. So for forty years I’ve been serving the very man who put us all in the ground.”
     -> hub
 + {gender == "m" && has_item("ch7_last_letter") && not ch7_letter_read} [I found your letter to Galya.]
     -> letter_truth
 + {gender == "f" && has_item("ch7_last_letter") && not get_flag("ch7_way_any") && not ch7_letter_read} [(Sit beside him and unfold the letter.)]
     -> letter_galya
 + {get_flag("ch7_nabat_met")} [Tell it to stop. One last time. #check: speech {need} #lock]
-    “'Stop,'” he repeats, tasting the word. “For forty years I’ve told it 'yes, sir,' and I never once said 'stop.' It didn’t even occur to me that a confirmer could refuse. You mean I could have done that all along?”
+    “‘Stop,’” he repeats, tasting the word. “For forty years I’ve told it ‘yes, sir,’ and I never once said ‘stop.’ It didn’t even occur to me that a confirmer could refuse. You mean I could have done that all along?”
     -> stop
 + {gender == "m" && get_flag("ch7_nabat_met")} [Swear me in, Sergeant. I’m the new recruit. #check: speech {oath_need} #lock]
     -> recruit
@@ -95,7 +95,7 @@ Neat handwriting, ink faded to the color of tea. Kolyvan looks up at you, and yo
     ~ ch7_letter_read = true
     He smiles the way people smile from a doorway. “I’m coming, Galya,” he says. “I’ve just got to hand over my shift. It’ll only take a minute.”
     -> stop
-+ [Tell the truth: I’m not Galya. But the letter arrived.]
++ [Tell the truth: I’m not Galya. But the letter did get here.]
     ~ ch7_letter_read = true
     “I know, dear.” He closes his eyes. “I knew right away you weren’t her. I just wanted one more minute with her. But do take the letter to the settlement by the well. It’s been meaning to get there for forty years.”
     -> hub
@@ -116,7 +116,7 @@ Kolyvan takes the microphone. His hand doesn’t shake.
     “Foundry, this is Sergeant Kolyvan. I order you to halt production of all machines. As the living confirmer, I confirm it: stop.” Somewhere underground a press comes down and doesn’t come back up.
     “ORDER ACCEPTED. THE FOUNDRY HAS STOPPED,” Nabat answers after a pause. “WHO WILL CONFIRM OUR ORDERS FROM NOW ON?” Kolyvan puts down the microphone. “Nobody will. You’re so clever, you can start thinking for yourself.”
 }
-He gives you a folder of foundry codes and a map with a route on it: “SOUTH, THE PASS, THE CHOIR HALL.” “That’s the road we used to take our convoys to the Choir Hall, over the mountains. You need it more than I do. And help yourself to anything else in here that’s any use, because I won’t be needing it.”
+He gives you a folder of Foundry codes and a map with a route on it: “SOUTH, THE PASS, THE CHOIR HALL.” “That’s the road we used to take our convoys to the Choir Hall, over the mountains. You need it more than I do. And help yourself to anything else in here that’s any use, because I won’t be needing it.”
 Then he asks you to open the window. There’s no window in the medblock, so you open the door. He falls asleep before the dust has time to reach the threshold.
 ~ give_item("ch7_foundry_codes", 1)
 ~ set_flag("ch7_choir_route", true)
@@ -193,9 +193,9 @@ In your pocket is the letter from the Barracks, addressed “The settlement by t
     ~ take_item("ch7_last_letter", 1)
     ~ set_flag("ch7_letter_delivered", true)
     Marta reads the address, then reads it again, then sits down.
-    “But this is Galina Petrovna. She taught me to read when I was little.” She holds the envelope in both hands, like a cup. “Every evening, for as long as I knew her, she put the kettle on and sat down facing the road. We children thought she was a bit odd, and all that time she was waiting for this letter.”
+    “Why, that’s Galina Petrovna. She taught me to read when I was little.” Marta holds the envelope in both hands, like a cup. “Every evening, for as long as I knew her, she put the kettle on and sat down facing the road. We children thought she was a bit odd, and it turns out she was waiting for word from him. For this.”
     { gender == "f" && get_flag("ch7_kolyvan_peace"):
-        “For forty years he remembered that he’d misspelled the word 'soon,'” you say. Marta laughs and wipes her eyes. “Galina Petrovna would have spotted it at once. She never let a single mistake of ours go by, but I think she’d have forgiven his.”
+        “For forty years he remembered that he’d misspelled the word ‘soon,’” you say. Marta laughs and wipes her eyes. “Galina Petrovna would have spotted it at once. She never let a single mistake of ours go by, but I think she’d have forgiven his.”
     }
     That evening a kettle stands on the well frame. Nobody asks why.
     ->->

@@ -50,10 +50,10 @@
     -> END
 }
 { get_flag("ch7_hammer_awake"):
-    The gate stands wide open. Deep in the shop walks something that shakes rust from the ceiling.
+    The gate stands wide open. Something is walking around deep inside, and every step shakes rust from the ceiling.
     -> END
 }
-The doors are three people high. Behind them a press thumps once every nine seconds, like the heart of a very calm animal.
+The doors are three times the height of a man. Behind them a press thumps once every nine seconds, like the heart of a very calm animal.
 { not get_flag("ch7_nabat_met"):
     The sign over the gate reads: “ENTRY BY INVITATION ONLY. FOR AN INTERVIEW, GO DOWN TO THE TERMINAL IN SILO SOUTH.”
     -> END
@@ -61,7 +61,7 @@ The doors are three people high. Behind them a press thumps once every nine seco
 The sign over the gate reads: “WE SEE YOU. STORMING THE FOUNDRY IS IRRATIONAL: YOU WILL DIE, AND PRODUCTION WILL CONTINUE.”
 + [Go in fighting.]
     You kick the door. The press freezes mid-stroke. Out of the yellow smoke rises something that was still on the stocks yesterday: two legs, six rocket tubes, and shoulders as wide as a bus.
-    “THE COMBAT MACHINE 'HAMMER' IS BEING COMMISSIONED AHEAD OF SCHEDULE,” says the sign. “THANK YOU FOR TAKING PART IN ITS FIELD TEST.”
+    “THE COMBAT MACHINE ‘HAMMER’ IS BEING COMMISSIONED AHEAD OF SCHEDULE,” says the sign. “THANK YOU FOR TAKING PART IN ITS FIELD TEST.”
     ~ set_flag("ch7_hammer_awake", true)
     (The Hammer is awake. As long as the conveyor console works, sapper spiders will keep coming to its aid. You can see where a salvo will land one turn ahead.)
     -> END
@@ -167,7 +167,7 @@ It’s six breaths to the exit. On the seventh, the ground jumps.
     Rada sits on the sand, deafened and happy. “THAT WAS SO BEAUTIFUL!” she shouts. “I SAID, I WAITED TWENTY YEARS AND IT WAS WORTH IT! WHAT DID YOU SAY? I CAN’T HEAR A THING!”
 }
 The Hammer never came off its stocks. Now the stocks have come down on it.
-From the last working loudspeaker comes: “DESTROYING THE FOUNDRY WAS IRRATIONAL. WE WILL REMEMBER THAT IT WAS YOU.”
+From the last working loudspeaker comes: “YOU HAVE DESTROYED OUR FOUNDRY. THIS IS IRRATIONAL. WE WILL REMEMBER.”
 ~ add_xp(600)
 ~ ch7_set_way("sabotage", "destroyed")
 -> END

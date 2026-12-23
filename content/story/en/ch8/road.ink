@@ -56,7 +56,7 @@ The pipe splits three ways, and the hunters are clanking along behind you. { get
     Where water has stood for years the walls are green, and where the pumps drive it they’re clean. You want the green branch: that’s the one that ends in a sluice.
     ~ add_xp(200)
     -> found
-+ [Follow the draught. #check: per 7 #lock]
++ [Follow the draft. #check: per 7 #lock]
     You wet a finger and hold it up to each branch in turn. The left one breathes damp and ozone, so there’s a mechanism down there, and it still has power.
     ~ add_xp(150)
     -> found
@@ -248,14 +248,14 @@ Rusty sits by the fire with his back to you and an empty mug in his hand. Beside
     “It isn’t even a third of the truth. If I’d only been lying about a third of it, I’d have made a neater job.”
     -> truth
 * [Tell me. All of it.]
-    “All of it takes a while, and there’s not much good in it. Sit down by the fire, that’s not a thing to hear standing up.”
+    “All of it takes a while, and there’s not much good in it. Sit down here by me, that’s not a thing to hear standing up.”
     -> truth
 
 = truth
-“I was a catcher for the Voice. It called people to the station, and I hurried along the ones who walked slow or thought better of it. Thirty-one head, that’s my count, and I remember every one. The Voice paid fair, I’ll give it that.”
-“Then it offered me other work: hauling cargo instead of catching people. I was glad, fool that I am. Thought cargo would sit easier on my conscience.”
-“And the cargo was you. The first time you were this big, in a blanket.” He shows with his hands. “I was told to take you to Zaton to finish growing, and when things went bad there I fetched you back to the station. The second time was last spring, and you were full grown. I unloaded you here, pulled the tarp over, put the receiver in your hands and sat down to wait for you to open your eyes.”
-“I’m sorry I lied to you all this time, kid. If I’d told you the truth straight off, you wouldn’t have believed me. And if you had, you’d have lost your mind.”
+“I was a catcher for the Voice. It called people to the station, and I hurried along the ones who walked slow or thought better of it. Thirty-one head, that’s my count, and I remember every one.”
+“Then it offered me other work: hauling instead of catching. I was glad, fool that I am. Thought cargo would sit easier on my conscience.”
+“And the cargo was you. The first time you were this big, in a blanket.” He shows with his hands. “I took you to Zaton to do some growing, and when things went bad there I fetched you back to the station. The second time was last spring, and you were full grown. I unloaded you here, pulled the tarp over, put the receiver in your hands and sat down to wait for you to wake up.”
+“I’m sorry I lied to you, kid. If I’d told you the truth straight off, you wouldn’t have believed me, and if you had, you’d have lost your mind.”
 ~ ch8_rusty_told = true
 ~ set_flag("ch8_rusty_confessed", true)
 { gender == "m":
@@ -265,8 +265,8 @@ Rusty sits by the fire with his back to you and an empty mug in his hand. Beside
 
 = father
 He turns the empty mug around in his hands for a long time.
-“There’s one more thing, and this part’s not about work. That first time I was hauling you, you didn’t howl. All babies howl, and you just lay there looking at me. And I thought: I’ll turn south right now, and there’ll be no more Voice. I’ll tell people you’re mine.”
-“I didn’t turn. I lost my nerve. But that’s when I first called you kid, back in the blanket, because I wanted you to be mine, understand? That’s my real secret. All the rest was just work.”
+“There’s one more thing, and this part’s not about work. All babies howl, and that first time you just lay there looking at me. And I thought: I’ll turn south right now, and there’ll be no more Voice. I’ll tell people you’re mine.”
+“I didn’t turn. I lost my nerve. But that’s when I first called you kid, because I wanted you to be mine, understand? That’s my real secret. The rest was just work.”
 -> verdict
 
 = verdict

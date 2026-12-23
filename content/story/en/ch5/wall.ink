@@ -41,7 +41,7 @@ Behind an overturned bus sits a fat man in a robe turned inside out, writing. Th
 = hub
 * [What are you running from?]
     “You’ll laugh, but I’m running from a single letter. For twelve years I copied the inventory of the Closed Stacks, where the Order keeps its most important books. Then they trusted me to dust the Letter itself, our holy relic. Its cover, to be exact.”
-    “From the first day we’re taught that the Letter is an A: the first, the only, the holy. And under the dust on the cover there was an N.” He wipes his forehead. “I thought I hadn’t dusted it properly, so I dusted it again. It was still an N. I ran away that same night.”
+    “From the first day we’re taught that the Letter is an A: the first, the only, the holy. And under the dust on the cover there was an N.” He wipes his forehead. “I thought I hadn’t dusted it properly, so I dusted it again. It was still an N. So I looked inside, and that same night I ran.”
     -> hub
 + {not get_flag("clue_litera_n")} [What’s written in the book itself, under the cover? #check: speech 55]
     { check("speech", 55):
@@ -59,7 +59,7 @@ Behind an overturned bus sits a fat man in a robe turned inside out, writing. Th
     He closes his eyes. “So it’s Nabat. And all this time I was hoping the N stood for ‘New Beginning.’ I could have lived with a cover like that.”
     -> hub
 + {get_flag("clue_litera_n") && not ch5_crossed()} [Remind me about the code.]
-    “Go up to any beacon and key in the probe’s call sign, it’s written in the margin of the notebook. The wall has to let its own decoys through, so it will let you through too. Just remember that the code is Nabat’s own. It knows the code too, and it’s listening.”
+    “Go up to any beacon and key in the probe’s call sign, it’s written in the margin of the notebook. The wall has to let its own decoys through, so it will let you through too. Just remember that the code belongs to the weapon itself. It knows the code too, and it’s listening.”
     -> hub
 + [Look after that memory. #exit]
     “I’d rather someone stole it from me. Then I might sleep through one night without seeing that cover in my dreams.”
@@ -67,11 +67,11 @@ Behind an overturned bus sits a fat man in a robe turned inside out, writing. Th
 
 = litera
 “The Letter isn’t scripture, it’s a military manual. That’s what’s printed there: ‘Field Manual, Copy N.’ Inside there are call signs, whole columns of them. This one, in the margin, is for sensor probes. The storm lets such probes through, because it makes copies of them itself, as decoys.”
-“So the Order is praying to the instructions for a weapon. And the worst of it is that the weapon, forgive me, answers. One night I heard it myself, through the door: the High Keeper was telling it ‘yes, sir.’”
+“So the Order is praying to the instructions for a weapon. And the worst of it is that the weapon, forgive me, answers. The night I ran, I heard it myself, through the door: the High Keeper was telling it ‘yes, sir.’”
 ~ set_flag("clue_litera_n", true)
 ~ give_item("ch5_mikhey_notes", 1)
 ~ set_flag("reveal_ch5_beacon_line", true)
-“Go up to any beacon and key in this code. The wall will take you for one of its own decoys and let you through, quickly and quietly. But if someone is listening on the other side, he’ll recognize his own handwriting, and he’ll want to see who’s using it.”
+“Go up to any beacon and key in this code. The wall will take you for one of its own decoys and let you through, quickly and quietly. But if someone is listening on the other side, they’ll recognize their own handwriting, and they’ll want to see who’s using it.”
 -> hub
 
 // ── Rosa, the Windbreak trader ─────────────────────────────────────
@@ -81,7 +81,7 @@ Behind an overturned bus sits a fat man in a robe turned inside out, writing. Th
 # portrait: ch5_trader_rosa
 ~ ch5_begin()
 { quest_status("ch5_side_buried_caravan") == "completed":
-    Rosa puts a mug in front of you without asking. “My brother’s been sleeping it off for two days, and he snores so hard the bus shakes. I used to hate that snoring, and now I sit there and listen to it. Drink up, there’s always a mug here for you.”
+    Rosa puts a mug in front of you without asking. “My brother’s been asleep for two days now, and he snores so hard the bus shakes. I used to hate that snoring, and now I sit there and listen to it. Drink up, there’s always a mug here for you.”
   - else:
     A woman in three jackets sells things out of a car trunk. She has storm goggles on her forehead, a second pair around her neck, and a third for sale.
 }
@@ -93,7 +93,7 @@ Behind an overturned bus sits a fat man in a robe turned inside out, writing. Th
     “Start with the goggles. Without them your eyes will be full of sand in a minute and you won’t even see the rest of my goods, and I don’t like it when people feel their way around.”
     -> END
 + {quest_status("ch5_side_buried_caravan") == "none"} [Who are you watching for?]
-    “A caravan. Four wagons, and my brother was riding on the first. Two weeks ago they got buried under that dune over there, by the beacons, and everybody decided they were done for. And now the Stormrunners are laughing that something’s knocking under the sand.”
+    “A caravan. Four wagons, and my brother was riding on the first. Two weeks ago they got buried under that dune over there, by the beacons, and everybody decided they were done for. And now the Stormrunners are joking that somebody’s knocking under the sand.”
     ~ set_flag("reveal_ch5_buried_caravan", true)
     ~ start_quest("ch5_side_buried_caravan")
     “Knocking, you understand? That means there’s someone left to knock. I can’t clear a cave-in like that alone, and the people here are scared. Dig them out, and I’ll make it worth your while.”
@@ -132,7 +132,7 @@ Ilga’s charm chimes, and you hear what she was talking about: eight bars of ro
 = walk
 ~ temp bad = 0
 { check("survival", ch5_walk_need()):
-    The first hour you walk on the out-breaths and stand on the in-breaths. The sand goes by a palm’s width from your face, like a train.
+    The first hour you stand while the wall roars and walk on the in-breaths. The sand goes by a palm’s width from your face, like a train.
   - else:
     You mix up the in-breath and the out-breath, and the wall slaps you with an open hand. Now there’s sand under your eyelids, your tongue and your fingernails.
     ~ bad = bad + 1
@@ -309,7 +309,7 @@ The sand has packed into a wall, and someone is knocking behind it: three times,
 }
 Five people sit under the overturned wagons. For two weeks they drank from the radiator and sang to stay awake. The eldest has Rosa’s nose; he tries to stand and can’t.
 “We’d started to think we were knocking to ourselves. There are old tunnels farther on, and you can get out that way, but something rustles in there, like glass on glass. We poked our heads in once, and once was enough. And now we can’t even stand up on our own.”
-+ [Lead them out by the old riverbed, following the draft. #check: survival 60 #lock]
++ [Lead them out through the old tunnels, following the draft. #check: survival 60 #lock]
     You wet a finger: the draft is coming from the left, and the rustling from the right. You go left, in single file, holding on to a sail rope.
     -> saved
 + {item_count("ch5_cactus_water") >= 1} [Give them water and lead them out the way you came.]
@@ -390,7 +390,7 @@ You read the word “maximum” again. Forty years of dust, drought and funerals
     -> hub
 + [Shrink the wall yourself: leave it only around the nodes and the Well. #check: speech {ch5_atmos_need()} #lock]
     You tell her about the caravan under the dune and about children who never take off their masks. And you say that a shield with no one left under it isn’t hiding anyone.
-    “Your arguments are accepted, and the new boundary of the storm has been calculated. The wall will remain only where it is indispensable. You know, for forty years I have been waiting for some human to come and give an instruction. Any human would have done. It is just that nobody came.”
+    “Your arguments are accepted, and the new boundary of the storm has been calculated. The wall will remain only where it is indispensable. You know, for forty years I have been waiting for some human to come and give an instruction. Any human would have done, but my guests only ever asked me for directions.”
     ~ set_flag("ch5_storm", "narrowed")
     -> after
 * [What can be done with the storm?]
@@ -470,7 +470,7 @@ Reels of records are stacked up to the ceiling. There are forty years of forecas
     The record for day one isn’t on the first shelf. Somebody filed it under “Other,” away from curious eyes.
     -> found
 + [Run a database search. #check: electronics 60 #lock]
-    The database answers in a minute: there are no records for the word “storm,” and there is one for the word “cloak.”
+    The database answers in a minute: there are no records for the word “storm,” and there is one for the word “concealment.”
     -> found
 + [Step away. #exit]
     -> END

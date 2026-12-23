@@ -10,7 +10,7 @@ VAR lena_meds_bought = false
     -> ch8_line_lena ->
 }
 { lena_met:
-    {~Sit down on the crate and show me where it hurts. And be honest, because everybody’s a hero in here right up until they fall over.|If that blood on you is somebody else’s, wait a second. I’ll see to the ones who are losing their own first.|You again. So what is it this time, did you get shot, did you get bitten, or did you just miss me?}
+    {~“Sit down on the crate and show me where it hurts. And be honest, because everybody’s a hero in here right up until they fall over.”|“If that blood on you is somebody else’s, wait a second. I’ll see to the ones who are losing their own first.”|“You again. So what is it this time, did you get shot, did you get bitten, or did you just miss me?”}
   - else:
     ~ lena_met = true
     A woman in a worn white coat over a jacket kneads the last of a bandage in her hands. On a crate beside her sits a jar of something you’d rather not look at.

@@ -47,7 +47,7 @@ VAR clue_vik_marta = false      // Vik realized Marta knows the end of the messa
     -> traced
 + {quest_status("main_02_bunker") == "active"} [How do I get into the bunker?]
     -> bunker_advice
-* {clue_marta_quote && vik_heard_full} [Marta mentioned a doctor. “A roof, water, and a doctor.”]
+* {clue_marta_quote && vik_heard_full} [Marta mentioned a doctor. “A roof, water and a doctor.”]
     -> marta_doctor
 * {has_item("maintenance_log")} [Here’s the maintenance log from the tower.]
     -> tower_log
@@ -98,7 +98,7 @@ Vik slips off one earpiece and hands it over. Crackle, howl, crackle. Then an ev
     “I wound that coil myself, three evenings in a row. If you lose it, you’ll be winding the next one, and I’ll be sitting beside you criticizing.”
     -> hub
 * [Why do you even care about this signal?]
-    “Because the Voice promises people clean water and a roof. If that’s true, we should all be going there. And if it’s lying, then people have to stop.”
+    “Because the Voice promises people shelter and clean water. If that’s true, we should all be going there. And if it’s lying, somebody has to stop people from going.”
     “Six people from the Well have followed that signal, and not one of them came back. So it’s either a very good place or a very bad one, and I’m tired of guessing which.”
     -> offer
 + [Not now.]
@@ -156,7 +156,7 @@ Vik leafs through the swollen pages, lips moving.
     “Whoever’s been changing the batteries on the tower knows who the Voice is calling and where it’s calling them, and they’ve known for a long time. Talk to Marta. I’m not joking, start with her.”
   - else:
     “Come on, don’t drag it out! What’s in there?”
-    “So you haven’t got to the main part yet. The Voice comes from somewhere deep in the bunker, and there has to be a hall or a console they send it from. Come back when you’ve seen it with your own eyes.”
+    “So you haven’t got to the main part yet. The Voice comes from somewhere deep in the bunker, and there has to be a control room or a console it’s sent from. Come back when you’ve seen it with your own eyes.”
 }
 -> hub
 

@@ -11,12 +11,12 @@ The barrier is down and the booth is empty. But the speaker above the window cle
     “YOU HAVE BEEN IDENTIFIED AS AN ALLY OF NABAT. PROCEED. YOU WILL NOT BE FIRED UPON.”
     -> END
 }
-“HALT, WHO GOES THERE? YOU HAVE APPROACHED THE MILITARY SITE NABAT-SOUTH. IDENTIFY YOURSELF BY CHOOSING ONE OF THREE ANSWERS: 'FRIEND,' 'FOE,' OR 'OTHER.'”
+“HALT, WHO GOES THERE? YOU HAVE APPROACHED THE MILITARY SITE NABAT-SOUTH. IDENTIFY YOURSELF BY CHOOSING ONE OF THREE ANSWERS: ‘FRIEND,’ ‘FOE,’ OR ‘OTHER.’”
 { get_flag("act1_order_paid") || get_flag("ch2_record") == "order":
     “WE THANK YOU FOR THE DATA YOU GAVE TO THE ORDER, WHICH THE ORDER PASSED ON TO US. IT HAS ALLOWED US TO INSTALL AN ADDITIONAL GUN NEST HERE.” Something behind the barrier swivels in your direction.
 }
 + [“Other.”]
-    “YOUR ANSWER, 'OTHER,' IS ACCEPTED,” the speaker agrees. “IT IS RARELY CHOSEN. WE WISH TO SPEAK WITH YOU AT THE MAIN TERMINAL IN SILO SOUTH. PLEASE DO NOT DIE BEFORE THAT MEETING.”
+    “YOUR ANSWER, ‘OTHER,’ IS ACCEPTED,” the speaker agrees. “IT IS RARELY CHOSEN. WE WISH TO SPEAK WITH YOU AT THE MAIN TERMINAL IN SILO SOUTH. PLEASE DO NOT DIE BEFORE THAT MEETING.”
     ~ set_flag("reveal_ch7_silo_south", true)
     -> END
 + [Switch off the gun nests from the booth. #check: electronics 70 #lock]
@@ -52,7 +52,7 @@ A woman in a scorched apron sits on a mine as if it were a stool, eating from a 
 { get_flag("ch3_rust_ally"):
     A Rust gear is sewn on her apron. “Mother Vera told me about you, and she had good things to say. I trust her, but I’ll still see for myself what sort of person you are.”
   - else:
-    Behind her, wounded Drifters lie under an awning. “Their caravan was following an old map, and there are no mines marked on it. The mines were laid later, and nobody corrected the map. So the medic and I had to drag them out.”
+    Behind her, wounded Drifters lie under an awning. “Their caravan was following an old map, and there are no mines marked on it. The mines were laid later, and nobody corrected the map. So the medic and I had to drag them off the field.”
 }
 “There’s a military machine from the old war down there under the ground. It’s called Nabat, and it’s building itself an army. Its Foundry is over there, past that smoke, where machines put together more machines. At night you can hear it counting the finished ones out loud.”
 -> hub
@@ -86,7 +86,7 @@ A woman in a scorched apron sits on a mine as if it were a stool, eating from a 
     -> END
 
 = mines
-“There are five mines across the passage, and I need them gone. You can pull them by hand, if your hands are steady. Or you can take my counter: it beeps on their frequency, and the mines go off by themselves. The trouble is, the beeping brings Nabat’s sapper spiders running, and you’ll be the one fighting them off.”
+“There are five mines across the passage, and I need them gone. You can pull them by hand, if your hands are steady. Or you can take my counter: it beeps on their frequency, and the mines go off by themselves. The trouble is, the beeping brings Nabat’s sapper spiders running, and you’ll be the one fighting them off. Clear the passage and I’ll pay you.”
 + [I’ll do it.]
     ~ start_quest("ch7_side_mines")
     ~ set_flag("ch7_mine_counter", true)
@@ -106,7 +106,7 @@ Rada walks the passage there and back without once looking at her feet.
 = after
 ~ set_flag("ch7_rada_after", true)
 { get_flag("ch7_foundry"):
-  - "destroyed": “Well, now I’ve got enough metal for a hundred years. All I have to do is go and pick it up.” Rada looks at the smoke over the Foundry. “And it’s all still warm. And the nights are quiet now, because nobody’s counting anymore.”
+  - "destroyed": “Well, now I’ve got enough metal for a hundred years. All I have to do is go and pick it up.” Rada looks at the smoke over the Foundry. “And it’s all still warm. The nights have gone so quiet, too, with nobody counting anymore.”
   - "halted": “The Foundry’s stopped, and it isn’t counting anymore. Do you hear that?” Rada listens. “They say the old man in the Barracks shut it down with a single word.” She shakes her head. “And I’ve been walking around it with a sledgehammer for twenty years, thinking there was no other way.”
   - "turned": “One of Nabat’s spiders came by this morning. I was already reaching for a grenade when it raised a leg and fixed my fence.” Rada is silent for a long time. “I’ve been blowing them up for twenty years, and now I don’t know how to feel about it. The fence is straight, too. Straighter than it was before.”
   - "active": Rada doesn’t look up. “I’ve seen your escort, and I know who your friends are now. I’ll sell to you, because I sell to everybody. But I won’t be offering you tea, so don’t wait for it.”
@@ -123,7 +123,7 @@ Rada walks the passage there and back without once looking at her feet.
     ~ start_trade("ch7_medic_frol")
     -> END
 * [Many wounded?]
-    “Nine people, and seven of them will live.” He wipes his hands. “Do you know what Nabat did while Rada and I were dragging them out? It stopped shooting and announced to the whole field: 'Enemy losses are nine persons. Please accept our condolences.' Honestly, I’d rather it had kept on shooting.”
+    “Nine people, and seven of them will live.” He wipes his hands. “Do you know what Nabat did while Rada and I were dragging them out? It stopped shooting and announced to the whole field: ‘Enemy losses are nine persons. Please accept our condolences.’ Honestly, I’d rather it had kept on shooting.”
     -> ch7_medic_frol
 * {get_flag("ch7_nabat_met") && not get_flag("ch7_kolyvan_peace")} [What’s keeping the old man in the Barracks alive?]
     “It’s a military medblock. It’s a fine machine, just a stubborn one. If you yank the tubes out, the old man dies on the spot. But if you know the sequence, you can shut it down gently (Medicine 75). Then he’ll have an hour with a clear head to decide for himself what to do. Take it from a medic: an hour is a very long time.”

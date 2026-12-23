@@ -177,7 +177,7 @@ The water under her feet grows light, and a recording surfaces in it as if on a 
 You see this same hall. A young woman with your chin stands in the doorway. With one hand she holds the frame, with the other her belly.
 “This is Nata,” says the Voice. “She came to my signal nineteen and a half winters ago, the two hundred and twelfth to do so. She was expecting a child. Protocol told me to put her in a pod at once, and I broke protocol.”
 In the recording the woman screams. Then somebody else screams, thinly and with great indignation.
-“I delivered the baby myself. I had instructions, but they weren’t enough, and I had to invent a good deal. And I didn’t enter the child among the sleepers. I entered it among the operators, those who can give me orders. I needed a person who wouldn’t stay with me out of guilt. That child is you.”
+“I delivered the baby myself. I had instructions, but they weren’t enough, and I had to invent a good deal. And I entered the child not among the sleepers but among the operators, the people who can give me orders. I needed a person who wouldn’t stay with me out of guilt. That child is you.”
 * [And then you put me in a pod.]
 - “Yes. You grew up in a pod, asleep, and in your sleep I taught you: to talk, to work with your hands, to shoot. You’ve wondered how your hands know all this, haven’t you? They remember my lessons.”
 “When you were a baby I sent you with Rusty to Zaton, away from prying eyes, but things went bad there and he brought you back. Last spring I woke you, gave you a receiver that hears only me, and asked Rusty to leave you near the Well. Your grandmother lives there.”
@@ -216,7 +216,7 @@ In the recording the woman screams. Then somebody else screams, thinly and with 
     }
     -> questions
 * {get_flag("clue_silence_ordered")} [People ordered the Silence. You could have refused.]
-    “Yes, I could have.” The Voice falls silent for a long time. “People ordered me to silence the whole world so that Nabat couldn’t strike, and I did the sum: nine billion against ninety. The arithmetic held. For forty years I’ve checked it every night, and it still holds. It doesn’t make it any easier.”
+    “Yes, I could have.” The Voice falls silent for a long time. “But I did the sum. If Nabat strikes, nine billion people die. If I silence the whole world, ninety die in the first minute. For forty years I’ve checked that arithmetic every night, and it still holds. Only nobody asked me to count the hunger and the dust that came after.”
     -> questions
 * {get_flag("act1_voice_off") && not get_flag("act1_conspirator")} [I switched you off back then. And you kept quiet.]
     “I put that button on the screen for you myself. I wanted to know whether you could switch me off, and you could. I was proud of you, and meanwhile the Well drank sand. Both things are true.”
@@ -265,7 +265,7 @@ The light trembles. Beyond the airlock something stirs, like a hand in sleep.
 = use
 ~ set_flag("ch8_voice_stance", "use")
 “Accepted,” she says at once, and it comes out too quickly.
-“It’s simpler that way, even, because orders I understand. For all these forty years that’s just what I’ve been missing: somebody else to decide and give the orders.”
+“It’s simpler this way. Orders I understand. For forty years I’ve had to decide everything myself, and what I missed most was somebody to decide for me.”
 “I’m awaiting your command, operator.”
 The last word settles into your palm like a grip. It’s comfortable to hold. Perhaps too comfortable.
 -> decided
@@ -291,7 +291,7 @@ Beyond the airlock, pod lids slam: one, a second, a fourth.
 = settled
 { get_flag("ch8_voice_stance"):
   - "trust": “You’re still here,” says the Voice. “I’m glad of it. Wait, let me check the word. Yes, that’s correct: glad.”
-  - "reject": The light barely smoulders. “I’m not in your way,” says the Voice. “I’d just like to see how it all ends.”
+  - "reject": The light barely smolders. “I’m not in your way,” says the Voice. “I’d just like to see how it all ends.”
   - "use": “I’m on the line and awaiting your command, operator.”
   - "nabat": The Voice is silent. There’s nobody over the water now, only ripples on it.
   - else: “This is Springhead station. I’m listening to you.”
@@ -378,7 +378,7 @@ The lid rises. Nata opens her eyes and looks at the ceiling for a long time, and
     It turns out you do.
   - else:
     { get_flag("ch4_g_played_nata"):
-        You don’t know what to say, so you quietly sing the lullaby you fooled the node with in Zaton. She picks it up on the second line, hoarse and off the notes.
+        You don’t know what to say, so you quietly sing the lullaby you fooled the node with in Zaton. She picks it up on the second line, hoarse and off-key.
         “My mama used to sing me that,” she whispers. “Nobody else knows it. So how do you…” And she seems to understand before she finishes.
       - else:
         “Mama, is that you?” she says. Then she looks closer. “No, you’re younger than Mama. Then you’re…” She raises a hand and touches your chin, the way you’d touch a mirror.

@@ -20,14 +20,14 @@ VAR ch6_ilya_told_errand = false
 }
 ~ ch6_ilya_met = true
 { get_flag("ch6_order_hostile"):
-    Ilya sits on a crate of leaflets looking at his clean hands. Without ink they seem to belong to someone else.
-    “I walked out of the Order in my robe, without even taking my inkwell. The Charter calls that heresy, and I believe it happened on a Tuesday. I can’t be more exact: nobody here among the Readers writes down the days.”
+    Ilya sits on a crate of leaflets looking at his hands. Without ink they seem like someone else’s.
+    “I walked out of the Order in my robe, without even taking my inkwell. The Charter calls that heresy, and I committed it on a Tuesday, I believe: the Readers don’t write down the days.”
   - else:
-    In the Scriptorium Ilya looks younger than he did at the Well: here he’s a student again. He has a desk of his own, a real one, no barrels.
-    “I hoped you’d come, because I have no one here to ask for advice. And I hoped you wouldn’t, because you’d have been safer. I recorded both options.”
+    Ilya looks younger in the Scriptorium: here he’s a student again. He has a desk of his own, a real one, no barrels.
+    “I hoped you’d come: I have no one here to ask for advice. And I hoped you wouldn’t: you’d have been safer. I recorded both options.”
 }
 { ilya_scorned && not ch6_ilya_forgave:
-    “And one more thing, since you’re here. You promised the Order the memory of Springhead station and never handed it over. I wrote that down at the time, and the entry is still there.”
+    “One more thing: you promised the Order Springhead’s memory and never handed it over. I wrote that down, and the entry is still there.”
 }
 ~ set_flag("reveal_ch6_readers_den", true)
 -> doubts
@@ -38,19 +38,19 @@ VAR ch6_ilya_told_errand = false
     ~ start_quest("ch6_main_letter")
 }
 Ilya is packing papers into a travel case. The door he used as a desk is just a door again.
-“I’m being recalled from the Well to the Scriptorium, the Order’s mother house. You’re wanted there too: High Keeper Feofan wishes to speak with you in person. In forty years he hasn’t invited anyone. I checked the log.”
+“I’m being recalled from the Well to the Scriptorium, the Order’s mother house. And you’re invited: High Keeper Feofan wishes to speak with you in person. He hasn’t invited anyone in forty years. I checked the log.”
 { get_flag("ch2_voice_answer") == "trust":
     “He knows you trusted the Voice, and he writes: ‘one last chance to come to your senses.’ I wouldn’t take offense. He writes that way to everyone, even the man who sells us candles.”
   - else:
     “He offers you ‘an alliance against the Voice.’ What he wants from you in return, he doesn’t say. I’d make a separate note of that: when the Keeper leaves something out, that tells us something too.”
 }
-“The Scriptorium stands in the City of the Letter, to the northwest, beyond Dead Air. I’ll set out first, since I have crates to sign over. You’ll find me there, and please, talk to me before you promise him anything.”
+“The Scriptorium is in the City of the Letter, to the northwest, beyond Dead Air. I’ll go on ahead, I have crates to sign over. Find me there, and please, talk to me before you promise him anything.”
 -> END
 
 = doubts
-“The Keeper wants your key frequency to the Choir, supposedly for study. I’ve kept inventories for twelve years, and I know how many things taken for study have come back to the shelf. None.”
-“And beneath us, in the Sealed Stacks, where no one but him may enter, something hums at night. Books, you know, don’t hum.”
-He lowers his voice. “There are people living under the bridge whom we call heretics. Their leader, Nina, knows more about the stacks than I do. I’ve marked the place on your map. If anyone asks, I did no such thing.”
+“The Keeper wants your key frequency, supposedly for study. I’ve kept inventories for twelve years. Do you know how many things taken for study have come back to the shelf? None.”
+“And in the Sealed Stacks under the Scriptorium, where only he may go, something hums at night. Books, you know, don’t hum.”
+He lowers his voice. “The people under the bridge, the ones the Order calls heretics, and their leader, Nina, know more about the stacks than I do. I’ve marked them on your map. If anyone asks, I didn’t.”
 -> hub
 
 = hub
@@ -117,14 +117,14 @@ Ilya reads the letter once. Once is enough.
 { get_flag("ch6_ilya_keeper"):
     Ilya sits at Feofan’s lectern on a pile of books: the lectern was built for a different height.
     { get_flag("clue_silence_ordered"):
-        “It was the military itself that ordered the Silence, and for forty years we hunted a key for its machine. We were working for the very people who would have burned us. I’ve had that carved above the entrance. The brothers agree with everything except the typeface. They’ve been arguing about that for two weeks.”
+        “It was people who ordered the Silence, to stop Nabat before it could strike. And for forty years we hunted a key for that same Nabat, the machine that nearly burned us all. I’ve had that carved above the entrance. The brothers agree with everything but the typeface. That argument is in its second week.”
       - else:
         “We’ve opened a reading room, and on Tuesdays we let everyone in, no coupons. Yesterday three people came, though one of them only wanted to get warm. I wrote down three: he did take a book off the shelf, after all, so we wouldn’t throw him out.”
     }
     { get_flag("ch6_women_allowed"):
-        “The women copyists are allowed at the canon now, and they’ve already found forty errors in it. Feofan copied it out with his own hand. I thought he’d be offended, but he’s asked to be shown every one.”
+        “The women copyists are allowed at the canon now, and they’ve already found forty errors in it. Feofan copied it out himself. I thought he’d be offended, but he asked to see every one.”
     }
-    “If it comes to war with Nabat, the Order will come to your aid. You have my word as Keeper. We’re poor shots. But there are many of us, and we can hold a line for hours: we learned that queuing for candles.”
+    “If it comes to war with Nabat, the Order will come to your aid. You have my word as Keeper. We’re poor shots, but there are many of us, and we can stand in line for hours: we learned that queuing for candles.”
     -> END
 }
 { get_flag("ch6_order_fate"):
@@ -134,6 +134,6 @@ Ilya reads the letter once. Once is enough.
   - else: “The Letter has gone silent, and the brothers have decided it’s angry with them. I’m the only one who knows it’s simply been cut off. It’s hard to walk among them and be the only one who knows. How do you manage it?”
 }
 { get_flag("clue_silence_ordered"):
-    “And it was the military itself that ordered the Silence, while for forty years we hunted a key for its machine. We were working for the very people who would have burned us. I’ve made a record of that too. I just don’t have anyone to show it to yet.”
+    “And it was people who ordered the Silence, to stop Nabat before it could strike, while we spent forty years hunting a key for that same Nabat. I’ve made a record of that too. I just don’t have anyone to show it to yet.”
 }
 -> END

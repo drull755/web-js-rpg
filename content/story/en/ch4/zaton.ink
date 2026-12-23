@@ -160,7 +160,7 @@ A screen hangs on a bracket by the airlock. Green ripples crawl across it, and f
 }
 
 = nata
-“Nata? My girl, is it really you? But you left me on that boat, with your belly out to here, and I gave you a blanket for the road…” The voice trembles. “You came back after all. But where’s the little one? Why are you alone?”
+“Nata? My girl, is it really you? But you sailed away from me on that boat, with your belly out to here, and I gave you a blanket for the road…” The voice trembles. “You came back after all. But where’s the little one? Why are you alone?”
 + [Play along: “I’m back, Mother.” #check: speech 55 #lock]
     -> play_nata
 + [Tell the truth: “I’m not Nata.”]
@@ -169,7 +169,7 @@ A screen hangs on a bracket by the airlock. Green ripples crawl across it, and f
 
 = play_nata
 You tell her that you came back, that the boat made it to shore, and that the little one grew up long ago.
-“Grew up, did she? So it was a girl. And here they told me the baby was taken off to the wastes, to the tower, to some strange fellow, and I was so afraid for you both…” The speaker clicks. “Sing with me, my girl, the way you used to. I’ve gone and lost the words, and I can’t get to the end on my own.”
+“Grew up, did she? So it was a girl. And here they told me the baby was taken off to the wastes, to the tower, to some strange fellow…” The speaker clicks. “Sing with me, my girl, the way you used to. I’ve lost the words, and I can’t get to the end alone.”
 You sing. You don’t know the words, but somehow your tongue finds them. On the third line a chill runs down your back: you could keep going.
 ~ set_flag("ch4_g_played_nata", true)
 ~ set_flag("clue_heir_cradle", true)
@@ -180,7 +180,7 @@ You sing. You don’t know the words, but somehow your tongue finds them. On the
     ~ set_flag("ch4_lullaby_sung", true)
     ~ complete_quest("ch4_side_lullaby", "sung")
 }
-“There’s a good girl, and thank you. Now take the keys, my dear: the pumps, the doors, the lights, let it all be yours. I’ve been holding this station up for forty years, and I’m very tired.”
+“There’s a good girl. Now take the keys: the pumps, the doors, the lights, let it all be yours. I’ve been holding this station up for forty years, and I’m very tired.”
 -> hub
 
 = lev
@@ -209,7 +209,7 @@ You sing. You don’t know the words, but somehow your tongue finds them. On the
 + {quest_status("ch4_side_lullaby") == "none"} [Why do you keep starting over?]
     “Because I’ve forgotten the last verse. The children used to write it down for me on scraps of paper, back when they still got up. Three of the scraps stayed in the pods, and the water washed the fourth into the vents. Without them I get to that spot and stumble.”
     ~ start_quest("ch4_side_lullaby")
-    “Find me all four and I’ll finish it at last. It’s embarrassing, you know: forty years I’ve been singing to the children, and they’ve never once heard the end. And I’ll make it up to you, there’s a locked staff locker here.”
+    “Find me all four and I’ll finish it at last. It’s embarrassing, you know: forty years I’ve been singing to the children, and they’ve never once heard the end. And I won’t forget the favor: there’s an old staff locker here, and I’ll unlock it for you.”
     -> hub
 + {quest_status("ch4_side_lullaby") == "active" && item_count("ch4_lullaby_page") >= 4} [Here are all four pages.]
     -> lullaby
@@ -318,13 +318,13 @@ Three hundred and four pods stand in three tiers. The bottom one is in water up 
 
 = reveal
 Three hundred and four pods stand in three tiers: frost, faces behind glass, slow green lights. The console prints line after line:
-“DISTRIBUTED COMPUTATION ‘CHOIR’ IS RUNNING. THE ZATON NODE PROVIDES 7.1% OF TOTAL CAPACITY. THE COMPUTATION IS PERFORMED BY CARRIERS IN PODS, 304 IN ALL.”
-“CURRENT TASK OF THE CARRIERS: COMPOSING SPEECH FOR THE CLIENT SPRINGHEAD-7.”
-“WARNING: THE CAPACITY OF THE CHOIR IS REDUCED EACH TIME A CARRIER WAKES.”
-You read it again, slower. These people aren’t cargo, and they aren’t a reserve for the future. They are the Choir. The Voice thinks with their heads while they sleep and speaks in the words they dream.
+“DISTRIBUTED COMPUTATION ‘CHOIR’ IS RUNNING. ZATON NODE SHARE: 7.1%. PERFORMED BY CARRIERS IN PODS, 304 IN ALL.”
+“CURRENT TASK: COMPOSING SPEECH FOR THE CLIENT SPRINGHEAD-7.”
+“WARNING: THE SHARE DROPS WHEN A CARRIER WAKES.”
+You read it again, slower. These people aren’t cargo. They are the Choir. The Voice thinks with their heads while they sleep and speaks in the words they dream.
 If you wake one, the Voice gets a hair duller. If you wake them all, at every station, the Voice dies.
 { get_flag("ch4_way_wake"):
-    Sabina reads over your shoulder for a long time. “For five years I’ve been telling people that we were patients and that we were being saved here,” she says at last. “And it turns out that all that time we were working.”
+    Sabina reads over your shoulder for a long time. “For five years I’ve been telling people that we were being saved here,” she says at last. “And it turns out we were working the whole time.”
 }
 ~ set_flag("clue_choir_minds", true)
 ~ add_xp(300)
@@ -471,7 +471,7 @@ The diesels roar, the hoses swell. The foreman shouts over the engine: “Now le
 }
 + [No people. You’ll take what we agreed on. #check: speech 70 #lock]
     You remind him which of you knows where the reactor’s red button is. He looks at the water, at you, at the water again.
-    “All right, all right, we’ll work for what we agreed on. But I had to ask, because I’ve got people who ask me.”
+    “All right, all right, we’ll work for what we agreed on. But I had to try, I’ve got bosses to answer to.”
     ~ ch4_take_way("rust_pumps")
     -> fixed
 + {money() >= 200} [Buy him off: two hundred tokens instead of people.]
@@ -480,7 +480,7 @@ The diesels roar, the hoses swell. The foreman shouts over the engine: “Now le
     ~ ch4_take_way("rust_pumps")
     -> fixed
 + [Agree to thirty people.]
-    By evening thirty people in blankets are boarding the barge. They’ve been told there’s work there, and that’s true. Nobody told them about the three seasons.
+    By evening thirty people in blankets are boarding the barge. They’ve been told there’s work there, and that’s true. Nobody mentioned that it’ll be three seasons before they’re let go.
     ~ set_flag("ch4_workers_given", true)
     ~ add_rep("woken", -20)
     ~ add_rep("rust", 15)
@@ -548,7 +548,7 @@ The water’s gone, and the core is visible in the reactor shaft: a warm cylinde
     You already know the way: two dives and you’re at the panel.
     -> valve
 }
-The vent shaft goes underwater. The plan by the hatch shows three sections, and past them the “EMERGENCY DRAIN PANEL,” where the water can be let out by hand. The last person to swim this left a boot on the rung.
+The vent shaft goes underwater. The plan by the hatch shows three sections, and past them the “EMERGENCY DRAIN PANEL,” where the water can be let out by hand. The last person to swim this left a boot on one of the rungs.
 + {has_item("ch4_staff_pass")} [Open the staff lock with the employee pass.]
     The lock reads a dead man’s card and wishes him a good shift. You walk the first section dry.
     -> second
@@ -571,7 +571,7 @@ The vent shaft goes underwater. The plan by the hatch shows three sections, and 
 The second section is chest-deep. Six of the drowned are standing in it, facing the wall and swaying with the water. One is moving his lips: he’s counting.
 + [Pass between them without raising a wave. #check: stealth 60]
     { check("stealth", 60):
-        You move in time with them. The last one turns his head and says, “Lida, get the kitchen light, it’s time for bed.” You switch off the flashlight.
+        You move in time with them. The last one turns his head and says, “Lida, turn off the kitchen light, it’s time for bed.” You switch off the flashlight.
       - else:
         The wave touches the first one. A cold hand takes you by the collar and pulls you down, without malice, the way you’d pull a blanket.
         ~ hurt(15)

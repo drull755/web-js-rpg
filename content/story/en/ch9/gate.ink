@@ -175,17 +175,17 @@ The needle begins to swing, and somewhere deep in the mountain a hum answers it.
 -> hub
 
 = bye
-“The gate is open to you, and we are holding the beat,” says the Regent. “Below you will find the Cathedral, where the people sleep. Under the Cathedral sits the other one, Nabat. You will hear him before you see him, because he is loud.”
+“The gate is open to you, and we are holding the beat,” says the Regent. “Below you will find the Cathedral, where the people sleep. Under the Cathedral sits the other one, Nabat. You will hear it before you see it, because it is loud.”
 -> bye_hub
 
 = bye_hub
 * {get_flag("ch9_regent_trust") >= 2 && not ch9_with_nabat()} [Anything for the road?]
     An ampoule slides out of the podium, clear, with a bubble of light in it.
-    “This is a single breath shared by three hundred thousand people. They won’t notice they gave it up, and it will help you. The choir guards will go with you as well, and those will be noticed down there at once.”
+    “This is a single breath shared by three hundred thousand people. They will not notice they gave it up, and it will help you. The choir guards will go with you as well, and those will be noticed down there at once.”
     ~ give_item("ch10_choir_breath", 1)
     -> bye_hub
 * [What do you want for yourself?]
-    “I want to reach the last bar,” says the Regent. “A conductor doesn’t choose how the music ends. He sees to it that everyone hits the last note together.”
+    “I want to reach the last bar,” says the Regent. “A conductor does not choose how the music ends. He sees to it that everyone hits the last note together.”
     -> bye_hub
 + [Trade.]
     ~ start_trade("ch9_regent")
@@ -251,7 +251,7 @@ He opens his eyes and the first thing he does is look at his watch. There’s no
 
 = awake_hub
 * [Why did you sign the order?]
-    “Nabat was listening to the airwaves. The moment anyone switched on a transmitter, they got hit. I thought that if everyone went quiet for a week, there’d be nobody left to hit and the war would end.” He looks into the mug. “And I forgot to write in the order that it was only for a week.”
+    “Nabat was listening to the airwaves. The moment anyone switched on a transmitter, they got hit. I thought that if everyone went quiet for a week, there’d be nothing left to aim at and the war would end.” He looks into the mug. “And I forgot to write in the order that it was only for a week.”
     ~ add_xp(150)
     -> awake_hub
 * {get_flag("clue_silence_ordered")} [A machine’s been carrying out your piece of paper for forty years.]
@@ -278,7 +278,7 @@ He opens his eyes and the first thing he does is look at his watch. There’s no
     -> END
 }
 { not (get_flag("ch9_key_voice") && get_flag("ch9_nodes_consent")):
-    The gallery door only opens to three voices, and so far a single light is on: the palm. For the others you need to talk to the Regent.
+    The gallery door only opens to three voices. The light for the palm is on, but not all of them are lit yet. For the missing ones you need to talk to the Regent.
     -> END
 }
 -> lev_core
@@ -313,11 +313,11 @@ The door slides into the wall. Behind it is glass the size of a cliff, and behin
     { ch9_g_apprentice_line():
         “We’ve finished it, do you hear?” he says. “I struggled with this alone for twenty years, and it took the two of us to finish it.”
       - else:
-        “It works,” he whispers. “With what you’ve brought me, it finally all works out.”
+        “It adds up,” he whispers. “With what you’ve brought me, it finally all adds up.”
     }
     He puts a memory card in your palm, warm from his pocket. The split program is on it.
   - else:
-    “And it still doesn’t work out,” he says. “Something’s missing from the calculation, and I don’t know what. Forgive me. You’ll have to choose from what there is, one or the other.”
+    “And it still doesn’t add up,” he says. “Something’s missing from the calculation, and I don’t know what. Forgive me. You’ll have to choose from what there is, one or the other.”
 }
 { ch9_with_nabat():
     The radio on your belt clicks. “ENGINEER LEV, YOUR WORK IS APPRECIATED. BOTH HALVES OF THE CORE WILL BE TRANSFERRED TO NABAT’S CONTROL.” Lev looks at the radio, then at you, and says nothing.

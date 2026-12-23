@@ -99,7 +99,7 @@ Ilya watches your face and slowly puts down his pen.
 = give_card
 ~ give_item("bunker_keycard", 1)
 ~ set_flag("act1_card_order", true)
-A plastic card with a worn-off label and a stranger’s photo appears from the drawer. Ilya marks the inventory: ‘Issued to bearer.’
+A plastic card with a worn-off label and a stranger’s photo appears from the drawer. Ilya marks the inventory: “Issued to bearer.”
 “Please return the card when you’re done with it. We both know, of course, that you won’t, but the rules oblige me to ask.”
 -> hub
 
@@ -122,5 +122,5 @@ A plastic card with a worn-off label and a stranger’s photo appears from the d
 ~ ilya_scorned = true
 ~ add_rep("order", -10)
 Ilya greets you without looking up from the paper.
-“You took a card from me and promised me the station’s memory for it. I’m still waiting, and your promise is on record.” He turns the page toward you: next to your name is a neat check mark and the word ‘debtor.’
+“You took a card from me and promised me the station’s memory for it. I’m still waiting, and your promise is on record.” He turns the page toward you: next to your name is a neat check mark and the word “debtor.”
 -> hub

@@ -54,7 +54,7 @@ Under the cliff, thirty paces from the Choir Gate, a fire burns. The snow around
     -> army
 * {get_flag("ch9_council_heard") && get_flag("ch9_way") == 0 && not ch9_can_army() && not ch9_with_nabat()} [Will you storm the gate with me?]
     They trade looks. Walking here is one thing. Dying here is another.
-    “There are too few of us for an assault, and our faith in you is still thinner than the soup,” someone says honestly from across the fire. “Nobody’s going to die for that.”
+    “There are too few of us for an assault, and our faith in you is still thinner than the soup,” someone says honestly from across the fire. “With odds like that, nobody’s going to walk to a certain death.”
     (An assault takes two allied squads from the siege of the Well and two factions with reputation 40 or more.)
     -> hub
 * {get_flag("ch9_council_heard") && get_flag("ch9_first_operator") == "awake"} [Bring the first operator to the fire.]
@@ -99,7 +99,7 @@ Nine were left lying at the threshold. The people who’d walked beside them gav
 ~ set_flag("ch9_first_operator", "council")
 ~ set_flag("ch9_operator_witness", true)
 Avdeev is the last to sit down by the fire, wrapped in someone else’s greatcoat. Everyone looks at him. He takes off his hat.
-“Order Number One, the one that brought the Silence, was signed by me and not by a machine. They told me that if we didn’t jam every signal, we’d be hit and nobody would be left. The pen was government issue, but the hand was mine. Then I slept for forty years, and all that time you had to live with what I’d signed.”
+“Order Number One, the one that brought the Silence, was signed by me and not by a machine. They told me that if we didn’t silence every transmitter, we’d be hit and nobody would be left. The pen was government issue, but the hand was mine. Then I slept for forty years, and all that time you had to live with what I’d signed.”
 Nobody shouts. Someone passes him a bowl without a word.
 “I’ve got something to say to Nabat as well,” he tells the bowl. “Nobody ever released it from the war, and it’s still waiting for a stand-down order with my signature on it. Tell it that it’ll get one.”
 { quest_status("ch9_side_first_operators") == "active":
@@ -158,7 +158,7 @@ The fire burns higher than before: nobody’s saving wood now. Tomorrow it eithe
     }
     -> talk
 * [If the Voice goes silent, the water stops.]
-    “I know. The Voice is what gives the Well its water, and I worked out what happens without it long before you did.”
+    “I know. The Voice is what gives the Well its water, and I worked out what becomes of us without it long before you did.”
     { get_flag("ch6_agronomy_book") || quest_status("q_water_pump") == "completed":
         “But the pump reaches the second layer now, and for two months Gleb’s been arguing with the soil about what to plant instead of arguing with me. So we’ll live without the Voice. It’ll be lean, but we’ll live.”
       - else:
@@ -444,7 +444,7 @@ Sayan has set his sails across the wind, and behind them it’s twice as warm.
     “They told me the mountain sings here,” he says, listening. “It sings badly, with no heart in it. My lot sing better round a campfire.”
 }
 + [What does the chief say about the pass?]
-    “Go over the pass and you’ll meet the machines. But there are ice caves under it, and our Ilga read the wind there. It breathes twice in those caves: the first breath is a false one, and where the second comes from, there’s a door. Remember the two breaths.”
+    “Go over the pass and you’ll meet the machines. But there are ice caves under it, and our Ilga read the wind there. It breathes twice in those caves: the first breath is a false one, with nothing but solid ice behind it, and where the second comes from, there’s a door. Remember the two breaths.”
     ~ set_flag("ch9_two_breaths", true)
     -> END
 + [Fair wind. #exit]
@@ -454,7 +454,7 @@ Sayan has set his sails across the wind, and behind them it’s twice as warm.
 Sayan is checking knots. The sails are already furled: he’s ready to ride in any direction.
 * {not get_flag("ch10_farewell_sayan")} [Where will you go after?]
     ~ set_flag("ch10_farewell_sayan", true)
-    “We’ll go wherever people ask how it all ended for you. It isn’t only goods we carry, we carry news from one fire to the next. So see to it that we’ve got something good to tell.”
+    “We’ll go wherever people ask how it all ended for you. It isn’t only goods we carry, we carry news from one fire to the next. So do your best to make it good news.”
     -> END
 + [Goodbye. #exit]
     -> END

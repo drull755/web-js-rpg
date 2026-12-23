@@ -136,7 +136,7 @@ A hut made of sailcloth and stones. A barrel and one eye look out at you.
     -> END
 }
 { n:
-    - 1: A woman made of light stands a metre above the snow. “Mum, I’m home, open up,” she tells a door that isn’t there. “Mum, it’s me, I’m home now. Mum…”
+    - 1: A woman made of light stands a meter above the snow. “Mum, I’m home, open up,” she tells a door that isn’t there. “Mum, it’s me, I’m home now. Mum…”
     - 2: A boy glows inside the ice, holding his hands apart to show someone the fish he caught. “It was this big! No, even bigger, this big!” There’s no fish, but he’s happy.
     - 3: A man with flowers waits on the cable car platform. He checks his watch, straightens the bouquet and checks his watch again. “She’s late again,” he tells you. “She’s always late, but she always comes.”
     - 4: A soldier stands by the wall, reading aloud from someone else’s list. When he gets to the end he blushes and starts again.

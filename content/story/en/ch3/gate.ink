@@ -12,6 +12,11 @@
     Splinter sits under the table, hugging the cash box to his stomach. “I only count the money here, I’m the bookkeeper! If you have to shoot, shoot the three with the clubs!”
     -> END
 }
+{ get_flag("ch3_toll_cleared") && not get_flag("ch3_gate_passed"):
+    Splinter raises the barrier himself and steps well back, just in case. “After you I’ve got no guards left, so there’s nobody to make you pay. Go through for free, only leave the cash box alone, I signed for it.”
+    ~ ch3_pass()
+    -> END
+}
 { get_flag("ch3_gate_passed"):
     {~“Go on through, you’re all settled. Just don’t stand under the boom, you’re holding up my entire freight turnover.”|Splinter lifts the barrier with his foot without looking up from his crossword. “Help me out: fee for passage, five letters. ‘Toll’ doesn’t fit, and in ten years on this job I never learned another word for it.”}
     -> END

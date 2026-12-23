@@ -15,7 +15,7 @@ VAR sanya_back = false
     -> ch8_line_sanya ->
 }
 { sanya_met:
-    {~Oh, it’s you. Sit down here, just don’t talk loud, in case he calls me right now.|Quiet, please, I’m listening. I think something’s about to come through.|Hey. Want to listen to my radio? It’s small, but it picks up better than the grown-ups’ ones do.}
+    {~“Oh, it’s you. Sit down here, just don’t talk loud, in case he calls me right now.”|“Quiet, please, I’m listening. I think something’s about to come through.”|“Hey. Want to listen to my radio? It’s small, but it picks up better than the grown-ups’ ones do.”}
   - else:
     ~ sanya_met = true
     A skinny teenager sits on a crate, a little black box on a wire pressed to his ear. There’s more desert in his eyes than on the whole map.
@@ -39,7 +39,7 @@ VAR sanya_back = false
         -> hub
     }
 + {quest_status("side_sanya_runaway") == "active" && not sanya_persuaded && not sanya_escort && not sanya_released && not sanya_reported} [Let me go up the hill. I’ll listen myself, then we decide.]
-    “You’d go up the hill with the mast, really? I’m scared to go there alone, and it’s where the signal comes in best. Have a listen and then come straight to me. Just make sure you come back.”
+    “You’d go up the hill with the mast, really? I’m scared to go there alone, and it’s where the signal comes in best. Listen to what he says and then come straight back to me, okay?”
     ~ sanya_escort = true
     -> END
 + {quest_status("side_sanya_runaway") == "active" && not sanya_persuaded && not sanya_escort && not sanya_released && not sanya_reported} [Here’s a radio and some food. Go, but be careful.]
@@ -109,6 +109,6 @@ You tell him what you heard. Sanya leans forward.
 -> hub
 
 = rumors
-“The Voice talks to me at night, when everybody’s asleep. Rusty and I are the only ones who hear it, but Rusty pretends he doesn’t, and then he gets mad.”
+“The Voice talks to me at night, when everybody’s asleep. Rusty and I are the only ones who hear him, but Rusty pretends he doesn’t, and then he gets mad.”
 “Once he said, ‘The bunker waits for those who remember.’ I’ve been thinking about it for a week, what it means and what it is you’re supposed to remember. Do you know?”
 -> hub

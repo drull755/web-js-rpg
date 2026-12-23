@@ -15,27 +15,27 @@
 
 = call
 ~ set_flag("ch2_vik_told", true)
-Vik takes off his headphones and looks at them as if they’d bitten him.
-“Sit down and listen. Today at nine-oh-four a message came through, right at the edge of the band, and I managed to record it.” He flips a switch.
-“…two hundred thirteen… Broadcast Center… the truth about the Silence…” The voice is level, without a breath. Then comes static, then again: “…two hundred thirteen…”
-“That’s the Voice, the same one from the signal. And underneath, hear it? There’s somebody else talking, really low, right at the edge, and answering him.” Vik winces. “I don’t like it. All my life I thought he was alone up there. Angels aren’t supposed to have someone to talk to.”
+Vik pulls off his headphones as if they’d bitten him.
+“Sit down and listen, I caught this today at nine-oh-four.” He flips a switch.
+“…two hundred thirteen… Broadcast Center… the truth about the Silence…” The voice is level, without a breath.
+“That’s our Voice. And underneath, hear it? Somebody’s answering him, really low. I don’t like it. Angels aren’t supposed to have company.”
 { get_flag("act1_voice_off"):
-    “You turned him off, didn’t you? And I checked: our tower’s silent. But this message got through on its own, from somewhere far off, all raspy, like through a wall.”
+    “You turned our tower off, and he still got through, all raspy, like through a wall.”
 }
-“You said yourself there are two hundred and twelve pods with people in them down in Springhead. So who’s this two hundred thirteen he’s calling?” He looks at you and looks away at once. “Fine, it’s none of my business. My business is antennas.”
+“You said yourself there are two hundred and twelve pods in Springhead. So who’s two hundred thirteen?” He looks at you and looks away at once. “Fine, it’s none of my business. My business is antennas.”
 ~ set_flag("clue_213", true)
 { quest_status("ch2_main_broadcast") == "none":
     ~ start_quest("ch2_main_broadcast")
 }
-“The Broadcast Center’s up north, along the Old Highway. The Listeners are camped next to it, the people who pray to static. Start with them. They’ve got more receivers than I do, and they ought to know the way in. Kind of hurts, actually, about the receivers.”
+“The Broadcast Center’s up north, along the Ash Road. The Listeners are camped next to it, they pray to static. Start with them, they know the way in. They’ve also got more receivers than me, which kind of hurts.”
 -> radio_vik.hub
 
 = after
 ~ set_flag("ch2_vik_after", true)
 { get_flag("ch2_record") == "broadcast":
-    “I heard that recording. The whole Well heard it. Gleb dropped his pitchfork right on his foot. And that woman with the sheet of paper, when she says, ‘Mom, if you’re watching’…” Vik rubs his face. “Thanks for not keeping it to yourself. People needed to know.”
+    “I heard that recording. The whole Well heard it. Gleb dropped his pitchfork and never picked it up. And that woman with the sheet of paper, when she says, ‘Mom, if you’re watching’…” Vik rubs his face. “Thanks for not keeping it to yourself. People needed to know.”
   - else:
-    “Well, come on, what was in there, in the Broadcast Center?” You tell him. Vik listens and forgets to blink. “So Springhead-7 did it. He turned off the whole world, I mean she did, and my receiver with it, before I was even born. And I used to fall asleep to that voice.”
+    “Well, come on, what was in there, in the Broadcast Center?” You tell him. Vik listens and forgets to blink. “So Springhead-7 did it. He turned off the whole world, I mean she did, and my receiver with it, before I was even born. And I lost three years of sleep listening to her.”
 }
 “He called you by a number, I heard it myself. And you know how he said it? A debt collector doesn’t talk like that. It was like he’d knocked on a door and was checking if you were home.”
 -> radio_vik.hub
@@ -57,7 +57,7 @@ Vik takes off his headphones and looks at them as if they’d bitten him.
 
 = hub
 * {not get_flag("ch2_vik_told")} [Was Vik looking for me?]
-    “He was, and how. He was running around with those headphones on his neck like a calf with a bell. Says he picked up some message from the north. Either it’s in your voice or it’s about you, I never did work out which.”
+    “He sure was. He was running around with those headphones on his neck like a calf with a bell. Says he picked up some message from the north. Either it’s in your voice or it’s about you, I never did work out which.”
     She turns back to the well. “Go and see him, and listen for yourself. Better you get to the bottom of it than some stranger.”
     { quest_status("ch2_main_broadcast") == "none":
         ~ start_quest("ch2_main_broadcast")
@@ -67,7 +67,7 @@ Vik takes off his headphones and looks at them as if they’d bitten him.
     ~ temp n = marta_due(3)
     ~ set_flag("marta_paid_ch" + n, true)
     ~ give_money(150)
-    Marta counts out a hundred and fifty tokens in an even stack and enters them in the book. In the “batteries” column.
+    Marta counts out a hundred and fifty tokens, squares the stack with her palm and enters the sum in the book. In the “batteries” column.
     -> hub
 * {get_flag("clue_213") && get_flag("ch2_done")} [The Voice calls me “two hundred thirteen.” Does that mean anything to you?]
     ~ set_flag("marta_flinch", true)
@@ -77,7 +77,7 @@ Vik takes off his headphones and looks at them as if they’d bitten him.
 * {get_flag("clue_quota_math")} [Forty cells per person. That’s the price of Kos’s batteries.]
     ~ set_flag("marta_quota_said", true)
     Marta silently adds something up in her head. She’s a bookkeeper; it doesn’t take her long.
-    “I took two cells a season from Kos, twenty years running. That’s a hundred and twenty of them.” She sits down. “Three, then. Three people were handed over so that we could hear the Voice calling the rest.”
+    “I took two cells from Kos three times a year, twenty years running. That’s a hundred and twenty of them.” She sits down. “Three, then. Three people were handed over so that we could hear the Voice calling the rest.”
     “I didn’t know what was being paid for those batteries. Or maybe I guessed I’d better not ask, and so I didn’t. Put it down against my name however you see fit.”
     -> hub
 * {get_flag("clue_choir_minds") && get_flag("ch4_node_met")} [At Zaton they told me about Nata. And the Choir.]
@@ -101,7 +101,7 @@ Rusty stops chewing and looks past you.
 === ch3_rusty_ledger ===
 ~ set_flag("rusty_ledger_said", true)
 You name the line in the supply ledger: “Catcher R.” and thirty-one head. The mug in Rusty’s hand doesn’t shake. His other hand does, the empty one.
-“Yeah, that’s me. I was young. Lousy word, people use it to excuse any damn thing. I caught people and hauled them to the signal, and I got paid for them in parts.” He’s telling it to the ground. “Then I quit. And not because I’m good. I quit because they started showing up in my dreams.”
+“Yeah, that’s me. I was young. Lousy word, ‘young,’ people use it to excuse any damn thing. I caught people and hauled them to the signal, and I got paid for them in parts.” He’s telling it to the ground. “Then I quit. And not because I’m good. I quit because they started showing up in my dreams.”
 * [It also says: “Cargo two hundred thirteen, return trip.” Is that me?]
     “You? No, come on. I hauled plenty of others, I won’t lie about that, but I never hauled you.”
     He answers too fast. Rusty usually lies slowly, with relish, and this time he just blurted it out.

@@ -12,7 +12,7 @@
     -> after
 }
 { get_flag("ch4_sabina_met"):
-    {~Sabina is counting someone’s pulse and raises a finger: wait, half a minute more.|“If you’re wounded, sit down and I’ll take a look. If you aren’t, sit down anyway, my neck is tired of looking up at you.”|Sabina is washing her hands in a third basin. “Go on, I’m listening. My hands are booked until evening, but my ears are still free.”}
+    {~Sabina is counting someone’s pulse and raises a finger: wait, half a minute more.|“If you’re wounded, sit down and I’ll take a look. If you aren’t, sit down anyway, my neck is tired of looking up at you.”|Sabina is washing her hands in a third change of water. “Go on, I’m listening. My hands are booked until evening, but my ears are still free.”}
     -> hub
 }
 ~ set_flag("ch4_sabina_met", true)
@@ -23,7 +23,7 @@ The village stands on stilts made of hospital beds. A woman in a washed-out lab 
 
 = hub
 * [Who’s walking around the station?]
-    “We call them the drowned, though they’re alive. Their pods opened underwater: the brain survived, but of the person in it… there isn’t much left. They don’t mean you any harm. They’ve been cold for forty years, so they grab at anything warm.”
+    “We call them the drowned, though they’re alive. Their pods opened underwater: the brain survived, but the person in it… there isn’t much of that left. They don’t mean you any harm. They’ve been cold for forty years, so they grab at anything warm.”
     “If you can, don’t kill them. Use something blunt, or your fist, on the head, once, and politely. They’ll lie there a while and get up again, and later I’ll try to treat them. I can use every one of them alive.”
     -> hub
 * [What clogged the pumps?]
@@ -77,7 +77,7 @@ The village stands on stilts made of hospital beds. A woman in a washed-out lab 
 
 = choir
 Sabina sits down. Her coat soaks through on the wet plank at once, but she doesn’t notice.
-“So the Voice thinks with our heads while we sleep. That means when I woke up five years ago, it lost one three-hundredth of this station’s wits, and I never even knew something was being taken from me.”
+“So the Voice thinks with our heads while we sleep. That means when I woke up five years ago, it was one head short, and I never even knew it had been thinking with mine.”
 “I wanted to wake everyone, you know, at all forty stations. So I was planning to kill it, and I called that medicine.” She is silent for a long time. “I still want to. Only now I know what it’s called.”
 “It’s your decision. I’ll come and help whatever you choose: wake them all, or some, or no one. I ask for just one thing: don’t switch the station off with them inside. They wouldn’t survive it.”
 ~ add_rep("woken", 5)
@@ -86,7 +86,7 @@ Sabina sits down. Her coat soaks through on the wet plank at once, but she doesn
 = after
 { get_flag("ch4_sleepers"):
   - "woken":
-    The village has tripled and it hums. Sabina is asleep sitting up, stethoscope around her neck, and she opens one eye. “Two hundred and ninety people are alive, I counted them all myself. Now please don’t wake me. It’s the first time in forty years I’ve fallen asleep on my own, without a pod.”
+    The village has tripled and it hums. Sabina is asleep sitting up, stethoscope around her neck, and she opens one eye. “I counted everyone who woke up myself, twice, head by head. Now please don’t wake me. It’s the first time in forty years I’ve fallen asleep on my own, without a pod.”
   - "preserved":
     “You let them sleep, and I understand why, though I would have chosen differently. Now I walk over to the station every day and wipe the glass on the pods, so that they aren’t completely alone.” She turns back to her patient.
   - "partial":
@@ -123,7 +123,7 @@ Sabina sits down. Her coat soaks through on the wet plank at once, but she doesn
 ~ set_flag("ch4_yakov_met", true)
 An old man sits on the jetty, fishing in a puddle the size of a stadium. His float is made from a bullet.
 “That’s it for dry land, {g("son", "dear")}, from here on it’s nothing but the Backwater. I’m Yakov, the ferryman. I’ll take you over cheap, but the way back costs more, because folks always want that one badly.”
-“See those lights on stilts? That’s the village where the folks who woke up in their pods live, and a lady doctor runs it. The dome past the reeds is Zaton station, and it’s sinking. But don’t go into the reeds themselves: there’s a bandit in there, and Reed’s his name, too.”
+“See those lights on stilts? That’s a village. Folks who woke up in their pods live there, and a lady doctor looks after them. The dome past the reeds is Zaton station, and it’s sinking. But don’t go into the reeds themselves: there’s a bandit in there, and Reed’s his name, too.”
 -> hub
 
 = hub
@@ -170,7 +170,7 @@ An old man sits on the jetty, fishing in a puddle the size of a stadium. His flo
 
 = boat
 Yakov takes a long time lighting a pipe with nothing in it.
-“This was twenty winters back, at night, in a fog. A boat pulls up, and in it there’s a man with a radio and a baby in a blanket. It was a government blanket, with a Zaton tag on it. He climbs over to me and says: take us to the shore, and forget you ever saw me.”
+“This was twenty winters back, at night, in a fog. A boat pulls up, and in it there’s a man with a radio and a baby in a government blanket with a Zaton tag. He climbs over to me and says: take us to the shore, and forget you ever saw me.”
 “The baby didn’t cry, it only watched. And all the way across the radio sang it a lullaby, real soft, in a woman’s voice. I’m rowing and thinking: who am I helping here, a thief who stole a child or a father who’s saving one? Twenty years on, and I still haven’t made up my mind.”
 ~ set_flag("clue_heir_cradle", true)
 “He’d be an old man by now, I reckon. But I remember his jacket, because it was a funny one: sewn out of a car tire.”
@@ -243,7 +243,7 @@ Goose sits under the tarp, hugging an oar and flinching at every splash.
         ~ set_flag("ch4_captives", "bought")
         ~ add_rep("woken", 10)
       - else:
-        “I said it clearly: three hundred tokens for all six, and you haven’t got that much. Come back when you do, and I’ll open the cage.”
+        “That’s right, three hundred tokens for all six, only you haven’t got that much. Come back when you do, and I’ll open the cage.”
     }
     -> hub
 + {get_flag("ch4_captives") == 0} [As a ferryman you’d earn more and live to be old. #check: speech 70 #lock]

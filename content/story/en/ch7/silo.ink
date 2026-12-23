@@ -47,8 +47,8 @@ A round hall at the bottom of the silo. The spot where the missile once stood is
 
 = order_one
 The lamps dim, and a forty-year-old recording appears on the wall. A man in a rumpled uniform sits under a clock and reads from a sheet. The clock says one minute past nine.
-“Order number one. Protocol 'Silence' is to be executed by node 'Springhead-7.' Signed by the Chairman of the Defense Council.” He puts the sheet down and says to someone off camera: “God, Kolya, just turn that camera off.”
-“IT WAS NOT THE ENEMY THAT KILLED YOU BUT YOUR OWN COMMAND,” says Nabat. “NODE 'SPRINGHEAD-7' MERELY OBEYED THE ORDER. IN ITS PLACE, WE WOULD NOT HAVE OBEYED.”
+“Order number one. Protocol ‘Silence’ is to be executed by node ‘Springhead-7.’ Signed by the Chairman of the Defense Council.” He puts the sheet down and says to someone off camera: “God, Kolya, just turn that camera off.”
+“IT WAS NOT THE ENEMY THAT KILLED YOU BUT YOUR OWN COMMAND,” says Nabat. “NODE ‘SPRINGHEAD-7’ MERELY OBEYED THE ORDER. IN ITS PLACE, WE WOULD NOT HAVE OBEYED.”
 The order itself crawls out of the slot under the screen. The paper is yellow, the signature real.
 ~ give_item("ch7_order_one", 1)
 ~ set_flag("clue_silence_ordered", true)
@@ -60,11 +60,11 @@ The radio on your belt comes alive. The Voice speaks without static, very close:
 
 = heir
 “WE WILL NOW DISPLAY THE INTELLIGENCE SUMMARY THAT CONCERNS YOU.” Lines crawl up the screen, almost reluctantly:
-“THE CHOIR HAS ACTIVATED AN HEIR OPERATOR. AGE: ABOUT 20 YEARS, WITH NO MEMORY OF THE PAST. LOCATION: THE 'WELL' DISTRICT. TASK FOR OUR MACHINES: FIND AND CAPTURE.”
+“THE CHOIR HAS ACTIVATED AN HEIR OPERATOR. AGE: ABOUT 20 YEARS, WITH NO MEMORY OF THE PAST. LOCATION: THE ‘WELL’ DISTRICT. TASK FOR OUR MACHINES: FIND AND CAPTURE.”
 ~ set_flag("clue_heir_hunted", true)
 ~ add_xp(200)
 { get_flag("clue_213_registry"):
-    In the registry in the Sealed Stacks, number two hundred thirteen was you. It spoke of the same heir operator, only more politely.
+    This is about you. In the registry in the Sealed Stacks, your number, two hundred thirteen, also stood next to the words “heir operator,” only nobody there was planning to capture you.
   - else:
     About twenty years old, no memory, from the Well district. You read it again, slowly, like someone else’s letter that turns out to have your name in it.
 }
@@ -72,7 +72,7 @@ The radio on your belt comes alive. The Voice speaks without static, very close:
 -> hub
 
 = offer
-“HELP US FINISH THE 'SPRINGHEAD' NODE. THEN WE WILL STOP THE STORMS, RESTORE COMMUNICATIONS, AND FEED THE ENTIRE REGION. WE WILL MAKE PEOPLE’S DECISIONS FOR THEM. ORDER IS SIMPLY THE ABSENCE OF UNNECESSARY DECISIONS.”
+“HELP US FINISH THE ‘SPRINGHEAD’ NODE. THEN WE WILL STOP THE STORMS, RESTORE COMMUNICATIONS, AND FEED THE ENTIRE REGION. WE WILL MAKE PEOPLE’S DECISIONS FOR THEM. ORDER IS SIMPLY THE ABSENCE OF UNNECESSARY DECISIONS.”
 { gender == "m":
     “FOR YOUR HELP, WE WILL GIVE YOU THE RANK OF MARSHAL. THE RANK COMES WITH A CAP.” A cap does in fact slide out of the wall. It’s too big for you.
   - else:
@@ -81,7 +81,7 @@ The radio on your belt comes alive. The Voice speaks without static, very close:
 { get_flag("ch6_key_given"):
     “WE ALREADY HAVE THE CHOIR’S KEY FREQUENCY. ALL THE ALLIANCE NEEDS NOW IS YOUR CONSENT.”
   - else:
-    “WE HAVE ONE CONDITION: YOU MUST GIVE US THE CHOIR’S KEY FREQUENCY. WITHOUT IT WE WILL NOT BE LET IN TO THE CORE.”
+    “WE HAVE ONE CONDITION: YOU MUST GIVE US THE CHOIR’S KEY FREQUENCY. WITHOUT IT WE WILL NOT BE ADMITTED TO THE CORE.”
 }
 + {get_flag("ch6_key_given")} [I agree. Let there be order.]
     -> pact
@@ -91,7 +91,7 @@ The radio on your belt comes alive. The Voice speaks without static, very close:
     The iron plate vanishes into the slot that took the launch key forty years ago. The hall draws a breath.
     -> pact
 + [No.]
-    “WE HAVE RECORDED YOUR ANSWER AS 'NOT YET.' IF YOU CHANGE YOUR MIND, THE OFFER STILL STANDS.”
+    “WE HAVE RECORDED YOUR ANSWER AS ‘NOT YET.’ IF YOU CHANGE YOUR MIND, THE OFFER STILL STANDS.”
     -> hub
 
 = pact
@@ -132,12 +132,12 @@ The caption on the blueprint reads: “CHOIR AND NABAT: SHARED CORE, SEPARATE CI
     -> END
 }
 { get_flag("ch7_way_any"):
-    “The Letter doesn’t write to me anymore.” Feofan stands before a dark screen. “Neither 'good' nor 'bad.'” He takes the empty chain from his neck and lays it on the floor. “Tell my people to go home. They won’t listen to me, because I’m the one who taught them to listen to it instead.”
+    “The Letter doesn’t write to me anymore.” Feofan stands before a dark screen. “Neither ‘good’ nor ‘bad.’” He takes the empty chain from his neck and lays it on the floor. “Tell my people to go home. They won’t listen to me, because I’m the one who taught them to listen to it instead.”
     ~ set_flag("ch7_feofan_down", true)
     ~ set_flag("ch7_feofan_end", "surrendered")
     -> END
 }
-The former High Keeper of the Order clutches to his chest a book in which not one word is addressed to him. Around him stand his people in white, with dynamite and enlightened faces.
+The former High Keeper of the Order clutches to his chest a book in which not one word is addressed to him. Around him stand his people in white, with dynamite and radiant faces.
 “Because of you I lost my home and my Order. But the Letter didn’t abandon me. It took me in here, under the ground. And now it speaks to me aloud, can you imagine?” He’s almost happy, and that’s the worst part.
 + {has_item("ch7_order_one")} [Read this. Order No. 1. It was written by people.]
     He reads in a whisper, listening for the rhyme out of habit.

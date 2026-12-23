@@ -37,7 +37,7 @@
     -> hub
 + {quest_status("ch2_side_mast_salvage") == "active" && not get_flag("ch2_lark_paid")} [A Rust scav is planning to strip your masts. Her name’s Lark.]
     -> betray
-+ {has_item("ch2_broadcast_tape") && get_flag("ch2_tape_open")} [The last broadcast recording. For the Order.]
++ {has_item("ch2_broadcast_tape") && get_flag("ch2_tape_open")} [The recording of the last broadcast. For the Order.]
     -> tape
 + [Show me what you trade.]
     ~ start_trade("ch2_keeper_dorn")

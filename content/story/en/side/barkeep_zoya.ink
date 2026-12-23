@@ -14,7 +14,7 @@ VAR zoya_board_asked = false
     -> ch8_line_zoya ->
 }
 { zoya_met:
-    {~Sit down and tell me what you’re drinking. Just don’t ask for water. For water you go to Marta.|Either sit down or move along, but don’t stand there breathing down my neck. I’ve hated that since I was a kid.|Ah, one of my regulars. So where’s my money for last time?}
+    {~“Sit down and tell me what you’re drinking. Just don’t ask for water. For water you go to Marta.”|“Either sit down or move along, but don’t stand there breathing down my neck. I’ve hated that since I was a kid.”|“Ah, one of my regulars. So where’s my money for last time?”}
   - else:
     ~ zoya_met = true
     Behind a counter of rusty barrels stands a huge woman with a tattoo on her forearm. Bottles with no labels line the shelf.

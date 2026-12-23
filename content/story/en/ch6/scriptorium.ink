@@ -66,25 +66,25 @@ VAR ch6_trial_called = false
 }
 ~ ch6_feofan_met = true
 ~ set_flag("reveal_ch6_readers_den", true)
-Behind a lectern, under a dome the candlelight never reaches, stands a gaunt old man with ink up to his elbows. He hasn’t been out in the sun for forty years, and doesn’t seem to have noticed.
+At the lectern stands a gaunt old man, inky to the elbows. He hasn’t been out in the sun for forty years and doesn’t seem to have noticed.
 { get_flag("ch2_voice_answer") == "refuse":
-    “You refused the Voice on the open air, and the whole belt heard it. The Order counts the Voice as an enemy too. So we share an enemy, and I know of no better basis for friendship.”
+    “You refused the Voice live on the air, and the whole belt heard it. The Order has its own quarrel with it, and I know of no better basis for friendship than a shared enemy.”
   - else:
     { get_flag("ch2_voice_answer") == "trust":
-        “You believed the Voice, and the Voice is a machine: to it, people are only numbers. I’m not angry. I sent for you to give you one last chance to come to your senses.”
+        “You believed the Voice, a machine to which people are only numbers. I’m not angry. I sent for you to give you one last chance to come to your senses.”
       - else:
-        “The whole belt is talking about you, from the Well to the Dust Wall. I’m used to learning about worthy people from books. But these are lesser times, evidently, and one has to make do with rumor.”
+        “The whole belt is talking about you. I’m used to learning about worthy people from books, but these are lesser times, and one makes do with rumor.”
     }
 }
-“I am Feofan, High Keeper of the Order. I guard the Letter, our first book. It answers me once a week, at night, and has for forty years.”
+“I am Feofan, High Keeper of the Order. I guard the Letter, our first book, and once a week, for forty years now, it has answered me.”
 { get_flag("act1_order_paid"):
-    He lays his palm on a folded sheet. “The memory of Springhead station has reached us, and now the Order has a map of all the Choir’s nodes. That is your doing, and it is on record.”
+    He lays his palm on a folded sheet. “Springhead’s memory reached us, with a map of all the Choir’s nodes. Your service is on record.”
 }
 -> request
 
 = request
-“What I ask is simple. You have the key frequency to the Choir, the machine the Voice speaks from. Give it to the Order for study. We will silence the Voice forever, and the belt will be as quiet as a good library.”
-“If you have doubts, talk to Ilya the Scribe. He’s young, and he doubts enough for three.”
+“You have the key frequency to the Choir, the machine the Voice speaks from. Give it to the Order for study. We will silence the Voice, and the belt will be as quiet as a good library.”
+“If you have doubts, talk to Ilya the Scribe: he’s young and doubts enough for three.”
 -> hub
 
 = hub
@@ -181,14 +181,14 @@ Feofan puts down his pen. You can see he’s pleased, and that he’s embarrasse
 The silence in the hall changes. Feofan looks at you without anger, only tired.
 “You came to us with a lie. Who sent you?.. No, don’t answer. The Letter will ask you itself.” And to the guards, louder: “Take him.”
 ~ ch6_start_assault()
-(You’ve been exposed. The Scriptorium is hostile. There’s one way to the Letter now: by force, through the Sealed Stacks. Or through the Readers under the bridge.)
+(You’ve been exposed. The Scriptorium is hostile. The only ways to the Letter now are to fight through the Sealed Stacks or to sneak in with help from the Readers under the bridge.)
 -> END
 
 = deposed
 Feofan sits by the window between two acolytes who don’t know whether they’re guards or nurses. The window is open. There’s sun on the sill.
 {~“It turns out the sun was right here all along, outside this window. It’s four steps from my lectern, and in forty years I never took them.”|“The Letter is silent. I still listen for it every night, out of habit, and it’s silent. And you know, I’m more at peace this way: no one is ordering me to do anything.”}
 { get_flag("clue_silence_ordered"):
-    “They say it was people who ordered the machine to carry out the Silence? Then it was only an acolyte too: it was told to, and it obeyed. Like me.”
+    “They say it was people who ordered the Voice to carry out the Silence? Then the Voice was only an acolyte too: it was told to, and it obeyed. Like me.”
 }
 -> END
 
@@ -229,7 +229,7 @@ Twelve elder brothers must come when it rings, even if the Keeper objects. It’
     ~ take_item("ch6_capitul_seal", 1)
     -> ring
 + [The seal’s a formality, brother. Let me at the rope. #check: speech 65 #lock]
-    “That rule was written for people who ring without a reason. I have one, and it concerns the whole Order. Do you want to answer for it later, when they ask who kept it from being heard?” The brother steps away from the rope. A long way away.
+    “That rule is for people who ring without a reason. Mine concerns the whole Order. Do you want to be the one who kept it from being heard?” The brother steps away from the rope. A long way away.
     -> ring
 + {money() >= 200} [Here’s two hundred tokens for candles. And it’s your lunchtime, brother.]
     ~ take_money(200)
@@ -240,19 +240,19 @@ Twelve elder brothers must come when it rings, even if the Keeper objects. It’
 
 = ring
 ~ ch6_trial_called = true
-One stroke. The crack makes it hoarse, but it carries to every corner. Twelve pairs of sandals shuffle down the stairs.
+One stroke, hoarse from the crack, but it carries to every corner. Twelve pairs of sandals shuffle down the stairs.
 -> trial
 
 = trial
 # speaker: The Capitul
-Twelve old men in gray take their seats. Feofan remains standing: a Keeper on trial doesn’t sit.
+Twelve old men in gray take their seats. Feofan stands: a Keeper on trial doesn’t sit.
 { get_flag("ch2_seal_stolen"):
-    The one on the far left recognizes you first. “Brothers, that’s the one who stole our seal at the Broadcast Center!” A rustle runs along the rows. Not a great start.
+    The one on the far left recognizes you first. “Brothers, that’s the one who stole our seal!” A rustle runs along the rows. Not a great start.
 }
 { get_flag("ch2_g_daughter_of_ether"):
     “The Listeners call her Daughter of the Ether,” someone says, like a diagnosis. They have no love for Listeners here.
 }
-“A charge against a Keeper is spoken only once,” says the eldest. “But bring as much evidence as you have. The more there is, the easier it will be for us to believe you. Begin.”
+“A charge against a Keeper is spoken only once,” says the eldest. “But bring all the evidence you have: the more there is, the easier you’ll be to believe. Begin.”
 -> evidence
 
 = evidence
@@ -341,7 +341,7 @@ Feofan doesn’t argue. He takes the key from his neck and doesn’t know whom t
     }
     -> END
 }
-A door as thick as a palm, scabbed over with seals. On either side, two Letter Wardens with carbines. Beyond it, in the light of a single lamp, stands a stone statue: a bookbinder with a hammer.
+A door a hand’s breadth thick, scabbed over with seals. On either side, two Letter Wardens with carbines. Beyond it, in the light of a single lamp, stands a stone statue: a bookbinder with a hammer.
 { not ch6_feofan_met:
     “Speak to the Keeper first, he’s at the lectern in the hall,” says the warden. “No one goes in here without his word.” It sounds like advice. It isn’t.
     -> END

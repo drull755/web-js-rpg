@@ -8,7 +8,7 @@ She looks at her hands. “But nobody’s lucky forty years in a row, and I shou
 === ch5_rusty_weather ===
 “You ask too many questions about the weather, kid,” says Rusty. “It’s quiet over the Well, and thank God for that. When the roof stays on, smart people keep their mouths shut and fix the pump.”
 { gender == "f":
-    Then he catches himself: “Missy, I mean. Bah, I’ll break my tongue on you one of these days.”
+    Then he catches himself: “Missy, I mean. Bah, you’ll tie my tongue in a knot one of these days.”
 }
 He raises his head and looks for a long time at the sky over the Well, the way you look at an old acquaintance you owe.
 ->->

@@ -97,7 +97,7 @@
 ~ set_flag("ch2_g_heir_offer", true)
 Suddenly she opens her eyes, pale, almost white, and stands up. All forty receivers stumble out of rhythm at once.
 “A daughter will come who hears without iron.” She isn’t saying it to you but to somewhere past your shoulder. “For forty years we’ve been repeating that prophecy, and I wondered if I’d live to see it. Your receiver is smashed, and still you flinch before mine begin to hiss. Do you think I don’t notice?”
-“I’m old, and soon these people will need a new Mother. Take the name Daughter of the Ether, and I’ll give you the key to the Broadcast Center this very day. And these people will follow you the way they followed me.”
+“I’m old, and soon these people will need a new Mother. Take the name Daughter of the Ether, and I’ll give you the key to the Broadcast Center this very day, and the people will follow you the way they followed me.”
 + [I accept the name.]
     ~ set_flag("ch2_g_daughter_of_ether", true)
     ~ set_flag("ch2_mother_trust", true)
@@ -230,7 +230,7 @@ You show her the “198” tag. Mother traces the numbers for a long time.
 
 = hub
 * {quest_status("ch2_side_static_child") == "none"} [How do you hear him without a receiver?]
-    “I don’t know, it just gets heard. They found me by the masts three winters ago, and I don’t remember what came before. I only remember that it was cold and somebody was singing.”
+    “I don’t know, it just comes. They found me by the masts three winters ago, and I don’t remember what came before. I only remember that it was cold and somebody was singing.”
     She shows you her wrist: there’s a neat white scar on it, perfectly square.
     “I keep dreaming about a little round bed under the ground, where the wires are. Mother says it’s only a dream. But you go and look, okay? If I keep dreaming about it, it has to be standing somewhere.”
     ~ start_quest("ch2_side_static_child")

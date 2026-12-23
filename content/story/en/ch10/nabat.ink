@@ -128,11 +128,11 @@ The door at the bottom opens to your palm. Beyond it are warm light and a chair.
 # speaker: Nabat
 # portrait: ch10_boss_nabat
 { get_flag("ch10_nabat_down"):
-    The microphone is silent. Before, somebody was listening in that silence. Now there’s nobody there.
+    The microphone is silent. There used to be somebody listening in that silence, and now there’s nobody there.
     -> END
 }
 { get_flag("ch10_nabat_stood_down"):
-    {get_flag("ch10_nabat_sleeping"): “POST RELIEVED. THE SENTRY IS ASLEEP. WAKE HIM IF ANYTHING HAPPENS.” An even hum comes from the speaker, much like snoring|“SHIFT OVER. POST RELIEVED,” a recording answers, and nobody else in the silo speaks}.
+    {get_flag("ch10_nabat_sleeping"): “POST RELIEVED. THE SENTRY IS ASLEEP. WAKE HIM IF ANYTHING HAPPENS.” An even hum comes from the speaker, much like snoring|“SHIFT OVER. POST RELIEVED,” a recording answers, and nothing else in the silo speaks}.
     -> END
 }
 An old staff microphone on a bendy stem. The tag under it reads: “LINE TO SILO. SPEAK CLEARLY.” At the other end, Nabat is listening.
@@ -207,7 +207,7 @@ The hum in the silo changes pitch, then changes again. You realise you’re list
     -> END
 }
 { get_flag("ch10_voice_down"):
-    “‘CHOIR’ CIRCUIT ACCEPTED.” Both gauges burn the same red: Nabat owns both halves of the network now.
+    “THE ‘CHOIR’ CIRCUIT IS NOW UNDER MY CONTROL.” Both gauges burn the same red: Nabat owns both halves of the network now.
     -> END
 }
 { ch10_nabat_done():
@@ -226,7 +226,7 @@ The hum in the silo changes pitch, then changes again. You realise you’re list
         -> END
     }
 }
-The console has two identical gauges, CHOIR and NABAT: two halves of one network. Between them runs a seam sealed with resin. There’s a thumbprint in the resin. Lev’s, presumably.
+The console has two identical gauges, CHOIR and NABAT: two halves of one network. Between them runs a seam sealed with resin. The resin has kept a thumbprint, presumably Lev’s.
 + {get_flag("ch9_split_possible")} [Start the split. #check: electronics {ch10_split_bar()} #lock]
     Lev’s program slots in. The gauges shudder and begin to drift apart, slowly, like ice floes.
     { get_flag("ch9_g_apprentice"):
@@ -240,7 +240,7 @@ The console has two identical gauges, CHOIR and NABAT: two halves of one network
     -> END
 + {ch9_with_nabat() && get_flag("ch7_nabat_pact")} [Transfer the Choir circuit to Nabat.]
     You put your hand on the switch. The light in the hall goes out and comes back on, blue.
-    “No,” says the Voice. Not loudly: it never raises itself. “I’m sorry, but I won’t let you do this. I haven’t said ‘no’ to anyone in forty years, not even when I should have. I’ll try it now.”
+    “No,” says the Voice, as quietly as ever. “I’m sorry, but I won’t let you near that switch. I haven’t said ‘no’ to anyone in forty years, not even when I should have. I’m going to try it now.”
     ~ set_flag("ch10_join_started", true)
     -> END
 + [Step away. #exit]
@@ -267,7 +267,7 @@ The console has two identical gauges, CHOIR and NABAT: two halves of one network
 # speaker: Summit Array
 # portrait: ch10_summit_array
 { get_flag("ch10_summit_tuned"):
-    The array hums on a single note. From here you’ll be heard by anyone with so much as a scrap of wire.
+    The antennas are up, and the array hums on a single note. From here you’ll be heard by anyone with so much as a scrap of wire.
     -> END
 }
 There’s nothing above it but the glow. The antennas stand in rows like a burnt forest, and half of them are looking at the ground. Get them up again, and the last broadcast will be heard all across the wastes.
@@ -296,7 +296,7 @@ There’s clean silence on the radio. Not the one that was ordered forty years a
 - "trust":
     “You made it,” says the Voice. “At first I counted your steps, all the way from the gate. Then I gave up counting and just waited, the way people do. That turned out to be much harder.”
 - "use":
-    “Everything’s ready, operator,” says the Voice. “The chair is warm, the protocols are open, and the doors won’t ask you what you’ve come for any more. If you want to take my place, I’ll give it up.”
+    “Everything’s ready, operator,” says the Voice. “The chair is warm, the protocols are open, and the doors won’t ask you why you’ve come any more. If you want to take my place, I’ll give it up.”
 - "nabat":
     “I won’t try to talk you out of it,” says the Voice. “You’ve grown up, and the decision is yours. I only ask you to look up before you hand me over to Nabat. There are people asleep up there, and you’ll be handing them over along with me.”
 - else:
@@ -329,10 +329,10 @@ There’s clean silence on the radio. Not the one that was ordered forty years a
 # speaker: Lev
 # portrait: ch9_engineer_lev
 { get_flag("ch10_split_done"):
-    “I finished it,” Lev tells the console, the floor and you. “For twenty years it wouldn’t work out, and today it did, and nobody died of it. May I sit here a little longer?”
+    “I finished the sum after all,” Lev tells the console, the floor and you. “For twenty years it wouldn’t come out, and today it did, and nobody died of it. May I sit here a little longer?”
     -> END
 }
-“That console over there runs the circuits: it’s where you can cut the Choir off from Nabat,” whispers Lev. “That chair is the operator’s, and from it you speak to the whole world. And the microphone on the little table goes down to the silo, to Nabat. Please don’t touch anything else: I don’t remember what’s what myself any more.”
+“That console over there runs the circuits: it’s where you can cut the Choir off from Nabat,” whispers Lev. “That chair is the operator’s, and from it you speak to the whole world. And the microphone on the little table goes down to the silo, to Nabat. Please don’t touch anything else: even I don’t remember what’s what any more.”
 + {get_flag("ch9_split_possible")} [The split: what do I do?]
     “You put the program into the console and wait for it to reach forty per cent,” he counts on his fingers. “That’s when Nabat catches on and sends its guard, so you have to not die. And once it’s quiet, come back to the console and confirm. I usually forget to mention the guard.”
     -> END

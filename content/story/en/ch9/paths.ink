@@ -25,10 +25,10 @@
 }
 The ice here is as blue as an old photograph. There’s a crack in the wall with warm air coming out. Crawlers sleep curled up on the floor, each as big as a sheep with jaws like garden shears.
 { get_flag("ch5_g_wind_sister"):
-    You hum Ilga’s song under your breath, and the wind answers: a breath. And another, further right. That’s where the door is.
+    You hum Ilga’s song under your breath, and the wind answers with a breath, and then with another, further right. So that’s where the door is.
   - else:
     { get_flag("ch9_two_breaths"):
-        You stand and count the breaths, as Sayan advised. The second is further right.
+        You stand and count the breaths, as Sayan advised. The second comes from the right, so that’s where the door is.
     }
 }
 -> hub
@@ -110,7 +110,7 @@ A concrete ledge on three pillars hangs over the platform. Under it snore ridge 
 ~ temp e = 70
 { get_flag("ch9_rada_tip"):
     ~ e = 60
-    The third pillar, Rada said. It does look like the most honest one, which means it’s lying.
+    Rada said to go for the third pillar. It does look like the most honest one, which means it’s lying.
 }
 + [Set a charge under a pillar. #check: explosives {e} #lock]
     You walk off twenty paces, then twenty more to be safe. The ledge sinks down like a tired man into an armchair.
@@ -195,7 +195,7 @@ The car glides up to the platform. Inside there’s plush upholstery and a sign:
     The drop beneath you glows from inside. Somewhere below there’s singing.
     ~ set_flag("ch9_lev_helps", true)
     ~ give_item("ch9_lev_pistol", 1)
-    “Take this, you need it more than I do,” he says at the top, holding out a pistol. “I built it myself, in case the neighbours ever came to introduce themselves. But I never did work up the nerve to fire it.”
+    “Take this, you need it more than I do,” he says at the top, holding out a pistol. “I built it myself, in case the shaggy neighbours under the ledge ever came to introduce themselves. But I never did work up the nerve to fire it.”
     ~ ch9_take_way("cable")
     ~ add_xp(500)
     -> END

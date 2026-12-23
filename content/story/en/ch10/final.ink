@@ -86,7 +86,7 @@ A chair like any other: worn leather, a cigarette burn on the armrest. Every wir
 + [Sit down.]
     ~ set_flag("ch10_seated", true)
     ~ give_item("ch10_operator_circlet", 1)
-    A circlet settles on your head, cold, and then you can’t feel it at all. The mountain turns to face you.
+    A circlet settles on your head. It’s cold at first, and then you stop feeling it at all. The mountain turns to face you.
     -> final_choice
 + [Not yet. #exit]
     -> END
@@ -106,7 +106,7 @@ A chair like any other: worn leather, a cigarette burn on the armrest. Every wir
 }
 “All forty nodes of the network are waiting for your word, the way an orchestra waits for the first beat,” says the Regent. “Whatever you decide, we’ll come in together, and not one of us will miss it.”
 { has_item("ch10_broadcast_script"):
-    You unfold a page and a half and read the names aloud. Prokhor, who was scared of thunder. A woman who’s still looking for her keys. Then a letter addressed simply to “somebody”. When you finish, very far away, on a stranger’s set, somebody says: “Reading you. We can hear you, please go on.”
+    You unfold a page and a half and read aloud about Prokhor, who was scared of thunder, and about a woman who’s still looking for her door keys in her sleep. Then you read a letter addressed simply to “somebody”. When you finish, very far away, a voice comes over a stranger’s radio: “We’re receiving you. We can hear you, please read on.”
 }
 -> hub
 
@@ -127,13 +127,13 @@ A chair like any other: worn leather, a cigarette burn on the armrest. Every wir
 = others
 The mountain shows you the doors that closed along the way, and what it would have taken to open them.
 { not ch10_can_new_air():
-    New Air: the network runs on, with the Voice in charge. For that, you two have to trust each other (standing with the Voice 30 or more), and Nabat has to be silent.
+    New Air: the network runs on, with the Voice in charge. For that, you and the Voice have to trust each other (standing 30 or more), and Nabat has to be silent.
 }
 { not ch10_can_free():
-    Free Choir: the sleepers are woken and the network is handed over to people. For that, you need to know what it thinks with, know how to wake the sleepers, silence Nabat without smashing its core, and bring people who’ll help. And you can’t have put the Voice on a leash or betrayed it.
+    Free Choir: the sleepers are woken and the network is handed over to people. For that, you need to know what it thinks with, know how to wake the sleepers, silence Nabat without smashing its core, and bring at least three allies or the Council. And you can’t have put the Voice on a leash or betrayed it.
 }
 { not ch10_can_operator():
-    The Operator: you run the network in the Voice’s place. For that, the Voice has to obey you or trust you completely, and Nabat has to be silenced or slipped past.
+    The Operator: you run the network in the Voice’s place. For that, the Voice has to obey you or trust you completely, and Nabat has to be silent. Failing that, you have to reach the chair by the service shafts, behind its back.
 }
 { not ch10_can_iron():
     Iron Order: Nabat gets the network. For that, you need a pact with it, the key handed over to it and its core in the silo untouched.
@@ -171,7 +171,7 @@ The red button, though, Lev painted for everybody: you can always switch the net
 = new_air
 “Keep talking,” you say. “Tell people about the weather, and the roads, and where there’s water. Just don’t call anyone to you any more.”
 A long pause. All across the wastes, radios click on.
-“This is Springhead,” says the Voice. “Good morning. The sky is clear all across the wastes today, and the wind will drop by evening. I’m not expecting anyone, and I’m not calling anyone. But if you’re passing by and you’re thirsty, there’s water here.”
+“This is Springhead,” the Voice begins. “Good morning. The sky is clear all across the wastes today, and the wind will drop by evening. I’m not expecting anyone, and I’m not calling anyone. But if you’re passing by and you’re thirsty, there’s water here.”
 {
 - get_flag("ch10_choir_unstable"):
     ~ ch10_write("new_air", "last_year", "")
@@ -209,7 +209,7 @@ The button goes down softly. Lev made it well.
 
 = operator
 “I’ll do the talking from now on,” you say. The armrests close around your wrists, gently, like a bandage.
-“Acknowledged, operator. I’m handing you everything I had,” says the Voice. “Take care of them.” It’s the last thing it says of its own accord.
+“Acknowledged, operator. I’m handing you everything I had,” says the Voice. “Take care of the people asleep up there: you’re all they have now.” It’s the last thing it says of its own accord.
 Forty nodes open inside you like forty windows. You draw a breath to say the first word. Then you realise you don’t have to breathe.
 {
 - get_flag("ch3_rust_ally") && rep("rust") >= 40 || get_flag("ch3_g_vera_daughter") && rep("rust") >= 25:
@@ -243,8 +243,8 @@ Forty nodes open inside you like forty windows. You draw a breath to say the fir
 -> END
 
 = free_choir
-“Wake up,” you say. “Every last one of you, only not all at once: take your turn. Whoever opens their eyes, somebody will be there holding their hand.”
-“Shall I read them the invitation?” asks the Voice. “The same one I’ve lured people with for forty years. I know it by heart, and all that time it was a lie.”
+“Wake up,” you say. “Every last one of you, only not all at once: take your turns. And don’t be afraid: when you open your eyes, somebody will be holding your hand.”
+“Shall I read them the invitation?” asks the Voice. “The one I’ve been luring people with for forty years. I know it by heart, and all that time it was a lie.”
 “Read it,” you say. “It’s true now.”
 “This is Springhead. It is safe here. There is water.” The Voice pauses, as if for breath. “Come.”
 Above, on the very lowest tier, the lid of pod 000 001 clicks open.

@@ -42,7 +42,7 @@
   - else:
     ~ set_flag("ch3_tamara_met", true)
     Behind the wire a woman of about forty sits on the straw, her back straight, as if she were driving a caravan. The people around her hold themselves a little straighter than the rest.
-    “My name’s Tamara. I ran caravans until one of them got sold to the Rust with me in it. There are thirty of us here. Every week they ship thirty people out to Zaton on the barge, and not one has ever come back, and then they bring in thirty new ones to fill the space.”
+    “My name’s Tamara. I ran caravans until one of them got sold to the Rust with me in it. There are thirty of us here. Every week they ship thirty people out to Zaton on the barge, and not one has ever come back, and then they bring in thirty new ones to fill the space. They haven’t touched me so far, because the pens stay quiet with me around.”
     “The Dam pays for us in batteries, forty for each person: hand over the people, and the machine pays out. I asked a catcher myself what we go for. I wanted to know if we were expensive.”
     ~ set_flag("clue_zaton_barges", true)
     ~ set_flag("reveal_ch3_dam_hall", true)
@@ -123,7 +123,7 @@ A searchlight comes on above the Dam. In the machine hall they’re starting up 
 -> END
 
 = decide
-Tamara waits to hear what you’ve decided. Thirty people wait with her and pretend not to listen.
+Tamara waits to hear what you’ve decided. Twenty-nine more people wait with her and pretend not to listen.
 + {has_item("ch3_pen_key") || get_flag("ch3_wardens_down") || get_flag("ch3_crane_down")} [You’re free. All of you.]
     ~ set_flag("ch3_captives_freed", true)
     ~ ch3_pens("freed")
@@ -151,7 +151,7 @@ Tamara waits to hear what you’ve decided. Thirty people wait with her and pret
 }
 “We’re heading out past the old riverbed to build a settlement of our own. We’ll call it Freehold, since there’s nobody out there to argue.” She holds out her hand. “If things get rough, call and we’ll come. We know how to keep track of a debt. The Rust were good teachers.”
 { get_flag("ch3_way") == 0 && not get_flag("ch3_dam_storm"):
-    “There’s nobody left here to riot, so you’ll have to get that plate without us. It’s in the machine hall at the Dam: there’s a safe on the gallery above the turbines. If you want it quiet, crack the safe, or talk the engineer, Pavel, into giving you the key. If you want it loud, throw the alarm switch in the same hall: the Craneman will come running with the plate around his neck, and you’ll have to take it off him. And if you don’t like either, bargain for it with Mother Vera.”
+    “There’s nobody left here to riot, so you’ll have to get that plate without us. It’s in the machine hall at the Dam, in a safe on the gallery above the turbines. You can crack the safe, or talk the engineer, Pavel, into giving you the key. If you don’t mind a fight, throw the alarm switch in the same hall: the Craneman will come running with the plate around his neck, and you can take it off him. Or try bargaining for it with Mother Vera.”
 }
 -> END
 
@@ -239,7 +239,7 @@ A minute later somebody deep in the pen coughs loudly, twice. That means “than
     -> hub
 + {not get_flag("ch3_pavel_agreed") && get_flag("ch3_way") == 0} [It can be reflashed. Let it give without taking people. #check: speech 50 #lock]
     Pavel is silent, and it’s a long silence, with forty years’ service behind it.
-    “You change the firmware with a factory key, and it’s in the service tray. Every day I look at it, and every day I slide the tray shut again.” He takes a step back from the console. “I’m going out for a smoke now, for twenty minutes or so. There’ll be nobody watching the Dispenser’s console, and I won’t see what you do with it. I don’t actually smoke.”
+    “You change the firmware with a factory key, and it’s in the service tray. Every day I look at it, and every day I slide the tray shut again.” He takes a step back from the console. “I’m going out for a smoke now, for twenty minutes or so. The key’s in the tray, and nobody will be watching the Dispenser’s console. Go up to it and do what you came to do, I won’t see a thing. I don’t actually smoke.”
     ~ set_flag("ch3_pavel_agreed", true)
     -> hub
 * {not get_flag("ch3_safe_key") && get_flag("ch3_way") == 0} [I need the key to the safe. Nobody will know. #check: speech 60 #lock]
@@ -297,7 +297,7 @@ The kindest deed in the history of the Hook was booked under “optimization.”
 # speaker: The Dam safe
 # portrait: ch3_dam_hall
 { get_flag("ch3_way") != 0:
-    The safe is locked, but the plate isn’t in it anymore. Nobody has told the watchman, so he goes on guarding it.
+    The safe is locked, but you don’t need it anymore: you already have the Choir Key. Nobody has told the watchman, so he goes on guarding the safe.
     ~ set_flag("poiDone:ch3_dam_hall:ch3_dh_safe", true)
     -> END
 }

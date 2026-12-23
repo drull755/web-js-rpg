@@ -58,7 +58,7 @@ VAR ch5_race_hits = 0
 }
 ~ set_flag("ch5_sayan_met", true)
 The camp stands in a circle: forty wagons under sail, and not one has its wheels off, as if they could all leave this minute. A man with a face burned black by the wind doesn’t get up to greet you.
-“I’m Sayan, chief of the Drifters. We roam along the storm and live in places that kill you settled folk in a day. I can see by your eyes why you’re here: you want to get to the other side of the dust wall.”
+“I’m Sayan, chief of the Drifters. We roam along the storm and live in places that kill you settled folk in a day. I can see in your eyes why you’re here: you want to get to the other side of the dust wall.”
 “Everyone does. But that wall has stood for forty years, and it has seen plenty of brave ones. Their bones lie in the dunes and ring in the wind. Go and listen to them before you ask for my help.”
 { get_flag("ch3_rust_ally"):
     He draws air through his nose. “And you reek of the Rust. They trade in people, and they’ve taken some of ours. A friend of slavers will have to talk longer to win me over, and I’ll be listening less.”
@@ -75,14 +75,14 @@ The camp stands in a circle: forty wagons under sail, and not one has its wheels
     “But only our own ride on my wagon. You become one of us by winning the sail race, by beating me in the ring, or by talking me into it. Talk is what I like least, so think about where to start.”
     -> hub
 + {not get_flag("ch5_drifters_ally") && quest_status("ch5_side_sail_race") == "none"} [I want in on the race.]
-    “You mean to race under sail?” All around, people stop mending and start listening. “All right, I’ll give you a wagon. We call her the Limper: she has three wheels and a foul temper. My son will run against you, and he won’t go easy.”
+    “You mean to race under sail?” All around, people stop mending and start listening. “All right, I’ll give you a wagon. We call her the Limper: she has three wheels and a foul temper. My son will race against you, and he won’t go easy.”
     ~ start_quest("ch5_side_sail_race")
     “The race starts at the post on the edge of camp. The Limper is already there. When you’re ready, walk up to the post and we’ll begin. Come in first, and the seat on my wagon is yours.”
     -> hub
-+ {not get_flag("ch5_drifters_ally")} [Let’s step into the ring. We fight to first blood.]
++ {not get_flag("ch5_drifters_ally")} [Into the ring. We fight to first blood.]
     -> duel
 + {not get_flag("ch5_drifters_ally")} [No race, no fight. Just hear me out. #check: speech {ch5_sayan_need()} #lock]
-    You don’t praise his wagons and you don’t promise money. You tell him where the water went, who has been holding the storm for forty years, and why his grandchildren don’t have to be born in masks.
+    You don’t praise his wagons and you don’t promise money. You tell him where the water went, who you’re looking for beyond the wall, and why his grandchildren don’t have to be born in masks.
     Sayan is quiet for a long time: the sail above him goes slack and fills again, twice.
     “You know how to talk, and you didn’t waste words, and I respect that. I’d guessed about the water, and I’d had the same thoughts about my grandchildren, only never out loud. The seat on my wagon is yours.”
     -> earned
@@ -98,7 +98,7 @@ The camp stands in a circle: forty wagons under sail, and not one has its wheels
 = duel
 ~ ch5_duel_hits = 0
 They draw the ring with a heel. Sayan drops his cloak and picks up a short staff with a hook. Someone throws you one just like it.
-“We fight to first blood: whoever bleeds first has lost. We never go on to a second, because the first one explains everything.”
+“There’s one rule: whoever bleeds first has lost. We never get to second blood, because the first one explains everything.”
 -> round1
 
 = round1
@@ -266,8 +266,8 @@ The wagons enter a band of storm, and you can’t see anything past your own out
 - -> leg3
 
 = leg3
-The last turn. The sails run side by side, the post is in sight.
-+ [Slip into his blind side and steal the wind. #check: stealth 55]
+The last turn. The wagons run side by side, the post is in sight.
++ [Slip into his blind spot and steal the wind. #check: stealth 55]
     { check("stealth", 55):
         By the time he looks back, his sail has gone slack. You wave at him.
         ~ ch5_race_hits = ch5_race_hits + 1
@@ -340,8 +340,8 @@ Behind the wagons, in a circle of glass tubes stuck in the sand, sits a woman wi
     ~ take_item("ch5_maw_tooth", 1)
     ~ give_item("ch5_glass_spear", 1)
     -> hub
-* [Where does the wind get its words, if it’s only wind?]
-    “That’s what I wondered too. There are four voices in the whistling, always the same four, and they sing in turn, like sentries at roll call. Wind can’t do that. Wind can’t do anything, it’s just fast.”
+* [What do you hear in those tubes? It’s only wind.]
+    “I thought so too, and then I made out four voices in the whistling. It’s always the same four, and they sing in turn, like sentries at roll call. Wind can’t do that. Wind can’t do anything, it’s just fast.”
     ~ set_flag("reveal_ch5_beacon_line", true)
     “It’s the beacons that sing, iron masts out in the sands. Somebody put them there to hold the wall in place. I don’t tell our people: they believe the storm is alive, and they love it. Why take away something people love?”
     -> hub
@@ -392,7 +392,7 @@ In the morning the women of the circle braid a glass bead into your hair. It’s
 = song
 ~ set_flag("ch5_song", true)
 ~ give_item("ch5_wind_charm", 1)
-“Hang the charm on the outside, so it can ring, and keep the song in your head. When the wall breathes out, walk. When it breathes in, stand and don’t move. Start from Windbreak, by the last bus: the edge of the storm is thinnest there.”
+“Hang the charm on the outside, so it can ring, and keep the song in your head. While the wall is roaring, stand and don’t move. When it breathes in, walk. Start from Windbreak, by the last bus: the edge of the storm is thinnest there.”
 -> hub
 
 === ch5_trader_temir ===

@@ -17,7 +17,7 @@ VAR bogdan_inspected = false
     -> ch8_bogdan_after ->
 }
 { bogdan_met:
-    {~Halt, who goes there? Oh, it’s you. Go on through, but next time say something first, because I had my finger on the trigger.|Talk if you want, just keep it down. It was a long night, and my head’s like an empty barrel.|The gate’s still here, and so am I. Tell me what you’ve got.}
+    {~“Halt, who goes there? Oh, it’s you. Go on through, but next time say something first, because I had my finger on the trigger.”|“Talk if you want, just keep it down. It was a long night, and my head’s like an empty barrel.”|“The gate’s still here, and so am I. Tell me what you’ve got.”}
   - else:
     ~ bogdan_met = true
     A broad-shouldered man with a shotgun slung over his back watches you from the gate’s shadow. The bags under his eyes are the color of a thundercloud.
@@ -88,7 +88,7 @@ You tell him about the tracks. Bogdan says nothing for a while, then breathes ou
 = aftermath
 { get_flag("side_bogdan_night_outcome"):
   - "raid_repelled":
-    “Those three don’t come down the north trail anymore, and the bolt’s shut every morning. Looks like whoever was opening it took the hint too. I never did find out who it was, so now I sleep with one eye open.”
+    “Those three don’t come down the north trail anymore, and the bolt’s shut every morning. Looks like whoever was opening it took the hint too. But nobody ever gave me a name, so now I sleep with one eye open.”
   - "culprit_exposed":
     “Kesha’s gone from the Well, and the tower’s empty. The nights are quieter without him, but in the daytime I look up there and feel guilty.”
   - "culprit_spared":

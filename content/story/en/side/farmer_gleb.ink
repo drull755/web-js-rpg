@@ -9,7 +9,7 @@ VAR gleb_met = false
     -> ch8_line_gleb ->
 }
 { gleb_met:
-    {~Hey there. If you brought water for the beds, thank you kindly. And if you didn’t, thanks for stopping by anyway.|The beds have gone yellow again, so I’m sitting here wondering what I’m doing wrong. Well, tell me what brings you.|Tell me something new, will you? The only news I ever get is the drought.}
+    {~“Hey there. If you brought water for the beds, thank you kindly. And if you didn’t, thanks for stopping by anyway.”|“The beds have gone yellow again, so I’m sitting here wondering what I’m doing wrong. Well, tell me what brings you.”|“Tell me something new, will you? The only news I ever get is the drought.”}
   - else:
     ~ gleb_met = true
     A barefoot man in a straw hat kneels by a garden bed, stroking a limp squash like a sick cat.
@@ -65,7 +65,7 @@ VAR gleb_met = false
 = rumors
 { shuffle:
   - “Something’s knocking in the old pipe under the spring, steady, once a minute. The old-timers say the pipe goes to a bunker, and there’s a pump in there pushing poison into the ground. I put my ear to it once, and I won’t do it again.”
-  - “Tonya says somebody was whispering on the radio again today. It scares people, but it’s all the same to me. Squash don’t listen to the radio, and I keep them company.”
+  - “Tonya says somebody was whispering on the radio again today. It scares people, but it’s all the same to me. Squash don’t listen to the radio, so I don’t either, just to keep them company.”
   - “Zoya wants to make moonshine out of cactus. I offered her my squash, since nobody would miss it, and she told me squash doesn’t burn.”
 }
 -> hub

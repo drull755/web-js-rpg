@@ -58,7 +58,7 @@ VAR ch8_bogdan_axe_given = false
     Vik has dragged the receiver right up to the well and walled it in with sandbags. He’s wearing a helmet, and the helmet is wearing an antenna.
     “You made it! I’ve been yelling into the air for three hours, and I’d just about given up. There are machines at the gate. Not a gang, not looters, you can at least talk to those. Actual machines. And it’s you they’re looking for.”
     { get_flag("act1_voice_off"):
-        “And we’ve got no water. Ever since the Voice went quiet, the pipe’s been spitting nothing but sand. People are angry, they get a mug a day, and they’re holding the wall on their word of honour.”
+        “And we’ve got no water. Ever since the Voice went quiet, the pipe’s been spitting nothing but sand. People are angry, they get a mug a day, and they’re holding the wall on their word of honor.”
     }
     { get_flag("ch5_storm") == "stopped":
         He jabs a finger upward: the storm is gone, and for the first time the sky over the Well is clear. “Pretty, isn’t it? Only the dust used to hide us, and now it’s like standing under a floodlight. Those iron things can see us from a hundred kilometers.”
@@ -218,7 +218,7 @@ He pulls a long bundle out from under the workbench. “Here’s a rifle, that�
 { ch8_siege():
     “The Fifth Outpost caravan heard us, and they’re already on their way. They haven’t got many guns, but they’re real ones, not like our pipes and wire.”
   - else:
-    “The Fifth Outpost caravan wants to be our neighbours. They say if we’ve got a signal like that, we must be here to stay.”
+    “The Fifth Outpost caravan wants to be our neighbors. They say if we’ve got a signal like that, we must be here to stay.”
 }
 ->->
 
@@ -401,7 +401,7 @@ Marta turns away. “I’m not looking at anybody, you’re imagining it. They t
 
 = tally_tell
 “You’ve got my daughter’s chin. My Nata’s. And you stand the way she did, as if you’re about to leave and won’t even slam the door. That’s just how she left.”
-“Ever since the first day I’ve been looking at you and telling myself: don’t make things up, old woman, plenty of people look alike. And now these iron things are yelling a number, and I can’t help counting. Nata went to the signal nineteen winters ago. She’d filled out before she left, and I, old fool, decided she was just eating well.”
+“Ever since the first day I’ve been looking at you and telling myself: don’t make things up, old woman, plenty of people look alike. And now these iron things are yelling a number, and I can’t help counting. Nata went to the signal nineteen winters ago. That last month she never took off my thick coat, and I, old fool, decided she was just cold.”
 She pulls the stick from her belt. The wood is dark, with so many notches in it that there’s nowhere for a finger to lie smooth.
 “This is the stick the Well counts its water by. The tallywoman before me taught me, and the one before that taught her. They taught daughters, granddaughters, whoever was near. I don’t know for certain what you are to me. But if I don’t live till morning, you’ll be the one counting the water.”
 * [Take the stick.]
@@ -474,7 +474,7 @@ She pulls the stick from her belt. The wood is dark, with so many notches in it 
     “Ask Rusty. He’s known that station longer than he admits. I never pressed him about it, because there were things I wasn’t telling him either.”
     -> between_hub
 * {get_flag("act1_choice") == "conspire" && not get_flag("ch8_cradle_open") && get_flag("reveal_ch8_rodnik_deep")} [Do you know another way down?]
-    Marta wipes her hands. “I do. There’s a service lift behind the third pump room. The last elder took me to it. At the bottom there’s a door, and I never once opened it. I was afraid I’d see Nata behind it. Or that I wouldn’t.”
+    Marta wipes her hands. “I do. There’s a service lift behind the third pump room. The last elder took me to it. At the bottom there’s a door, and I never once opened it. I was afraid I’d see Nata behind it, my daughter. Or that I wouldn’t.”
     “Come on, I’ll take you as far as the door. After that you’re on your own. My legs won’t carry me any further.”
     ~ set_flag("reveal_ch8_cradle", true)
     ~ set_flag("ch8_marta_guide", true)
@@ -542,7 +542,7 @@ It isn’t a question.
 = home_nata
 Nata crosses the yard slowly, holding on to your shoulder. The sun is too bright for her and the people are too loud. She looks at everything as if she were reading a book with the middle torn out.
 Marta rises from the doorstep. Her stick falls, and nobody picks it up.
-“Mum,” says Nata uncertainly, “why’s your hair gone so gray? I was only away for one night.”
+“Mama,” says Nata uncertainly, “why’s your hair gone so gray? I was only away for one night.”
 Marta opens her mouth and doesn’t make a sound. Then she takes the four steps she hasn’t been able to take in nineteen years.
 The whole Well turns away at once, to give them a moment. Even the children turn away. Even the chickens.
 { not has_item("ch8_tally_stick"):
@@ -557,12 +557,12 @@ The whole Well turns away at once, to give them a moment. Even the children turn
 }
 * [I’m two-thirteen. Nata is my mother.]
     Marta doesn’t gasp and doesn’t cross herself. She looks at your chin in silence.
-    “A {g("grandson", "granddaughter")},” she says, testing whether the word will hold. “I’ve got a {g("grandson", "granddaughter")}, grown up and armed. And the very first day I told {g("him", "her")} that water here has to be worked for.”
+    “A {g("grandson", "granddaughter")},” she says, testing whether the word will hold. “I’ve got a {g("grandson", "granddaughter")}, grown up and armed. And the very first day I told {g("him", "her")}: if you work, you drink.”
     She laughs, for the first time since you’ve known her. Her laugh is rusty, but it works.
 * [I was born down there. You’re my grandmother.]
     “Sit down,” says Marta. “No, better stand. No, sit down after all.” She doesn’t know what to do with her hands, and in the end she lays them on your shoulders.
     “And on the very first day I called you the forty-first mouth. I met my own {g("grandson", "granddaughter")} and started working out how much {g("he", "she")} would drink. Forgive an old woman.”
-- “The water in the Well comes from the Voice too,” you say, nodding downward. “She hid you from Nabat for forty years. And for the last nineteen, it was for my sake as well.”
+- “The water in the Well comes from the Voice,” you say, nodding downward. “And it was the Voice that hid you from Nabat for forty years. And for the last nineteen, it was for my sake as well.”
 Marta is silent for a long time. “I thought I was the one feeding her,” she says at last. “And it turns out she was feeding me.”
 -> tell
 
@@ -571,7 +571,7 @@ Marta is silent for a long time. “I thought I was the one feeding her,” she 
 * [Let everyone know. About me, the Voice, the water.]
     ~ set_flag("ch8_told_well", true)
     ~ add_rep("settlers", 10)
-    Marta strikes the rail. The Well gathers, grumbling as always, and leaves in silence. In the morning there are gifts from the neighbours on the threshold of your corner: a jar of jam, socks and one boot.
+    Marta strikes the rail. The Well gathers, grumbling as always, and leaves in silence. In the morning there are gifts from the neighbors on the threshold of your corner: a jar of jam, socks and one boot.
     The other boot arrives by lunchtime, with apologies.
 * [Nobody, for now. Let it stay in the family.]
     ~ set_flag("ch8_secret_kept", true)
@@ -631,7 +631,7 @@ Marta is silent for a long time. “I thought I was the one feeding her,” she 
     -> END
 + [How are people doing?]
     { ch8_siege():
-        “They’re scared, of course. But they queue up for ammo in a straight line, and nobody shoves. So we’ll live.”
+        “They’re scared, of course. But they line up for ammo nice and straight, and nobody shoves. So we’ll live.”
       - else:
         “They’re sleeping off the siege, in three shifts, because there aren’t enough cots to go round. I make sure nobody oversleeps.”
     }
@@ -656,9 +656,9 @@ Marta is silent for a long time. “I thought I was the one feeding her,” she 
 === ch8_line_gleb ===
 { get_flag("ch8_siege_over"):
     { get_flag("ch8_pipe_flooded") && not get_flag("ch8_done"):
-        “There’s no water for now,” Gleb informs a marrow. “But you and I aren’t proud, we’ll get through a week somehow.”
+        “There’s no water for now,” Gleb informs a squash. “But you and I aren’t proud, we’ll get through a week somehow.”
       - else:
-        “During the siege a hound ran right across the third bed,” says Gleb. “And would you believe it, that’s the very one that sprouted. Maybe I should use hounds for fertiliser?”
+        “During the siege a hound ran right across the third bed,” says Gleb. “And would you believe it, that’s the very one that sprouted. Maybe I should use hounds for fertilizer?”
     }
 }
 ->->

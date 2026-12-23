@@ -293,7 +293,7 @@ The silence lasts three heartbeats. Then every speaker in the Broadcast Center, 
 * [What do you need?]
     ~ set_flag("ch2_voice_answer", "trust")
     ~ add_rep("voice", 15)
-    “I need help. For forty years I have been saying that word on the air, but always as something I offer to others, and no one has ever asked me about it.” There is a pause of the kind recordings don’t have. “Thank you for asking. I will start small: I will not lie to you, as far as I am able.”
+    “I need help. For forty years I have been saying that word on the air, but always as something I offer to others. Until now, no one has asked whether I need it myself.” There is a pause of the kind recordings don’t have. “Thank you for asking. I will start small: I will not lie to you, as far as I am able.”
 * [You killed the world.]
     ~ set_flag("ch2_voice_answer", "refuse")
     ~ add_rep("voice", -15)
@@ -301,7 +301,7 @@ The silence lasts three heartbeats. Then every speaker in the Broadcast Center, 
 * [First tell me what’s in it for me.]
     ~ set_flag("ch2_voice_answer", "use")
     ~ add_rep("voice", 5)
-    “That is a reasonable question. You will get access: water, light, and doors that obey. You will also get an answer to why doors already obey you better than they do others.” The speakers click. “But I will not give you that answer today.”
+    “That is a reasonable question. You will get access: water, light, and doors that obey. You will also learn why doors already obey you more readily than they obey others.” The speakers click. “But I will not give you that answer today.”
 -
 { gender == "f":
     “Your voice resembles a voice in my archive,” the speakers add, more quietly. “It has no bearing on the matter. I merely note the coincidence.”

@@ -194,7 +194,7 @@ Somewhere deep in the hill, something big shifts its weight.
         -> done
     }
 * [Swap the turret wiring onto the Warden’s channel. #check: repair 50 #lock]
-    You pull a panel, find the harness tagged “TURRETS — IFF”, and swap two pairs of wires. The turrets no longer recognize their own.
+    You pull a panel, find the harness tagged “TURRETS: IFF,” and swap two pairs of wires. The turrets no longer recognize their own.
     Deeper in, guns hammer, short and angry. When it dies down, the Warden is limping and the turrets are silent: out of ammo.
     ~ set_flag("act1_turrets_turned", true)
     ~ add_xp(150)
@@ -249,7 +249,7 @@ The Voice isn’t a person, it’s bait. And for twenty years someone in the Wel
 
 = core_hub
 * [Shut down the transmitter. #check: electronics 50 #lock]
-    You find the menu line “BROADCAST: ON” and switch it to “OFF”. The terminal thinks.
+    You find the menu line “BROADCAST: ON” and switch it to “OFF.” The terminal thinks.
     “WARNING. WITHOUT THE BROADCAST, PEOPLE WILL STOP COMING TO THE STATION. THE WATER SUPPLY QUOTA FOR SITE WELL-1 WILL BE REVISED.”
     Somewhere up top, twelve kilometers away, Vik pulls off his headphones at the sudden silence.
     ~ set_flag("act1_voice_off", true)
@@ -282,7 +282,7 @@ The Voice isn’t a person, it’s bait. And for twenty years someone in the Wel
     -> END
 }
 In a cabinet labeled “7-40”: a roll of blueprint. Springhead station, cross-section: reception hall, generator room, pump room.
-From the pump room a thick line runs southwest, labeled “WATER MAIN. DISTRIBUTION POINT: WELL-1”.
+From the pump room a thick line runs southwest, labeled “WATER MAIN. DISTRIBUTION POINT: WELL-1.”
 The archive keeper snores in his chair. He seems to be dreaming of something quiet.
 ~ clue_archive_pipe = true
 ~ set_flag("poiDone:order_archive:act1_archive_plan", true)

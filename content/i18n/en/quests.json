@@ -53,7 +53,7 @@
     "summary": "Giant rats are breeding in the cellar under the Well’s pump house.",
     "stages": {
       "clear": {
-        "description": "Giant rats have chewed through the pipes in the cellar under the pump house. Bors wants them dead before they reach the storeroom. He can wait five days, tops.",
+        "description": "Giant rats are chewing the wiring in the cellar under the pump house. Bors wants them dead before they get to the pipes. He can wait five days, tops.",
         "objectives": {
           "rats": "Kill the giant rats in the cellar"
         }
@@ -1338,7 +1338,7 @@
     "summary": "One plate, the key frequency, opens all forty nodes of the Choir. The Rust keep it at the Dam, and the road to the Dam runs through the Hook, their trading town. What they pay for everything the Dam gives them, they won’t say.",
     "stages": {
       "gate": {
-        "description": "The way into the Hook is through the Toll Gate: pay a hundred tokens, find someone to vouch for you, or fight your way in. There’s also a way around: a drain runs under the fence in the Scrap Sea, and anyone can get through it, though the clumsy get scraped. If you’ve fallen out with the guards, you can pay a fine to the bouncer by Mother Vera’s platform.",
+        "description": "The way into the Hook is through the Toll Gate: pay a hundred tokens, find someone to vouch for you, or fight your way in. There’s also a way around: a drain runs under the fence in the Scrap Sea, and anyone can get through it, though the clumsy get scraped. If you’ve fallen out with the guards, you can pay a fine to the bouncer: he stands at the Hook’s market, by Mother Vera’s platform.",
         "objectives": {
           "passed": "Get into the Hook",
           "cleared": "Take out the guards at the Toll Gate"
@@ -1360,7 +1360,7 @@
         }
       },
       "key": {
-        "description": "The Dispenser gives forty power cells for every person. The Choir Key is in a safe in the same machine hall, on the gallery above the turbines: you can crack the safe or talk the engineer, Pavel, into giving you its key. Pavel can also let you at the machine, if you persuade him to step away. When the alarm goes, the Craneman hangs the plate around his neck: the switch in the hall will bring him out, and so will a riot in the pens, as long as there’s anyone left there to riot. You can also bargain for the plate with Mother Vera.",
+        "description": "The Dispenser gives forty power cells for every person. The Choir Key is in the same machine hall, in a safe on the gallery above the turbines; the engineer, Pavel, has a key to the safe. If you repair the machine, Mother Vera will hand over the plate herself, but to reflash it you’ll first have to persuade Pavel to step away from the console. When there’s an alarm or a riot, the Craneman hangs the plate around his neck. You can also win it at Mother Vera’s Auction.",
         "objectives": {
           "crane": "Trip the alarm at the Dam (or raise the pens, if the people are still there) and beat the Craneman",
           "theft": "Or crack the safe in the machine hall",
@@ -1377,7 +1377,7 @@
         }
       },
       "after": {
-        "description": "The key is yours, but there are still thirty people in the pens, and the barge to Zaton runs on schedule. You can buy them out from Mother Vera, or open the pens yourself: talk to Tamara about that.",
+        "description": "The key is yours, but there are still thirty people in the pens, and the barge to Zaton runs on schedule. You can buy them out from Mother Vera, if she still runs the Hook. Or you can unlock the pens at night or take them from the guards at the gate: talk to Tamara about that.",
         "objectives": {
           "pens": "Decide the fate of the pens: talk to Mother Vera or Tamara"
         }
@@ -1669,7 +1669,7 @@
     "summary": "An unsent letter lay in the Barracks for forty years, addressed: “The settlement by the well, for Galya.” The address is prewar, but the Well stands on the same spot.",
     "stages": {
       "deliver": {
-        "description": "After forty years, it’s too late to find Galya. But you can give the letter to Marta: she has lived at the Well longest and may remember who Galya was.",
+        "description": "After forty years, it’s too late to find Galya. But you can give the letter to Marta: she has lived at the Well the longest and may remember who Galya was.",
         "objectives": {
           "marta": "Give the letter to Marta at the Well"
         }

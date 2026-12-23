@@ -103,7 +103,7 @@
 * {get_flag("ch3_letter_forged") && get_flag("ch3_way") == 0} [Look who your Gus has been writing to. #check: speech 65]
     -> frame
 * {get_flag("clue_barge_marks")} [There are people in your collars lying under the Broadcast Center.]
-    “There were four of them,” Vera says at once. “The tunnel came down on their heads, and we couldn’t dig them out in time. I remember every one, dear, because remembering what we lose is what my job is.” The needles click. “It was a serious loss.”
+    “There were four of them,” Vera says at once. “The tunnel came down on their heads, and we couldn’t dig them out in time. I remember every one, dear, because remembering what we lose is my job.” The needles click. “It was a serious loss.”
     -> hub
 * {get_flag("ch2_record") == "broadcast"} [Did you hear the recording?]
     “The whole market heard it. For half an hour nobody bought or sold a thing, can you imagine? That doesn’t happen here even in a dust storm.” She shakes her head. “And then someone asked how much receivers were going for now, and everything went back to normal.”
@@ -123,7 +123,7 @@ He takes a closer look. “Oh, so you’re the one who sent Splinter under his t
     ~ set_flag("ch3_rust_hostile", false)
     ~ set_flag("ch3_toll_paid", true)
     ~ ch3_pass()
-    The bouncer hangs a tin tag round your neck and whistles towards the toll gate to call the boys off. “Hard feelings are priced separately, and this matter’s closed. Go on, Mother Vera doesn’t like waiting.”
+    The bouncer hangs a tin tag around your neck and whistles toward the Toll Gate to call the boys off. “Hard feelings are priced separately, and this matter’s closed. Go on, Mother Vera doesn’t like waiting.”
     -> END
 + [Later. #exit]
     -> END
@@ -177,7 +177,7 @@ Vera doesn’t take her hand off the plate right away.
     -> pens
 
 = barge
-* [The barge stays. A living worker brings in more than thirty cells a year. #check: speech 70 #lock]
+* [The barge stays. A living worker brings in more than forty cells a year. #check: speech 70 #lock]
     ~ set_flag("ch3_barge_stopped", true)
     ~ add_xp(200)
     Vera’s lips move as she adds it up, and it comes out right. “Hm, it really does pay better. My daughter has a head on her shoulders. Hey, down there! The barge isn’t going anywhere, the people stay.”
@@ -231,7 +231,7 @@ Vera doesn’t take her hand off the plate right away.
 = bought
 ~ ch3_pens("bought")
 Vera writes out a receipt, a perfectly real one, with a number: “People, 30 pcs., paid.”
-“They’ll open the pens now, and the people are yours. So what will you do with them?” “Let them go.” She looks at you with genuine pity: what a way to treat an asset! “Then go and tell Tamara, the one in charge of them. She’ll have some advice for you.”
+“They’ll open the pens now, and the people are yours. So what will you do with them?” “Let them go.” She looks at you with genuine pity: what a way to treat an asset! “Then go to the pens and tell Tamara, the one in charge of them. They won’t believe it from me, but she’ll talk to you. She’s a sharp woman, and she knows more about the Dam than I’d like.”
 -> END
 
 = after
@@ -371,7 +371,7 @@ The dockmaster’s desk is made from a harbor safe, and it’s locked. Chalked o
 * {get_flag("ch3_kos_ambush_down")} [Your boys in the Scrap Sea got what they were waiting for.]
     Kos looks around. The wide men aren’t there, and he seems to notice it for the first time.
     “So they got it, did they.” He moves a hex nut from one pile to the other. “I told them to get some exercise, not to lie down for good. See the difference? They didn’t.”
-    “You wronged one counter of mine, and I lost more men than that. By my books you don’t owe me anything now.” He isn’t smiling. “But don’t drop by for a while. I still have to explain to a family why their man isn’t coming home.”
+    “You wronged my counter, and I’m the one who paid for it, and I paid in men. By my books you don’t owe me anything now.” He isn’t smiling. “But don’t drop by for a while. I still have to explain to a family why their man isn’t coming home.”
     -> hub
 * {get_flag("act1_kos_favor") && not get_flag("act1_kos_threatened") && quest_status("ch3_side_kos_due") == "none"} [You mentioned a favor.]
     Kos stops smiling, and without the smile his face is ordinary and tired.
@@ -513,7 +513,7 @@ Above you there’s sky and boards, and the one-eared ringmaster counting to ten
 
 = knockout
 ~ hurt(10)
-Sledge goes down neatly, like a wardrobe. The market is silent for a breath and then explodes. He gets up, wipes off the blood and hands you his own sledgehammer. Somebody is already scratching your name into the handle.
+Sledge goes down neatly, like a wardrobe. The market is silent for a breath and then explodes. The champion gets up, wipes off the blood and hands you his own sledgehammer. Somebody is already scratching your name into the handle.
 ~ give_item("ch3_sledge", 1)
 -> champion
 

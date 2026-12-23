@@ -1,7 +1,7 @@
 {
   "epi_new_air_main": {
     "title": "NEW AIR",
-    "text": "In the morning every radio came on at once. Even the ones without batteries, or so people said later. An even voice told them what the weather was. Then where there was water. Then it paused and wished them a good day. Nobody knew what to do about that."
+    "text": "In the morning every radio came on at once. Even the ones without batteries, or so people said later. An even voice told them what the weather was and where there was water, then paused and wished everyone a good day. Nobody knew what to do about that."
   },
   "epi_new_air_full": {
     "title": "NEW AIR",
@@ -9,7 +9,7 @@
   },
   "epi_new_air_last_year": {
     "title": "THE LAST YEAR",
-    "text": "The Voice had been honest: without the second circuit it would last a year and no longer. For a year the roads worked, and the radio, and the rain. People hurried to learn how to mend things, how to sow and how to come to terms. On the three hundred and sixty-fifth day the Voice said: “I think you’re managing without me now.” After that it didn’t answer when they called."
+    "text": "The Voice had been honest: without Nabat, the other half of the network, it would last a year and no longer. For a year the roads worked, and the radio, and the rain. People hurried to learn how to mend things, sow crops and settle their quarrels. On the three hundred and sixty-fifth day the Voice said: “I think you’re managing without me now.” After that it didn’t answer when they called."
   },
   "epi_new_air_gentle": {
     "title": "GENTLY",
@@ -21,11 +21,11 @@
   },
   "epi_silence_woken": {
     "title": "THE WOKEN",
-    "text": "Three hundred thousand people walked out of the mountain. They squinted, asked for water and wanted to know when the next bus was. Nobody was glad to see them, and everybody got a blanket. So, in a jumble and without a Voice, the new census began."
+    "text": "Three hundred thousand people walked out of the mountain. They squinted, asked for water and wanted to know when the next bus was. Nobody was glad to see them, but there was a blanket for each of them. So, in a jumble and without a Voice, the new census began."
   },
   "epi_silence_lost": {
     "title": "THE TIERS",
-    "text": "The lights in the Cathedral went out from the top down, tier by tier. The last was the lamp over pod 000 001, the one someone had asked to leave on. The count that night was three hundred thousand. You wrote it down. There was nobody else to do it."
+    "text": "The lights in the Cathedral went out from the top down, tier by tier. The last was the lamp over pod 000 001, the one someone had asked to leave on. The count that night was three hundred thousand people. You wrote it down, because there was nobody else to do it."
   },
   "epi_silence_dry_spring": {
     "title": "THE DRY SPRING",
@@ -33,7 +33,7 @@
   },
   "epi_silence_hungry": {
     "title": "THE DRY WELL",
-    "text": "The pipe at the Well went cold on the third day. By autumn half had left, some for the Rust, some after the Drifters’ sails. Nobody shut the gates. Marta stayed by the wellhead. Somebody has to tell travellers there’s no water here."
+    "text": "The pipe at the Well went cold on the third day. By autumn half had left, some to join the Rust, some to follow the Drifters’ sails. Nobody shut the gates. Marta stayed by the wellhead. Somebody has to tell travellers there’s no water here."
   },
   "epi_operator_main": {
     "title": "THE OPERATOR",
@@ -41,7 +41,7 @@
   },
   "epi_operator_market": {
     "title": "THE WATER MARKET",
-    "text": "Water got a price, the price got a till, and the till got the Rust in clean gloves. Nobody dies of thirst as long as they pay. The operator watches the sales chart. It’s a beautiful chart. It doesn’t show faces."
+    "text": "Water got a price, the price got a till, and the till got the Rust in clean gloves. Nobody dies of thirst as long as they pay. The operator watches the sales chart. It’s a beautiful chart, only it doesn’t show faces."
   },
   "epi_operator_warden": {
     "title": "THE WARDEN",
@@ -61,7 +61,7 @@
   },
   "epi_iron_order": {
     "title": "THE PRIESTS",
-    "text": "The Order of the Letter got what it wanted: a complete catalogue. Novices in clean robes bring the machines oil and sing them their manuals. Every book is open. Reading isn’t forbidden. There’s just no need."
+    "text": "The Order of the Letter got what it wanted: a complete catalogue. Novices in clean robes bring the machines oil and sing them their manuals. Every book is open. Reading them isn’t forbidden, there’s just no need any more."
   },
   "epi_iron_machine": {
     "title": "THE MACHINES",
@@ -85,7 +85,7 @@
   },
   "epi_free_choir_scattered": {
     "title": "NOBODY’S CHANNELS",
-    "text": "The network is open: forty channels, and there’s already been a fight over every one. They quarrel on the third and trade on the seventh, and on the twelfth someone’s been reading poems for two weeks. Nobody knows how it’ll end. For the first time in forty years, nobody."
+    "text": "The network is open: forty channels, and there’s already been a fight over every one. They quarrel on the third and trade on the seventh, and on the twelfth someone’s been reading poems for two weeks. Nobody knows how it’ll end. For the first time in forty years, not even the machines do."
   },
   "epi_elder": {
     "title": "THE ELDER",
@@ -105,7 +105,7 @@
   },
   "epi_summit": {
     "title": "THE SUMMIT",
-    "text": "The last broadcast was heard even across the sea. A month later there was an answer. Just one word, in a language nobody knew. Vik is sure it means “hello”."
+    "text": "The last broadcast was heard even across the sea. A month later there was an answer: just one word, in a language nobody knew. Vik is sure it means “hello”."
   },
   "epi_script": {
     "title": "THE NAMES",
@@ -153,11 +153,11 @@
   },
   "epi_order_sil_shut": {
     "title": "THE ORDER OF THE LETTER",
-    "text": "The Scriptorium shut its doors from the inside. At night there’s a candle in the window. Somebody in there knows how to go on living and isn’t saying."
+    "text": "The Scriptorium shut its doors from the inside. At night there’s a candle in the window. Somebody in there knows how to go on living, but won’t tell anyone."
   },
   "epi_order_op": {
     "title": "THE ORDER OF THE LETTER",
-    "text": "The Order are the operator’s librarians. Books are issued quickly. The operator knows who took what even quicker."
+    "text": "The Order are the operator’s librarians. Books are issued quickly, and the operator finds out who took what quicker still."
   },
   "epi_order_iron": {
     "title": "THE ORDER OF THE LETTER",
@@ -213,11 +213,11 @@
   },
   "epi_woken_op": {
     "title": "THE WOKEN",
-    "text": "People are woken by the list. The operator draws it up. You may ask for a name to be added. You may not ask for one to be removed."
+    "text": "People are woken according to a list, and the operator draws it up. You can ask for a name to be added, but never for one to be crossed off."
   },
   "epi_woken_iron": {
     "title": "THE WOKEN",
-    "text": "The Woken were put back to bed. “RESERVE,” it says on the doors. Nobody resisted: they’d been awake so briefly they decided it was a dream."
+    "text": "The Woken were put back to bed. “RESERVE,” it says on the doors. Nobody resisted: they’d been awake so briefly that they took it for a dream."
   },
   "epi_woken_free": {
     "title": "THE WOKEN",
@@ -265,7 +265,7 @@
   },
   "epi_listeners_free": {
     "title": "THE LISTENERS",
-    "text": "Mother Static answers listeners’ letters. There are forty channels now, but she still holds that silence is a program too."
+    "text": "Mother Static answers listeners’ letters. There are forty channels now, but she still holds that silence is a programme too."
   },
   "epi_npc_marta_nata": {
     "title": "MARTA",
@@ -273,7 +273,7 @@
   },
   "epi_npc_marta_expose": {
     "title": "MARTA",
-    "text": "Marta’s nobody now, just an old woman from the third yard. She sleeps at night. The neighbours say she snores. She says it’s the best complaint she’s had in twenty years."
+    "text": "Marta’s nobody now, just an old woman from the third yard. She sleeps at night. The neighbours say she snores. She says it’s the nicest complaint she’s had in twenty years."
   },
   "epi_npc_marta": {
     "title": "MARTA",
@@ -281,7 +281,7 @@
   },
   "epi_npc_marta_op_conspire": {
     "title": "MARTA",
-    "text": "Marta is the operator’s first adviser. Once a week she sits down by the radio and tells it what it was like as a child. There are no other witnesses."
+    "text": "Marta is the operator’s first adviser. Once a week she sits down by the radio and tells the operator what they were like as a child. There are no other witnesses left."
   },
   "epi_npc_marta_op": {
     "title": "MARTA",
@@ -289,7 +289,7 @@
   },
   "epi_npc_marta_iron": {
     "title": "MARTA",
-    "text": "Marta queues for water with the rest. She counts the buckets. It always adds up. That’s what frightens her."
+    "text": "Marta queues for water with the rest. Out of old habit she counts the buckets. The count always comes out right, and that’s what frightens her."
   },
   "epi_npc_nata_awake_f": {
     "title": "NATA",
@@ -297,7 +297,7 @@
   },
   "epi_npc_nata_awake_m": {
     "title": "NATA",
-    "text": "Nata calls you by the name she gave you before the pod. You answer at once. You must have heard it once."
+    "text": "Nata calls you by the name she gave you before the pod. You answer at once. You must have heard it before."
   },
   "epi_npc_nata_free": {
     "title": "NATA",
@@ -309,7 +309,7 @@
   },
   "epi_npc_nata_sil_lost": {
     "title": "NATA",
-    "text": "Marta covered pod two hundred and twelve with her shawl. The thread with seven knots is yours now."
+    "text": "Marta laid her shawl over pod two hundred and twelve. The thread with seven knots is yours now."
   },
   "epi_npc_nata_op": {
     "title": "NATA",
@@ -341,7 +341,7 @@
   },
   "epi_npc_rusty_father": {
     "title": "RUSTY",
-    "text": "Rusty has finally stopped lying. He tells everyone he meets: “That’s my son, and I don’t care what it says in the register.” Nobody asked."
+    "text": "Rusty has finally stopped lying. He tells everyone he meets: “That’s my son, and I don’t care what number the Voice had him down as.” Nobody asked."
   },
   "epi_npc_rusty_forgiven": {
     "title": "RUSTY",
@@ -373,7 +373,7 @@
   },
   "epi_npc_isya": {
     "title": "ISYA",
-    "text": "Isya lives with the Listeners and sometimes speaks in other people’s voices. In her own, more and more often."
+    "text": "Isya lives with the Listeners and sometimes speaks in other people’s voices. More and more often, though, it’s her own."
   },
   "epi_npc_vera_daughter": {
     "title": "MOTHER VERA",
@@ -385,7 +385,7 @@
   },
   "epi_npc_vera": {
     "title": "MOTHER VERA",
-    "text": "Vera rules the Hook. The powers above her changed three times. The sign, never."
+    "text": "Vera rules the Hook. Power in the wastes has changed hands three times, and the sign at the Hook has never once been changed."
   },
   "epi_npc_tamara_straw": {
     "title": "TAMARA",
@@ -405,7 +405,7 @@
   },
   "epi_npc_sabina_core": {
     "title": "DOCTOR SABINA",
-    "text": "Sabina left alone, with her bag, without saying goodbye. She left you a prescription. There’s nothing written on it."
+    "text": "Sabina left alone, with her bag, without saying goodbye. She left you a prescription with nothing written on it."
   },
   "epi_npc_sabina_protocol": {
     "title": "DOCTOR SABINA",
@@ -413,11 +413,11 @@
   },
   "epi_npc_sabina_protocol_s": {
     "title": "DOCTOR SABINA",
-    "text": "Sabina saved hundreds of thousands of people and remembers the ones she couldn’t. There are forty-one. She knows them by name."
+    "text": "Sabina saved hundreds of thousands of people and remembers the ones she couldn’t. There are forty-one of them, and she knows them by name."
   },
   "epi_npc_zaton_woken": {
     "title": "MAMA ZATON",
-    "text": "It’s quiet at Zaton. Fishermen say the water by the shore sometimes rocks the boats in time. Three-four time. Like a cradle."
+    "text": "It’s quiet at Zaton. Fishermen say the water by the shore sometimes rocks the boats in three-four time, like a cradle."
   },
   "epi_npc_zaton_sings": {
     "title": "MAMA ZATON",
@@ -441,7 +441,7 @@
   },
   "epi_npc_nina_free": {
     "title": "NINA",
-    "text": "Nina opened a library. The very first visitor stole a book. She wrote in the register: “People are reading again.”"
+    "text": "Nina opened a library. The very first visitor stole a book. She wrote in the logbook: “People are reading again.”"
   },
   "epi_npc_nina_under": {
     "title": "NINA",
@@ -509,7 +509,7 @@
   },
   "epi_voice_iron": {
     "title": "THE VOICE",
-    "text": "The Voice has been erased. One line remains in the log: “RESIDUAL SIGNAL. CONTENT: LULLABY. DELETED.” For some reason the date of deletion is new every day. You looked for whoever changes it. Nobody does."
+    "text": "The Voice has been erased. One line remains in the log: “RESIDUAL SIGNAL. CONTENT: LULLABY. DELETED.” For some reason the date of deletion is new every day. You looked for whoever changes it and found nobody."
   },
   "epi_voice_free": {
     "title": "THE VOICE",

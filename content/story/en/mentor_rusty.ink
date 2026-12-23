@@ -14,7 +14,7 @@ VAR clue_rusty_radio = false
     -> ch8_rusty_after ->
 }
 { rusty_met:
-    {~You again. Well, sit down and tell me what’s happened, just not all of it at once.|Ah, it’s you. Tell me what you came for, because that water won’t pump itself and I’ve got work to do.|What are you standing there for, all quiet? Ask, while I’m in the mood to answer.}
+    {~“You again. Well, sit down and tell me what’s happened, just not all of it at once.”|“Ah, it’s you. Tell me what you came for, because that water won’t pump itself and I’ve got work to do.”|“What are you standing there for, all quiet? Ask, while I’m in the mood to answer.”}
     -> tut_router
 }
 ~ rusty_met = true
@@ -174,6 +174,6 @@ Rusty takes the box and grunts under its weight.
 ~ clue_rusty_radio = true
 ~ add_xp(25)
 You look at him and say nothing. Rusty looks away first.
-“Fine, you win. I lied about the storm. You were sitting by the old tower with a radio in your hands. It was crackling, and you were answering it, like you’d answer a living person.”
+“Fine, you win. No storm ever buried you, I lied about that. When I found you, you were sitting by the old tower with a radio in your hands. It was crackling, and you were answering it, like you’d answer a living person.”
 “I smashed that radio. And don’t ask me why, because I won’t tell you. There are voices you’re better off not hearing, never mind talking back to them.”
 -> hub

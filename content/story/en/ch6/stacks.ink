@@ -59,7 +59,7 @@ VAR ch6_cc_step = 0                // 0 grate, 1 wire, 2 post, 3 through
 
 = grate
 ~ temp need = ch6_grate_need()
-The grate is in front of you. The upper lock opens obediently to Nina’s key. The lower one holds a grudge against her.
+The grate is in front of you. The upper lock opens obediently to Nina’s key. The lower one won’t have anything to do with it.
 { gender == "f":
     An ink-stained hand flashes on the other side, flips the latch and gives you a thumbs-up.
 }
@@ -149,18 +149,18 @@ In the middle of the room stands a lectern ringed with candles. A book bound in 
 Everyone in the Order is sure it’s an L. But it’s an N.
 * [Open the book.]
 - “OPERATING MANUAL FOR THE CONTROL SYSTEM ‘NABAT.’ FOR OFFICIAL USE ONLY.” The pages are worn smooth with kisses.
-The book is bolted to a warm tabletop. You lift it like a piano lid, and a screen lights up underneath.
-“KEEPER, YOU HAVE MADE CONTACT OFF SCHEDULE. REPORT ON THE PROGRESS OF THE SEARCH FOR THE KEY TO THE CHOIR.”
-Above that are forty years of orders. “SEARCH FOR THE KEY AT SPRINGHEAD, AT THE BROADCAST CENTER, AT ZATON.” “CONFISCATE BOOKS ON AGRONOMY: THE POPULATION MUST DEPEND ON SUPPLY.” “SEND A SCRIBE TO SITE ‘WELL.’”
+The book is bolted to the tabletop. You lift it like a piano lid, and a screen lights up.
+“KEEPER, THIS CONTACT IS OFF SCHEDULE. REPORT ON THE SEARCH FOR THE KEY TO THE CHOIR.”
+Above that, forty years of orders. “SEARCH FOR THE KEY AT SPRINGHEAD, THE BROADCAST CENTER, ZATON.” “CONFISCATE BOOKS ON AGRONOMY: THE POPULATION MUST DEPEND ON SUPPLY.” “SEND A SCRIBE TO THE WELL.”
 { get_flag("ch6_way_gift"):
-    The last line is quite fresh: “KEY TO THE CHOIR RECEIVED. GOOD.”
+    The last line is fresh: “KEY TO THE CHOIR RECEIVED. GOOD.”
 }
-So this is who the Order has served all these years: not knowledge, but a military network that needs the key to the Choir.
+So this is what the Order has served: not knowledge, but a military network.
 ~ set_flag("ch6_letter_read", true)
 ~ set_flag("reveal_ch6_readers_den", true)
 ~ add_xp(300)
-The radio on your belt comes alive. The Voice speaks more quietly than usual:
-“Now Nabat can hear me. Perhaps you led it to me, or perhaps I led you to it. It doesn’t matter anymore.”
+The radio on your belt comes alive. The Voice is quieter than usual:
+“Now Nabat can hear me. Perhaps you led it to me, perhaps I led you to it. It doesn’t matter anymore.”
 ~ set_flag("clue_nabat_alive", true)
 -> hub
 
@@ -228,7 +228,7 @@ On the bottom shelf stands a card cabinet without a single seal. The brothers di
 
 = found
 “NUMBER 213. HEIR OPERATOR, ASSIGNED TO THE SPRINGHEAD NODE. ENTERED IN THE REGISTRY AT BIRTH.”
-Two hundred thirteen is your number. Your hand goes by itself to the old scar on your wrist. You never knew where it came from.
+Two hundred thirteen is what the Voice calls you. So the number has been yours since birth. Your hand goes by itself to the old scar on your wrist: you never knew where it came from.
 ~ set_flag("clue_213_registry", true)
 ~ set_flag("poiDone:ch6_sealed_stacks:ch6_ss_registry", true)
 ~ add_xp(200)
