@@ -1,19 +1,19 @@
 import Phaser from 'phaser';
 import { i18nEvents, t } from '../core/i18n';
 import { skillValue, xpForLevel } from '../model/character';
-import { LevelUpDraft, levelUpPending, nextPerkLevel, perkBlocks, perkList, perkPointsAvailable } from '../model/leveling';
+import { attrPointsAvailable, LevelUpDraft, levelUpPending, nextAttrLevel, nextPerkLevel, perkBlocks, perkList, perkPointsAvailable } from '../model/leveling';
 import { findPerk, type PerkDef } from '../model/perks';
 import { getPlayer, hasPlayer, notifyPlayerChanged } from '../model/session';
-import { SKILLS, type SkillId } from '../model/types';
+import { ATTRIBUTES, SKILLS, type SkillId } from '../model/types';
 import { pushBackHandler } from '../platform/back';
 import { fitCamera } from '../platform/display';
 import { glowShadow, type CrtOverlay } from '../ui/crt';
 import { log, uiEvents } from '../ui/events';
-import { skillName } from '../ui/format';
+import { attrDesc, attrName, skillName } from '../ui/format';
 import { buildModalCase } from '../ui/frame';
 import { LEVEL_UP_SCENE } from '../ui/levelup/notify';
 import type { Rect } from '../ui/metal';
-import { blockText, categoryName, investedLog, perkHint, perkRowState, requirementText, ROW_MARK } from '../ui/levelup/text';
+import { blockText, categoryName, investedLog, perkHint, perkRowState, raisedLog, requirementText, ROW_MARK } from '../ui/levelup/text';
 import { TermButton, TermList } from '../ui/termkit';
 import { wrapText } from '../ui/textwrap';
 import { FONT_SIZE, METAL, theme } from '../ui/theme';
@@ -25,10 +25,11 @@ const PAD = 10;
 const ROW_H = 44;
 const CHAR_W = FONT_SIZE.body / 2;
 
-type Tab = 'skills' | 'perks';
+type Tab = 'attrs' | 'skills' | 'perks';
 
 /**
- * Экран повышения уровня (spec 5.4) в стиле терминала: вкладка «НАВЫКИ» — сетка 3×5 с «−/+»
+ * Экран повышения уровня (spec 5.4) в стиле терминала: вкладка «ХАРАКТ.» — +1 к характеристике каждые 4 уровня,
+ * вкладка «НАВЫКИ» — сетка 3×5 с «−/+»
  * (вернуть можно только вложенное здесь), вкладка «ПЕРК» — список перков (недоступные приглушены,
  * причина — в описании) и карточка выбранного. Всё правится в черновике (LevelUpDraft); «ПРИНЯТЬ»
  * переносит в персонажа, закрытие окна — отмена. Запуск — openLevelUp(scene) из src/ui/levelup/notify.ts.
@@ -55,7 +56,7 @@ export class LevelUpScene extends Phaser.Scene {
     }
     const c = getPlayer().character;
     this.lu = new LevelUpDraft(c);
-    this.tab = c.unspentSkillPoints > 0 || perkPointsAvailable(c) === 0 ? 'skills' : 'perks';
+    this.tab = attrPointsAvailable(c) > 0 ? 'attrs' : c.unspentSkillPoints > 0 || perkPointsAvailable(c) === 0 ? 'skills' : 'perks';
     this.shown = null;
     this.paused = [];
     this.committed = false;
@@ -123,8 +124,9 @@ export class LevelUpScene extends Phaser.Scene {
     const headY = s.y + 6;
     const title = levelUpPending(src) ? t('levelup.title', { level: src.level }) : t('levelup.titleIdle', { level: src.level });
     this.text(x0, headY + ROW_H / 2, title, { color: p.bright.css, size: FONT_SIZE.large }).setOrigin(0, 0.5);
-    const tabW = 150;
+    const tabW = 130;
     const tabs: [Tab, string][] = [
+      ['attrs', t('levelup.tab.attrs', { n: this.lu.attrPoints })],
       ['skills', t('levelup.tab.skills', { n: this.lu.points })],
       ['perks', t('levelup.tab.perks', { n: Math.max(0, perkPointsAvailable(d) - (this.lu.perk ? 1 : 0)) })],
     ];
@@ -150,14 +152,45 @@ export class LevelUpScene extends Phaser.Scene {
     const hint =
       this.tab === 'perks'
         ? perkHint(d, chosen, nextPerkLevel(src.level))
+        : this.tab === 'attrs'
+          ? this.lu.attrPoints > 0 ? t('levelup.attr.ready', { n: this.lu.attrPoints }) : t('levelup.attr.next', { level: nextAttrLevel(src.level) })
         : `${t('levelup.xp', { xp: src.xp, next: xpForLevel(src.level + 1) })}   ${t('levelup.tagHint')}`;
     wrapText(hint, hintChars)
       .slice(0, 2)
       .forEach((ln, i, arr) => this.text(x0, footY + ROW_H / 2 + (i - (arr.length - 1) / 2) * 18, ln, { color: p.dim.css }).setOrigin(0, 0.5));
 
     const body: Rect = { x: x0, y: headY + ROW_H + 8, w, h: footY - 8 - (headY + ROW_H + 8) };
-    if (this.tab === 'skills') this.buildSkills(body);
+    if (this.tab === 'attrs') this.buildAttrs(body);
+    else if (this.tab === 'skills') this.buildSkills(body);
     else this.buildPerks(body);
+  }
+
+  // ── Характеристики ────────────────────────────────────────────────
+
+  private buildAttrs(r: Rect): void {
+    const p = theme.phosphor;
+    const cols = 2;
+    const rows = Math.ceil(ATTRIBUTES.length / cols);
+    const cellH = Math.floor(r.h / rows);
+    const colW = Math.floor(r.w / cols);
+    const btn = ROW_H;
+    const chars = Math.floor((colW - btn * 2 - 26) / CHAR_W);
+    ATTRIBUTES.forEach((a, i) => {
+      const x = r.x + Math.floor(i / rows) * colW;
+      const y = r.y + (i % rows) * cellH;
+      const added = this.lu.addedAttr(a);
+      this.text(x, y, `${attrName(a)} ${this.lu.draft.attributes[a]}${added > 0 ? `  +${added}` : ''}`, { color: added > 0 ? p.bright.css : p.main.css });
+      wrapText(attrDesc(a), chars)
+        .slice(0, Math.max(1, Math.floor((cellH - 18) / 16)))
+        .forEach((ln, k) => this.text(x, y + 18 + k * 16, ln, { color: p.dim.css }));
+      const bh = Math.min(cellH - 4, ROW_H);
+      new TermButton(this, x + colW - btn * 2 - 14, y, btn, bh, '−', () => {
+        if (this.lu.decAttr(a)) this.rebuild();
+      }, FONT_SIZE.large).setEnabled(this.lu.canDecAttr(a));
+      new TermButton(this, x + colW - btn - 10, y, btn, bh, '+', () => {
+        if (this.lu.incAttr(a)) this.rebuild();
+      }, FONT_SIZE.large).setEnabled(this.lu.canIncAttr(a));
+    });
   }
 
   // ── Навыки ────────────────────────────────────────────────────────
@@ -251,7 +284,9 @@ export class LevelUpScene extends Phaser.Scene {
 
   private accept(): void {
     if (!this.lu.dirty) return;
-    const { invested, perk } = this.lu.commit();
+    const { invested, attrs, perk } = this.lu.commit();
+    const raised = raisedLog(attrs);
+    if (raised) log(raised);
     const inv = investedLog(invested);
     if (inv) log(inv);
     if (perk) log(t('levelup.log.perk', { name: findPerk(perk)?.name ?? perk }));

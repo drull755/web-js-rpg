@@ -7,7 +7,7 @@ import type Phaser from 'phaser';
 import { t } from '../../core/i18n';
 import { levelEvents } from '../../model/character';
 import { hasGame } from '../../model/game';
-import { perkPointsAvailable } from '../../model/leveling';
+import { attrPointsAvailable, perkPointsAvailable } from '../../model/leveling';
 import { log } from '../events';
 
 export const LEVEL_UP_SCENE = 'LevelUp';
@@ -22,6 +22,8 @@ export function installLevelUpNotifier(): void {
     if (!hasGame()) return;
     const points = character.unspentSkillPoints;
     log(perkPointsAvailable(character) > 0 ? t('levelup.log.newPerk', { level, points }) : t('levelup.log.new', { level, points }));
+    const attrs = attrPointsAvailable(character);
+    if (attrs > 0) log(t('levelup.log.newAttr', { n: attrs }));
   });
 }
 

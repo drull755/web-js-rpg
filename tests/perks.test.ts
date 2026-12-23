@@ -8,7 +8,9 @@ import { addXp, derivedStats, levelEvents, newCharacter, skillValue, xpForLevel 
 import { addItem, emptyInventory, equip, useConsumable } from '../src/model/inventory';
 import {
   canTakePerk,
+  attrPointsAvailable,
   LevelUpDraft,
+  nextAttrLevel,
   levelUpPending,
   nextPerkLevel,
   PERK_EVERY,
@@ -168,6 +170,45 @@ describe('экран уровня: черновик', () => {
     while (d.inc('lightGuns'));
     expect(skillValue(d.draft, 'lightGuns')).toBeLessThanOrEqual(101);
     expect(d.points).toBeGreaterThan(0);
+  });
+});
+
+describe('очки характеристик', () => {
+  it('+1 каждые 4 уровня; в старом сохранении очки за набранные уровни уже есть', () => {
+    const c = hero(11);
+    expect(c.attrRaised).toBeUndefined();
+    expect(attrPointsAvailable(c)).toBe(2);
+    expect([3, 4, 7, 8, 12].map((level) => attrPointsAvailable({ level }))).toEqual([0, 1, 1, 2, 3]);
+    expect(nextAttrLevel(11)).toBe(12);
+    c.unspentSkillPoints = 0;
+    c.perks = ['tough', 'tanned_hide', 'rummager'];
+    expect(levelUpPending(c)).toBe(true);
+  });
+
+  it('черновик: повысить, вернуть, принять; перк открывается, ОЗ растут, выше 10 нельзя', () => {
+    const c = hero(11);
+    c.attributes.per = 5;
+    c.attributes.end = 9;
+    const d = new LevelUpDraft(c);
+    expect(d.canDecAttr('per')).toBe(false);
+    expect(d.selectPerk('steady_hand')).toBe(false);
+    expect(d.incAttr('per')).toBe(true);
+    expect(d.selectPerk('steady_hand')).toBe(true);
+    expect(d.decAttr('per')).toBe(true);
+    expect(d.perk).toBeNull();
+    expect(c.attributes.per).toBe(5);
+    d.incAttr('per');
+    expect(d.incAttr('end')).toBe(true);
+    expect(d.incAttr('str')).toBe(false); // очки кончились
+    expect(d.canIncAttr('end')).toBe(false);
+    const hp = c.hp;
+    const max = derivedStats(c).maxHp;
+    expect(d.commit().attrs).toEqual({ per: 1, end: 1 });
+    expect(c.attributes).toMatchObject({ per: 6, end: 10 });
+    expect(c.hp - hp).toBe(derivedStats(c).maxHp - max);
+    expect(c.hp).toBeGreaterThan(hp);
+    expect(attrPointsAvailable(c)).toBe(0);
+    expect(new LevelUpDraft({ ...c, attrRaised: 0 }).canIncAttr('end')).toBe(false);
   });
 });
 

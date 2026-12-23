@@ -73,6 +73,7 @@ export function validateGameState(raw: unknown): GameState {
   num(ch.level, 'player.character.level');
   num(ch.xp, 'player.character.xp');
   num(ch.hp, 'player.character.hp');
+  if (ch.attrRaised !== undefined) num(ch.attrRaised, 'player.character.attrRaised');
   obj(ch.attributes, 'player.character.attributes');
   obj(ch.skillInvested, 'player.character.skillInvested');
   arr(ch.tagSkills, 'player.character.tagSkills');

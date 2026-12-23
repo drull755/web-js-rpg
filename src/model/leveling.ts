@@ -5,10 +5,12 @@
  * Кривая: `XP(n) = 500·n·(n−1)/2` (character.ts → xpForLevel). На уровень — `6 + 2·Инт` очков навыков
  * и `3 + Вын/2` HP (addXp). Перк — каждые PERK_EVERY уровней (3, 6, 9…); число свободных выборов
  * считается от уровня и уже взятых перков, поэтому в сохранении ничего нового не хранится.
+ * +1 к характеристике на выбор — каждые ATTR_EVERY уровней (4, 8, 12…). Тоже считается от уровня за вычетом
+ * вложенных (`attrRaised`), поэтому в старых сохранениях очки за набранные уровни появляются сами.
  */
 import { derivedStats, effectiveAttributes, isTagSkill, skillValue, SKILL_INVEST_CAP, skillBase } from './character';
 import { allPerks, findPerk, type PerkDef } from './perks';
-import { ATTRIBUTES, SKILLS, TAG_SKILL_BONUS, type AttributeId, type Character, type SkillId } from './types';
+import { ATTR_MAX, ATTRIBUTES, SKILLS, TAG_SKILL_BONUS, type AttributeId, type Character, type SkillId } from './types';
 
 /** Перк каждые столько уровней. */
 export const PERK_EVERY = 3;
@@ -23,9 +25,22 @@ export function perkPointsAvailable(c: Pick<Character, 'level' | 'perks'>): numb
   return Math.max(0, perkSlotsEarned(c.level) - c.perks.length);
 }
 
-/** Есть нераспределённые очки навыков или невыбранный перк — HUD и КПК показывают «НОВЫЙ УРОВЕНЬ». */
+/** +1 к характеристике каждые столько уровней. */
+export const ATTR_EVERY = 4;
+
+/** Нераспределённые очки характеристик. */
+export function attrPointsAvailable(c: Pick<Character, 'level' | 'attrRaised'>): number {
+  return Math.max(0, Math.floor(Math.max(0, c.level) / ATTR_EVERY) - (c.attrRaised ?? 0));
+}
+
+/** Ближайший уровень, на котором дадут очко характеристики. */
+export function nextAttrLevel(level: number): number {
+  return (Math.floor(level / ATTR_EVERY) + 1) * ATTR_EVERY;
+}
+
+/** Есть нераспределённые очки навыков или характеристик либо невыбранный перк — HUD и КПК показывают «НОВЫЙ УРОВЕНЬ». */
 export function levelUpPending(c: Character): boolean {
-  return c.unspentSkillPoints > 0 || perkPointsAvailable(c) > 0;
+  return c.unspentSkillPoints > 0 || perkPointsAvailable(c) > 0 || (attrPointsAvailable(c) > 0 && ATTRIBUTES.some((a) => c.attributes[a] < ATTR_MAX));
 }
 
 /** Ближайший уровень, на котором дадут перк. */
@@ -110,6 +125,40 @@ export class LevelUpDraft {
     return this.draft.unspentSkillPoints;
   }
 
+  /** Свободные очки характеристик. */
+  get attrPoints(): number {
+    return attrPointsAvailable(this.draft);
+  }
+
+  canIncAttr(a: AttributeId): boolean {
+    return this.attrPoints > 0 && this.draft.attributes[a] < ATTR_MAX;
+  }
+
+  canDecAttr(a: AttributeId): boolean {
+    return this.addedAttr(a) > 0;
+  }
+
+  incAttr(a: AttributeId): boolean {
+    if (!this.canIncAttr(a)) return false;
+    this.draft.attributes[a] += 1;
+    this.draft.attrRaised = (this.draft.attrRaised ?? 0) + 1;
+    this.revalidatePerk();
+    return true;
+  }
+
+  decAttr(a: AttributeId): boolean {
+    if (!this.canDecAttr(a)) return false;
+    this.draft.attributes[a] -= 1;
+    this.draft.attrRaised = (this.draft.attrRaised ?? 0) - 1;
+    this.revalidatePerk();
+    return true;
+  }
+
+  /** Прибавлено к характеристике в этом черновике. */
+  addedAttr(a: AttributeId): number {
+    return this.draft.attributes[a] - this.source.attributes[a];
+  }
+
   /** Сколько процентов даст следующее очко (профильный навык — 2). */
   gainPerPoint(skill: SkillId): number {
     return isTagSkill(this.draft, skill) ? 2 : 1;
@@ -162,20 +211,31 @@ export class LevelUpDraft {
   }
 
   get dirty(): boolean {
-    return this.perk !== null || SKILLS.some((s) => this.added(s) !== 0);
+    return this.perk !== null || SKILLS.some((s) => this.added(s) !== 0) || ATTRIBUTES.some((a) => this.addedAttr(a) !== 0);
   }
 
-  /** Перенести очки и перк в исходного персонажа. */
-  commit(): { invested: Partial<Record<SkillId, number>>; perk: string | null } {
+  /** Перенести очки и перк в исходного персонажа. Прибавка к максимуму HP сразу добавляется и к текущему. */
+  commit(): { invested: Partial<Record<SkillId, number>>; attrs: Partial<Record<AttributeId, number>>; perk: string | null } {
     const invested: Partial<Record<SkillId, number>> = {};
     for (const s of SKILLS) {
       const n = this.added(s);
       if (n > 0) invested[s] = n;
     }
+    const attrs: Partial<Record<AttributeId, number>> = {};
+    for (const a of ATTRIBUTES) {
+      const n = this.addedAttr(a);
+      if (n > 0) attrs[a] = n;
+    }
+    if (Object.keys(attrs).length > 0) {
+      const before = derivedStats(this.source).maxHp;
+      this.source.attributes = { ...this.draft.attributes };
+      this.source.attrRaised = this.draft.attrRaised;
+      this.source.hp += Math.max(0, derivedStats(this.source).maxHp - before);
+    }
     this.source.skillInvested = { ...this.draft.skillInvested };
     this.source.unspentSkillPoints = this.draft.unspentSkillPoints;
     const perk = this.perk;
     if (perk) takePerk(this.source, perk);
-    return { invested, perk };
+    return { invested, attrs, perk };
   }
 }

@@ -5,8 +5,8 @@
 import { t, tk } from '../../core/i18n';
 import { perkBlocks, perkPointsAvailable, type PerkBlock } from '../../model/leveling';
 import type { PerkDef } from '../../model/perks';
-import { ATTRIBUTES, SKILLS, type Character, type SkillId } from '../../model/types';
-import { attrShort, skillName } from '../format';
+import { ATTRIBUTES, SKILLS, type AttributeId, type Character, type SkillId } from '../../model/types';
+import { attrName, attrShort, skillName } from '../format';
 
 /** Причина недоступности: «уровень 6», «ВОС 7 (у вас 6)», «ЛЁГКОЕ ОРУЖИЕ 45% (у вас 30%)». */
 export function blockText(b: PerkBlock): string {
@@ -64,4 +64,10 @@ export function perkHint(c: Character, chosen: PerkDef | null, nextLevel: number
 export function investedLog(invested: Partial<Record<SkillId, number>>): string | null {
   const parts = SKILLS.filter((s) => (invested[s] ?? 0) > 0).map((s) => `${skillName(s)} +${invested[s]}`);
   return parts.length ? t('levelup.log.invested', { list: parts.join(', ') }) : null;
+}
+
+/** Строка лога о повышенных характеристиках: «Характеристики: ВОСПРИЯТИЕ +2». */
+export function raisedLog(attrs: Partial<Record<AttributeId, number>>): string | null {
+  const parts = ATTRIBUTES.filter((a) => (attrs[a] ?? 0) > 0).map((a) => `${attrName(a)} +${attrs[a]}`);
+  return parts.length ? t('levelup.log.attrs', { list: parts.join(', ') }) : null;
 }

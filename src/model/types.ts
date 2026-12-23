@@ -81,6 +81,8 @@ export interface Character {
   traits: string[];
   perks: string[];
   unspentSkillPoints: number;
+  /** Сколько очков характеристик уже вложено за уровни; нет поля (старые сохранения) — ни одного. */
+  attrRaised?: number;
   hp: number;
   /** Действующие препараты (src/model/effects.ts); нет поля — ничего не действует. */
   effects?: ActiveEffect[];
