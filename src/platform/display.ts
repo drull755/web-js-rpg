@@ -14,7 +14,8 @@ export function getDpr(): number {
 }
 
 export function getViewportSize(): { width: number; height: number } {
-  return { width: window.innerWidth, height: window.innerHeight };
+  // Пока страница не показана (предзагрузка, старт с ярлыка), окно бывает нулевым, а WebGL на нём не запускается.
+  return { width: window.innerWidth || screen.width, height: window.innerHeight || screen.height };
 }
 
 export interface SafeArea {
@@ -57,8 +58,11 @@ export function initDisplay(game: Phaser.Game): void {
     pending = false;
     const dpr = getDpr();
     const { width, height } = getViewportSize();
+    const w = Math.round(width * dpr);
+    const h = Math.round(height * dpr);
+    if (w === game.scale.width && h === game.scale.height && game.scale.zoom === 1 / dpr) return;
     game.scale.setZoom(1 / dpr);
-    game.scale.resize(Math.round(width * dpr), Math.round(height * dpr));
+    game.scale.resize(w, h);
   };
   const schedule = () => {
     if (pending) return;
@@ -68,4 +72,18 @@ export function initDisplay(game: Phaser.Game): void {
   window.addEventListener('resize', schedule);
   window.visualViewport?.addEventListener('resize', schedule);
   screen.orientation?.addEventListener('change', schedule);
+  // Возврат из фона и смена полного экрана: `resize` мог прийти, пока страница была скрыта, или запоздать.
+  const settle = () => {
+    schedule();
+    setTimeout(schedule, 400);
+  };
+  for (const ev of ['visibilitychange', 'fullscreenchange'] as const) document.addEventListener(ev, settle);
+  window.addEventListener('pageshow', settle);
+  // Размер мог измениться между созданием игры и этой подпиской — иначе canvas остался бы пустым.
+  settle();
+}
+
+/** Убрать заставку «Загрузка…» (index.html): есть что показать. */
+export function hideLoader(): void {
+  document.getElementById('loader')?.remove();
 }

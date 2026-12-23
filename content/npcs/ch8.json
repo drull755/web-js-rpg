@@ -2,7 +2,7 @@
   {
     "id": "ch8_quartermaster", "name": "Фрося", "title": "кладовщица ополчения",
     "sprite": "npc-villager-2", "faction": "settlers", "dialogue": "ch8_quartermaster", "essential": true,
-    "trader": { "lootTable": "ch8_shop_well", "money": 900 },
+    "trader": { "lootTable": "ch8_shop_well", "money": 900, "repair": true },
     "lines": ["Патроны под роспись. Крестик — тоже роспись.", "Верни, что не взорвётся."]
   },
   {

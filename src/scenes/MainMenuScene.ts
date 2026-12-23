@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { nextLocale, setLocale, t } from '../core/i18n';
 import { VERSION } from '../version';
 import { exitApp, pushBackHandler } from '../platform/back';
-import { cssSize, fitCamera, getSafeArea } from '../platform/display';
+import { cssSize, fitCamera, getSafeArea, hideLoader } from '../platform/display';
 import { clearGame } from '../model/game';
 import { loadGame } from '../save';
 import { CrtOverlay, glowShadow } from '../ui/crt';
@@ -30,6 +30,8 @@ interface MenuData {
 const BEZEL_TEXTURE = 'ui-menu-bezel';
 const BEZEL = 12;
 const LINE = 20;
+/** Сколько ждать сохранения до показа меню. */
+const SAVES_WAIT_MS = 800;
 
 /**
  * Главное меню — ЭЛТ-терминал (spec 10.3): металлическая рамка, люминофорный экран со статичной пустошью,
@@ -38,6 +40,8 @@ const LINE = 20;
  */
 export class MainMenuScene extends Phaser.Scene {
   private screenId: Screen = 'main';
+  /** Номер запуска сцены: поздний ответ базы не должен трогать уже другой экран. */
+  private run = 0;
   private typer?: Typewriter;
   private menu?: TermMenu;
   private freeCursor?: BlinkCursor;
@@ -67,10 +71,22 @@ export class MainMenuScene extends Phaser.Scene {
     const instant = data.instant ?? false;
     // следующий start('MainMenu') без данных — свежий главный экран, а не повтор последнего restart
     this.sys.settings.data = {};
-    // «ПРОДОЛЖИТЬ» зависит от наличия сохранений — дочитываем их до первой отрисовки (миллисекунды)
+    // «ПРОДОЛЖИТЬ» зависит от наличия сохранений — дочитываем их до первой отрисовки (обычно миллисекунды).
+    // База может и молчать: тогда меню показываем без неё, а пункт включаем, когда ответит.
+    const run = ++this.run;
     if (this.screenId === 'main' && cachedLatest() === undefined) {
+      let shown = false;
+      const alive = () => this.run === run && this.sys.isActive();
+      const show = () => {
+        if (shown || !alive()) return;
+        shown = true;
+        this.build(intro, instant);
+      };
+      const timer = setTimeout(show, SAVES_WAIT_MS);
       void refreshLatest().then(() => {
-        if (this.sys.isActive()) this.build(intro, instant);
+        clearTimeout(timer);
+        if (!shown) show();
+        else if (alive()) this.go('main', true);
       });
     } else {
       this.build(intro, instant);
@@ -160,6 +176,7 @@ export class MainMenuScene extends Phaser.Scene {
   }
 
   private build(intro: boolean, instant: boolean): void {
+    hideLoader();
     const { width: W, height: H } = cssSize(this);
     const safe = getSafeArea();
     const p = theme.phosphor;

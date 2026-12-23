@@ -4,7 +4,8 @@
  * не выбрано, слоты экипировки.
  */
 import { t } from '../../core/i18n';
-import { derivedStats, radiationCarryPenalty } from '../../model/character';
+import { derivedStats, radiationCarryPenalty, skillValue } from '../../model/character';
+import { conditionRatio, REPAIR_MINUTES, repairItem, repairPlan, wearable, wearTier, WEAR_PENALTY } from '../../model/condition';
 import { getItemDef } from '../../model/content';
 import {
   canDrop,
@@ -22,6 +23,7 @@ import {
   unequip,
   useConsumable,
 } from '../../model/inventory';
+import { advanceTime, hasGame } from '../../model/game';
 import { getPlayer, hasPlayer, notifyPlayerChanged } from '../../model/session';
 import { EQUIP_SLOTS, type ConsumableDef, type DamageType, type EquipSlot, type ItemDef, type ItemStack, type Modifier, type WeaponDef } from '../../model/types';
 import { log } from '../events';
@@ -45,6 +47,9 @@ import { FONT_SIZE, METAL, MIN_TOUCH, theme } from '../theme';
 import { termText, type TabCtx } from './tab';
 
 const LINE = 18;
+
+/** Прочность в процентах. */
+const percent = (s: ItemStack): number => Math.round(conditionRatio(s) * 100);
 
 /** Состояние вкладки между перерисовками. */
 export const invState: { filter: KindFilter; selected?: string; confirmDrop: boolean; scroll: number } = {
@@ -116,7 +121,7 @@ export function buildInvTab(ctx: TabCtx): void {
           const slot = slotOf(inventory, s.uid);
           return {
             ...itemRow(scene, def, def.name),
-            right: `${slot ? `[${slotShort(slot)}]` : ''}${s.count > 1 ? ` ×${s.count}` : ''}`.trim(),
+            right: `${wearTier(s) === 'good' ? '' : `${percent(s)}% `}${slot ? `[${slotShort(slot)}]` : ''}${s.count > 1 ? ` ×${s.count}` : ''}`.trim(),
             bright: !!slot,
           };
         }),
@@ -198,6 +203,24 @@ function effectTexts(d: ConsumableDef): string[] {
   return p;
 }
 
+/** Состояние, чем оно грозит и что даст ремонт своими руками. Одноразовое не изнашивается — строк нет. */
+function conditionLines(st: ItemStack): string[] {
+  const def = wearable(st);
+  if (!def) return [];
+  const pen = WEAR_PENALTY[wearTier(st)];
+  const parts = [tf('inv.stat.condition', { p: percent(st) })];
+  const off = (v: number): number => Math.round((1 - v) * 100);
+  if (def.kind === 'weapon') {
+    if (pen.damage < 1) parts.push(tf('inv.stat.wearWeapon', { n: off(pen.damage) }));
+    if (pen.misfire > 0 && def.magazine > 0) parts.push(tf('inv.stat.wearMisfire', { n: Math.round(pen.misfire * 100) }));
+  } else if (pen.armor < 1) parts.push(tf('inv.stat.wearArmor', { n: off(pen.armor) }));
+  const out = [parts.join('  ')];
+  const { character, inventory } = getPlayer();
+  const plan = repairPlan(inventory, st, skillValue(character, 'repair'));
+  if (plan && !plan.blocked) out.push(tf('inv.repair.plan', { n: plan.scrap, p: Math.round((plan.to / def.maxCondition) * 100) }));
+  return out;
+}
+
 function statLines(def: ItemDef, st: ItemStack): string[] {
   const out: string[] = [];
   const inv = getPlayer().inventory;
@@ -221,7 +244,7 @@ function statLines(def: ItemDef, st: ItemStack): string[] {
         const ammo = def.ammo ? `${getItemDef(def.ammo).name}: ${countItem(inv, def.ammo)}` : '';
         out.push(tf('inv.stat.magazine', { loaded: st.loaded ?? 0, mag: def.magazine, ammo }));
       }
-      out.push(tf('inv.stat.condition', { c: st.condition ?? def.maxCondition, max: def.maxCondition }));
+      out.push(...conditionLines(st));
       break;
     case 'armor': {
       out.push(tf('inv.stat.armor', { th: def.threshold, stealth: def.stealthPenalty }));
@@ -234,7 +257,7 @@ function statLines(def: ItemDef, st: ItemStack): string[] {
       if (def.stormSight !== undefined) out.push(tf('inv.stat.storm', { n: def.stormSight }));
       if (def.radResist) out.push(tf('inv.stat.rad', { n: Math.round(def.radResist * 100) }));
       if (def.slowImmune) out.push(t('inv.stat.warm'));
-      out.push(tf('inv.stat.condition', { c: st.condition ?? def.maxCondition, max: def.maxCondition }));
+      out.push(...conditionLines(st));
       break;
     }
     case 'consumable': {
@@ -328,6 +351,7 @@ function buildCard(ctx: TabCtx, r: { x: number; y: number; w: number; h: number 
       const why = reloadBlocker(inventory, st);
       actions.push({
         label: t('inv.btn.reload'),
+        short: t('inv.btn.reloadShort'),
         enabled: why === null,
         run: () => {
           log(reloadOutOfCombat(inventory, st));
@@ -362,6 +386,22 @@ function buildCard(ctx: TabCtx, r: { x: number; y: number; w: number; h: number 
         },
       });
       if (!slot) for (const b of ['belt1', 'belt2', 'belt3'] as const) actions.push(slotAction(b, t(`inv.btn.${b}`)));
+    }
+    const plan = repairPlan(inventory, st, skillValue(character, 'repair'));
+    if (plan && plan.blocked !== 'inv.repair.full' && !combatUi.active) {
+      if (plan.blocked && !reason && wearTier(st) !== 'good') reason = t(plan.blocked);
+      actions.push({
+        label: t('inv.btn.repair'),
+        short: t('inv.btn.repairShort'),
+        enabled: plan.blocked === null,
+        run: () => {
+          const done = repairItem(inventory, st, skillValue(character, 'repair'));
+          if (!done) return;
+          if (hasGame()) advanceTime(done.scrap * REPAIR_MINUTES);
+          log(tf('inv.log.repair', { item: def.name, p: percent(st), n: done.scrap }));
+          notifyPlayerChanged();
+        },
+      });
     }
     const dropWhy = canDrop(inventory, st.uid);
     actions.push({

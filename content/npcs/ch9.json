@@ -26,7 +26,7 @@
   {
     "id": "ch9_gunsmith_kuzma", "name": "Кузьма", "title": "оружейник",
     "sprite": "npc-bearded", "faction": "settlers", "dialogue": "ch9_gunsmith_kuzma", "essential": true,
-    "trader": { "lootTable": "ch10_shop_gate", "money": 1000 },
+    "trader": { "lootTable": "ch10_shop_gate", "money": 1000, "repair": true },
     "lines": ["Последняя распродажа.", "Гарантия — до завтра."]
   }
 ]

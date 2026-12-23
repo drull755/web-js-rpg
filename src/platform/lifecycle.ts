@@ -1,5 +1,9 @@
 import Phaser from 'phaser';
 import { appEvents } from '../core/events';
+import { autosave } from '../save';
+
+/** Сколько ждать, пока браузер сам вернёт WebGL. */
+const GL_RESTORE_MS = 6000;
 
 const portraitQuery = matchMedia('(orientation: portrait) and (pointer: coarse)');
 
@@ -39,10 +43,24 @@ export function initLifecycle(game: Phaser.Game): void {
 
   const renderer = game.renderer;
   if (renderer instanceof Phaser.Renderer.WebGL.WebGLRenderer) {
-    renderer.on(Phaser.Renderer.Events.LOSE_WEBGL, () => document.body.classList.add('gl-lost'));
-    renderer.on(Phaser.Renderer.Events.RESTORE_WEBGL, () =>
-      document.body.classList.remove('gl-lost'),
-    );
+    // Браузер не всегда возвращает контекст сам: если экран виден, а графики всё нет — сохраняемся и перезагружаемся.
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const lost = () => {
+      document.body.classList.add('gl-lost');
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        if (!document.body.classList.contains('gl-lost')) return;
+        if (document.hidden) return lost();
+        void autosave().finally(() => window.location.reload());
+      }, GL_RESTORE_MS);
+    };
+    renderer.on(Phaser.Renderer.Events.LOSE_WEBGL, lost);
+    renderer.on(Phaser.Renderer.Events.RESTORE_WEBGL, () => {
+      clearTimeout(timer);
+      document.body.classList.remove('gl-lost');
+    });
+    // Контекст могли отобрать ещё до подписки.
+    if (renderer.gl.isContextLost()) lost();
   }
 }
 

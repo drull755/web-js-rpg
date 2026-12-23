@@ -8,7 +8,7 @@
   {
     "id": "rust_gunsmith", "name": "Скоба", "title": "оружейник Ржавых",
     "sprite": "npc-trader", "faction": "rust", "essential": true, "combatAs": "raider_gunner",
-    "trader": { "lootTable": "shop_rust", "money": 400 },
+    "trader": { "lootTable": "shop_rust", "money": 400, "repair": true },
     "lines": ["Стволы, патроны, броня. Всё чистое, почти не краденое.", "На рынке не стреляют. За рынком — сколько угодно."]
   }
 ]

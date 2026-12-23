@@ -110,6 +110,17 @@
   <body>
     <div id="game"></div>
     <div id="loader" class="overlay">Загрузка…</div>
+    <script>
+      // Игра не открылась за 12 секунд (сбой сети или браузера): предлагаем перезапуск, а не пустой экран.
+      setTimeout(function () {
+        var el = document.getElementById('loader');
+        if (!el) return;
+        var en = false;
+        try { en = localStorage.getItem('dust.locale') === 'en'; } catch (e) {}
+        el.textContent = en ? 'Loading is taking too long. Tap to restart' : 'Загрузка затянулась. Коснись экрана, чтобы перезапустить';
+        el.addEventListener('click', function () { location.reload(); });
+      }, 12000);
+    </script>
     <div id="rotate" class="overlay">
       <div class="rotate-icon"></div>
       <div>Поверните устройство горизонтально</div>

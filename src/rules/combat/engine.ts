@@ -11,6 +11,7 @@
 import { t as tr, tRecord } from '../../core/i18n';
 import { hashSeed, Rng } from '../../core/rng';
 import { derivedStats, skillValue } from '../../model/character';
+import { ARMOR_WEAR, WEAPON_WEAR, wearDown } from '../../model/condition';
 import { getItemDef, isConsumable, isWeapon } from '../../model/content';
 import { addRadiation, applyConsumableEffects, tickEffects } from '../../model/effects';
 import { activeWeapon, findStack, loadMagazine, removeItem, slotOf, switchWeapon } from '../../model/inventory';
@@ -47,6 +48,7 @@ import {
   previewThrow,
   secondaryOf,
   rollDamage,
+  wornDamage,
   rollHitPart,
   type AttackProfile,
 } from './rules';
@@ -351,6 +353,24 @@ function alertByNoise(state: CombatState, attacker: Combatant): void {
   for (const h of hostiles(state)) if (chebyshev(h.pos, attacker.pos) <= NOISE_RADIUS) h.aware = true;
 }
 
+/** Износ снаряжения игрока; о переходе в худшую степень — строка в лог. */
+function wearGear(c: Combatant, stack: ItemStack, amount: number, events: CombatEvent[]): void {
+  if (c.faction !== 'player') return;
+  const tier = wearDown(stack, amount);
+  if (tier) events.push({ type: 'gear', who: c.id, log: tr(tier === 'bad' ? 'combat.log.gearBad' : 'combat.log.gearWorn', { item: getItemDef(stack.defId).name }) });
+}
+
+/** Попадание изнашивает броню тела, в голову — и то, что на голове. */
+function wearArmor(t: Combatant, part: BodyPart, events: CombatEvent[]): void {
+  if (t.faction !== 'player') return;
+  const head = part === 'head' || part === 'eyes';
+  for (const slot of head ? (['body', 'head'] as const) : (['body'] as const)) {
+    const uid = t.inventory.equipped[slot];
+    const stack = uid === undefined ? undefined : findStack(t.inventory, uid);
+    if (stack) wearGear(t, stack, ARMOR_WEAR, events);
+  }
+}
+
 /** Проводит атаку (проверки уже сделаны). chance — шанс одной пули из previewAttack. */
 function performAttack(
   state: CombatState,
@@ -367,7 +387,13 @@ function performAttack(
   const shots = burst ? Math.max(1, burstShots(profile)) : 1;
   const traits = profile.traits;
   const stack = profile.itemUid ? findStack(a.inventory, profile.itemUid) : undefined;
+  // Осечка изношенного оружия: ОД потрачены, патрон цел, цель ничего не заметила.
+  if (profile.wear && profile.wear.misfire > 0 && rng.chance(profile.wear.misfire)) {
+    events.push({ type: 'gear', who: a.id, log: tr('combat.log.misfire', { name: a.name, weapon: profile.name }) });
+    return;
+  }
   if (profile.usesAmmo && stack) stack.loaded = Math.max(0, (stack.loaded ?? 0) - shots);
+  if (stack && profile.kind === 'weapon') wearGear(a, stack, WEAPON_WEAR * shots, events);
   if (profile.kind === 'thrown' && profile.itemUid) removeItem(a.inventory, profile.itemUid, 1);
 
   const verb = tr(profile.kind === 'thrown' ? 'combat.log.verb.throw' : profile.melee ? 'combat.log.verb.strike' : burst ? 'combat.log.verb.burst' : 'combat.log.verb.shoot');
@@ -424,11 +450,12 @@ function explode(state: CombatState, map: CombatMap, rng: Rng, a: Combatant, pro
     const core = v.pos.x === center.x && v.pos.y === center.y;
     const perks = attackPerks(a, profile, { distance: chebyshev(a.pos, v.pos), machine: isMechanical(v) });
     const raw = (rng.int(profile.damage.min, profile.damage.max) + profile.damageBonus + perks.damage) * targetMult(traits, v) * (core ? 1 : BLAST_FALLOFF);
-    let n = OPS.armored(v, raw, profile.damageType, traits.pierce);
+    let n = wornDamage(profile, OPS.armored(v, raw, profile.damageType, traits.pierce));
     if (a.mods?.damage !== undefined) n = Math.max(1, Math.round(n * a.mods.damage));
     v.aware = true;
     events.push({ type: 'hit', who: a.id, target: v.id, damage: n, crit: false, part: 'torso', log: tr('combat.ab.strikeHit', { name: v.name, n }) });
     setHp(v, v.hp - n, events);
+    wearArmor(v, 'torso', events);
     if (v.hp <= 0) kill(v, events);
     else ab.attackEffects(v, traits, OPS, events);
   }
@@ -492,12 +519,14 @@ function shootAt(
       min: profile.damage.min, max: profile.damage.max, bonus: profile.damageBonus + perks.damage,
       critMult: (crit ? CRIT_TABLE[part].mult + perks.critMult : 1) * targetMult(traits, t), threshold: armor.threshold, resist: armor.resist,
     }));
+    dmg = wornDamage(profile, dmg);
     if (a.mods?.damage !== undefined) dmg = Math.max(1, Math.round(dmg * a.mods.damage));
     events.push({
       type: 'hit', who: a.id, target: t.id, damage: dmg, crit, part,
       log: tr(crit ? 'combat.log.crit' : 'combat.log.hit', { name: t.name, n: dmg, part: PART_NAMES[part] }),
     });
     setHp(t, t.hp - dmg, events);
+    wearArmor(t, part, events);
     ab.lifesteal(a, dmg, OPS, events);
     if (t.hp > 0) {
       ab.slowOnHit(a, t);

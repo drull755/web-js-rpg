@@ -1,12 +1,5 @@
 import Phaser from 'phaser';
-
-/** Открыта как установленное приложение (PWA / TWA) — там браузерного UI и так нет. */
-export function isInstalledApp(): boolean {
-  return (
-    matchMedia('(display-mode: fullscreen)').matches ||
-    matchMedia('(display-mode: standalone)').matches
-  );
-}
+import { barsVisible } from './bars';
 
 interface LockableOrientation {
   lock?: (orientation: 'landscape') => Promise<void>;
@@ -21,10 +14,25 @@ export async function tryLockLandscape(): Promise<void> {
   }
 }
 
+/** Высота окна, при которой повторный вход не помог (вырез, особенности оболочки): второй раз не мигаем. */
+let hopeless = -1;
+
+/**
+ * Войти в полный экран. Режим установленного приложения не считаем полным экраном: ярлык Chrome открывается
+ * и со строкой состояния, а `display-mode: fullscreen` бывает истинным и тогда.
+ */
 async function enterFullscreen(): Promise<void> {
-  if (!isInstalledApp() && !document.fullscreenElement && document.documentElement.requestFullscreen) {
+  const root = document.documentElement;
+  if (!root.requestFullscreen) return;
+  const stuck = !!document.fullscreenElement && barsVisible(window.innerHeight, screen.height);
+  if (document.fullscreenElement && !stuck) hopeless = -1;
+  if (!document.fullscreenElement || (stuck && hopeless !== window.innerHeight)) {
     try {
-      await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
+      if (stuck) {
+        hopeless = window.innerHeight;
+        await document.exitFullscreen();
+      }
+      await root.requestFullscreen({ navigationUI: 'hide' });
     } catch {
       return;
     }

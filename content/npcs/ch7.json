@@ -1,5 +1,5 @@
 [
-  {"id": "ch7_sapper_rada", "name": "Рада", "title": "сапёр", "sprite": "npc-mechanic", "faction": "drifters", "dialogue": "ch7_sapper_rada", "essential": true, "trader": {"lootTable": "ch7_shop_rada", "money": 900}, "lines": ["Под ноги смотри. Под мои.", "Щёлкнуло — замри. Не щёлкнуло — тоже замри."]},
+  {"id": "ch7_sapper_rada", "name": "Рада", "title": "сапёр", "sprite": "npc-mechanic", "faction": "drifters", "dialogue": "ch7_sapper_rada", "essential": true, "trader": {"lootTable": "ch7_shop_rada", "money": 900, "repair": true}, "lines": ["Под ноги смотри. Под мои.", "Щёлкнуло — замри. Не щёлкнуло — тоже замри."]},
   {"id": "ch7_medic_frol", "name": "Фрол", "title": "санитар", "sprite": "npc-bearded-light", "faction": "drifters", "dialogue": "ch7_medic_frol", "essential": true, "trader": {"lootTable": "ch7_shop_medblock", "money": 700}, "lines": ["Не стони, ты не ранен.", "Антирад — по глотку. Это не чай."]},
   {"id": "ch7_sergeant_kolyvan", "name": "Колыван", "title": "сержант гарнизона «Юг»", "sprite": "npc-old-coat", "faction": "settlers", "dialogue": "ch7_sergeant_kolyvan", "essential": true, "lines": ["Так точно. Так точно.", "Смена караула? Нет? Жаль."]}
 ]

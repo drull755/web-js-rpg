@@ -835,6 +835,7 @@ export class CombatController {
         break;
       case 'weaponSwitched':
       case 'reload':
+      case 'gear':
       case 'itemUsed':
         if (ev.who === api.PLAYER_ID) {
           const p = this.player;

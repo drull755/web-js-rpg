@@ -97,7 +97,7 @@ export interface NpcDef {
   /** Узел ink, с которого начинается разговор. */
   dialogue?: string;
   /** Торговец: таблица ассортимента. */
-  trader?: { lootTable: string; money: number };
+  trader?: { lootTable: string; money: number; /** Чинит оружие и броню за деньги (окно торговли). */ repair?: boolean };
   /** Во что превращается в бою, если на него напасть (EnemyDef id). */
   combatAs?: string;
   /** Неуязвим (ключевой сюжетный NPC) — spec 19 открытый вопрос 4, по умолчанию false. */

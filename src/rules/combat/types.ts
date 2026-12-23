@@ -488,6 +488,8 @@ export type CombatEvent =
    */
   | { type: 'ability'; who: CombatantId; kind: AbilityEventKind; target?: CombatantId; log?: string; spawned?: CombatantId[]; /** Центр взрыва. */ at?: Point }
   | { type: 'reload'; who: CombatantId; log: string }
+  /** Снаряжение: осечка или износ — только строка в лог и обновление HUD. */
+  | { type: 'gear'; who: CombatantId; log: string }
   | { type: 'itemUsed'; who: CombatantId; itemName: string; log: string }
   | { type: 'weaponSwitched'; who: CombatantId; log?: string }
   | { type: 'apChanged'; who: CombatantId; ap: number; maxAp: number }

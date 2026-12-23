@@ -5,6 +5,7 @@
  */
 import { t as tr } from '../../core/i18n';
 import type { Rng } from '../../core/rng';
+import { WEAR_PENALTY, wearTier } from '../../model/condition';
 import { derivedStats, effectiveAttributes, skillValue } from '../../model/character';
 import { effectResist, effectThreshold } from '../../model/effects';
 import { getItemDef, isArmor, isWeapon } from '../../model/content';
@@ -111,6 +112,8 @@ export interface AttackProfile {
   damageBonus: number;
   /** Бесшумность, площадь, отброс, пробитие и т. п. — у оружия или естественной атаки. */
   traits: AttackTraits;
+  /** Износ оружия: множитель урона и шанс осечки. Нет — исправно. */
+  wear?: { damage: number; misfire: number };
 }
 
 /** Сколько пуль уйдёт очередью: у оружия — не больше, чем в магазине. */
@@ -146,6 +149,8 @@ function weaponProfile(c: Combatant, def: WeaponDef, uid: string, thrown: boolea
     traits: def,
   };
   if (def.burst) p.burst = def.burst;
+  const tier = stack ? wearTier(stack) : 'good';
+  if (tier !== 'good') p.wear = { damage: WEAR_PENALTY[tier].damage, misfire: p.usesAmmo ? WEAR_PENALTY[tier].misfire : 0 };
   return p;
 }
 
@@ -337,8 +342,10 @@ export function armorFor(target: Combatant, part: BodyPart, type: DamageType, pi
     const def = getItemDef(stack.defId);
     if (!isArmor(def)) continue;
     // Каска закрывает голову, нагрудник — всё тело; на голове считаем оба.
-    threshold += def.threshold;
-    resist += def.resist[type] ?? 0;
+    const keep = WEAR_PENALTY[wearTier(stack)].armor;
+    const r = def.resist[type] ?? 0;
+    threshold += def.threshold * keep;
+    resist += r > 0 ? r * keep : r;
   }
   if (target.naturalArmor) {
     threshold += target.naturalArmor.threshold;
@@ -354,6 +361,9 @@ export function armorFor(target: Combatant, part: BodyPart, type: DamageType, pi
 export function applyArmor(raw: number, threshold: number, resist: number): number {
   return Math.max(1, Math.round(Math.max(0, raw - threshold) * (1 - resist)));
 }
+
+/** Урон с поправкой на износ оружия. */
+export const wornDamage = (p: AttackProfile, dmg: number): number => (p.wear ? Math.max(1, Math.round(dmg * p.wear.damage)) : dmg);
 
 export interface DamageInput {
   min: number;
@@ -468,8 +478,8 @@ export function previewAttack(
   const armor = armorFor(t, part, profile.damageType, traits.cloud ? Infinity : traits.pierce);
   const bonus = traits.cloud ? 0 : profile.damageBonus + perks.damage;
   const mult = targetMult(traits, t);
-  const dmin = applyArmor((profile.damage.min + bonus) * mult, armor.threshold, armor.resist);
-  const dmax = applyArmor((profile.damage.max + bonus) * mult, armor.threshold, armor.resist);
+  const dmin = wornDamage(profile, applyArmor((profile.damage.min + bonus) * mult, armor.threshold, armor.resist));
+  const dmax = wornDamage(profile, applyArmor((profile.damage.max + bonus) * mult, armor.threshold, armor.resist));
 
   const result: AttackPreview = {
     allowed: true, apCost, hitChance: chance, aimedChances,
