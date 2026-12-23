@@ -70,8 +70,8 @@ export class MetalButton extends Phaser.GameObjects.Container {
     return this;
   }
 
-  /** Значок «здесь новое» в правом верхнем углу: жёлтая стрелка вверх, мягко мигает. */
-  setBadge(on: boolean): this {
+  /** Значок в правом верхнем углу, мягко мигает: `new` — жёлтая стрелка вверх, `alert` — красный с «!». */
+  setBadge(on: boolean, kind: 'new' | 'alert' = 'new'): this {
     if (on === !!this.badge) return this;
     if (!on) {
       this.pulse?.remove();
@@ -81,8 +81,13 @@ export class MetalButton extends Phaser.GameObjects.Container {
     }
     const g = this.scene.add.graphics();
     g.fillStyle(METAL.darkest.num, 1).fillCircle(0, 0, 11);
-    g.fillStyle(BADGE_COLOR, 1).fillCircle(0, 0, 9);
-    g.fillStyle(METAL.darkest.num, 1).fillTriangle(-5, 0, 5, 0, 0, -6).fillRect(-2, 0, 4, 5);
+    if (kind === 'alert') {
+      g.fillStyle(METAL.warning.num, 1).fillCircle(0, 0, 9);
+      g.fillStyle(0xffffff, 1).fillRect(-1.5, -6, 3, 7).fillRect(-1.5, 3, 3, 3);
+    } else {
+      g.fillStyle(BADGE_COLOR, 1).fillCircle(0, 0, 9);
+      g.fillStyle(METAL.darkest.num, 1).fillTriangle(-5, 0, 5, 0, 0, -6).fillRect(-2, 0, 4, 5);
+    }
     this.badge = g;
     this.add(g);
     this.pulse = this.scene.tweens.add({ targets: g, alpha: 0.55, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });

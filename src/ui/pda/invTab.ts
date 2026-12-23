@@ -5,13 +5,14 @@
  */
 import { t } from '../../core/i18n';
 import { derivedStats, radiationCarryPenalty, skillValue } from '../../model/character';
-import { conditionRatio, REPAIR_MATERIALS, REPAIR_MINUTES, repairItem, repairPlan, wearable, wearTier, WEAR_PENALTY } from '../../model/condition';
+import { conditionRatio, REPAIR_MATERIALS, REPAIR_MINUTES, repairItem, repairPlan, wearable, wearTier, WEAR_PENALTY, wornGear } from '../../model/condition';
 import { getItemDef } from '../../model/content';
 import {
   canDrop,
   canEquip,
   countItem,
   equip,
+  equippedFirst,
   equippedItem,
   modifierName,
   findStack,
@@ -59,6 +60,14 @@ export const invState: { filter: KindFilter; selected?: string; confirmDrop: boo
   confirmDrop: false,
 };
 
+/** Вкладку открыли (а не перерисовали): если надетое изношено, показать экипировку, а не прошлую карточку. */
+export function invOpened(): void {
+  if (!hasPlayer() || !wornGear(getPlayer().inventory).length) return;
+  invState.selected = undefined;
+  invState.confirmDrop = false;
+  invState.scroll = 0;
+}
+
 export function buildInvTab(ctx: TabCtx): void {
   const { r, scene } = ctx;
   const p = theme.phosphor;
@@ -103,7 +112,8 @@ export function buildInvTab(ctx: TabCtx): void {
   const top = r.y + MIN_TOUCH + 2;
   const bodyH = r.y + r.h - top;
   const listW = Math.floor(r.w * 0.46);
-  const shown = inventory.items.filter((s) => matchesFilter(getItemDef(s.defId).kind, invState.filter));
+  const shown = equippedFirst(inventory, inventory.items.filter((s) => matchesFilter(getItemDef(s.defId).kind, invState.filter)));
+  const worn = wornGear(inventory);
   const list = ctx.own(
     new TermList(scene, r.x, top, listW, bodyH, MIN_TOUCH - 4, (i) => {
       const st = shown[i];
@@ -123,6 +133,7 @@ export function buildInvTab(ctx: TabCtx): void {
             ...itemRow(scene, def, def.name),
             right: `${wearTier(s) === 'good' ? '' : `${percent(s)}% `}${slot ? `[${slotShort(slot)}]` : ''}${s.count > 1 ? ` ×${s.count}` : ''}`.trim(),
             bright: !!slot,
+            warn: worn.includes(s),
           };
         }),
   );
@@ -143,17 +154,23 @@ function buildEquipment(ctx: TabCtx, r: { x: number; y: number; w: number; h: nu
   termText(ctx, r.x, r.y, t('inv.equipment'), { color: p.dim.css });
   const chars = charsFit(r.w, FONT_SIZE.body);
   const labelW = Math.max(...EQUIP_SLOTS.map((s) => slotName(s).length)) + 1;
+  const worn = wornGear(inventory);
   const lines = EQUIP_SLOTS.map((s) => {
     const st = equippedItem(inventory, s);
-    const name = st ? getItemDef(st.defId).name + (st.count > 1 ? ` ×${st.count}` : '') : t('inv.slotEmpty');
-    const active = s === inventory.activeWeapon && st ? ` ${t('inv.active')}` : '';
-    return `${slotName(s).padEnd(labelW)}${name}${active}`.slice(0, chars);
+    const name = st ? getItemDef(st.defId).name : t('inv.slotEmpty');
+    const tail = st
+      ? `${st.count > 1 ? ` ×${st.count}` : ''}${worn.includes(st) ? ` ${percent(st)}%` : ''}${s === inventory.activeWeapon ? ` ${t('inv.active')}` : ''}`
+      : '';
+    // Длинное имя уступает место прочности и пометке.
+    const room = chars - labelW - tail.length;
+    return `${slotName(s).padEnd(labelW)}${name.length > room ? `${name.slice(0, room - 1)}…` : name}${tail}`;
   });
   const rowH = Math.min(26, Math.floor((r.h - LINE * 2 - 8) / EQUIP_SLOTS.length));
   lines.forEach((line, i) => {
     const s = EQUIP_SLOTS[i] as EquipSlot;
+    const st = equippedItem(inventory, s);
     termText(ctx, r.x, r.y + LINE + 6 + i * rowH, line, {
-      color: inventory.equipped[s] ? p.bright.css : p.dim.css,
+      color: st && worn.includes(st) ? METAL.warning.css : st ? p.bright.css : p.dim.css,
     });
   });
   termText(ctx, r.x, r.y + r.h - LINE, t('inv.hint'), { color: p.dim.css });
@@ -307,7 +324,7 @@ function buildCard(ctx: TabCtx, r: { x: number; y: number; w: number; h: number 
   if (icon) ctx.own(icon);
   const tx = icon ? r.x + 40 : r.x;
   termText(ctx, tx, r.y + 2, def.name.slice(0, charsFit(r.w - closeW - 8 - (tx - r.x), FONT_SIZE.body)), {
-    color: p.bright.css,
+    color: slot && wearTier(st) !== 'good' ? METAL.warning.css : p.bright.css,
     fontStyle: 'bold',
   });
   ctx.own(

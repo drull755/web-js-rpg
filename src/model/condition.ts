@@ -4,8 +4,8 @@
  * Изнашивается только снаряжение игрока. Чистые функции; `condition` бывает дробным (попадание — единица с четвертью).
  */
 import { getItemDef, isArmor, isWeapon } from './content';
-import { countItem, removeItem } from './inventory';
-import type { ArmorDef, Inventory, ItemStack, WeaponDef } from './types';
+import { countItem, equippedItem, removeItem } from './inventory';
+import { EQUIP_SLOTS, type ArmorDef, type Inventory, type ItemStack, type WeaponDef } from './types';
 
 export type WearTier = 'good' | 'worn' | 'bad';
 
@@ -46,6 +46,13 @@ export function wearTier(stack: Pick<ItemStack, 'defId' | 'condition'>): WearTie
   const r = conditionRatio(stack);
   return r >= WORN_BELOW ? 'good' : r >= BAD_BELOW ? 'worn' : 'bad';
 }
+
+/** Надетое оружие и броня, у которых прочность упала ниже половины. */
+export const wornGear = (inv: Inventory): ItemStack[] =>
+  EQUIP_SLOTS.flatMap((slot) => {
+    const st = equippedItem(inv, slot);
+    return st && wearTier(st) !== 'good' ? [st] : [];
+  });
 
 /** Износить вещь на `amount`. Возвращает новую степень, если она стала хуже, иначе null. */
 export function wearDown(stack: ItemStack, amount: number): WearTier | null {

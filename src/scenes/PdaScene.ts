@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { onTap } from '../ui/tap';
 import { nextLocale, setLocale, t, type StringKey } from '../core/i18n';
 import { combatUi } from '../ui/combat/state';
+import { wornGear } from '../model/condition';
 import { advanceTime, clearGame, getGame, hasGame } from '../model/game';
 import { hoursToHeal, restBlocked, sleepHeal } from '../rules/rest';
 import { log } from '../ui/events';
@@ -12,7 +13,7 @@ import { CrtOverlay, glowShadow } from '../ui/crt';
 import { uiEvents, type PdaTab } from '../ui/events';
 import { makeMetalTexture, type Rect } from '../ui/metal';
 import { MetalButton } from '../ui/MetalButton';
-import { buildInvTab } from '../ui/pda/invTab';
+import { buildInvTab, invOpened } from '../ui/pda/invTab';
 import { buildJournalTab } from '../ui/pda/journal';
 import { buildMapTab } from '../ui/pda/map';
 import { buildStatTab } from '../ui/pda/statTab';
@@ -46,6 +47,8 @@ export class PdaScene extends Phaser.Scene {
   private paused: string[] = [];
   private content: { destroy(): void }[] = [];
   private tabObjects: { bg: Phaser.GameObjects.Rectangle; text: Phaser.GameObjects.Text; id: PdaTab }[] = [];
+  /** Красная точка на вкладке «ИНВ»: надетое изношено. */
+  private invAlert?: Phaser.GameObjects.Arc;
   private menu?: TermMenu;
   private typer?: Typewriter;
   private crt?: CrtOverlay;
@@ -79,6 +82,7 @@ export class PdaScene extends Phaser.Scene {
     this.sysSettings = false;
     this.sysSleep = false;
     this.saveMenu.reset();
+    if (this.tab === 'inv') invOpened();
   }
 
   create(): void {
@@ -229,6 +233,7 @@ export class PdaScene extends Phaser.Scene {
       const zone = this.add.zone(tx, sr.y, tabW, tabH).setOrigin(0).setInteractive({ useHandCursor: true });
       onTap(zone, () => this.showTab(tab.id));
       this.tabObjects.push({ bg, text, id: tab.id });
+      if (tab.id === 'inv') this.invAlert = this.add.circle(tx + tabW - 14, sr.y + 17, 5, METAL.warning.num);
     });
     this.add.rectangle(sr.x + 6, sr.y + tabH, sr.w - 12, 1, p.dim.num).setOrigin(0);
 
@@ -252,8 +257,10 @@ export class PdaScene extends Phaser.Scene {
       this.confirmToMenu = this.sysSettings = this.sysSleep = false;
       this.saveMenu.reset();
     }
+    if (tab === 'inv' && this.tab !== 'inv') invOpened();
     this.tab = tab;
     this.clearContent();
+    this.invAlert?.setVisible(hasPlayer() && wornGear(getPlayer().inventory).length > 0);
     const p = theme.phosphor;
     for (const o of this.tabObjects) {
       const active = o.id === tab;

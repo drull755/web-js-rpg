@@ -194,6 +194,15 @@ export function slotOf(inv: Inventory, uid: string): EquipSlot | undefined {
   return EQUIP_SLOTS.find((s) => inv.equipped[s] === uid);
 }
 
+/** Предметы для показа: надетое сверху в порядке слотов, остальное — как лежит. */
+export function equippedFirst(inv: Inventory, items: readonly ItemStack[]): ItemStack[] {
+  const rank = (s: ItemStack): number => {
+    const slot = slotOf(inv, s.uid);
+    return slot ? EQUIP_SLOTS.indexOf(slot) : EQUIP_SLOTS.length;
+  };
+  return [...items].sort((a, b) => rank(a) - rank(b));
+}
+
 export function activeWeapon(inv: Inventory): ItemStack | undefined {
   return equippedItem(inv, inv.activeWeapon);
 }

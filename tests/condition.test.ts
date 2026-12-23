@@ -1,9 +1,9 @@
 /** Износ и ремонт снаряжения (src/model/condition.ts) и его действие в бою. */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { newCharacter } from '../src/model/character';
-import { REPAIR_MATERIALS, repairMaterial, masterList, masterPrice, MASTER_RATE, repairByMaster, repairCap, repairItem, repairPlan, wearable, wearDown, wearTier } from '../src/model/condition';
+import { REPAIR_MATERIALS, repairMaterial, masterList, masterPrice, MASTER_RATE, repairByMaster, repairCap, repairItem, repairPlan, wearable, wearDown, wearTier, wornGear } from '../src/model/condition';
 import { allItemDefs, getItemDef, getLootTable } from '../src/model/content';
-import { addItem, countItem, emptyInventory, equip } from '../src/model/inventory';
+import { addItem, countItem, emptyInventory, equip, equippedFirst, unequip } from '../src/model/inventory';
 import type { ItemStack } from '../src/model/types';
 import { sellPrice } from '../src/npcs/prices';
 import { rollShop } from '../src/npcs/shop';
@@ -37,6 +37,22 @@ describe('износ', () => {
     expect(wearDown(rifle, 0.25)).toBeNull();
     expect(wearDown(rifle, 1000)).toBe('bad');
     expect(rifle.condition).toBe(0);
+  });
+
+  it('изношенное — только из надетого; надетое в списке сверху, прочее не переставлено', () => {
+    expect(wornGear(inv)).toEqual([]);
+    const spare = addItem(inv, 'pistol', 1);
+    spare.condition = 1; // лежит в рюкзаке — не считается
+    expect(wornGear(inv)).toEqual([]);
+    plate.condition = max(plate) * 0.49;
+    rifle.condition = max(rifle) * 0.5;
+    expect(wornGear(inv)).toEqual([plate]);
+    rifle.condition -= 1;
+    expect(wornGear(inv)).toEqual([rifle, plate]);
+    const bag = [spare, addItem(inv, 'gears', 2), plate, rifle];
+    expect(equippedFirst(inv, bag).map((s) => s.defId)).toEqual([RIFLE, PLATE, 'pistol', 'gears']);
+    unequip(inv, 'body');
+    expect(wornGear(inv)).toEqual([rifle]);
   });
 
   it('гранаты и прочее одноразовое не изнашиваются', () => {

@@ -7,6 +7,7 @@ import { activeWeapon, countItem, isOverloaded, reloadOutOfCombat, switchWeapon 
 import type { DeathData } from './DeathScene';
 import { getFlag, getGame, hasGame } from '../model/game';
 import { RAD_LEVELS, RAD_MAX } from '../model/effects';
+import { wornGear } from '../model/condition';
 import { levelUpPending } from '../model/leveling';
 import { getPlayer, hasPlayer, notifyPlayerChanged, playerEvents } from '../model/session';
 import { installHudFlash } from '../fx/hud';
@@ -53,6 +54,8 @@ const RAD_SEGMENTS = RAD_MAX / 25;
 const RAD_WEAKENS = Math.min(...RAD_LEVELS.map((l) => l.from));
 /** Кнопка «ПЕРС»: на ней значок, пока есть нераспределённые очки или перк. */
 const CHAR_BUTTON = BUTTONS.findIndex((b) => b.tab === 'stat');
+/** Кнопка «ИНВ»: красный значок, пока надетое оружие или броня изношены больше чем наполовину. */
+const INV_BUTTON = BUTTONS.findIndex((b) => b.tab === 'inv');
 
 /**
  * HUD поверх игровой сцены (spec 10.3): нижняя металлическая панель на HUD_HEIGHT_RATIO высоты экрана.
@@ -236,6 +239,7 @@ export class UIScene extends Phaser.Scene {
     this.questBanner.update(this.bannerFree());
     // Опыт приходит из боя, квестов и разговоров — проще смотреть на персонажа, чем ловить каждый источник.
     this.buttons[CHAR_BUTTON]?.setBadge(hasPlayer() && levelUpPending(getPlayer().character));
+    this.buttons[INV_BUTTON]?.setBadge(hasPlayer() && wornGear(getPlayer().inventory).length > 0, 'alert');
     // Облучение тоже копится отовсюду: карта мира, лужи, укусы, время.
     const rad = hasPlayer() ? Math.floor(getPlayer().character.radiation ?? 0) : 0;
     if (rad !== this.rad) {

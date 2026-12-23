@@ -7,7 +7,7 @@ import Phaser from 'phaser';
 import { ITEM_ICON_SIZE } from '../art/itemIcons';
 import { glowShadow } from './crt';
 import { ITEM_ICON_TEXTURE, itemIconScale } from './itemIcon';
-import { FONT_SIZE, MIN_TOUCH, theme } from './theme';
+import { FONT_SIZE, METAL, MIN_TOUCH, theme } from './theme';
 import { makeTermText } from './widgets';
 
 /** Кнопка терминала: рамка люминофора и подпись. Выбранная — залита, неактивная — приглушена. */
@@ -117,6 +117,8 @@ export interface ListRow {
   dim?: boolean;
   /** Кадр иконки предмета из атласа ITEM_ICON_TEXTURE (рисуется слева, текст сдвигается). */
   icon?: number;
+  /** Красная строка: требует внимания. */
+  warn?: boolean;
 }
 
 /**
@@ -265,11 +267,11 @@ export class TermList {
       txt.setText(row.text.length > room ? `${row.text.slice(0, room - 1)}…` : row.text);
       right.setText(rightText);
       bg.setFillStyle(p.main.num, sel ? 1 : 0);
-      const color = sel ? p.screen.css : row.bright ? p.bright.css : row.dim ? p.dim.css : p.main.css;
+      const color = sel ? p.screen.css : row.warn ? METAL.warning.css : row.bright ? p.bright.css : row.dim ? p.dim.css : p.main.css;
       for (const t of [txt, right]) {
         t.setColor(color);
         if (sel) t.setShadow(0, 0, 'transparent', 0);
-        else glowShadow(t, p.main.css);
+        else glowShadow(t, row.warn ? METAL.warning.css : p.main.css);
       }
     }
     const total = this.rows.length;
