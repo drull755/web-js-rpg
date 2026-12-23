@@ -39,6 +39,8 @@ export class LevelUpScene extends Phaser.Scene {
   private tab: Tab = 'skills';
   /** Перк, показанный в карточке (не обязательно выбранный). */
   private shown: string | null = null;
+  /** Прокрутка списка перков между перерисовками; undefined — показать выбранный перк. */
+  private perkScroll?: number;
   private paused: string[] = [];
   private ownsPdaVisible = false;
   private committed = false;
@@ -230,7 +232,10 @@ export class LevelUpScene extends Phaser.Scene {
     const p = theme.phosphor;
     const d = this.lu.draft;
     const rows = perkList(d);
-    if (!this.shown || !rows.some((x) => x.perk.id === this.shown)) this.shown = this.lu.perk ?? rows[0]?.perk.id ?? null;
+    if (!this.shown || !rows.some((x) => x.perk.id === this.shown)) {
+      this.shown = this.lu.perk ?? rows[0]?.perk.id ?? null;
+      this.perkScroll = undefined; // экран открыт заново
+    }
 
     const listW = Math.floor(r.w * 0.46);
     const list = new TermList(this, r.x, r.y, listW, r.h, ROW_H - 6, (i) => {
@@ -246,7 +251,10 @@ export class LevelUpScene extends Phaser.Scene {
         return { text: `${ROW_MARK[st]} ${perk.name}`, right: categoryName(perk), bright: st === 'chosen' || st === 'available', dim: st === 'locked' || st === 'taken' };
       }),
     );
-    list.setSelected(rows.findIndex((x) => x.perk.id === this.shown));
+    // экран пересоздаётся на каждый тап: список остаётся там, где его оставил палец
+    const first = this.perkScroll === undefined;
+    list.keepScroll(this.perkScroll, (v) => (this.perkScroll = v));
+    list.setSelected(rows.findIndex((x) => x.perk.id === this.shown), first);
     this.add.rectangle(r.x + listW + 6, r.y, 1, r.h, p.dark.num).setOrigin(0.5, 0);
 
     const perk = this.shown ? findPerk(this.shown) : undefined;

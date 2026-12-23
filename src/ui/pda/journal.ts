@@ -27,7 +27,18 @@ const TRACK_W = 156;
 const LINE = 18;
 
 /** Состояние вкладки между перерисовками. */
-export const journalState: { filter: Filter; selected?: string; scroll?: number } = { filter: 'active' };
+export const journalState: {
+  filter: Filter;
+  selected?: string;
+  scroll?: number;
+  /** Прокрутка карточки справа и запись, к которой она относится. */
+  card?: { id?: string; scroll: number };
+} = { filter: 'active' };
+
+/** Вкладку открыли (а не перерисовали): карточка читается с начала. */
+export function journalOpened(): void {
+  journalState.card = undefined;
+}
 
 export function buildJournalTab(ctx: TabCtx): void {
   const { r, scene } = ctx;
@@ -81,8 +92,14 @@ export function buildJournalTab(ctx: TabCtx): void {
     list.setSelected(journalState.selected ? ids.indexOf(journalState.selected) : -1, first);
     ctx.own(scene.add.rectangle(card.x - 7, top, 1, bodyH, p.dark.num).setOrigin(0.5, 0));
   };
-  const buildCard = (rows: ListRow[]) =>
-    ctx.own(new TermList(scene, card.x - 6, card.y, card.w + 6, card.h, LINE, () => undefined)).setRows(rows);
+  /** Карточка справа: та же запись после перерисовки остаётся на месте, другая — с начала. */
+  const buildCard = (rows: ListRow[]) => {
+    const id = journalState.selected;
+    if (journalState.card?.id !== id) journalState.card = undefined;
+    const list = ctx.own(new TermList(scene, card.x - 6, card.y, card.w + 6, card.h, LINE, () => undefined));
+    list.setRows(rows);
+    list.keepScroll(journalState.card?.scroll, (v) => (journalState.card = { id, scroll: v }));
+  };
   const chars = charsFit(card.w - 16, FONT_SIZE.body);
 
   if (filter === 'story') {

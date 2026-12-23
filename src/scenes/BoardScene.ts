@@ -53,6 +53,8 @@ export class BoardScene extends Phaser.Scene {
   private boardId = '';
   private quests: BoardQuest[] = [];
   private selected = 0;
+  /** Прокрутка списка между перерисовками окна. */
+  private scroll = 0;
   private paused: string[] = [];
   private crt?: CrtOverlay;
   private lists: TermList[] = [];
@@ -65,6 +67,7 @@ export class BoardScene extends Phaser.Scene {
   init(data: BoardSceneData): void {
     this.boardId = data.npcId;
     this.selected = 0;
+    this.scroll = 0;
   }
 
   create(): void {
@@ -135,6 +138,7 @@ export class BoardScene extends Phaser.Scene {
       this.selected = i;
       this.refresh();
     });
+    list.keepScroll(this.scroll, (v) => (this.scroll = v));
     this.lists.push(list);
     this.add.rectangle(x0 + listW + gap / 2, top, 1, bottom - top, p.dark.num).setOrigin(0.5, 0);
 

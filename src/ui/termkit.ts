@@ -215,11 +215,15 @@ export class TermList {
   }
 
   /**
-   * Прокрутка, которая переживает пересоздание списка: восстановить `offset` (после setRows)
-   * и сообщать о каждом следующем изменении. undefined — оставить как есть.
+   * Прокрутка, которая переживает пересоздание списка: восстановить `offset` и сообщать о каждом
+   * следующем изменении. undefined — оставить как есть. Можно звать и до setRows: длина списка
+   * ещё неизвестна, поэтому к ней позиция прижмётся, когда придут строки.
    */
   keepScroll(offset: number | undefined, onScroll: (offset: number) => void): void {
-    if (offset !== undefined) this.setOffset(offset);
+    if (offset !== undefined) {
+      if (this.rows.length > 0) this.setOffset(offset);
+      else this.offset = offset;
+    }
     this.onScroll = onScroll;
   }
 

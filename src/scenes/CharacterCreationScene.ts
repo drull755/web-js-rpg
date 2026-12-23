@@ -47,6 +47,8 @@ export class CharacterCreationScene extends Phaser.Scene {
   private tab: Tab = 'main';
   private selectedAttr: AttributeId = 'str';
   private selectedTrait = 0;
+  /** Прокрутка списка черт между перерисовками экрана. */
+  private traitScroll = 0;
   private crt?: CrtOverlay;
   private list?: TermList;
   private nameInput?: HTMLInputElement;
@@ -65,6 +67,7 @@ export class CharacterCreationScene extends Phaser.Scene {
     this.tab = 'main';
     this.selectedAttr = 'str';
     this.selectedTrait = 0;
+    this.traitScroll = 0;
   }
 
   create(): void {
@@ -393,6 +396,7 @@ export class CharacterCreationScene extends Phaser.Scene {
     const top = r.y + LINE + 6;
     const listW = Math.floor(r.w * 0.45);
     const list = new TermList(this, r.x, top, listW, r.h - LINE - 6, MIN_TOUCH, (i) => this.toggleTrait(i));
+    list.keepScroll(this.traitScroll, (v) => (this.traitScroll = v));
     this.list = list;
     const descX = r.x + listW + 16;
     const descW = r.w - listW - 16;
@@ -404,7 +408,7 @@ export class CharacterCreationScene extends Phaser.Scene {
       list.setRows(
         traits.map((tr) => ({ text: `${this.draft.traits.includes(tr.id) ? '■' : '□'} ${tr.name}`, bright: this.draft.traits.includes(tr.id) })),
       );
-      list.setSelected(this.selectedTrait);
+      list.setSelected(this.selectedTrait, false);
       const tr = traits[this.selectedTrait];
       if (!tr) return;
       title.setText(tr.name);

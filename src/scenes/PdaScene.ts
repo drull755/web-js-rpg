@@ -14,7 +14,7 @@ import { uiEvents, type PdaTab } from '../ui/events';
 import { makeMetalTexture, type Rect } from '../ui/metal';
 import { MetalButton } from '../ui/MetalButton';
 import { buildInvTab, invOpened } from '../ui/pda/invTab';
-import { buildJournalTab } from '../ui/pda/journal';
+import { buildJournalTab, journalOpened } from '../ui/pda/journal';
 import { buildMapTab } from '../ui/pda/map';
 import { buildStatTab } from '../ui/pda/statTab';
 import { enterLoadedGame } from '../ui/save/enterGame';
@@ -83,6 +83,7 @@ export class PdaScene extends Phaser.Scene {
     this.sysSleep = false;
     this.saveMenu.reset();
     if (this.tab === 'inv') invOpened();
+    if (this.tab === 'journal') journalOpened();
   }
 
   create(): void {
@@ -258,6 +259,7 @@ export class PdaScene extends Phaser.Scene {
       this.saveMenu.reset();
     }
     if (tab === 'inv' && this.tab !== 'inv') invOpened();
+    if (tab === 'journal' && this.tab !== 'journal') journalOpened();
     this.tab = tab;
     this.clearContent();
     this.invAlert?.setVisible(hasPlayer() && wornGear(getPlayer().inventory).length > 0);

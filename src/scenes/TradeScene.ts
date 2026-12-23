@@ -64,6 +64,8 @@ export class TradeScene extends Phaser.Scene {
   private paused: string[] = [];
   private crt?: CrtOverlay;
   private lists: TermList[] = [];
+  /** Прокрутка списков между перерисовками окна; смена режима (обмен/ремонт) начинает сверху. */
+  private scroll = { left: 0, right: 0, repair: 0 };
   private refreshers: (() => void)[] = [];
 
   constructor() {
@@ -76,6 +78,7 @@ export class TradeScene extends Phaser.Scene {
     this.sell = new Map();
     this.repairing = false;
     this.fix = new Set();
+    this.scroll = { left: 0, right: 0, repair: 0 };
   }
 
   create(): void {
@@ -166,6 +169,8 @@ export class TradeScene extends Phaser.Scene {
     const listH = footY - 6 - listTop;
     const left = new TermList(this, x0, listTop, colW, listH, MIN_TOUCH - 4, (i) => this.toggleBuy(i));
     const right = new TermList(this, x0 + colW + colGap, listTop, colW, listH, MIN_TOUCH - 4, (i) => this.toggleSell(i));
+    left.keepScroll(this.scroll.left, (v) => (this.scroll.left = v));
+    right.keepScroll(this.scroll.right, (v) => (this.scroll.right = v));
     this.lists.push(left, right);
     this.add.rectangle(x0 + colW + colGap / 2, top, 1, footY - 6 - top, p.dark.num).setOrigin(0.5, 0);
     this.add.rectangle(x0, footY - 3, w, 1, p.dim.num).setOrigin(0);
@@ -232,6 +237,7 @@ export class TradeScene extends Phaser.Scene {
 
   private setRepairing(on: boolean): void {
     this.repairing = on;
+    this.scroll = { left: 0, right: 0, repair: 0 };
     // Сразу предлагаем надетое: чаще всего чинят именно его.
     const inv = getPlayer().inventory;
     this.fix = new Set(on ? masterList(inv).filter((s) => slotOf(inv, s.uid)).map((s) => s.uid) : []);
@@ -254,6 +260,7 @@ export class TradeScene extends Phaser.Scene {
       if (!this.fix.delete(st.uid)) this.fix.add(st.uid);
       this.refresh();
     });
+    list.keepScroll(this.scroll.repair, (v) => (this.scroll.repair = v));
     this.lists.push(list);
     this.add.rectangle(x0, footY - 3, w, 1, p.dim.num).setOrigin(0);
     const sumText = glowShadow(makeTermText(this, x0, footY + 14, ''), p.main.css);

@@ -46,6 +46,8 @@ export class ContainerScene extends Phaser.Scene {
   private paused: string[] = [];
   private crt?: CrtOverlay;
   private lists: TermList[] = [];
+  /** Прокрутка колонок между перерисовками окна. */
+  private scroll = { left: 0, right: 0 };
   private refreshers: (() => void)[] = [];
 
   constructor() {
@@ -54,6 +56,7 @@ export class ContainerScene extends Phaser.Scene {
 
   init(data: ContainerSceneData): void {
     this.data_ = data;
+    this.scroll = { left: 0, right: 0 };
   }
 
   create(): void {
@@ -132,6 +135,8 @@ export class ContainerScene extends Phaser.Scene {
     const listH = footY - 6 - listTop;
     const left = new TermList(this, x0, listTop, colW, listH, MIN_TOUCH, (i) => this.takeRow(i));
     const right = new TermList(this, x0 + colW + colGap, listTop, colW, listH, MIN_TOUCH, (i) => this.putRow(i));
+    left.keepScroll(this.scroll.left, (v) => (this.scroll.left = v));
+    right.keepScroll(this.scroll.right, (v) => (this.scroll.right = v));
     this.lists.push(left, right);
     this.add.rectangle(x0 + colW + colGap / 2, top, 1, footY - 6 - top, p.dark.num).setOrigin(0.5, 0);
     glowShadow(
