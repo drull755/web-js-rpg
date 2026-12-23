@@ -97,6 +97,8 @@ export const isEncounterId = (id: string | undefined): boolean => !!id && id.sta
 export function createEncounterLocation(game: GameState, enc: Encounter): LocationDef {
   const n = (Number(game.flags[ENCOUNTER_SEQ_FLAG]) || 0) + 1;
   game.flags[ENCOUNTER_SEQ_FLAG] = n;
+  // Торговец один на все встречи: запись о прошлой стоянке не дала бы ему встать на новой.
+  dropEncounterNpcs(game);
   const w = game.world;
   const id = `${ENCOUNTER_PREFIX}${n}`;
   const danger = enc.type === 'trader' ? Math.max(0, enc.danger - 2) : enc.danger;
@@ -124,4 +126,10 @@ export function removeEncounter(game: GameState, id: string): void {
   if (!isEncounterId(id)) return;
   delete game.world.locations[id];
   delete game.locations[id];
+  dropEncounterNpcs(game);
+}
+
+/** Временные локации удаляются — их жители не должны оставаться в GameState.npcs. */
+function dropEncounterNpcs(game: GameState): void {
+  game.npcs = game.npcs.filter((p) => !isEncounterId(p.locationId));
 }

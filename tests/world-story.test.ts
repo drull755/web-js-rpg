@@ -5,7 +5,7 @@ import type { LocationDef } from '../src/model/gameState';
 import { startingKit } from '../src/model/session';
 import { findNpcDef } from '../src/npcs/content';
 import { ensurePlacements, rosterFor } from '../src/npcs/placement';
-import { START_ID, cellIndex, createEncounterLocation, findWorldPath, generateWorld, isPassable, travelStep } from '../src/world';
+import { START_ID, cellIndex, createEncounterLocation, findWorldPath, generateWorld, isPassable, removeEncounter, travelStep } from '../src/world';
 import { CH1_RECT } from '../src/world/generate';
 import { inRect, zoneOfStoryLocation } from '../src/world/zones';
 import {
@@ -198,5 +198,21 @@ describe('квестовые POI', () => {
     expect(placed.map((p) => p.npcId)).toEqual(['road_trader']);
     const p = placed[0]!;
     expect(Math.max(Math.abs(p.x - map.entrance.x), Math.abs(p.y - map.entrance.y))).toBeLessThanOrEqual(12);
+  });
+
+  it('торговец на дороге стоит в каждой встрече, и в старых сохранениях тоже', () => {
+    const g = startGame(42);
+    // Старое сохранение: стоянка давно удалена, а запись о торговце осталась.
+    g.npcs.push({ npcId: 'road_trader', locationId: 'encounter:2', x: 6, y: 10 });
+    for (let i = 0; i < 30; i++) {
+      const def = createEncounterLocation(g, { type: 'trader', danger: 4 });
+      const map = mapOf(def);
+      const p = ensurePlacements(g, def.id, map).find((n) => n.npcId === 'road_trader');
+      expect(p, def.id).toBeDefined();
+      expect(isWalkable(map, p!.x, p!.y)).toBe(true);
+      // Через раз уходим «не по правилам» (загрузка, смерть): встреча не убрана.
+      if (i % 2) removeEncounter(g, def.id);
+    }
+    expect(g.npcs.filter((n) => n.npcId === 'road_trader').length).toBeLessThanOrEqual(1);
   });
 });
