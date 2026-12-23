@@ -162,6 +162,7 @@
   {
     "id": "ch10_operator_suit",
     "kind": "armor",
+    "repairWith": "wires",
     "icon": "suit-white",
     "slot": "body",
     "name": "Костюм оператора",
@@ -182,6 +183,7 @@
   {
     "id": "ch10_praetorian_shell",
     "kind": "armor",
+    "repairWith": "wires",
     "icon": "combat-dark-gun",
     "slot": "body",
     "name": "Панцирь Преторианца",
@@ -201,6 +203,7 @@
   {
     "id": "ch10_operator_circlet",
     "kind": "armor",
+    "repairWith": "wires",
     "icon": "circlet-white-wood-gun-red-white",
     "slot": "head",
     "name": "Обруч оператора",
@@ -225,6 +228,7 @@
   {
     "id": "ch10_nabat_helm",
     "kind": "armor",
+    "repairWith": "wires",
     "icon": "helm_full-dark-wood-gun-red-orange",
     "slot": "head",
     "name": "Шлем «Набата»",

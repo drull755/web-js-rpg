@@ -180,6 +180,8 @@ export interface WeaponDef extends ItemDefBase, AttackTraits {
   twoHanded: boolean;
   /** Максимальная прочность. */
   maxCondition: number;
+  /** Сырьё для ремонта, если не обычное для этого вида (src/model/condition.ts). */
+  repairWith?: string;
 }
 
 export interface ArmorDef extends ItemDefBase {
@@ -189,6 +191,8 @@ export interface ArmorDef extends ItemDefBase {
   resist: Partial<Record<DamageType, number>>;
   stealthPenalty: number;
   maxCondition: number;
+  /** Сырьё для ремонта, если не металлолом. */
+  repairWith?: string;
   /** Пока надета: навыки и атрибуты. */
   modifiers?: Modifier[];
   /** То же, но только на болоте. */

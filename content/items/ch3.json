@@ -225,6 +225,7 @@
   {
     "id": "ch3_dock_coat",
     "kind": "armor",
+    "repairWith": "duct_tape",
     "icon": "jacket-navy-navy",
     "slot": "body",
     "name": "Портовая куртка",

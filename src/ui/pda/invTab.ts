@@ -5,7 +5,7 @@
  */
 import { t } from '../../core/i18n';
 import { derivedStats, radiationCarryPenalty, skillValue } from '../../model/character';
-import { conditionRatio, REPAIR_MINUTES, repairItem, repairPlan, wearable, wearTier, WEAR_PENALTY } from '../../model/condition';
+import { conditionRatio, REPAIR_MATERIALS, REPAIR_MINUTES, repairItem, repairPlan, wearable, wearTier, WEAR_PENALTY } from '../../model/condition';
 import { getItemDef } from '../../model/content';
 import {
   canDrop,
@@ -217,7 +217,9 @@ function conditionLines(st: ItemStack): string[] {
   const out = [parts.join('  ')];
   const { character, inventory } = getPlayer();
   const plan = repairPlan(inventory, st, skillValue(character, 'repair'));
-  if (plan && !plan.blocked) out.push(tf('inv.repair.plan', { n: plan.scrap, p: Math.round((plan.to / def.maxCondition) * 100) }));
+  const item = plan ? getItemDef(plan.material).name : '';
+  if (plan?.blocked === 'inv.repair.noMaterial') out.push(tf('inv.repair.need', { item }));
+  if (plan && !plan.blocked) out.push(tf('inv.repair.plan', { item, n: plan.units, have: countItem(inventory, plan.material), p: Math.round((plan.to / def.maxCondition) * 100) }));
   return out;
 }
 
@@ -271,6 +273,7 @@ function statLines(def: ItemDef, st: ItemStack): string[] {
       break;
     }
     default:
+      for (const m of REPAIR_MATERIALS) if (m === def.id) out.push(t(`inv.repair.use.${m}`));
       break;
   }
   out.push(
@@ -389,7 +392,7 @@ function buildCard(ctx: TabCtx, r: { x: number; y: number; w: number; h: number 
     }
     const plan = repairPlan(inventory, st, skillValue(character, 'repair'));
     if (plan && plan.blocked !== 'inv.repair.full' && !combatUi.active) {
-      if (plan.blocked && !reason && wearTier(st) !== 'good') reason = t(plan.blocked);
+      if (plan.blocked && plan.blocked !== 'inv.repair.noMaterial' && !reason && wearTier(st) !== 'good') reason = t(plan.blocked);
       actions.push({
         label: t('inv.btn.repair'),
         short: t('inv.btn.repairShort'),
@@ -397,8 +400,8 @@ function buildCard(ctx: TabCtx, r: { x: number; y: number; w: number; h: number 
         run: () => {
           const done = repairItem(inventory, st, skillValue(character, 'repair'));
           if (!done) return;
-          if (hasGame()) advanceTime(done.scrap * REPAIR_MINUTES);
-          log(tf('inv.log.repair', { item: def.name, p: percent(st), n: done.scrap }));
+          if (hasGame()) advanceTime(done.units * REPAIR_MINUTES);
+          log(tf('inv.log.repair', { item: def.name, p: percent(st), with: getItemDef(done.material).name, n: done.units }));
           notifyPlayerChanged();
         },
       });

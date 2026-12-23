@@ -98,6 +98,7 @@ export class TutorialScene extends Phaser.Scene {
       .setVisible(false);
     this.wave.setStroke('#000000', 4);
     this.scale.on(Phaser.Scale.Events.RESIZE, this.onResize, this);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.scale.off(Phaser.Scale.Events.RESIZE, this.onResize, this));
 
     const d = this.director;
     const offs = [

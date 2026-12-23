@@ -173,6 +173,7 @@
   {
     "id": "ch4_diving_suit",
     "kind": "armor",
+    "repairWith": "duct_tape",
     "icon": "suit-brass-wood-gun-glass",
     "slot": "body",
     "name": "Водолазный костюм",
@@ -198,6 +199,7 @@
   {
     "id": "ch4_marsh_waders",
     "kind": "armor",
+    "repairWith": "duct_tape",
     "icon": "coat-green-rubber",
     "slot": "body",
     "name": "Болотный комбинезон",
@@ -217,6 +219,7 @@
   {
     "id": "ch4_bug_veil",
     "kind": "armor",
+    "repairWith": "duct_tape",
     "icon": "veil-khaki-khaki-khaki",
     "slot": "head",
     "name": "Накомарник",

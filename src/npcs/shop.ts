@@ -6,9 +6,10 @@
  */
 import { hashSeed, Rng } from '../core/rng';
 import { skillValue, effectiveAttributes } from '../model/character';
+import { REPAIR_MATERIALS } from '../model/condition';
 import { getItemDef } from '../model/content';
 import type { GameState, NpcDef } from '../model/gameState';
-import { addItem, removeItem } from '../model/inventory';
+import { addItem, createStacks, removeItem } from '../model/inventory';
 import { rollLoot } from '../model/loot';
 import { perkTradeBonus } from '../model/perks';
 import type { Inventory, ItemStack, PlayerState } from '../model/types';
@@ -30,13 +31,16 @@ export const shopFlag = (npcId: string): string => `${SHOP_FLAG_PREFIX}${npcId}`
 /** Свежий ассортимент на день: детерминирован от сида мира, торговца и дня (кроме uid). */
 export function rollShop(npc: Pick<NpcDef, 'id' | 'trader'>, worldSeed: number, day: number): ShopState {
   if (!npc.trader) throw new Error(`${npc.id}: не торговец`);
-  const { items, money } = rollLoot(npc.trader.lootTable, new Rng(hashSeed(worldSeed, 'shop', npc.id, day)), SHOP_DANGER);
+  const rng = new Rng(hashSeed(worldSeed, 'shop', npc.id, day));
+  const { items, money } = rollLoot(npc.trader.lootTable, rng, SHOP_DANGER);
   // Товар на прилавке — в рабочем состоянии, а не 40 % прочности как в находках.
   for (const s of items) {
     const def = getItemDef(s.defId);
     if ((def.kind === 'weapon' || def.kind === 'armor') && s.condition !== undefined)
       s.condition = Math.max(s.condition, Math.round(def.maxCondition * 0.8));
   }
+  // У мастера всегда есть сырьё для ремонта.
+  if (npc.trader.repair) for (const id of REPAIR_MATERIALS) items.push(...createStacks(id, rng.int(3, 6)));
   return { day, items, money: npc.trader.money + money };
 }
 

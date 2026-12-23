@@ -1,11 +1,12 @@
 /** Износ и ремонт снаряжения (src/model/condition.ts) и его действие в бою. */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { newCharacter } from '../src/model/character';
-import { masterList, masterPrice, MASTER_RATE, repairByMaster, repairCap, repairItem, repairPlan, wearable, wearDown, wearTier } from '../src/model/condition';
-import { allItemDefs, getItemDef } from '../src/model/content';
+import { REPAIR_MATERIALS, repairMaterial, masterList, masterPrice, MASTER_RATE, repairByMaster, repairCap, repairItem, repairPlan, wearable, wearDown, wearTier } from '../src/model/condition';
+import { allItemDefs, getItemDef, getLootTable } from '../src/model/content';
 import { addItem, countItem, emptyInventory, equip } from '../src/model/inventory';
 import type { ItemStack } from '../src/model/types';
 import { sellPrice } from '../src/npcs/prices';
+import { rollShop } from '../src/npcs/shop';
 import { allNpcDefs } from '../src/npcs/content';
 import { armorFor, attackOf } from '../src/rules/combat/rules';
 import type { Combatant } from '../src/rules/combat/types';
@@ -71,15 +72,35 @@ describe('износ', () => {
 describe('ремонт', () => {
   it('своими руками: предел по навыку, расход металлолома', () => {
     rifle.condition = 51;
-    expect(repairPlan(inv, rifle, 22)?.blocked).toBe('inv.repair.noScrap');
+    expect(repairPlan(inv, rifle, 22)?.blocked).toBe('inv.repair.noMaterial');
     addItem(inv, 'scrap_metal', 20);
+    expect(repairPlan(inv, rifle, 22)?.blocked).toBe('inv.repair.noMaterial'); // для ружья нужны шестерёнки
+    addItem(inv, 'gears', 20);
     const done = repairItem(inv, rifle, 22)!;
     expect(rifle.condition).toBe(Math.floor(max(rifle) * repairCap(22)));
-    expect(countItem(inv, 'scrap_metal')).toBe(20 - done.scrap);
+    expect(countItem(inv, 'gears')).toBe(20 - done.units);
+    expect(countItem(inv, 'scrap_metal')).toBe(20);
     expect(repairPlan(inv, rifle, 22)?.blocked).toBe('inv.repair.skill');
     repairItem(inv, rifle, 100);
     expect(rifle.condition).toBe(max(rifle));
     expect(repairPlan(inv, rifle, 100)?.blocked).toBe('inv.repair.full');
+  });
+
+  it('сырьё зависит от вещи, и для каждого вида есть что чинить', () => {
+    const by = (id: string) => repairMaterial(wearable({ defId: id })!);
+    expect(['ch3_battle_rifle', 'zip_gun', 'ch3_sledge', 'ch3_scrap_plate', 'leather_armor', 'gas_mask', 'ch6_arc_pistol', 'ch2_static_baton'].map(by)).toEqual([
+      'gears', 'gears', 'scrap_metal', 'scrap_metal', 'duct_tape', 'duct_tape', 'wires', 'wires',
+    ]);
+    const used = new Set(allItemDefs().flatMap((d) => wearable({ defId: d.id }) ?? []).map(repairMaterial));
+    expect([...used].sort()).toEqual([...REPAIR_MATERIALS].sort());
+  });
+
+  it('сырьё есть в ящиках каждой главы и у каждого мастера', () => {
+    for (let n = 2; n <= 10; n++) for (const m of REPAIR_MATERIALS) expect(getLootTable(`ch${n}_crate`).entries.some((e) => e.item === m), `ch${n} ${m}`).toBe(true);
+    for (const n of allNpcDefs().filter((x) => x.trader?.repair)) {
+      const ids = rollShop(n, 1, 3).items.map((s) => s.defId);
+      for (const m of REPAIR_MATERIALS) expect(ids, n.id).toContain(m);
+    }
   });
 
   it('у мастера: до 100 % за деньги, без денег — никак', () => {

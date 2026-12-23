@@ -211,6 +211,7 @@
   {
     "id": "ch5_storm_duster",
     "kind": "armor",
+    "repairWith": "duct_tape",
     "icon": "coat-sand-khaki",
     "slot": "body",
     "name": "Штормовой плащ",
@@ -249,6 +250,7 @@
   {
     "id": "ch5_storm_goggles",
     "kind": "armor",
+    "repairWith": "duct_tape",
     "icon": "goggles-leather-wood-gun-orange",
     "slot": "head",
     "name": "Очки от бури",

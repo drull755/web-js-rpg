@@ -166,6 +166,7 @@
   {
     "id": "ch2_lined_duster",
     "kind": "armor",
+    "repairWith": "duct_tape",
     "icon": "coat-khaki-leather",
     "slot": "body",
     "name": "Пыльник с подкладкой",
@@ -185,6 +186,7 @@
   {
     "id": "ch2_listener_robe",
     "kind": "armor",
+    "repairWith": "duct_tape",
     "icon": "robe-glass-wood-gun-blue",
     "slot": "body",
     "name": "Балахон Слушающих",
@@ -204,6 +206,7 @@
   {
     "id": "ch2_respirator",
     "kind": "armor",
+    "repairWith": "duct_tape",
     "icon": "respirator-khaki-glass",
     "slot": "head",
     "name": "Респиратор",

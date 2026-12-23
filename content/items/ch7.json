@@ -2,6 +2,7 @@
   {
     "id": "ch7_power_fist",
     "kind": "weapon",
+    "repairWith": "wires",
     "icon": "fist-gun-gun",
     "name": "Силовой кулак",
     "rarity": "rare",
@@ -237,6 +238,7 @@
   {
     "id": "ch7_hazmat_suit",
     "kind": "armor",
+    "repairWith": "duct_tape",
     "icon": "hazmat-yellow-rubber-gun-glass",
     "slot": "body",
     "name": "Костюм РХБЗ",

@@ -215,6 +215,7 @@
   {
     "id": "ch6_reader_cloak",
     "kind": "armor",
+    "repairWith": "duct_tape",
     "icon": "robe-ink-wood-gun-gold",
     "slot": "body",
     "name": "Плащ Читателя",
@@ -233,6 +234,7 @@
   {
     "id": "ch6_censor_hood",
     "kind": "armor",
+    "repairWith": "duct_tape",
     "icon": "hood-dark-dark",
     "slot": "head",
     "name": "Капюшон цензора",

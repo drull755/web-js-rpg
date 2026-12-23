@@ -201,6 +201,7 @@
   {
     "id": "ch9_thermal_armor",
     "kind": "armor",
+    "repairWith": "duct_tape",
     "icon": "combat-orange-dark",
     "slot": "body",
     "name": "Термоброня",
@@ -221,6 +222,7 @@
   {
     "id": "ch9_choir_mantle",
     "kind": "armor",
+    "repairWith": "duct_tape",
     "icon": "robe-gold-wood-gun-white",
     "slot": "body",
     "name": "Мантия хора",

@@ -183,6 +183,7 @@
   {
     "id": "ch8_seeker_mesh",
     "kind": "armor",
+    "repairWith": "wires",
     "icon": "mesh-white-white",
     "slot": "body",
     "name": "Сетка Ловца",
@@ -202,6 +203,7 @@
   {
     "id": "ch8_militia_vest",
     "kind": "armor",
+    "repairWith": "duct_tape",
     "icon": "vest-khaki-khaki-olive",
     "slot": "body",
     "name": "Жилет ополчения Колодца",
@@ -221,6 +223,7 @@
   {
     "id": "ch8_rodnik_hood",
     "kind": "armor",
+    "repairWith": "duct_tape",
     "icon": "hood-blue-blue-gun-cyan",
     "slot": "head",
     "name": "Капюшон «Родника»",

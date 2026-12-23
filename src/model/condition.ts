@@ -54,46 +54,62 @@ export function wearDown(stack: ItemStack, amount: number): WearTier | null {
 
 // ── Ремонт своими руками ────────────────────────────────────────────
 
-export const REPAIR_MATERIAL = 'scrap_metal';
-/** Сколько ценности вещи возвращает один металлолом. */
-const VALUE_PER_SCRAP = 60;
+/**
+ * Сырьё: железо (холодное оружие, латы, каски) — металлолом; огнестрел и самоделки — шестерёнки;
+ * ткань, кожа, резина и маски — изолента; энергетическое и силовое — провода.
+ */
+export const REPAIR_MATERIALS = ['scrap_metal', 'gears', 'duct_tape', 'wires'] as const;
+export type RepairMaterial = (typeof REPAIR_MATERIALS)[number];
+
+/** Чем чинят вещь: `repairWith` из описания, иначе по виду. */
+export function repairMaterial(def: WeaponDef | ArmorDef): RepairMaterial {
+  if (def.repairWith) return def.repairWith as RepairMaterial;
+  if (def.kind === 'armor') return 'scrap_metal';
+  if (def.damageType === 'electric' || def.ammo === 'ammo_cell' || def.ammo === 'ammo_heavy_cell') return 'wires';
+  return def.skill === 'melee' ? 'scrap_metal' : 'gears';
+}
+
+/** Сколько ценности вещи возвращает одна штука сырья. */
+const VALUE_PER_UNIT = 60;
 export const REPAIR_MINUTES = 10;
 
 /** До какой доли прочности можно починить самому: навык 0 — 40 %, 100 — 100 %. */
 export const repairCap = (skill: number): number => Math.min(1, 0.4 + 0.006 * Math.max(0, skill));
 
-export type RepairBlocker = 'inv.repair.full' | 'inv.repair.skill' | 'inv.repair.noScrap';
+export type RepairBlocker = 'inv.repair.full' | 'inv.repair.skill' | 'inv.repair.noMaterial';
 
 export interface RepairPlan {
   blocked: RepairBlocker | null;
-  /** Сколько металлолома уйдёт. */
-  scrap: number;
+  material: RepairMaterial;
+  /** Сколько сырья уйдёт. */
+  units: number;
   /** Прочность после ремонта. */
   to: number;
 }
 
-/** План ремонта на имеющемся металлоломе; null — вещь не чинится в принципе. */
+/** План ремонта на имеющемся сырье; null — вещь не чинится в принципе. */
 export function repairPlan(inv: Inventory, stack: ItemStack, skill: number): RepairPlan | null {
   const def = wearable(stack);
   if (!def) return null;
   const now = stack.condition ?? def.maxCondition;
-  const no = (blocked: RepairBlocker): RepairPlan => ({ blocked, scrap: 0, to: now });
+  const material = repairMaterial(def);
+  const no = (blocked: RepairBlocker): RepairPlan => ({ blocked, material, units: 0, to: now });
   if (now >= def.maxCondition) return no('inv.repair.full');
   const cap = Math.floor(def.maxCondition * repairCap(skill));
   if (now >= cap) return no('inv.repair.skill');
-  const have = countItem(inv, REPAIR_MATERIAL);
-  if (have <= 0) return no('inv.repair.noScrap');
-  const per = (def.maxCondition * VALUE_PER_SCRAP) / Math.max(VALUE_PER_SCRAP, def.value);
-  const scrap = Math.min(have, Math.ceil((cap - now) / per));
-  return { blocked: null, scrap, to: Math.min(cap, now + scrap * per) };
+  const have = countItem(inv, material);
+  if (have <= 0) return no('inv.repair.noMaterial');
+  const per = (def.maxCondition * VALUE_PER_UNIT) / Math.max(VALUE_PER_UNIT, def.value);
+  const units = Math.min(have, Math.ceil((cap - now) / per));
+  return { blocked: null, material, units, to: Math.min(cap, now + units * per) };
 }
 
-/** Починить: тратит металлолом. Возвращает выполненный план или null, если нельзя. */
+/** Починить: тратит сырьё. Возвращает выполненный план или null, если нельзя. */
 export function repairItem(inv: Inventory, stack: ItemStack, skill: number): RepairPlan | null {
   const plan = repairPlan(inv, stack, skill);
   if (!plan || plan.blocked) return null;
-  let left = plan.scrap;
-  for (const s of inv.items.filter((i) => i.defId === REPAIR_MATERIAL)) {
+  let left = plan.units;
+  for (const s of inv.items.filter((i) => i.defId === plan.material)) {
     const n = Math.min(left, s.count);
     if (n > 0) removeItem(inv, s.uid, n);
     left -= n;
