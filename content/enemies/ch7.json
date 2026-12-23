@@ -38,6 +38,7 @@
     },
     "equipment": [],
     "lootTable": "ch7_corpse_nabat_trooper",
+    "ammoDrop": { "item": "ammo_762", "min": 1, "max": 5 },
     "xp": 265,
     "sight": 11,
     "role": "стрелок"

@@ -23,7 +23,7 @@ export const isTint = (v: unknown): v is string => typeof v === 'string' && /^#[
 /** Поля EnemyDef, известные движку (старые и новые). Остальное — предупреждение. */
 export const BASE_FIELDS = new Set([
   'id', 'name', 'sprite', 'level', 'faction', 'ai', 'attributes', 'skills', 'maxHp', 'naturalAttack', 'equipment',
-  'armor', 'lootTable', 'xp', 'sight', 'immobile', 'mechanical', 'onHit',
+  'armor', 'lootTable', 'ammoDrop', 'xp', 'sight', 'immobile', 'mechanical', 'onHit',
   // Описательные поля контента (движок не читает, но они законны).
   'description', 'notes', 'chapter', 'family', 'role', 'boss', 'essential', 'ap',
   // Пометки контента глав: движок их не исполняет (см. docs/enemies.md, «Чего движок не делает»).

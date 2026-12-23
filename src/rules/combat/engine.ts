@@ -864,6 +864,7 @@ export function endCombatRewards(state: CombatState, rng?: Rng, danger = 0): { x
       items.push(...loot.items);
       money += loot.money;
     }
+    if (def.ammoDrop) items.push(...createStacks(def.ammoDrop.item, dice.int(def.ammoDrop.min, def.ammoDrop.max)));
     if (items.length === 0 && money === 0) continue;
     containers.push({
       id: `corpse:${c.id}`, x: c.pos.x, y: c.pos.y, name: tr('combat.corpse', { name: c.name }),

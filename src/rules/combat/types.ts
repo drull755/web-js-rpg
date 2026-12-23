@@ -309,6 +309,8 @@ export interface EnemyDef extends EnemyAbilities {
   armor?: { threshold: number; resist: Partial<Record<DamageType, number>> };
   /** Таблица лута с трупа. */
   lootTable?: string;
+  /** Остаток патронов стрелка: лежит на трупе всегда, сверх таблицы лута. */
+  ammoDrop?: { item: string; min: number; max: number };
   xp: number;
   /** Радиус зрения в клетках. */
   sight: number;

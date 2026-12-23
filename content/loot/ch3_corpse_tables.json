@@ -54,7 +54,7 @@
       },
       {
         "item": "table:common_junk",
-        "weight": 20
+        "weight": 35
       },
       {
         "item": "canned_food",
@@ -62,10 +62,6 @@
       },
       {
         "item": "ch3_battle_rifle",
-        "weight": 15
-      },
-      {
-        "item": "ammo_762",
         "weight": 15
       }
     ],

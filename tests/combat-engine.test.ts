@@ -315,6 +315,19 @@ describe('конец боя', () => {
     expect(shape()).toEqual(shape());
   });
 
+  it('со стрелков с винтовками всегда падает 1–5 патронов 7,62', () => {
+    for (const id of ['ch3_hook_rifleman', 'ch6_letter_warden', 'ch7_nabat_trooper', 'ch9_alpine_trooper']) {
+      const { state, es } = setup([[id, 2, 1]]);
+      es[0]!.alive = false;
+      const seen = new Set<number>();
+      for (let i = 0; i < 200; i++) {
+        const items = endCombatRewards(state, new Rng(i), 5).containers[0]!.items!;
+        seen.add(items.filter((s) => s.defId === 'ammo_762').reduce((n, s) => n + s.count, 0));
+      }
+      expect([...seen].sort(), id).toEqual([1, 2, 3, 4, 5]);
+    }
+  });
+
   it('смерть игрока → поражение', () => {
     const { state, ps, es } = setup([['mad_dog', 2, 1]]);
     state.combatants[PLAYER_ID]!.hp = 1;
