@@ -193,7 +193,7 @@ export class DialogueScene extends Phaser.Scene {
     const c = r.choice;
     const row: ChoiceRow = { text: c.text, disabled: c.disabled };
     if (c.check) {
-      row.label = c.check.ok ? c.check.label : `${c.check.label.slice(0, -1)}: ${t('dlg.checkFail')}]`;
+      row.label = c.check.ok ? c.check.label : `${c.check.label.slice(0, -1)}: ${t(c.disabled ? 'dlg.checkFail' : 'dlg.checkRisk')}]`;
       row.labelOk = c.check.ok;
     }
     return row;

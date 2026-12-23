@@ -442,6 +442,7 @@
   "dlg.reply.dead": "Takes the tags and reads the name aloud, once. “At least they can stop waiting now. It’s less than promised: the money was raised for someone living.”",
   "dlg.end": "[END OF TALK]",
   "dlg.checkFail": "too low",
+  "dlg.checkRisk": "risky",
   "dlg.more": "▼ more",
   "dlg.error": "The talk broke off: dialogue error.",
   "story.log.itemGot": "Received: {item} ×{n}",

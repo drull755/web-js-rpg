@@ -181,6 +181,16 @@ describe.each(GENDERS)('глава 3, путь за %s', (g) => {
     expect(stage()).toBe('vera');
   });
 
+  it('вход после ссоры у Шлагбаума: штраф вышибале', () => {
+    begin(g);
+    talk('ch3_toll_keeper', 'Подними шлагбаум.');
+    expect(activeForces('ch3_toll_gate').map((f) => f.id)).toEqual(['toll']);
+    talk('ch3_mother_vera', 'Триста жетонов.');
+    expect(activeForces('ch3_toll_gate')).toEqual([]);
+    expect(getFlag('ch3_rust_hostile')).toBe(false);
+    expect(stage()).toBe('vera');
+  });
+
   it('гонка, баржа и счёт Коса', () => {
     toKey(g, { act1_kos_favor: true });
     skills.repair = 55;

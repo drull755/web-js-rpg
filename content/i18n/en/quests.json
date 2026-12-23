@@ -1313,7 +1313,7 @@
     "summary": "One plate, the key frequency, opens all forty nodes of the Choir. The Rust keep it at the Dam, and the road to the Dam runs through the Hook, their trading town. What they pay for everything the Dam gives them, they won’t say.",
     "stages": {
       "gate": {
-        "description": "The way into the Hook is through the Toll Gate: a hundred tokens, somebody’s good word, or your fists. They say there’s a drain under the fence on the Scrap Sea side.",
+        "description": "The way into the Hook is through the Toll Gate: a hundred tokens, somebody’s good word, or your fists. There’s also a drain under the fence on the Scrap Sea side: anyone can get through, but the clumsy get scraped. If you’ve fallen out with the guards, you can pay a fine to the bouncer by Mother Vera’s platform.",
         "objectives": {
           "passed": "Get into the Hook",
           "cleared": "Take out the guards at the Toll Gate"

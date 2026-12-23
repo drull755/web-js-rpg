@@ -57,6 +57,9 @@
 # portrait: ch3_mother_vera
 { not get_flag("ch3_gate_passed") && not get_flag("ch3_toll_cleared"):
     A bouncer stops you at Mother Vera’s platform. “Where’s your tag? No tag, no talk. Toll gate’s that way.”
+    { get_flag("ch3_toll_fight"):
+        -> toll_fine
+    }
     -> END
 }
 { get_flag("ch3_vera_fate") == "exiled":
@@ -109,6 +112,20 @@
     -> pens
 + [I’ll be going. #exit]
     “Don’t get lost. Lost things get found quickly here.”
+    -> END
+
+// Поссорились со Шлагбаумом, а драться не хочется: штраф вместо пошлины.
+= toll_fine
+He takes a closer look. “Oh, you’re the one who sent Splinter under his table. Three hundred, call it a fine, and the boys go home. Haven’t got it? There’s a drain under the fence, out in the Scrap Sea. Scraping your ribs on it is free.”
++ {money() >= 300} [Three hundred. No hard feelings.]
+    ~ take_money(300)
+    ~ set_flag("ch3_toll_fight", false)
+    ~ set_flag("ch3_rust_hostile", false)
+    ~ set_flag("ch3_toll_paid", true)
+    ~ ch3_pass()
+    The bouncer hangs a tin tag round your neck and whistles towards the toll gate. “Hard feelings are priced separately. Go on. Mother Vera doesn’t like waiting.”
+    -> END
++ [Later. #exit]
     -> END
 
 = auction

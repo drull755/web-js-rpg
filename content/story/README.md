@@ -67,7 +67,7 @@
 ```
 
 - `#check: <навык|атрибут> <число>` — проверка. UI рисует подпись `[Красноречие 60]`: зелёную,
-  если навыка хватает, и красную с пометкой «не хватает», если нет. Навыки: `lightGuns heavyGuns
+  если навыка хватает, и красную, если нет: «не хватает» при `#lock`, «можно рискнуть» без него. Навыки: `lightGuns heavyGuns
   improvised melee explosives medicine lockpick electronics repair stealth speech barter survival`.
   Атрибуты: `str agi end per int cha` (сравнивается значение 1–10 с модификаторами). Неизвестный id —
   ошибка в рантайме.
