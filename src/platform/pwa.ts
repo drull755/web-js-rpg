@@ -1,7 +1,7 @@
 import { registerSW } from 'virtual:pwa-register';
 import { t } from '../core/i18n';
 import { autosave, saveBlockedReason } from '../save';
-import { activateWaiting } from './swUpdate';
+import { activateWaiting, watchUpdates } from './swUpdate';
 
 /**
  * Service worker: офлайн после первой загрузки. Новая версия не перезагружает игру сама —
@@ -18,6 +18,10 @@ export function initPwa(): void {
       label.textContent = t('update.available');
       button.textContent = t('update.apply');
       toast.style.display = 'flex';
+    },
+    // Сам браузер ищет новую версию только при загрузке страницы.
+    onRegisteredSW(_url, reg) {
+      if (reg) watchUpdates(() => reg.update());
     },
   });
 
