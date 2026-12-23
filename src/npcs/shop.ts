@@ -32,7 +32,7 @@ export const shopFlag = (npcId: string): string => `${SHOP_FLAG_PREFIX}${npcId}`
 export function rollShop(npc: Pick<NpcDef, 'id' | 'trader'>, worldSeed: number, day: number): ShopState {
   if (!npc.trader) throw new Error(`${npc.id}: не торговец`);
   const rng = new Rng(hashSeed(worldSeed, 'shop', npc.id, day));
-  const { items, money } = rollLoot(npc.trader.lootTable, rng, SHOP_DANGER);
+  const { items, money } = rollLoot(npc.trader.lootTable, rng, SHOP_DANGER, { plentiful: true });
   // Товар на прилавке — в рабочем состоянии, а не 40 % прочности как в находках.
   for (const s of items) {
     const def = getItemDef(s.defId);

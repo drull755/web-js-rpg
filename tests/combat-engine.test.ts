@@ -10,6 +10,7 @@ import {
   canSee,
   checkAwareness,
   currentCombatant,
+  DROP_CHANCE,
   endCombatRewards,
   fleeAllowed,
   isCombatOver,
@@ -297,7 +298,19 @@ describe('конец боя', () => {
     expect(r.containers).toHaveLength(1);
     const corpse = r.containers[0]!;
     expect(corpse).toMatchObject({ id: 'corpse:raider_knife-0', x: 2, y: 1, name: 'Труп: Рейдер-поножовщик', lootTable: 'corpse_raider' });
-    expect(corpse.items!.some((s) => s.defId === 'knife')).toBe(true);
+    // Нож либо уцелел потрёпанным, либо остался металлолом.
+    let kept = 0;
+    for (let i = 0; i < 400; i++) {
+      const items = endCombatRewards(state, new Rng(i), 2).containers[0]!.items!;
+      const knife = items.find((s) => s.defId === 'knife');
+      if (!knife) expect(items.some((s) => s.defId === 'scrap_metal')).toBe(true);
+      else {
+        kept++;
+        expect(knife.condition).toBeLessThanOrEqual(60);
+      }
+    }
+    expect(kept / 400).toBeGreaterThan(DROP_CHANCE - 0.1);
+    expect(kept / 400).toBeLessThan(DROP_CHANCE + 0.1);
     const shape = (): string[] => endCombatRewards(state).containers.flatMap((c) => c.items!.map((i) => `${i.defId}x${i.count}`));
     expect(shape()).toEqual(shape());
   });

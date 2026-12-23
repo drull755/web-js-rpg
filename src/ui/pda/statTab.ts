@@ -7,9 +7,13 @@ import { t } from '../../core/i18n';
 import { canInvestSkillPoint, derivedStats, effectiveAttributes, investSkillPoint, skillValue, xpForLevel } from '../../model/character';
 import { findItemDef, getTrait } from '../../model/content';
 import { inWithdrawal, RAD_MAX, radiationModifiers } from '../../model/effects';
+import { getGame, getRep, hasGame } from '../../model/game';
 import { modifierName, totalWeight } from '../../model/inventory';
 import { getPlayer, hasPlayer, notifyPlayerChanged } from '../../model/session';
 import { ATTRIBUTES, SKILLS, type Character, type DerivedStats, type SkillId } from '../../model/types';
+import { PEACE_PRICE, peaceOffered } from '../../npcs/peace';
+import { tradeRefused } from '../../npcs/prices';
+import { factionName } from '../../quests/engine';
 import { log } from '../events';
 import { levelUpPending } from '../../model/leveling';
 import { openLevelUp } from '../levelup/notify';
@@ -23,7 +27,7 @@ const LINE = 18;
 const GAP = 4;
 
 /** Режим вкладки живёт между перерисовками (сцена КПК пересоздаёт вкладку при каждом изменении). */
-export const statState = { spending: false };
+export const statState = { spending: false, reputation: false };
 
 export function buildStatTab(ctx: TabCtx): void {
   const { r } = ctx;
@@ -36,6 +40,10 @@ export function buildStatTab(ctx: TabCtx): void {
   if (c.unspentSkillPoints <= 0) statState.spending = false;
   if (statState.spending) {
     buildSpend(ctx);
+    return;
+  }
+  if (statState.reputation) {
+    buildReputation(ctx);
     return;
   }
 
@@ -117,7 +125,50 @@ export function buildStatTab(ctx: TabCtx): void {
     const lines = SKILLS.slice(col * rows, col * rows + rows).map((s) => skillLine(s, colChars));
     termText(ctx, r.x + col * (colChars + 2) * cw, y, lines.join('\n'));
   }
+  // В последней колонке навыков меньше, чем строк: свободное место — под репутацию.
+  const free = SKILLS.length - (cols - 1) * rows;
+  const bx = r.x + (cols - 1) * (colChars + 2) * cw;
+  const by = Math.min(y + free * LINE + GAP, r.y + r.h - MIN_TOUCH);
+  ctx.own(
+    new TermButton(ctx.scene, bx, by, colChars * cw, MIN_TOUCH, t('stat.reputation'), () => {
+      statState.reputation = true;
+      ctx.redraw();
+    }),
+  );
 }
+
+/** Отношение группировок, с которыми герой уже имел дело, и что оно значит для торговли. */
+function buildReputation(ctx: TabCtx): void {
+  const { r } = ctx;
+  const p = theme.phosphor;
+  const bw = 140;
+  termText(ctx, r.x, r.y + MIN_TOUCH / 2, t('stat.reputation'), { color: p.bright.css }).setOrigin(0, 0.5);
+  ctx.own(
+    new TermButton(ctx.scene, r.x + r.w - bw, r.y, bw, MIN_TOUCH, t('stat.back'), () => {
+      statState.reputation = false;
+      ctx.redraw();
+    }),
+  );
+  let y = r.y + MIN_TOUCH + GAP * 2;
+  const list = knownFactions();
+  if (!list.length) termText(ctx, r.x, y, t('stat.rep.none'));
+  const nameW = 28;
+  const cw = FONT_SIZE.body / 2;
+  for (const id of list) {
+    const rep = getRep(id);
+    const refused = tradeRefused(rep);
+    const color = refused ? METAL.warning.css : rep > 0 ? p.bright.css : p.main.css;
+    termText(ctx, r.x, y, dotted(factionName(id), rep > 0 ? `+${rep}` : rep, nameW), { color });
+    termText(ctx, r.x + (nameW + 2) * cw, y, t(refused ? 'stat.rep.refused' : rep < 0 ? 'stat.rep.dearer' : rep > 0 ? 'stat.rep.cheaper' : 'stat.rep.neutral'), { color });
+    y += LINE + GAP;
+  }
+  const hint = list.some(peaceOffered) ? tf('stat.rep.peace', { price: PEACE_PRICE }) : t('stat.rep.hint');
+  termText(ctx, r.x, y + GAP, wrapText(hint, charsFit(r.w, FONT_SIZE.body)).join('\n'), { color: p.dim.css });
+}
+
+/** Порядок как в тексте игры; незнакомые группировки не показываем, чтобы не раскрывать сюжет. */
+const FACTIONS = ['settlers', 'order', 'rust', 'voice', 'woken', 'drifters'];
+const knownFactions = (): string[] => (hasGame() ? FACTIONS.filter((id) => getGame().factions[id] !== undefined) : []);
 
 /** Что сейчас действует на героя: препараты с остатком ходов, облучение, зависимость. */
 function conditionList(c: Character): string[] {

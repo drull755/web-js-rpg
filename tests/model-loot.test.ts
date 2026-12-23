@@ -97,12 +97,12 @@ describe('лут', () => {
     expect(rareShare(8)).toBeGreaterThan(rareShare(1) + 0.1);
   });
 
-  it('найденное оружие потрёпано: 40–100 % прочности', () => {
+  it('найденное оружие потрёпано: 25–70 % прочности', () => {
     for (let seed = 0; seed < 200; seed++)
       for (const s of rollLoot('weapons_any', new Rng(seed), 10).items) {
         const def = getItemDef(s.defId);
         if (def.kind !== 'weapon' || s.condition === undefined) continue;
-        expect(s.condition).toBeGreaterThanOrEqual(Math.floor(def.maxCondition * 0.4));
+        expect(s.condition).toBeGreaterThanOrEqual(Math.floor(def.maxCondition * 0.25));
         expect(s.condition).toBeLessThanOrEqual(def.maxCondition);
       }
   });

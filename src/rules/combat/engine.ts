@@ -11,10 +11,10 @@
 import { t as tr, tRecord } from '../../core/i18n';
 import { hashSeed, Rng } from '../../core/rng';
 import { derivedStats, skillValue } from '../../model/character';
-import { ARMOR_WEAR, WEAPON_WEAR, wearDown } from '../../model/condition';
+import { ARMOR_WEAR, repairMaterial, shotWear, wearable, wearDown } from '../../model/condition';
 import { getItemDef, isConsumable, isWeapon } from '../../model/content';
 import { addRadiation, applyConsumableEffects, tickEffects } from '../../model/effects';
-import { activeWeapon, findStack, loadMagazine, removeItem, slotOf, switchWeapon } from '../../model/inventory';
+import { activeWeapon, createStacks, findStack, loadMagazine, removeItem, slotOf, switchWeapon } from '../../model/inventory';
 import { rollLoot } from '../../model/loot';
 import { perkHealMult, perkStatusResist } from '../../model/perks';
 import type { ContainerState, CureId, ItemStack } from '../../model/types';
@@ -393,7 +393,7 @@ function performAttack(
     return;
   }
   if (profile.usesAmmo && stack) stack.loaded = Math.max(0, (stack.loaded ?? 0) - shots);
-  if (stack && profile.kind === 'weapon') wearGear(a, stack, WEAPON_WEAR * shots, events);
+  if (stack && profile.kind === 'weapon') wearGear(a, stack, shotWear(shots), events);
   if (profile.kind === 'thrown' && profile.itemUid) removeItem(a.inventory, profile.itemUid, 1);
 
   const verb = tr(profile.kind === 'thrown' ? 'combat.log.verb.throw' : profile.melee ? 'combat.log.verb.strike' : burst ? 'combat.log.verb.burst' : 'combat.log.verb.shoot');
@@ -830,8 +830,22 @@ const OPS: ab.EngineOps = {
 
 // ── Награды ─────────────────────────────────────────────────────────
 
+/** С какой вероятностью оружие и броня врага переживают бой. */
+export const DROP_CHANCE = 0.3;
+/** Прочность уцелевшего: от и до, доля. */
+const DROP_CONDITION = { min: 0.2, max: 0.6 } as const;
+
+/** Снаряжение убитого: чаще всего разбито, и с него остаётся только сырьё для ремонта. Прочее — как есть. */
+function dropGear(s: ItemStack, rng: Rng): ItemStack[] {
+  const def = wearable(s);
+  if (!def) return [{ ...s }];
+  if (!rng.chance(DROP_CHANCE)) return createStacks(repairMaterial(def), 1);
+  const share = DROP_CONDITION.min + (DROP_CONDITION.max - DROP_CONDITION.min) * rng.next();
+  return [{ ...s, condition: Math.max(1, Math.round(def.maxCondition * share)) }];
+}
+
 /**
- * Опыт и трупы после боя. Труп — ContainerState «Труп: <имя>» на клетке врага: всё его снаряжение и рюкзак
+ * Опыт и трупы после боя. Труп — ContainerState «Труп: <имя>» на клетке врага: рюкзак, уцелевшее снаряжение (у босса — всё)
  * плюс бросок по lootTable из EnemyDef (уже сгенерирован — `items` заполнен). Звери без лута трупов не дают.
  * Опыт не начисляется — вызывающий зовёт addXp(player.character, xp). rng по умолчанию — от id врага и раунда.
  */
@@ -842,10 +856,11 @@ export function endCombatRewards(state: CombatState, rng?: Rng, danger = 0): { x
     // Оглушённый (nonLethal) трупа с лутом не даёт, если в определении не сказано иное.
     if (c.downed && !ab.nonLethalDef(c)?.loot) continue;
     const def = getEnemyDef(c.enemyDefId);
-    const items: ItemStack[] = c.inventory.items.map((s) => ({ ...s }));
+    const dice = rng ?? new Rng(hashSeed('corpse', c.id, state.round));
+    const items: ItemStack[] = c.inventory.items.flatMap((s) => (def.boss ? [{ ...s }] : dropGear(s, dice)));
     let money = c.inventory.money;
     if (def.lootTable) {
-      const loot = rollLoot(def.lootTable, rng ?? new Rng(hashSeed('corpse', c.id, state.round)), danger);
+      const loot = rollLoot(def.lootTable, dice, danger, { plentiful: def.boss });
       items.push(...loot.items);
       money += loot.money;
     }

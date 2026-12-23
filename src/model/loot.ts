@@ -9,6 +9,24 @@ import type { ContainerState, ItemStack, LootEntry, Rarity } from './types';
 
 const MAX_DEPTH = 8;
 
+/** Во сколько раз реже обычного выпадают оружие и броня в находках (не у торговцев и не с боссов). */
+export const GEAR_SCARCITY = 0.4;
+/** Больше стольких единиц оружия и брони в одной находке не бывает. */
+export const GEAR_MAX = 1;
+/** Прочность найденного снаряжения: от и до, доля. */
+export const FOUND_CONDITION = { min: 0.25, max: 0.7 } as const;
+
+export interface LootOptions {
+  /** Без ограничений на оружие и броню: прилавки торговцев, трупы боссов. */
+  plentiful?: boolean;
+}
+
+/** Оружие и броня, которыми пользуются долго (не гранаты). */
+export const isGear = (defId: string): boolean => {
+  const def = getItemDef(defId);
+  return def.kind === 'armor' || (def.kind === 'weapon' && def.skill !== 'explosives');
+};
+
 /** Множитель веса записи по редкости предмета и опасности: чем опаснее, тем чаще редкое. */
 export function rarityWeightFactor(rarity: Rarity, danger: number): number {
   const d = Math.max(0, Math.min(10, danger));
@@ -20,13 +38,16 @@ export function rarityWeightFactor(rarity: Rarity, danger: number): number {
   }
 }
 
-function entryWeight(e: LootEntry, danger: number): number {
-  if (e.item.startsWith(TABLE_REF)) return e.weight;
-  return e.weight * rarityWeightFactor(getItemDef(e.item).rarity, danger);
+/** Таблица из одного снаряжения (`weapons_any`, `armor_any`): ссылка на неё — тоже оружие или броня. */
+const gearTable = (id: string): boolean => getLootTable(id).entries.every((e) => !e.item.startsWith(TABLE_REF) && isGear(e.item));
+
+function entryWeight(e: LootEntry, danger: number, gear: number): number {
+  if (e.item.startsWith(TABLE_REF)) return e.weight * (gearTable(e.item.slice(TABLE_REF.length)) ? gear : 1);
+  return e.weight * rarityWeightFactor(getItemDef(e.item).rarity, danger) * (isGear(e.item) ? gear : 1);
 }
 
-function pickWeighted(entries: LootEntry[], rng: Rng, danger: number): LootEntry | undefined {
-  const weights = entries.map((e) => entryWeight(e, danger));
+function pickWeighted(entries: LootEntry[], rng: Rng, danger: number, gear: number): LootEntry | undefined {
+  const weights = entries.map((e) => entryWeight(e, danger, gear));
   const total = weights.reduce((a, b) => a + b, 0);
   if (total <= 0) return undefined;
   let r = rng.next() * total;
@@ -45,7 +66,7 @@ function addStacks(out: ItemStack[], stacks: ItemStack[]): void {
   }
 }
 
-function roll(tableId: string, rng: Rng, danger: number, depth: number, out: ItemStack[]): number {
+function roll(tableId: string, rng: Rng, danger: number, depth: number, out: ItemStack[], opts: LootOptions): number {
   if (depth > MAX_DEPTH) throw new Error(`rollLoot: слишком глубокая вложенность таблиц (${tableId})`);
   const t = getLootTable(tableId);
   if (t.chance !== undefined && !rng.chance(t.chance)) return 0;
@@ -54,19 +75,20 @@ function roll(tableId: string, rng: Rng, danger: number, depth: number, out: Ite
   if (available.length === 0) return money;
   const rolls = rng.int(t.rolls.min, t.rolls.max);
   for (let i = 0; i < rolls; i++) {
-    const e = pickWeighted(available, rng, danger);
+    const full = !opts.plentiful && out.filter((s) => isGear(s.defId)).length >= GEAR_MAX;
+    const e = pickWeighted(available, rng, danger, opts.plentiful ? 1 : full ? 0 : GEAR_SCARCITY);
     if (!e) break;
     const count = e.count ? rng.int(e.count.min, e.count.max) : 1;
     if (e.item.startsWith(TABLE_REF)) {
       const sub = e.item.slice(TABLE_REF.length);
-      for (let k = 0; k < count; k++) money += roll(sub, rng, danger, depth + 1, out);
+      for (let k = 0; k < count; k++) money += roll(sub, rng, danger, depth + 1, out, opts);
       continue;
     }
     const def = getItemDef(e.item);
-    // Найденное оружие и броня потрёпаны: 40–100 % прочности.
+    // Найденное оружие и броня потрёпаны.
     const stacks = createStacks(e.item, count).map((s) => {
       if ((def.kind === 'weapon' || def.kind === 'armor') && s.condition !== undefined)
-        s.condition = Math.max(1, Math.round(def.maxCondition * (0.4 + 0.6 * rng.next())));
+        s.condition = Math.max(1, Math.round(def.maxCondition * (FOUND_CONDITION.min + (FOUND_CONDITION.max - FOUND_CONDITION.min) * rng.next())));
       return s;
     });
     addStacks(out, stacks);
@@ -75,9 +97,9 @@ function roll(tableId: string, rng: Rng, danger: number, depth: number, out: Ite
 }
 
 /** Бросок по таблице. Детерминирован при одинаковом состоянии rng (кроме uid экземпляров). */
-export function rollLoot(tableId: string, rng: Rng, danger = 0): { items: ItemStack[]; money: number } {
+export function rollLoot(tableId: string, rng: Rng, danger = 0, opts: LootOptions = {}): { items: ItemStack[]; money: number } {
   const items: ItemStack[] = [];
-  const money = roll(tableId, rng, danger, 0, items);
+  const money = roll(tableId, rng, danger, 0, items, opts);
   return { items, money };
 }
 

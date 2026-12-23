@@ -1,7 +1,7 @@
 /**
  * Износ и ремонт оружия и брони (spec 7). До половины прочности штрафов нет, дальше слабеют урон и защита,
  * у огнестрела появляются осечки; при нуле вещь работает как сильно изношенная, но не ломается насовсем.
- * Изнашивается только снаряжение игрока. Чистые функции; `condition` бывает дробным (выстрел — четверть единицы, попадание — половина).
+ * Изнашивается только снаряжение игрока. Чистые функции; `condition` бывает дробным (попадание — единица с четвертью).
  */
 import { getItemDef, isArmor, isWeapon } from './content';
 import { countItem, removeItem } from './inventory';
@@ -11,16 +11,21 @@ export type WearTier = 'good' | 'worn' | 'bad';
 
 export const WORN_BELOW = 0.5;
 export const BAD_BELOW = 0.25;
-/** Износ оружия за одну атаку или пулю очереди. */
-export const WEAPON_WEAR = 0.25;
+/** Износ оружия за один выстрел или удар: обычный ствол доходит до половины прочности примерно за 60. */
+export const WEAPON_WEAR = 1;
+/** Каждая следующая пуля очереди изнашивает слабее первой. */
+const BURST_WEAR = 0.25;
 /** Износ брони за одно попадание. */
-export const ARMOR_WEAR = 0.5;
+export const ARMOR_WEAR = 1.25;
+
+/** Износ оружия за атаку из `shots` пуль. */
+export const shotWear = (shots: number): number => WEAPON_WEAR + BURST_WEAR * Math.max(0, shots - 1);
 
 /** Урон оружия, шанс осечки и доля защиты брони по степени износа. */
 export const WEAR_PENALTY: Record<WearTier, { damage: number; misfire: number; armor: number }> = {
   good: { damage: 1, misfire: 0, armor: 1 },
-  worn: { damage: 0.95, misfire: 0.02, armor: 0.92 },
-  bad: { damage: 0.85, misfire: 0.06, armor: 0.8 },
+  worn: { damage: 0.9, misfire: 0.03, armor: 0.85 },
+  bad: { damage: 0.75, misfire: 0.08, armor: 0.65 },
 };
 
 /** Вещь изнашивается: оружие (кроме гранат и прочего одноразового) или броня. Иначе null. */

@@ -17,7 +17,9 @@ import { ensurePlacements, npcGone, START_LOCATION } from '../../npcs/placement'
 import { campSpots } from '../../worldgen/camp';
 import { notifyQuests } from '../../npcs/questLink';
 import { npcSprite } from '../../npcs/sprites';
+import { canAffordPeace, makePeace, PEACE_PRICE, peaceOffered } from '../../npcs/peace';
 import { tradeRefused } from '../../npcs/prices';
+import { notifyPlayerChanged } from '../../model/session';
 import { findPath } from '../../rules/pathfinding';
 import { storyEvents } from '../../story/events';
 import { hasKnot } from '../../story';
@@ -273,11 +275,30 @@ export class MapNpcs {
     if (!n.def.trader) return;
     const rep = getGame().factions[n.def.faction] ?? 0;
     if (tradeRefused(rep)) {
-      log(t('npc.log.refuseTrade', { name: n.def.name }));
+      this.refuseTrade(n, rep);
       return;
     }
     if (!this.scene.scene.manager.getScene(TRADE_SCENE)) return;
     this.scene.scene.launch(TRADE_SCENE, { npcId: n.def.id });
+  }
+
+  /** Отказ торговать: назвать причину, а Ржавые готовы взять отступные. */
+  private refuseTrade(n: MapNpc, rep: number): void {
+    const args = { name: n.def.name, faction: factionName(n.def.faction), rep, price: PEACE_PRICE };
+    if (!peaceOffered(n.def.faction)) {
+      log(t('npc.log.refuseTrade', args));
+      return;
+    }
+    log(t(canAffordPeace() ? 'npc.log.peaceOffer' : 'npc.log.peacePoor', args));
+    if (!canAffordPeace() || !this.scene.scene.manager.getScene(NPC_MENU_SCENE)) return;
+    const pay = (): void => {
+      if (!makePeace(n.def.faction)) return;
+      log(t('npc.log.peaceDone', args));
+      notifyPlayerChanged();
+      this.trade(n);
+    };
+    const data: NpcMenuData = { title: n.def.name, subtitle: t('npc.peace.title', args), actions: [{ label: t('npc.peace.pay', args), run: pay }] };
+    this.scene.scene.launch(NPC_MENU_SCENE, data);
   }
 
   openBoard(n: MapNpc): void {

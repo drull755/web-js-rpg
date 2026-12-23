@@ -49,23 +49,23 @@ describe('износ', () => {
   it('оружие: урон и осечки; холодное не даёт осечек', () => {
     expect(attackOf(me())?.wear).toBeUndefined();
     rifle.condition = max(rifle) * 0.4;
-    expect(attackOf(me())?.wear).toEqual({ damage: 0.95, misfire: 0.02 });
+    expect(attackOf(me())?.wear).toEqual({ damage: 0.9, misfire: 0.03 });
     rifle.condition = 0;
-    expect(attackOf(me())?.wear).toEqual({ damage: 0.85, misfire: 0.06 });
+    expect(attackOf(me())?.wear).toEqual({ damage: 0.75, misfire: 0.08 });
     const sledge = addItem(inv, 'ch3_sledge', 1);
     sledge.condition = 1;
     equip(inv, sledge.uid, 'weapon1');
-    expect(attackOf(me())?.wear).toEqual({ damage: 0.85, misfire: 0 });
+    expect(attackOf(me())?.wear).toEqual({ damage: 0.75, misfire: 0 });
   });
 
   it('броня: защита слабеет ступенями', () => {
     const full = armorFor(me(), 'torso', 'normal');
     plate.condition = max(plate) * 0.4;
     const worn = armorFor(me(), 'torso', 'normal');
-    expect(worn.threshold).toBeCloseTo(full.threshold * 0.92);
-    expect(worn.resist).toBeCloseTo(full.resist * 0.92);
+    expect(worn.threshold).toBeCloseTo(full.threshold * 0.85);
+    expect(worn.resist).toBeCloseTo(full.resist * 0.85);
     plate.condition = 0;
-    expect(armorFor(me(), 'torso', 'normal').threshold).toBeCloseTo(full.threshold * 0.8);
+    expect(armorFor(me(), 'torso', 'normal').threshold).toBeCloseTo(full.threshold * 0.65);
   });
 });
 
