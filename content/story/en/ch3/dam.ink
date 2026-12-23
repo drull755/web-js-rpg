@@ -25,6 +25,10 @@
 === ch3_captive_tamara ===
 # speaker: Tamara
 # portrait: ch3_captive_tamara
+{ get_flag("ch3_uprising") && get_flag("ch3_way") == 0:
+    “The gates are ours. We’ll hold the pens, you take the Dam. The Craneman’s up there. Without him they’re not fighters, they’re a line at the pay window.”
+    -> END
+}
 { get_flag("ch3_pens_fate"):
   - "freed":
     -> free
@@ -32,10 +36,6 @@
     -> free
   - "bought":
     -> free
-}
-{ get_flag("ch3_uprising"):
-    “The gates are ours. We’ll hold the pens, you take the Dam. The Craneman’s up there. Without him they’re not fighters, they’re a line at the pay window.”
-    -> END
 }
 { get_flag("ch3_tamara_met"):
     {~Tamara speaks almost without moving her lips. “Don’t look at me. Look at the bowl.”|“Still alive. All thirty. I count twice a day.”}
@@ -150,6 +150,9 @@ Tamara waits. Thirty people wait with her and pretend not to listen.
     Tamara is tightening a strap on somebody else’s vest. “You came after all. I bet you wouldn’t. I lost, thank God.”
 }
 “We’re going out past the old riverbed. We’ll put up a settlement. We’ll call it Freehold, there’s nobody to argue with.” She holds out her hand. “Call and we’ll come. We know how to keep track of a debt. We had good teachers.”
+{ get_flag("ch3_way") == 0 && not get_flag("ch3_dam_storm"):
+    “There’s nobody left here to riot, so you’ll have to get that plate without us. There’s a safe at the Dam, up above the turbines. Want it quiet, crack it. Want it loud, there’s an alarm switch in the same hall. The Craneman will come running with the plate around his neck.”
+}
 -> END
 
 === ch3_pn_gate ===

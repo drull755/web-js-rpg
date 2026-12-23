@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { clearGame, getGame, getRep } from '../src/model/game';
 import { getQuestState, questStatus } from '../src/quests';
-import { currentView, endDialogue } from '../src/story';
+import { currentView, endDialogue, startDialogue } from '../src/story';
 import { setStoryBridge } from '../src/story/bridge';
 import { activeForces, forceMods } from '../src/world/storyForces';
 import { isZoneUnlocked } from '../src/world/zoneState';
@@ -179,6 +179,18 @@ describe.each(GENDERS)('глава 3, путь за %s', (g) => {
     begin(g);
     talk('ch3_ss_drain', 'Проскользнуть');
     expect(stage()).toBe('vera');
+  });
+
+  it('выкуп до ключа: бунта нет, Тамара подсказывает сейф, кража завершает квест', () => {
+    toKey(g);
+    getGame().player.inventory.money = 5000;
+    talk('ch3_mother_vera', 'Поговорим о загонах.', 'Выкупаю всех.');
+    expect(getFlag('ch3_pens_fate')).toBe('bought');
+    expect(startDialogue('ch3_captive_tamara').lines.join(' ')).toContain('сейф');
+    skills.lockpick = 70;
+    talk('ch3_dh_safe', 'Дождаться', 'Вскрыть.', 'Забрать оригинал.');
+    done('theft');
+    expect(startDialogue('ch3_captive_tamara').lines.join(' ')).not.toContain('сейф');
   });
 
   it('вход после ссоры у Шлагбаума: штраф вышибале', () => {

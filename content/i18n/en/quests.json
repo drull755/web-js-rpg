@@ -1335,9 +1335,9 @@
         }
       },
       "key": {
-        "description": "The Dispenser gives forty power cells for every person. The Choir Key is in a safe in the same machine hall.",
+        "description": "The Dispenser gives forty power cells for every person. The Choir Key is in a safe in the same machine hall. When the alarm goes, the Craneman hangs the plate around his neck. The switch in the hall will bring him out, and so will a riot in the pens, as long as there’s anyone left there to riot.",
         "objectives": {
-          "crane": "Raise the pens or trip the alarm at the Dam, and beat the Craneman",
+          "crane": "Trip the alarm at the Dam (or raise the pens, if the people are still there) and beat the Craneman",
           "theft": "Or crack the safe in the machine hall",
           "deal": "Or win Mother Vera’s Auction",
           "engineer": "Or repair or reflash the Dispenser",
