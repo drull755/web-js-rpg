@@ -41,6 +41,30 @@ describe('lineOfFire', () => {
     expect(r.cells.at(-1)).toEqual({ x: 6, y: 0 });
   });
 
+  it('взаимна: из любых двух клеток простреливаются обе или ни одна', () => {
+    const m = grid(['..#.....#.', '....#.....', '.#....b.#.', '...##.....', '......#..#', '.#..b...#.']);
+    const free: { x: number; y: number }[] = [];
+    for (let y = 0; y < m.height; y++) for (let x = 0; x < m.width; x++) if (!m.isOpaque(x, y)) free.push({ x, y });
+    let clear = 0;
+    for (const a of free)
+      for (const b of free) {
+        if (a === b) continue;
+        const r = lineOfFire(m, a, b);
+        expect(r.clear, `${a.x},${a.y} → ${b.x},${b.y}`).toBe(lineOfFire(m, b, a).clear);
+        if (!r.clear) continue;
+        clear++;
+        // клетки идут подряд от стрелка до цели, и стен среди них нет
+        let prev = a;
+        for (const c of r.cells) {
+          expect(chebyshev(prev, c)).toBe(1);
+          expect(m.isOpaque(c.x, c.y)).toBe(false);
+          prev = c;
+        }
+        expect(r.cells.at(-1)).toEqual(b);
+      }
+    expect(clear).toBeGreaterThan(100);
+  });
+
   it('стена между стрелком и целью блокирует', () => {
     const m = grid(['...#...']);
     expect(lineOfFire(m, { x: 0, y: 0 }, { x: 6, y: 0 })).toMatchObject({ clear: false, cover: 0 });

@@ -1,6 +1,7 @@
 /**
  * Линия огня (spec 6.4): Брезенхэм по клеткам от стрелка до цели. Чистый TS, без Phaser.
  *
+ * - Линия взаимна: кто простреливает цель, того простреливает и она.
  * - Непрозрачные клетки (стены, крупные валуны, остовы машин) между стрелком и целью блокируют выстрел.
  * - Укрытие считается по клеткам линии, соседним с целью (Чебышёв 1, не считая клеток стрелка и цели):
  *   берётся максимальное `coverAt`. Бочка в двух шагах перед целью укрывает, бочка у стрелка — нет.
@@ -8,6 +9,9 @@
  */
 import type { CombatMap } from './combat/types';
 import type { Point } from '../worldgen/types';
+
+/** Что линии нужно знать о карте. */
+export type LineMap = Pick<CombatMap, 'isOpaque' | 'coverAt'>;
 
 export interface LineOfFire {
   /** Нет непрозрачных клеток между стрелком и целью. */
@@ -48,8 +52,18 @@ export function chebyshev(a: Point, b: Point): number {
   return Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
 }
 
-export function lineOfFire(map: CombatMap, from: Point, to: Point): LineOfFire {
-  const cells = bresenham(from, to);
+/**
+ * Линия взаимна: если A простреливает B, то и B простреливает A. Брезенхэм туда и обратно идёт через разные
+ * клетки, поэтому у края стены прямая линия могла быть закрыта, а обратная открыта — берём любую открытую.
+ */
+export function lineOfFire(map: LineMap, from: Point, to: Point): LineOfFire {
+  const direct = trace(map, bresenham(from, to), to);
+  if (direct.clear) return direct;
+  const back = trace(map, [...bresenham(to, from).slice(0, -1).reverse(), { x: to.x, y: to.y }], to);
+  return back.clear ? back : direct;
+}
+
+function trace(map: LineMap, cells: Point[], to: Point): LineOfFire {
   let clear = true;
   let cover: 0 | 1 | 2 = 0;
   for (let i = 0; i < cells.length - 1; i++) {

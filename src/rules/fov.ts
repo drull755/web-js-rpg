@@ -3,8 +3,10 @@
  * Чистый TS, без Phaser. Непрозрачность — `isOpaque` из контракта карты.
  *
  * Сами загораживающие клетки (стены, крупные валуны, остовы машин) видны, клетки за ними — нет.
+ * Плюс все клетки, с которыми есть взаимная линия огня (`los.ts`).
  * Форма области — круг: клетка видна, если dx² + dy² ≤ r² + r (округлый, без «шипов» по осям).
  */
+import { lineOfFire } from './los';
 import { type MapData, type Point, inBounds, isOpaque } from '../worldgen/types';
 
 export const DEFAULT_FOV_RADIUS = 10;
@@ -40,7 +42,21 @@ export function computeFov(
   for (const [xx, xy, yx, yy] of OCTANTS) {
     castLight(map, visible, origin.x, origin.y, 1, 1, 0, radius, r2, xx, xy, yx, yy);
   }
+  revealLines(map, visible, origin, radius, r2);
   return visible;
+}
+
+/** Откуда можно выстрелить в наблюдателя, то ему и видно: иначе стрелок у края стены остаётся в тумане. */
+function revealLines(map: MapData, visible: Uint8Array, o: Point, radius: number, r2: number): void {
+  const lof = { isOpaque: (x: number, y: number) => isOpaque(map, x, y), coverAt: (): 0 => 0 };
+  const x1 = Math.min(map.width - 1, o.x + radius);
+  const y1 = Math.min(map.height - 1, o.y + radius);
+  for (let y = Math.max(0, o.y - radius); y <= y1; y++)
+    for (let x = Math.max(0, o.x - radius); x <= x1; x++) {
+      const i = y * map.width + x;
+      if (visible[i] || (x - o.x) ** 2 + (y - o.y) ** 2 > r2 || isOpaque(map, x, y)) continue;
+      if (lineOfFire(lof, o, { x, y }).clear) visible[i] = 1;
+    }
 }
 
 function castLight(

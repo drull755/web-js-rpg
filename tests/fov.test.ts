@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { combatMapFrom } from '../src/rules/combat/map';
+import { lineOfFire } from '../src/rules/los';
 import { DEFAULT_FOV_RADIUS, computeFov } from '../src/rules/fov';
 import { Ground, type MapData, Prop } from '../src/worldgen/types';
 
@@ -109,6 +111,19 @@ describe('computeFov', () => {
       }
     }
     expect(vis(map, fov, 0, 0)).toBe(false); // тень от угловых стен
+  });
+
+  it('видно каждую клетку, с которой есть линия огня', () => {
+    const map = mapFrom(['..#.....#.', '....#.....', '.#......#.', '...##.....', '......#..#', '.#..#...#.']);
+    const cm = combatMapFrom(map);
+    for (let y = 0; y < map.height; y++)
+      for (let x = 0; x < map.width; x++) {
+        if (cm.isOpaque(x, y)) continue;
+        const fov = computeFov(map, { x, y });
+        for (let ty = 0; ty < map.height; ty++)
+          for (let tx = 0; tx < map.width; tx++)
+            if (!cm.isOpaque(tx, ty) && lineOfFire(cm, { x: tx, y: ty }, { x, y }).clear) expect(vis(map, fov, tx, ty), `${x},${y} → ${tx},${ty}`).toBe(true);
+      }
   });
 
   it('переиспользует буфер и очищает его; точка вне карты — пусто', () => {

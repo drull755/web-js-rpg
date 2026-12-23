@@ -36,7 +36,7 @@
     "id": "boss_signal_warden", "name": "Страж Сигнала", "sprite": "enemy-signal-warden", "level": 6,
     "faction": "hostile", "ai": "tactical", "mechanical": true,
     "attributes": { "str": 9, "agi": 8, "end": 9, "per": 8 }, "skills": { "lightGuns": 60, "melee": 55 },
-    "maxHp": 150, "naturalAttack": { "name": "Роторный пулемёт", "damage": { "min": 6, "max": 12 }, "damageType": "normal", "apCost": 3, "range": 10 },
+    "maxHp": 165, "naturalAttack": { "name": "Роторный пулемёт", "damage": { "min": 6, "max": 12 }, "damageType": "normal", "apCost": 3, "range": 10 },
     "armor": { "threshold": 4, "resist": { "normal": 0.25, "explosive": 0.1, "poison": 1, "electric": -0.3 } },
     "equipment": [], "lootTable": "corpse_turret", "xp": 600, "sight": 12
   }
