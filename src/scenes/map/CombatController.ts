@@ -21,6 +21,7 @@ import { getItemDef, isWeapon } from '../../model/content';
 import { activeWeapon, findStack } from '../../model/inventory';
 import { addRadiation, radiationLevel, tickEffects } from '../../model/effects';
 import { attackCells, collateral } from '../../rules/combat/area';
+import { exposedCells } from '../../rules/combat/exposure';
 import { getEnemyDef, isMechanical } from '../../rules/combat/enemies';
 import { dustPreset } from '../../fx/particles';
 import type { MapEnemies, MapEnemy } from './Enemies';
@@ -298,6 +299,7 @@ export class CombatController {
     // Выжившие враги, если игрок сбежал, остаются настороже.
     for (const e of this.host.enemies.alive()) this.host.enemies.snap(e);
     this.state = undefined;
+    this.shooters.clear();
     combatEvents.emit('combatMode', false);
     this.host.followPlayer(true);
     this.host.updateFov(this.host.playerCell());
@@ -369,6 +371,20 @@ export class CombatController {
   }
 
   /** ОД игрока для HUD вместе с признаком «можно сбежать» (кнопка «БЕЖАТЬ»). */
+  /** Кто выстрелил из темноты и пока виден (rules/combat/exposure.ts). */
+  private readonly shooters = new Set<CombatantId>();
+
+  /** Клетки, которые туман должен открыть из-за выстрелов. */
+  exposed(): Point[] {
+    return this.state && this.shooters.size ? exposedCells(this.state, this.cmap, this.shooters) : [];
+  }
+
+  private hideShooters(): void {
+    if (!this.shooters.size) return;
+    this.shooters.clear();
+    this.host.updateFov(this.host.playerCell());
+  }
+
   /** Статусы, подпись которых уже всплывала: `${id}:${status}`. */
   private readonly shownStatuses = new Set<string>();
 
@@ -615,6 +631,7 @@ export class CombatController {
       if (this.target) this.selectTarget(this.target);
       return;
     }
+    this.hideShooters(); // ход игрока кончился — у него был шанс ответить
     this.selectTarget(this.target); // снимет, если цель умерла
     await this.loop();
   }
@@ -763,6 +780,16 @@ export class CombatController {
         const from = this.posOf(ev.who);
         const to = this.posOf(ev.target);
         const spr = this.sprite(ev.who);
+        const shooter = s?.combatants[ev.who];
+        if (from && shooter && sideOf(shooter.faction) !== 'player' && this.seen(ev.target) && !this.seen(ev.who)) {
+          this.shooters.add(ev.who);
+          this.host.updateFov(this.host.playerCell());
+          if (this.seen(ev.who)) {
+            log(tr('combat.log.exposed', { name: shooter.name }));
+            this.panTo(from);
+            await this.fx.wait(380);
+          }
+        }
         if (!from || !to || !spr || !(this.seen(ev.who) || this.seen(ev.target))) break;
         const dist = Math.max(Math.abs(from.x - to.x), Math.abs(from.y - to.y));
         const miss = CombatController.missed(all, index);

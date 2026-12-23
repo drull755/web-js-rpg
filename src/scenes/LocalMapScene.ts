@@ -498,6 +498,7 @@ export class LocalMapScene extends Phaser.Scene {
     if (!this.fog) return;
     // Буря (гл. 5) режет обзор и вне боя; очки бури смягчают.
     this.fog.radius = DEFAULT_FOV_RADIUS - (getWeather() === 'storm' && hasGame() ? stormSightOf(getPlayer().inventory, STORM_SIGHT) : 0);
+    this.fog.flares = this.combat?.exposed() ?? [];
     this.fog.update(origin);
     this.mapFx?.refresh(origin);
     this.marks?.redraw(this.fog);

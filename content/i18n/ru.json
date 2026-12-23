@@ -687,6 +687,7 @@
   "combat.log.attack": "{who} {verb}{aimed}: {target} — {weapon}{free}",
   "combat.log.miss": "{name}: промах",
   "combat.log.misfire": "{name}: осечка, {weapon} не стреляет",
+  "combat.log.exposed": "Вспышка выстрела выдала врага: {name}. Он виден до конца вашего хода.",
   "combat.log.gearWorn": "{item}: износ больше половины, пора чинить",
   "combat.log.gearBad": "{item}: едва держится, нужен ремонт",
   "combat.log.hit": "{name}: -{n} ({part})",
