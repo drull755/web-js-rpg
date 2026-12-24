@@ -25,6 +25,7 @@ import { allItemDefs, allTraits, getItemDef } from '../src/model/content';
 import { allPerks } from '../src/model/perks';
 import { allEnemyDefs } from '../src/rules/combat/enemies';
 import { allNpcDefs } from '../src/npcs/content';
+import { handmadeMapIds, loadHandmade } from '../src/maps/handmade';
 import { manualQuestDefs } from '../src/quests/registry';
 import { localizeQuestDef, questNoteText } from '../src/quests/i18n';
 import { PEOPLE_COUNT } from '../src/quests/procedural';
@@ -251,6 +252,12 @@ describe('названия мира', () => {
     expect(locName({ name: `${NAMES.wasteland[0]} 2` })).not.toMatch(CYR);
     // q_water_pump зовёт старт «Колодцем» (locations.start), но в мире у него своё название.
     expect(locName({ id: 'start', name: START_NAME })).toBe('Wasteland by the Well');
+  });
+
+  it('вывески ручных карт переведены', () => {
+    const signs = handmadeMapIds().flatMap((id) => loadHandmade(id).signs.map((s) => ({ id: `${id}: ${s.text}`, en: s.en })));
+    expect(signs.length).toBeGreaterThan(0);
+    expectNone('вывески', signs.filter((s) => !s.en || CYR.test(s.en)).map((s) => s.id));
   });
 
   it('контейнеры и трупы', () => {

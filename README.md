@@ -22,6 +22,7 @@ npm run dev        # dev-сервер с горячей перезагрузко
 | `npm run typecheck` | проверка типов TypeScript |
 | `npm test` | юнит-тесты (Vitest) |
 | `npm run build` | сборка в `dist/` |
+| `npm run build:itch` | сборка для itch.io: `dist-itch/` и архив `dust-belt-itch.zip` |
 | `npm run preview` | раздаёт собранный `dist/` (с service worker, как на Pages) |
 
 ## Проверка на телефоне
@@ -40,6 +41,12 @@ Fullscreen, блокировка ориентации и service worker в бр�
 
 Push в `main` → GitHub Actions (`.github/workflows/static.yml`): `npm ci` → `npm test` → `npm run build` → публикация `dist/` на GitHub Pages.
 В настройках репозитория Pages должен быть источник **GitHub Actions**.
+
+## Сборка для itch.io
+
+`npm run build:itch` собирает игру в режиме `itch`: относительные пути, без service worker, английский по умолчанию
+(`.env.itch`). Русский включается в настройках. Архив `dust-belt-itch.zip` загружается на itch.io как HTML-игра
+(«This file will be played in the browser»).
 
 ## Структура
 

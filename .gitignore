@@ -1,5 +1,7 @@
 node_modules/
 dist/
+dist-itch/
+dust-belt-itch.zip
 dev-dist/
 *.log
 .DS_Store

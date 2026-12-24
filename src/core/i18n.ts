@@ -14,7 +14,8 @@ import { EventBus } from './events';
 
 export type Locale = 'ru' | 'en';
 export const LOCALES: readonly Locale[] = ['ru', 'en'];
-export const DEFAULT_LOCALE: Locale = 'ru';
+/** Русский, если сборка не просит иного: у itch.io в `.env.itch` стоит `VITE_DEFAULT_LOCALE=en`. */
+export const DEFAULT_LOCALE: Locale = import.meta.env?.VITE_DEFAULT_LOCALE === 'en' ? 'en' : 'ru';
 
 export type StringKey = keyof typeof ru;
 export type Params = Record<string, string | number>;
