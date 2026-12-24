@@ -4,7 +4,7 @@ import { nextLocale, setLocale, t, type StringKey } from '../core/i18n';
 import { combatUi } from '../ui/combat/state';
 import { wornGear } from '../model/condition';
 import { advanceTime, clearGame, getGame, hasGame } from '../model/game';
-import { hoursToHeal, restBlocked, sleepHeal } from '../rules/rest';
+import { hoursToHeal, restBlocked, SLEEP_HOURS, sleepHeal } from '../rules/rest';
 import { log } from '../ui/events';
 import { getPlayer, hasPlayer, notifyPlayerChanged, playerEvents } from '../model/session';
 import { pushBackHandler } from '../platform/back';
@@ -369,13 +369,15 @@ export class PdaScene extends Phaser.Scene {
     } else if (this.sysSleep) {
       const { text, items: sleepItems } = this.sleepScreen();
       const chars = charsFit(r.w, FONT_SIZE.body);
-      const lines = wrapText(text, chars);
-      const q = makeTermText(this, r.x, r.y, lines.join('\n'), { color: p.bright.css, lineSpacing: 2 }).setOrigin(0, 0);
-      glowShadow(q, p.main.css);
-      this.content.push(q);
-      texts.push(q);
       items = sleepItems;
-      top = r.y + lines.length * 18 + 10;
+      if (text) {
+        const lines = wrapText(text, chars);
+        const q = makeTermText(this, r.x, r.y, lines.join('\n'), { color: p.bright.css, lineSpacing: 2 }).setOrigin(0, 0);
+        glowShadow(q, p.main.css);
+        this.content.push(q);
+        texts.push(q);
+        top = r.y + lines.length * 18 + 10;
+      }
     } else if (this.confirmToMenu) {
       const chars = charsFit(r.w, FONT_SIZE.body);
       const q = makeTermText(this, r.x, r.y, wrapText(t('pda.sys.toMenuConfirm'), chars).join('\n'), {
@@ -427,7 +429,7 @@ export class PdaScene extends Phaser.Scene {
     texts.push(...this.menu.texts);
   }
 
-  /** Экран сна: сколько ОЗ не хватает, варианты «до восстановления» и «1 час». */
+  /** Экран сна: сколько ОЗ не хватает, варианты «до восстановления» и на выбранное число часов. */
   private sleepScreen(): { text: string; items: TermMenuItem[] } {
     const back: TermMenuItem = {
       label: t('term.back'),
@@ -443,8 +445,10 @@ export class PdaScene extends Phaser.Scene {
     const full = hoursToHeal(c);
     const items: TermMenuItem[] = [];
     if (full > 0) items.push({ label: t('pda.sleep.untilHealed', { h: full }), action: () => this.sleep(full) });
-    items.push({ label: t('pda.sleep.hour'), action: () => this.sleep(1) }, back);
-    return { text: full > 0 ? t('pda.sleep.prompt', { h: full }) : t('pda.sleep.healthy'), items };
+    for (const h of SLEEP_HOURS) items.push({ label: t(`pda.sleep.for.${h}`), action: () => this.sleep(h) });
+    items.push(back);
+    // Раненому шесть строк: на телефоне над ними нет места для пояснения, часы видны в первой строке.
+    return { text: full > 0 ? '' : t('pda.sleep.healthy'), items };
   }
 
   private sleep(hours: number): void {

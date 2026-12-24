@@ -6,7 +6,9 @@
 import { derivedStats, effectiveAttributes } from '../model/character';
 import type { Character } from '../model/types';
 
-export const MAX_SLEEP_HOURS = 12;
+/** На сколько часов можно лечь, кроме «до восстановления». */
+export const SLEEP_HOURS = [1, 6, 12, 24] as const;
+export const MAX_SLEEP_HOURS = 24;
 
 export function healPerHour(c: Character): number {
   return 2 + Math.floor(effectiveAttributes(c).end / 2);

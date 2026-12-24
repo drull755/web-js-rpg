@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { t } from '../src/core/i18n';
 import { derivedStats, newCharacter } from '../src/model/character';
 import { getNpcDef } from '../src/npcs/content';
-import { healPerHour, hoursToHeal, MAX_SLEEP_HOURS, restBlocked, restBlockFor, setRestGate, sleepHeal } from '../src/rules/rest';
+import { healPerHour, hoursToHeal, MAX_SLEEP_HOURS, restBlocked, restBlockFor, setRestGate, SLEEP_HOURS, sleepHeal } from '../src/rules/rest';
 
 describe('сон', () => {
   it('восстанавливает ОЗ по 2 + Вын/2 в час, не выше максимума', () => {
@@ -16,6 +17,17 @@ describe('сон', () => {
     sleepHeal(c, 100);
     expect(c.hp).toBe(max);
     expect(hoursToHeal(c)).toBe(0);
+  });
+
+  it('сон на 1, 6, 12 и 24 часа: лечит по часам, у каждого варианта есть подпись', () => {
+    expect([...SLEEP_HOURS]).toEqual([1, 6, 12, 24]);
+    for (const h of SLEEP_HOURS) {
+      const c = newCharacter('Тест');
+      c.level = 40;
+      c.hp = 1;
+      expect(sleepHeal(c, h)).toBe(h * healPerHour(c));
+      expect(t(`pda.sleep.for.${h}`)).toContain(String(h));
+    }
   });
 
   it('карта может запретить сон', () => {
